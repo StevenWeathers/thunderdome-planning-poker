@@ -200,6 +200,11 @@
       contested, and a confirmed game can be reopened to review.
     </p>
     <p>
+      The facilitator can switch between free sorting and turn taking at any time while sorting. On your turn, place an
+      unsized card, move one that is already placed, or pass. People take turns in a random order, anyone who joins later
+      goes to the end, and the facilitator can skip a turn. There is no timer.
+    </p>
+    <p>
       Games, live and asynchronous voting, Affinity Estimation and the built-in scales are free. Your team's or organization's own estimation
       scales{planNote} and default game settings{planNote}, importing from Jira, GitHub, GitLab, Linear or
       Forgejo{paidNote} and sending points back to the tools that accept them{paidNote} are extras.

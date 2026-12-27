@@ -1,7 +1,14 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 
 // holding a card is renewed while it is dragged, so a refused hold isn't reported, the move that follows is
-const affinityEvents = ['move_card', 'affinity_phase', 'affinity_confirm'];
+const affinityEvents = [
+  'move_card',
+  'affinity_phase',
+  'affinity_confirm',
+  'affinity_style',
+  'affinity_pass',
+  'affinity_skip',
+];
 
 /** why the server rejected something done on the board, nothing for events that aren't the board's */
 export function affinityErrorMessage(LL: TranslationFunctions, event: string, code: string): string {
@@ -9,6 +16,8 @@ export function affinityErrorMessage(LL: TranslationFunctions, event: string, co
     return '';
   }
   switch (code) {
+    case 'NOT_YOUR_TURN':
+      return LL.affinityErrorNotYourTurn();
     case 'CARD_HELD':
       return LL.affinityErrorHeld();
     case 'SPECTATOR_CANNOT_MOVE':

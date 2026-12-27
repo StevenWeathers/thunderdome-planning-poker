@@ -42,6 +42,23 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
     await player.moveAffinityCard("Defeat Thanos", "5");
     await expect(facilitator.affinityColumn("5").getByText("Defeat Thanos")).toBeVisible();
 
+    // in turns only the person on turn moves cards
+    await facilitator.page.getByTestId("affinity-style-turns").check();
+    await expect(player.page.getByTestId("affinity-turn")).toBeVisible();
+    await expect(facilitator.page.getByTestId("affinity-turn")).toBeVisible();
+    const mine = await player.page.getByTestId("affinity-pass").isVisible();
+    const [onTurn, waiting] = mine ? [player, facilitator] : [facilitator, player];
+    await expect(onTurn.page.getByTestId("affinity-turn")).toHaveText("Your turn");
+    await expect(waiting.page.getByTestId("affinity-card-move")).toHaveCount(0);
+    await onTurn.page.getByTestId("affinity-pass").click();
+    await expect(waiting.page.getByTestId("affinity-turn")).toHaveText("Your turn");
+    await waiting.moveAffinityCard("Defeat Loki", "2");
+    await expect(onTurn.page.getByTestId("affinity-turn")).toHaveText("Your turn");
+    await expect(onTurn.affinityColumn("2").getByText("Defeat Loki")).toBeVisible();
+    await onTurn.moveAffinityCard("Defeat Loki", "3");
+    await facilitator.page.getByTestId("affinity-style-free").check();
+    await expect(player.page.getByTestId("affinity-turn")).toHaveCount(0);
+
     // only the facilitator moves cards in review
     await facilitator.startReviewBtn.click();
     await expect(player.page.getByTestId("affinity-card-move")).toHaveCount(0);

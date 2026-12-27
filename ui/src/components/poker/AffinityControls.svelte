@@ -3,16 +3,27 @@
   import SolidButton from '../global/SolidButton.svelte';
   import { affinityColumns, boardCards, UNSIZED } from './affinity';
 
-  import type { PokerGame, PokerStory } from '../../types/poker';
+  import type { AffinityTurn, PokerGame, PokerStory } from '../../types/poker';
 
   interface Props {
     phase: PokerGame['affinityPhase'];
     plans: Array<PokerStory>;
+    turn?: AffinityTurn;
+    /** counts refused changes of style, so the choice shown goes back to the game's */
+    refused?: number;
     points: Array<string>;
     sendSocketEvent: (type: string, value: string) => void;
   }
 
-  let { phase, plans, points, sendSocketEvent }: Props = $props();
+  let { phase, plans, turn, refused = 0, points, sendSocketEvent }: Props = $props();
+
+  let style = $derived(turn?.style ?? 'free');
+  // turn taking is done once everyone has also passed in a row
+  let done = $derived(unsized === 0 && plans.length > 0 && (style === 'free' || !!turn?.allPassed));
+  const styles = $derived([
+    { value: 'free', label: $LL.affinityStyleFree() },
+    { value: 'turns', label: $LL.affinityStyleTurns() },
+  ]);
 
   let unsized = $derived(boardCards(plans, affinityColumns(points))[UNSIZED].length);
 
@@ -34,7 +45,25 @@
       <p class="text-sm">{$LL.affinityNoStories()}</p>
     {/if}
   {:else if phase === 'sorting'}
-    {#if unsized === 0 && plans.length > 0}
+    {#key refused}
+    <fieldset>
+      <legend class="mb-1 text-sm font-bold">{$LL.affinityStyle()}</legend>
+      {#each styles as option (option.value)}
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="radio"
+            name="affinity-style"
+            value={option.value}
+            checked={style === option.value}
+            onchange={() => sendSocketEvent('affinity_style', JSON.stringify({ style: option.value }))}
+            data-testid="affinity-style-{option.value}"
+          />
+          {option.label}
+        </label>
+      {/each}
+    </fieldset>
+    {/key}
+    {#if done}
       <p class="text-sm font-semibold text-green-700 dark:text-lime-400" role="status" data-testid="affinity-all-sized">
         {$LL.affinityAllSized()}
       </p>

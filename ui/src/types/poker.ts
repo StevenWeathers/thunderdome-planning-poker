@@ -25,6 +25,7 @@ export type PokerGame = {
   votingDeadline?: string | null;
   affinityPhase?: 'setup' | 'sorting' | 'review' | 'confirmed';
   affinityConfirmed?: boolean;
+  affinityTurn?: AffinityTurn;
 };
 
 export type PokerStory = {
@@ -82,4 +83,13 @@ export type PokerStoryRound = {
   votes: Array<PokerStoryVote>;
   voteStartTime: Date;
   voteEndTime: Date;
+};
+
+/** how an Affinity Estimation game is sorted, and whose turn it is when in turns */
+export type AffinityTurn = {
+  style: 'free' | 'turns';
+  userId: string;
+  allPassed: boolean;
+  /** grows with every change, so one arriving late can be dropped */
+  seq?: number;
 };

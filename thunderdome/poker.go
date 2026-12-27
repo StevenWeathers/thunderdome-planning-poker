@@ -57,6 +57,12 @@ const PokerAffinityUnsureColumn = "?"
 // PokerAffinityContestMoves is how many disagreeing moves make a card contested
 const PokerAffinityContestMoves = 2
 
+// PokerAffinityStyleFree lets everyone move cards at once, PokerAffinityStyleTurns one person at a time
+const (
+	PokerAffinityStyleFree  = "free"
+	PokerAffinityStyleTurns = "turns"
+)
+
 var (
 	// ErrPokerColumnInvalid is returned when a card is moved to a column the game doesn't have
 	ErrPokerColumnInvalid = errors.New("INVALID_COLUMN")
@@ -66,6 +72,8 @@ var (
 	ErrPokerSpectatorMove = errors.New("SPECTATOR_CANNOT_MOVE")
 	// ErrPokerFacilitatorMove is returned when only the facilitator may move cards
 	ErrPokerFacilitatorMove = errors.New("ONLY_FACILITATOR_CAN_MOVE")
+	// ErrPokerNotYourTurn is returned for a move or pass out of turn
+	ErrPokerNotYourTurn = errors.New("NOT_YOUR_TURN")
 )
 
 // AffinityCard is where a card is after a move
@@ -76,6 +84,19 @@ type AffinityCard struct {
 	Contested bool   `json:"contested"`
 	// MovedBy is empty when the game hides voter identity
 	MovedBy string `json:"-"`
+	// Turn is who is next when the move used a turn
+	Turn *AffinityTurn `json:"turn,omitempty"`
+}
+
+// AffinityTurn is how an Affinity Estimation game is being sorted
+type AffinityTurn struct {
+	Style string `json:"style"`
+	// UserID is whose turn it is, empty when sorting is free or nobody can take one
+	UserID string `json:"userId"`
+	// AllPassed is set once everyone able to take a turn has passed since a card last moved
+	AllPassed bool `json:"allPassed"`
+	// Seq grows with every change, so one arriving after a newer one can be dropped
+	Seq int64 `json:"seq"`
 }
 
 // AffinityEstimate is a story's points as confirmed from its column
@@ -121,7 +142,9 @@ type Poker struct {
 	AsyncPhase           *string      `json:"asyncPhase,omitempty"`
 	AffinityPhase        *string      `json:"affinityPhase,omitempty"`
 	// AffinityConfirmed is set once an affinity game's estimates have been confirmed, even when reopened since
-	AffinityConfirmed bool             `json:"affinityConfirmed,omitempty"`
+	AffinityConfirmed bool `json:"affinityConfirmed,omitempty"`
+	// AffinityTurn is set for affinity games
+	AffinityTurn      *AffinityTurn    `json:"affinityTurn,omitempty"`
 	VotingDeadline    *time.Time       `json:"votingDeadline,omitempty"`
 	JoinCode          string           `json:"joinCode"`
 	FacilitatorCode   string           `json:"leaderCode,omitempty"`

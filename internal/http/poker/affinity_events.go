@@ -17,9 +17,10 @@ import (
 const claimCard = "card"
 
 type affinityPhaseValue struct {
-	AffinityPhase     *string              `json:"affinityPhase"`
-	AffinityConfirmed bool                 `json:"affinityConfirmed"`
-	Plans             []*thunderdome.Story `json:"plans"`
+	AffinityPhase     *string                   `json:"affinityPhase"`
+	AffinityConfirmed bool                      `json:"affinityConfirmed"`
+	AffinityTurn      *thunderdome.AffinityTurn `json:"affinityTurn"`
+	Plans             []*thunderdome.Story      `json:"plans"`
 }
 
 // affinityEvent tells everyone the phase of an affinity game and its stories
@@ -30,7 +31,8 @@ func (s *Service) affinityEvent(pokerID string) ([]byte, error) {
 	}
 
 	value, err := json.Marshal(affinityPhaseValue{
-		AffinityPhase: game.AffinityPhase, AffinityConfirmed: game.AffinityConfirmed, Plans: game.Stories,
+		AffinityPhase: game.AffinityPhase, AffinityConfirmed: game.AffinityConfirmed,
+		AffinityTurn: game.AffinityTurn, Plans: game.Stories,
 	})
 	if err != nil {
 		return nil, err
@@ -181,4 +183,68 @@ func (s *Service) CardMove(ctx context.Context, pokerID string, userID string, e
 	}
 
 	return nil, wshub.CreateSocketEvent("card_moved", string(value), card.MovedBy), nil, false
+}
+
+// turnEvent tells everyone whose turn it is, which is shown even when voter identities are hidden
+func turnEvent(turn *thunderdome.AffinityTurn) []byte {
+	value, _ := json.Marshal(turn)
+
+	return wshub.CreateSocketEvent("affinity_turn", string(value), "")
+}
+
+// AffinityStyle switches a sorting game between free sorting and turn taking
+func (s *Service) AffinityStyle(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		Style string `json:"style"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+	turn, err := s.PokerService.SetAffinityStyle(ctx, pokerID, p.Style)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, turnEvent(turn), nil, false
+}
+
+// AffinityPass gives up the sender's turn without moving a card
+func (s *Service) AffinityPass(ctx context.Context, pokerID string, userID string, _ string) (any, []byte, error, bool) {
+	turn, err := s.PokerService.PassAffinityTurn(ctx, pokerID, userID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, turnEvent(turn), nil, false
+}
+
+// AffinitySkip moves the turn on from the user the facilitator saw on turn
+func (s *Service) AffinitySkip(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		UserID string `json:"userId"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+	turn, err := s.PokerService.SkipAffinityTurn(ctx, pokerID, p.UserID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, turnEvent(turn), nil, false
+}
+
+// broadcastTurn moves the turn on when someone joining, leaving or spectating calls for it, and tells the room whose
+// it now is. It returns nil for a game that isn't sorting in turns.
+func (s *Service) broadcastTurn(ctx context.Context, pokerID string) *thunderdome.AffinityTurn {
+	turn, err := s.PokerService.SyncAffinityTurn(ctx, pokerID)
+	if err != nil {
+		s.logger.Ctx(ctx).Error("sync affinity turn error", zap.Error(err), zap.String("poker_id", pokerID))
+		return nil
+	}
+	if turn != nil {
+		s.hub.Broadcast(wshub.Message{Data: turnEvent(turn), Room: pokerID})
+	}
+
+	return turn
 }

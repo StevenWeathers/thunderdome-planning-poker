@@ -345,6 +345,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 	var estimationScaleJSON []byte
 	var vArray pgtype.Array[string]
 	m := pgtype.NewMap()
+	var turn thunderdome.AffinityTurn
 	e := d.DB.QueryRow(
 		`
 		SELECT b.id, b.name, b.voting_locked, COALESCE(b.active_story_id::text, ''), b.auto_finish_voting,
@@ -369,7 +370,9 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 			'{}'::jsonb
 		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline,
 		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase,
-		b.affinity_confirmed_date IS NOT NULL
+		b.affinity_confirmed_date IS NOT NULL, b.affinity_style, COALESCE(b.affinity_turn_user::text, ''),
+		(SELECT COALESCE(bool_and(u.user_id = ANY(b.affinity_passed)), false) FROM thunderdome.poker_user u
+			WHERE u.poker_id = b.id AND u.active AND NOT u.abandoned AND NOT u.spectator), b.affinity_turn_seq
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -402,12 +405,19 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&b.VoteTimeAutoEnd,
 		&b.AffinityPhase,
 		&b.AffinityConfirmed,
+		&turn.Style,
+		&turn.UserID,
+		&turn.AllPassed,
+		&turn.Seq,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)
 	}
 
 	b.PointValuesAllowed = vArray.Elements
+	if b.VotingMode == thunderdome.PokerVotingModeAffinity {
+		b.AffinityTurn = &turn
+	}
 
 	_ = json.Unmarshal([]byte(facilitators), &b.Facilitators)
 

@@ -5839,6 +5839,23 @@ definitions:
       resolvedAt:
         type: string
     type: object
+  thunderdome.AffinityTurn:
+    properties:
+      allPassed:
+        description: AllPassed is set once everyone able to take a turn has passed
+          since a card last moved
+        type: boolean
+      seq:
+        description: Seq grows with every change, so one arriving after a newer one
+          can be dropped
+        type: integer
+      style:
+        type: string
+      userId:
+        description: UserID is whose turn it is, empty when sorting is free or nobody
+          can take one
+        type: string
+    type: object
   thunderdome.AgreementChange:
     properties:
       before:
@@ -12592,6 +12609,10 @@ definitions:
         type: boolean
       affinityPhase:
         type: string
+      affinityTurn:
+        allOf:
+        - $ref: '#/definitions/thunderdome.AffinityTurn'
+        description: AffinityTurn is set for affinity games
       asyncPhase:
         type: string
       autoFinishVoting:
