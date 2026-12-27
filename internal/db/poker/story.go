@@ -32,8 +32,9 @@ func (d *Service) requireStoryInGame(pokerID string, storyID string) error {
 }
 
 // voteOpenCondition matches a story (p1) of a game (p) whose votes may currently change: any story while
-// an async game is voting before its deadline, otherwise only the story the facilitator has opened
-const voteOpenCondition = `p.end_time IS NULL AND (
+// an async game is voting before its deadline, otherwise only the story the facilitator has opened, and none in an
+// affinity game
+const voteOpenCondition = `p.end_time IS NULL AND p.affinity_phase IS NULL AND (
 	(p.async_phase = 'voting' AND (p.voting_deadline IS NULL OR p.voting_deadline > NOW()))
 	OR (COALESCE(p.async_phase, 'review') = 'review' AND p1.active AND NOT p.voting_locked))`
 
@@ -63,12 +64,14 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			row_number() OVER (ORDER BY s.position ASC) as position,
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
 			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide,
-			p.hide_voter_identity
+			p.hide_voter_identity,
+			COALESCE(s.affinity_column, ''), s.affinity_contest_moves >= $4
 			FROM thunderdome.poker_story s
 			JOIN thunderdome.poker p ON p.id = s.poker_id
 			WHERE s.poker_id = $1 ORDER BY s.position
 		`,
 		pokerID, thunderdome.PokerAsyncPhaseSetup, thunderdome.PokerAsyncPhaseVoting,
+		thunderdome.PokerAffinityContestMoves,
 	)
 	if storiesErr == nil {
 		defer storyRows.Close()
@@ -88,7 +91,7 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			if err := storyRows.Scan(
 				&p.ID, &p.Name, &p.Type, &referenceID, &link, &description, &acceptanceCriteria, &p.Priority,
 				&p.Points, &p.Active, &p.Skipped, &p.VoteStartTime, &p.VoteEndTime, &v, &p.VoteTimeExtensionSec, &p.Notes, &p.FinalRationale, &p.NeedsInfo, &p.NeedsInfoNote,
-				&p.Position, &hideVotes, &asyncHide, &hideVoters,
+				&p.Position, &hideVotes, &asyncHide, &hideVoters, &p.AffinityColumn, &p.Contested,
 			); err != nil {
 				d.Logger.Error("get poker stories query error", zap.Error(err),
 					zap.String("PokerID", pokerID), zap.String("UserID", userID))
@@ -345,7 +348,7 @@ func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome
 
 // timedVoteCondition matches the open story (s) of a live game (p) that has a vote timer
 const timedVoteCondition = `s.id = $1 AND s.poker_id = $2 AND p.id = s.poker_id AND s.active
-	AND NOT p.voting_locked AND p.end_time IS NULL AND p.async_phase IS NULL AND p.vote_time_limit_sec > 0`
+	AND NOT p.voting_locked AND p.end_time IS NULL AND p.async_phase IS NULL AND p.affinity_phase IS NULL AND p.vote_time_limit_sec > 0`
 
 // voteTimeoutGraceSec allows for the facilitator's clock running ahead of the database clock
 const voteTimeoutGraceSec = 15

@@ -473,6 +473,14 @@ type PokerDataSvc interface {
 	ArrangeStory(pokerID string, storyID string, beforeStoryID string) ([]*thunderdome.Story, error)
 	// FinalizeStory finalizes the points for a story in a Planning Poker game
 	FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error)
+	// SetAffinityPhase moves an affinity game on to sorting or review
+	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
+	// CanMoveAffinityCard returns why the user can't move the card now, and whether the game hides who does
+	CanMoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string) (bool, error)
+	// MoveAffinityCard puts a card in a column, or back among the unsized with an empty one
+	MoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string, column string) (*thunderdome.AffinityCard, error)
+	// ConfirmAffinityEstimates points every story from its column and returns the estimates to send on
+	ConfirmAffinityEstimates(ctx context.Context, pokerID string) ([]thunderdome.AffinityEstimate, error)
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
 	// UpdateSettings updates existing poker settings

@@ -36,11 +36,53 @@ type PokerVoteTimer struct {
 }
 
 // Poker voting modes, in sync games the facilitator opens one story at a time, in async games
-// participants vote on every story at their own pace
+// participants vote on every story at their own pace, in affinity games the team sorts every story into size columns
 const (
-	PokerVotingModeSync  = "sync"
-	PokerVotingModeAsync = "async"
+	PokerVotingModeSync     = "sync"
+	PokerVotingModeAsync    = "async"
+	PokerVotingModeAffinity = "affinity"
 )
+
+// Phases of an Affinity Estimation game, which the facilitator moves on
+const (
+	PokerAffinityPhaseSetup     = "setup"
+	PokerAffinityPhaseSorting   = "sorting"
+	PokerAffinityPhaseReview    = "review"
+	PokerAffinityPhaseConfirmed = "confirmed"
+)
+
+// PokerAffinityUnsureColumn is the column for stories the team can't size, every game has it
+const PokerAffinityUnsureColumn = "?"
+
+// PokerAffinityContestMoves is how many disagreeing moves make a card contested
+const PokerAffinityContestMoves = 2
+
+var (
+	// ErrPokerColumnInvalid is returned when a card is moved to a column the game doesn't have
+	ErrPokerColumnInvalid = errors.New("INVALID_COLUMN")
+	// ErrPokerCardHeld is returned when someone else is moving the card
+	ErrPokerCardHeld = errors.New("CARD_HELD")
+	// ErrPokerSpectatorMove is returned when someone only watching tries to move a card
+	ErrPokerSpectatorMove = errors.New("SPECTATOR_CANNOT_MOVE")
+	// ErrPokerFacilitatorMove is returned when only the facilitator may move cards
+	ErrPokerFacilitatorMove = errors.New("ONLY_FACILITATOR_CAN_MOVE")
+)
+
+// AffinityCard is where a card is after a move
+type AffinityCard struct {
+	StoryID string `json:"planId"`
+	// Column is the size the card is in, empty while unsized
+	Column    string `json:"column"`
+	Contested bool   `json:"contested"`
+	// MovedBy is empty when the game hides voter identity
+	MovedBy string `json:"-"`
+}
+
+// AffinityEstimate is a story's points as confirmed from its column
+type AffinityEstimate struct {
+	StoryID string
+	Points  string
+}
 
 // Phases of an async Planning Poker game
 const (
@@ -77,6 +119,7 @@ type Poker struct {
 	HideVoterIdentity    bool             `json:"hideVoterIdentity"`
 	VotingMode           string           `json:"votingMode"`
 	AsyncPhase           *string          `json:"asyncPhase,omitempty"`
+	AffinityPhase        *string          `json:"affinityPhase,omitempty"`
 	VotingDeadline       *time.Time       `json:"votingDeadline,omitempty"`
 	JoinCode             string           `json:"joinCode"`
 	FacilitatorCode      string           `json:"leaderCode,omitempty"`
@@ -136,6 +179,10 @@ type Story struct {
 	NeedsInfo bool `json:"needsInfo"`
 	// NeedsInfoNote says what is missing
 	NeedsInfoNote string `json:"needsInfoNote"`
+	// AffinityColumn is the size column the story is in, empty while unsized
+	AffinityColumn string `json:"affinityColumn"`
+	// Contested marks a story the team kept moving between columns
+	Contested bool `json:"contested"`
 }
 
 type EstimationScale struct {

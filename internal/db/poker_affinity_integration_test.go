@@ -1,0 +1,297 @@
+package db_test
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestPokerAffinityEstimation(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	games := &poker.Service{
+		DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(),
+		AESHashKey: "integration",
+	}
+	facilitator := insertUser(t, d)
+	alice := insertUser(t, d)
+	bob := insertUser(t, d)
+	watcher := insertUser(t, d)
+	scaleID := insertID(t, d, `SELECT id FROM thunderdome.estimation_scale WHERE name = 'Thunderdome Default'`)
+
+	// newGame creates an affinity game in setup with the named stories and everyone joined
+	newGame := func(t *testing.T, hideIdentity bool, names ...string) (string, []string) {
+		t.Helper()
+		stories := make([]*thunderdome.Story, 0, len(names))
+		for _, name := range names {
+			stories = append(stories, &thunderdome.Story{Name: name})
+		}
+		game, err := games.CreateGame(ctx, facilitator, "integration", scaleID, []string{"1", "2", "3", "☕️"},
+			stories, true, "ceil", "", "", hideIdentity, thunderdome.PokerVotingModeAffinity, thunderdome.PokerVoteTimer{})
+		require.NoError(t, err)
+		for _, userID := range []string{alice, bob, watcher} {
+			_, err = games.AddUser(game.ID, userID)
+			require.NoError(t, err)
+		}
+		_, err = games.ToggleSpectator(game.ID, watcher, true)
+		require.NoError(t, err)
+
+		ids := make([]string, 0, len(names))
+		for _, story := range game.Stories {
+			ids = append(ids, story.ID)
+		}
+
+		return game.ID, ids
+	}
+	sorting := func(t *testing.T, gameID string) {
+		t.Helper()
+		require.NoError(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseSorting))
+	}
+	review := func(t *testing.T, gameID string) {
+		t.Helper()
+		require.NoError(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseReview))
+	}
+	move := func(gameID string, userID string, storyID string, column string) error {
+		_, err := games.MoveAffinityCard(ctx, gameID, userID, storyID, column)
+		return err
+	}
+	story := func(t *testing.T, gameID string, storyID string) *thunderdome.Story {
+		t.Helper()
+		for _, s := range games.GetStories(gameID, facilitator) {
+			if s.ID == storyID {
+				return s
+			}
+		}
+		t.Fatalf("story %s not found", storyID)
+
+		return nil
+	}
+	phase := func(t *testing.T, gameID string) string {
+		t.Helper()
+		game, err := games.GetGameByID(gameID, facilitator)
+		require.NoError(t, err)
+		require.NotNil(t, game.AffinityPhase)
+
+		return *game.AffinityPhase
+	}
+	setPoints := func(t *testing.T, storyID string, points string) {
+		t.Helper()
+		_, err := d.DB.Exec(`UPDATE thunderdome.poker_story SET points = $2 WHERE id = $1`, storyID, points)
+		require.NoError(t, err)
+	}
+
+	t.Run("a new game is in setup, where no card moves", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+
+		game, err := games.GetGameByID(gameID, facilitator)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PokerVotingModeAffinity, game.VotingMode)
+		assert.Nil(t, game.AsyncPhase)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseSetup, phase(t, gameID))
+		assert.ErrorIs(t, move(gameID, alice, ids[0], "1"), thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("phases only move forward", func(t *testing.T) {
+		gameID, _ := newGame(t, false, "first")
+
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseReview),
+			thunderdome.ErrPokerPhaseInvalid)
+		sorting(t, gameID)
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseSetup),
+			thunderdome.ErrPokerPhaseInvalid)
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseConfirmed),
+			thunderdome.ErrPokerPhaseInvalid)
+		review(t, gameID)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseReview, phase(t, gameID))
+	})
+
+	t.Run("sorting can't start without stories", func(t *testing.T) {
+		gameID, _ := newGame(t, false)
+
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseSorting),
+			thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("pointed stories start in their column, others and later ones unsized", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "pointed", "unsure", "unknown value", "unpointed")
+		setPoints(t, ids[0], "2")
+		setPoints(t, ids[1], "?")
+		setPoints(t, ids[2], "8")
+		sorting(t, gameID)
+
+		assert.Equal(t, "2", story(t, gameID, ids[0]).AffinityColumn)
+		assert.Equal(t, "?", story(t, gameID, ids[1]).AffinityColumn)
+		assert.Equal(t, "", story(t, gameID, ids[2]).AffinityColumn)
+		assert.Equal(t, "", story(t, gameID, ids[3]).AffinityColumn)
+
+		stories, err := games.CreateStory(gameID, "late", "Story", "", "", "", "", 0)
+		require.NoError(t, err)
+		assert.Equal(t, "", stories[len(stories)-1].AffinityColumn)
+	})
+
+	t.Run("participants and facilitators move cards while sorting, spectators don't", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+
+		card, err := games.MoveAffinityCard(ctx, gameID, alice, ids[0], "2")
+		require.NoError(t, err)
+		assert.Equal(t, &thunderdome.AffinityCard{StoryID: ids[0], Column: "2", MovedBy: alice}, card)
+		assert.Equal(t, "2", story(t, gameID, ids[0]).AffinityColumn)
+
+		require.NoError(t, move(gameID, facilitator, ids[0], "?"))
+		require.NoError(t, move(gameID, alice, ids[0], ""))
+		assert.Equal(t, "", story(t, gameID, ids[0]).AffinityColumn)
+
+		assert.ErrorIs(t, move(gameID, watcher, ids[0], "1"), thunderdome.ErrPokerSpectatorMove)
+		assert.ErrorIs(t, move(gameID, insertUser(t, d), ids[0], "1"), thunderdome.ErrPokerSpectatorMove)
+		assert.ErrorIs(t, move(gameID, alice, ids[0], "8"), thunderdome.ErrPokerColumnInvalid)
+		assert.ErrorIs(t, move(gameID, alice, ids[0], "☕️"), thunderdome.ErrPokerColumnInvalid)
+	})
+
+	t.Run("a card of another game can't be moved", func(t *testing.T) {
+		gameID, _ := newGame(t, false, "first")
+		_, otherIDs := newGame(t, false, "other")
+		sorting(t, gameID)
+
+		assert.ErrorContains(t, move(gameID, alice, otherIDs[0], "1"), "STORY_NOT_FOUND")
+	})
+
+	t.Run("who moved a card is not told when identity is hidden", func(t *testing.T) {
+		gameID, ids := newGame(t, true, "first")
+		sorting(t, gameID)
+
+		card, err := games.MoveAffinityCard(ctx, gameID, alice, ids[0], "2")
+		require.NoError(t, err)
+		assert.Empty(t, card.MovedBy)
+
+		hidden, err := games.CanMoveAffinityCard(ctx, gameID, alice, ids[0])
+		require.NoError(t, err)
+		assert.True(t, hidden)
+	})
+
+	t.Run("a card is contested after two moves each by someone else", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+
+		steps := []struct {
+			by        string
+			column    string
+			contested bool
+		}{
+			{alice, "1", false}, // first placement
+			{alice, "2", false}, // their own card
+			{bob, "3", false},   // first disagreement
+			{bob, "1", false},   // the same person again
+			{alice, "1", false}, // not a move
+			{alice, "", false},  // back to the pile
+			{alice, "2", true},  // second disagreement
+		}
+		for i, step := range steps {
+			card, err := games.MoveAffinityCard(ctx, gameID, step.by, ids[0], step.column)
+			require.NoError(t, err)
+			assert.Equal(t, step.contested, card.Contested, "step %d", i)
+		}
+		assert.True(t, story(t, gameID, ids[0]).Contested)
+	})
+
+	t.Run("only the facilitator moves cards in review, without contesting them", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "1"))
+		require.NoError(t, move(gameID, bob, ids[0], "2"))
+		review(t, gameID)
+
+		assert.ErrorIs(t, move(gameID, alice, ids[0], "3"), thunderdome.ErrPokerFacilitatorMove)
+		require.NoError(t, move(gameID, facilitator, ids[0], "3"))
+		assert.False(t, story(t, gameID, ids[0]).Contested)
+	})
+
+	t.Run("confirming sets every story's points at once", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "sized", "unsure", "unsized")
+		setPoints(t, ids[1], "1")
+		setPoints(t, ids[2], "1")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "3"))
+		require.NoError(t, move(gameID, alice, ids[1], "?"))
+		require.NoError(t, move(gameID, alice, ids[2], ""))
+
+		_, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		review(t, gameID)
+
+		estimates, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		assert.Equal(t, []thunderdome.AffinityEstimate{{StoryID: ids[0], Points: "3"}}, estimates)
+		assert.Equal(t, "3", story(t, gameID, ids[0]).Points)
+		assert.Equal(t, "", story(t, gameID, ids[1]).Points)
+		assert.Equal(t, "", story(t, gameID, ids[2]).Points)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseConfirmed, phase(t, gameID))
+		assert.ErrorIs(t, move(gameID, facilitator, ids[0], "1"), thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "3"))
+		require.NoError(t, games.UpdateGame(gameID, "integration", []string{"1", "2"}, true, "ceil", false, "", "", "",
+			thunderdome.PokerVoteTimer{}))
+		review(t, gameID)
+
+		estimates, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		assert.Empty(t, estimates)
+		assert.Equal(t, "", story(t, gameID, ids[0]).Points)
+	})
+
+	t.Run("an ended game is left alone", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		_, _, err := games.EndGame(ctx, gameID, "Completed")
+		require.NoError(t, err)
+
+		assert.ErrorIs(t, move(gameID, alice, ids[0], "1"), thunderdome.ErrPokerPhaseInvalid)
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseReview),
+			thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("stories aren't voted on or pointed one at a time", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+
+		_, err := games.ActivateStoryVoting(gameID, ids[0])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, err = games.FinalizeStory(gameID, ids[0], "1")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, err = games.SkipStory(gameID, ids[0])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, err = games.EndStoryVoting(gameID, ids[0])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, _, err = games.SetVote(gameID, alice, ids[0], "1")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteRejected)
+		assert.ErrorIs(t, games.OpenAsyncVoting(ctx, gameID, nil), thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("a copy starts in setup with every card unsized and unpointed", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "3"))
+		review(t, gameID)
+		_, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+
+		copied, err := games.CopyGame(ctx, gameID, facilitator, "copy", true)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.PokerVotingModeAffinity, copied.VotingMode)
+		require.NotNil(t, copied.AffinityPhase)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseSetup, *copied.AffinityPhase)
+		require.Len(t, copied.Stories, 1)
+		assert.Equal(t, "", copied.Stories[0].AffinityColumn)
+		assert.Equal(t, "", copied.Stories[0].Points)
+	})
+}

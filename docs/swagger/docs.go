@@ -186522,6 +186522,9 @@ const docTemplate = `{
                 "activePlanId": {
                     "type": "string"
                 },
+                "affinityPhase": {
+                    "type": "string"
+                },
                 "asyncPhase": {
                     "type": "string"
                 },
@@ -191708,6 +191711,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "active": {
+                    "type": "boolean"
+                },
+                "affinityColumn": {
+                    "description": "AffinityColumn is the size column the story is in, empty while unsized",
+                    "type": "string"
+                },
+                "contested": {
+                    "description": "Contested marks a story the team kept moving between columns",
                     "type": "boolean"
                 },
                 "description": {

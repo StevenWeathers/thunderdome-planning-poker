@@ -24,14 +24,17 @@ func (d *Service) CopyGame(ctx context.Context, sourceID string, userID string, 
 	err = tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.poker
 			(owner_id, name, estimation_scale_id, point_values_allowed, auto_finish_voting, point_average_rounding,
-			 hide_voter_identity, team_id, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end)
+			 hide_voter_identity, team_id, voting_mode, async_phase, vote_time_limit_sec, vote_time_auto_end,
+			 affinity_phase)
 		SELECT $2, $3, p.estimation_scale_id, p.point_values_allowed, p.auto_finish_voting, p.point_average_rounding,
 			p.hide_voter_identity,
 			(SELECT tu.team_id FROM thunderdome.active_team_user tu WHERE tu.team_id = p.team_id AND tu.user_id = $2),
-			p.voting_mode, CASE WHEN p.voting_mode = $4 THEN $5 END, p.vote_time_limit_sec, p.vote_time_auto_end
+			p.voting_mode, CASE WHEN p.voting_mode = $4 THEN $5 END, p.vote_time_limit_sec, p.vote_time_auto_end,
+			CASE WHEN p.voting_mode = $6 THEN $7 END
 		FROM thunderdome.poker p WHERE p.id = $1
 		RETURNING id`,
 		sourceID, userID, name, thunderdome.PokerVotingModeAsync, thunderdome.PokerAsyncPhaseSetup,
+		thunderdome.PokerVotingModeAffinity, thunderdome.PokerAffinityPhaseSetup,
 	).Scan(&newID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, fmt.Errorf("copy game find source error: %w", sql.ErrNoRows)

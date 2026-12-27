@@ -88,6 +88,14 @@ type PokerDataSvc interface {
 	CloseAsyncVoting(ctx context.Context, pokerID string) error
 	// UpdateVotingDeadline sets or removes the deadline of an async game that is voting
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
+	// SetAffinityPhase moves an affinity game on to sorting or review
+	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
+	// CanMoveAffinityCard returns why the user can't move the card now, and whether the game hides who does
+	CanMoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string) (bool, error)
+	// MoveAffinityCard puts a card in a column, or back among the unsized with an empty one
+	MoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string, column string) (*thunderdome.AffinityCard, error)
+	// ConfirmAffinityEstimates points every story from its column and returns the estimates to send on
+	ConfirmAffinityEstimates(ctx context.Context, pokerID string) ([]thunderdome.AffinityEstimate, error)
 	// EndGame ends a Planning Poker game with a specified reason
 	EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error)
 }
@@ -110,6 +118,7 @@ type Service struct {
 	AuthService           AuthDataSvc
 	PokerService          PokerDataSvc
 	hub                   *wshub.Hub
+	cards                 *wshub.Claimer
 	items                 workItems
 	storyboards           storyboardEstimates
 	// estimates is set by EnableEstimatePush
@@ -143,13 +152,16 @@ func New(
 	}
 
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
-		Config: config.Room("poker"),
+		Config: config.Room("poker").ReportingEventErrors(),
 		Events: map[string]wshub.Handler{
 			"vote":             s.UserVote,
 			"retract_vote":     s.UserVoteRetract,
 			"become_leader":    leaders.PromoteSelf,
 			"spectator_toggle": s.UserSpectatorToggle,
 			"abandon_battle":   s.Abandon,
+			"card_hold":        s.CardHold,
+			"card_release":     s.CardRelease,
+			"move_card":        s.CardMove,
 		},
 		FacilitatorEvents: map[string]wshub.Handler{
 			"jab_warrior":            s.UserNudge,
@@ -159,6 +171,8 @@ func New(
 			"start_async_voting":     s.AsyncVotingStart,
 			"end_async_voting":       s.AsyncVotingEnd,
 			"update_voting_deadline": s.VotingDeadlineUpdate,
+			"affinity_phase":         s.AffinityPhase,
+			"affinity_confirm":       s.AffinityConfirm,
 			"add_plan":               s.StoryAdd,
 			"add_work_items":         s.StoryAddFromWorkItems,
 			"revise_plan":            s.StoryRevise,
@@ -180,6 +194,8 @@ func New(
 		RetreatUser:        s.RetreatUser,
 		RequireParticipant: config.RequireParticipant,
 	})
+
+	s.cards = s.hub.Claimer(thunderdome.ErrPokerCardHeld, nil)
 
 	go s.hub.Run()
 
