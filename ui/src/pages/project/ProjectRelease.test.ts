@@ -93,7 +93,7 @@ describe('ProjectRelease', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/releases/r1/release', {
       method: 'POST',
-      body: { unfinished: 'move', targetReleaseId: 'r2' },
+      body: { unfinished: 'move', targetReleaseId: 'r2', publishReleaseNotes: false },
     });
   });
 

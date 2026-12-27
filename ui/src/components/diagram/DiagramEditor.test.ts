@@ -282,11 +282,15 @@ describe('DiagramEditor paste', () => {
 
   it('takes shapes copied from another project, without their links, and ignores other text', async () => {
     const onOps = vi.fn();
-    render(DiagramEditor, { data: { nodes: [], edges: [] }, onOps, origin: { projectId: 'here', diagramId: 'd' } });
+    render(DiagramEditor, {
+      data: { nodes: [], edges: [] },
+      onOps,
+      origin: { owner: '/api/projects/here', diagramId: 'd' },
+    });
 
     pasting('just some text');
     expect(onOps).not.toHaveBeenCalled();
-    pasting(clipText({ nodes: [shape('a')], edges: [] }, { projectId: 'there', diagramId: 'e' }));
+    pasting(clipText({ nodes: [shape('a')], edges: [] }, { owner: '/api/projects/there', diagramId: 'e' }));
 
     expect(onOps).toHaveBeenCalledTimes(1);
     const added = onOps.mock.calls[0][0][0].node;
@@ -304,7 +308,7 @@ describe('DiagramEditor paste', () => {
       onPasteRefused,
     });
 
-    pasting(clipText({ nodes: [shape('a')], edges: [] }, { projectId: '', diagramId: '' }));
+    pasting(clipText({ nodes: [shape('a')], edges: [] }, { owner: '', diagramId: '' }));
 
     expect(onPasteRefused).toHaveBeenCalled();
     expect(onOps).not.toHaveBeenCalled();

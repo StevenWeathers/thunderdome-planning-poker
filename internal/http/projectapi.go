@@ -13,7 +13,6 @@ func (s *Service) projectConfig() *projectapi.Config {
 		AllowJiraImport:            s.Config.AllowJiraImport,
 		FeatureProject:             s.Config.FeatureProject,
 		SubscriptionsEnabled:       s.Config.SubscriptionsEnabled,
-		FeatureDiagramPublicLinks:  s.Config.FeatureDiagramPublicLinks,
 		TrustedProxies:             s.Config.TrustedProxies,
 	}
 }
@@ -29,12 +28,9 @@ func (s *Service) projectAPI() *projectapi.Service {
 		StoryboardAPI:               s.storyboardAPI,
 		WorkItems:                   s.workItems,
 		Live:                        s.projectLive,
-		DiagramLive:                 s.diagramLive,
-		ShareLimiters:               s.diagramShareLimiters,
 		Drags:                       s.projectDrags,
 		InviteByCode:                s.orgAPI().InviteByCode,
 		OwnInvites:                  s.orgAPI().OwnInvitesAccess(),
-		DiagramDataSvc:              s.DiagramDataSvc,
 		WorkItemDataSvc:             s.WorkItemDataSvc,
 		CatalogDataSvc:              s.CatalogDataSvc,
 		PersonaTemplateDataSvc:      s.PersonaTemplateDataSvc,

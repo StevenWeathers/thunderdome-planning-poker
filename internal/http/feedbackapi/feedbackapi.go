@@ -32,10 +32,12 @@ type Service struct {
 	Cookie          Cookie
 	AuthDataSvc     AuthDataSvc
 	WorkItemDataSvc WorkItemDataSvc
-	// PostLimiter, VoteLimiter, ReadLimiter and VoterLimiter bound what the public sends to feedback portals
+	// PostLimiter, VoteLimiter, ReadLimiter, ImageLimiter and VoterLimiter bound what the public sends to feedback
+	// portals
 	PostLimiter  *ratelimit.Limiter
 	VoteLimiter  *ratelimit.Limiter
 	ReadLimiter  *ratelimit.Limiter
+	ImageLimiter *ratelimit.Limiter
 	VoterLimiter *ratelimit.Limiter
 	// Duplicates remembers what clients posted
 	Duplicates *DuplicateGuard

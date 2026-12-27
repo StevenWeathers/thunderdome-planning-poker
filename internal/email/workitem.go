@@ -320,7 +320,7 @@ func (s *Service) sendDiagramNotification(n thunderdome.QueuedItemEmail) error {
 		actor = "Someone"
 	}
 	intro := fmt.Sprintf("%s published version %s of the diagram %s, which you watch.", actor, n.Version, n.DiagramName)
-	link := s.Config.AppURL + "projects/" + n.ProjectID + "/diagrams/" + n.DiagramID
+	link := s.Config.AppURL + ownerPath(n) + "/diagrams/" + n.DiagramID
 	switch n.Type {
 	case thunderdome.NotificationTypeDiagramApprovalRequested, thunderdome.NotificationTypeDiagramApproved,
 		thunderdome.NotificationTypeDiagramChangesRequested:

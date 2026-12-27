@@ -6,6 +6,7 @@ func (s *Service) mcpConfig() *mcpapi.Config {
 	return &mcpapi.Config{
 		PathPrefix:           s.Config.PathPrefix,
 		FeatureProject:       s.Config.FeatureProject,
+		FeatureDiagram:       s.Config.FeatureDiagram,
 		FeatureWiki:          s.Config.FeatureWiki,
 		FeaturePoker:         s.Config.FeaturePoker,
 		FeatureRetro:         s.Config.FeatureRetro,

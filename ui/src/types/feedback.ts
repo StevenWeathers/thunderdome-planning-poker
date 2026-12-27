@@ -71,6 +71,8 @@ export type FeedbackPublicPortal = {
   formToken?: string;
   /** how long after the portal loaded a post is taken */
   formMinSeconds?: number;
+  /** whether any release notes are published */
+  hasReleaseNotes?: boolean;
 };
 
 /** what anyone sees of a post */
@@ -86,6 +88,18 @@ export type FeedbackPublicPost = {
   voteCount: number;
   voted: boolean;
   createdAt: string;
+  /** the release whose published notes say what shipped */
+  releaseNotesId?: string;
+};
+
+/** published release notes */
+export type FeedbackReleaseNotes = {
+  releaseId: string;
+  title: string;
+  /** HTML the server has sanitized */
+  body: string;
+  releasedAt: string;
+  ideas: { id: string; title: string; status: FeedbackStatus }[];
 };
 
 export type FeedbackPublicPage = {

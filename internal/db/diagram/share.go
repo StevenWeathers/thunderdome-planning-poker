@@ -14,15 +14,19 @@ import (
 )
 
 // GetDiagramShare gets a diagram's public link, with no token when it has none
-func (s *Service) GetDiagramShare(ctx context.Context, projectID string,
+func (s *Service) GetDiagramShare(ctx context.Context, scope thunderdome.DiagramScope,
 	diagramID string) (*thunderdome.DiagramShare, error) {
 	var token sql.NullString
 	var version sql.NullInt64
 	var lockedAt sql.NullTime
 	var lockReason string
-	err := s.DB.QueryRowContext(ctx,
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
+	err = s.DB.QueryRowContext(ctx,
 		`SELECT share_token, share_version, share_locked_at, share_lock_reason FROM thunderdome.diagram
-		WHERE project_id = $1 AND id = $2`, projectID, diagramID,
+		WHERE `+column+` = $1 AND id = $2`, ownerID, diagramID,
 	).Scan(&token, &version, &lockedAt, &lockReason)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrDiagramNotFound
@@ -40,8 +44,12 @@ func (s *Service) GetDiagramShare(ctx context.Context, projectID string,
 
 // CreateDiagramShare gives a diagram a new public link, which replaces any it had. It shows the given published
 // version, or with 0 whichever is newest when it is read.
-func (s *Service) CreateDiagramShare(ctx context.Context, projectID string, diagramID string,
+func (s *Service) CreateDiagramShare(ctx context.Context, scope thunderdome.DiagramScope, diagramID string,
 	version int) (string, error) {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return "", err
+	}
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
 		return "", fmt.Errorf("create diagram share error: %w", err)
@@ -50,10 +58,10 @@ func (s *Service) CreateDiagramShare(ctx context.Context, projectID string, diag
 
 	result, err := s.DB.ExecContext(ctx,
 		`UPDATE thunderdome.diagram d SET share_token = $3, share_version = NULLIF($4::int, 0)
-		WHERE d.project_id = $1 AND d.id = $2 AND d.share_locked_at IS NULL
+		WHERE d.`+column+` = $1 AND d.id = $2 AND d.share_locked_at IS NULL
 			AND EXISTS (SELECT 1 FROM thunderdome.diagram_version v
 				WHERE v.diagram_id = d.id AND ($4::int = 0 OR v.version = $4::int))`,
-		projectID, diagramID, token, version)
+		ownerID, diagramID, token, version)
 	if err != nil {
 		return "", fmt.Errorf("create diagram share error: %w", err)
 	}
@@ -65,7 +73,7 @@ func (s *Service) CreateDiagramShare(ctx context.Context, projectID string, diag
 		return token, nil
 	}
 
-	share, err := s.GetDiagramShare(ctx, projectID, diagramID)
+	share, err := s.GetDiagramShare(ctx, scope, diagramID)
 	switch {
 	case err != nil:
 		return "", err
@@ -79,10 +87,14 @@ func (s *Service) CreateDiagramShare(ctx context.Context, projectID string, diag
 }
 
 // DeleteDiagramShare takes a diagram's public link away, so that it no longer works
-func (s *Service) DeleteDiagramShare(ctx context.Context, projectID string, diagramID string) error {
+func (s *Service) DeleteDiagramShare(ctx context.Context, scope thunderdome.DiagramScope, diagramID string) error {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return err
+	}
 	result, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.diagram SET share_token = NULL, share_version = NULL WHERE project_id = $1 AND id = $2`,
-		projectID, diagramID)
+		`UPDATE thunderdome.diagram SET share_token = NULL, share_version = NULL WHERE `+column+` = $1 AND id = $2`,
+		ownerID, diagramID)
 	if err != nil {
 		return fmt.Errorf("delete diagram share error: %w", err)
 	}
@@ -103,9 +115,10 @@ func (s *Service) GetSharedDiagram(ctx context.Context, token string) (*thunderd
 	shared := &thunderdome.SharedDiagram{}
 	var data []byte
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT v.name, v.version, v.created_at, v.data, d.project_id
+		`SELECT v.name, v.version, v.created_at, v.data, COALESCE(d.project_id::text, ''),
+			COALESCE(d.team_id::text, ''), COALESCE(d.department_id::text, ''), COALESCE(d.organization_id::text, '')
 		FROM thunderdome.diagram d
-		JOIN thunderdome.project ON project.id = d.project_id
+		LEFT JOIN thunderdome.project ON project.id = d.project_id
 		JOIN LATERAL (SELECT v.name, v.version, v.created_at, v.data FROM thunderdome.diagram_version v
 			WHERE v.diagram_id = d.id AND (d.share_version IS NULL OR v.version = d.share_version)
 			ORDER BY v.version DESC LIMIT 1) v ON TRUE
@@ -113,7 +126,8 @@ func (s *Service) GetSharedDiagram(ctx context.Context, token string) (*thunderd
 			SELECT 1 FROM thunderdome.project_disabled_feature f
 			WHERE f.project_id = d.project_id AND f.feature = $2)`,
 		token, thunderdome.ProjectFeatureDiagrams,
-	).Scan(&shared.Name, &shared.Version, &shared.PublishedAt, &data, &shared.ProjectID)
+	).Scan(&shared.Name, &shared.Version, &shared.PublishedAt, &data, &shared.Scope.ProjectID, &shared.Scope.TeamID,
+		&shared.Scope.DepartmentID, &shared.Scope.OrganizationID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrDiagramNotFound
 	}
@@ -123,7 +137,7 @@ func (s *Service) GetSharedDiagram(ctx context.Context, token string) (*thunderd
 	if err := json.Unmarshal(data, &shared.Data); err != nil {
 		return nil, fmt.Errorf("decode diagram data error: %w", err)
 	}
-	// they name things of the project, which the reader can't see
+	// they name things of the app, which the reader can't see
 	shared.Data.Unlink()
 
 	return shared, nil

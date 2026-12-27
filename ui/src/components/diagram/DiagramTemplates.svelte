@@ -5,6 +5,7 @@
   import { diagramSvg } from './diagramRender';
   import { withImages } from './diagramImages';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { diagramFilesPrefix } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -15,16 +16,16 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     /** project admins rename and remove the project's templates */
     isAdmin: boolean;
     onDone: (diagramId: string) => void;
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, isAdmin, onDone, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, isAdmin, onDone, onClose }: Props = $props();
 
-  const prefix = $derived(`/api/projects/${projectId}`);
   let saved = $state<DiagramTemplate[]>([]);
   let needsSubscription = $state(false);
   let busy = $state(false);
@@ -35,7 +36,7 @@
   const thumbnail = (data: DiagramData) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramSvg(data).svg)}`;
 
   function load() {
-    xfetch(`${prefix}/diagram-templates`)
+    xfetch(`${apiPrefix}/diagram-templates`)
       .then(res => res.json())
       .then(result => {
         saved = result.data.templates;
@@ -58,7 +59,7 @@
   async function use(template: DiagramTemplate) {
     busy = true;
     try {
-      const res = await xfetch(`${prefix}/diagrams`, { body: { name: template.name, data: template.data } });
+      const res = await xfetch(`${apiPrefix}/diagrams`, { body: { name: template.name, data: template.data } });
       onDone((await res.json()).data.id);
     } catch (error) {
       busy = false;
@@ -69,7 +70,7 @@
   async function change(templateId: string, options: { method: string; body?: Record<string, unknown> }) {
     busy = true;
     try {
-      await xfetch(`${prefix}/diagram-templates/${templateId}`, options);
+      await xfetch(`${apiPrefix}/diagram-templates/${templateId}`, options);
       renaming = '';
       deleting = '';
       load();
@@ -99,7 +100,7 @@
     data-testid="diagram-template"
   >
     <span class="flex h-28 items-center justify-center rounded-t bg-white p-2">
-      {#await withImages(prefix, template.data) then drawing}
+      {#await withImages(diagramFilesPrefix(apiPrefix), template.data) then drawing}
         <img src={thumbnail(drawing)} alt="" class="max-h-full max-w-full" />
       {/await}
     </span>

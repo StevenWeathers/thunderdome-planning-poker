@@ -33,7 +33,7 @@ export interface LiveHandlers {
   laser?: (trail: string, color: string, points: number[]) => void;
 }
 
-export function openDiagramLive(projectId: string, diagramId: string, first: Diagram, handlers: LiveHandlers) {
+export function openDiagramLive(apiPrefix: string, diagramId: string, first: Diagram, handlers: LiveHandlers) {
   const id = newId();
   const others = new Map<string, Collaborator>();
   let connected = false;
@@ -137,7 +137,7 @@ export function openDiagramLive(projectId: string, diagramId: string, first: Dia
     }
   }
 
-  const ws = new Sockette(`${getWebsocketAddress()}/api/projects/${projectId}/diagrams/${diagramId}/live`, {
+  const ws = new Sockette(`${getWebsocketAddress()}${apiPrefix}/diagrams/${diagramId}/live`, {
     timeout: 2e3,
     maxAttempts: 30,
     onmessage: receive,

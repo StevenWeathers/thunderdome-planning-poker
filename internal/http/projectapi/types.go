@@ -8,78 +8,6 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// DiagramDataSvc stores the diagrams of projects
-type DiagramDataSvc interface {
-	ListDiagramTemplates(ctx context.Context, projectID string) ([]*thunderdome.DiagramTemplate, error)
-	CreateDiagramTemplate(ctx context.Context, projectID string, diagramID string, userID string, name string) error
-	RenameDiagramTemplate(ctx context.Context, projectID string, templateID string, name string) error
-	DeleteDiagramTemplate(ctx context.Context, projectID string, templateID string) error
-	GetDiagramShare(ctx context.Context, projectID string, diagramID string) (*thunderdome.DiagramShare, error)
-	CreateDiagramShare(ctx context.Context, projectID string, diagramID string, version int) (string, error)
-	DeleteDiagramShare(ctx context.Context, projectID string, diagramID string) error
-	GetSharedDiagram(ctx context.Context, token string) (*thunderdome.SharedDiagram, error)
-	ListDiagrams(ctx context.Context, projectID string, userID string) ([]*thunderdome.Diagram, error)
-	GetDiagramApproval(ctx context.Context, projectID string, diagramID string,
-		version int) (*thunderdome.DiagramApproval, error)
-	SetDiagramApprovalRule(ctx context.Context, projectID string, diagramID string, version int, min int) error
-	RequestDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string, version int,
-		approverIDs []string) error
-	DecideDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string, version int,
-		decision string, note string) error
-	RemoveDiagramApprover(ctx context.Context, projectID string, diagramID string, version int, approverID string,
-		isAdmin bool) error
-	DropForeignDiagramLinks(ctx context.Context, projectID string, data *thunderdome.DiagramData) error
-	IsDiagramFavorite(ctx context.Context, projectID string, diagramID string, userID string) (bool, error)
-	SetDiagramFavorite(ctx context.Context, projectID string, diagramID string, userID string, favorite bool) error
-	GetDiagram(ctx context.Context, projectID string, diagramID string) (*thunderdome.Diagram, error)
-	CreateDiagram(ctx context.Context, projectID string, userID string, name string,
-		data thunderdome.DiagramData) (*thunderdome.Diagram, error)
-	UpdateDiagram(ctx context.Context, projectID string, diagramID string, userID string, name string,
-		data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error)
-	DeleteDiagram(ctx context.Context, projectID string, diagramID string) error
-	IsDiagramWatched(ctx context.Context, projectID string, diagramID string, userID string) (bool, error)
-	SetDiagramWatch(ctx context.Context, projectID string, diagramID string, userID string, watching bool) error
-	ListDiagramComments(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramComment, error)
-	AddDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, html string,
-		parentID string, targetID string) error
-	UpdateDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
-		html string) error
-	DeleteDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
-		isAdmin bool) error
-	ResolveDiagramComment(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
-		resolved bool) error
-	AddDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string, commentID string,
-		reaction string) error
-	RemoveDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string,
-		reactionID string) error
-	ListDiagramHistory(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramHistoryEntry, error)
-	GetDiagramHistoryEntry(ctx context.Context, projectID string, diagramID string,
-		entryID string) (*thunderdome.DiagramHistoryEntry, error)
-	RestoreDiagramHistory(ctx context.Context, projectID string, diagramID string, userID string, entryID string) error
-	RestoreDiagramVersion(ctx context.Context, projectID string, diagramID string, userID string, version int) error
-	GetViewableDiagramVersion(ctx context.Context, viewerID string, diagramID string,
-		version int) (*thunderdome.DiagramVersion, error)
-	ListDiagramLabels(ctx context.Context, projectID string) ([]*thunderdome.DiagramLabel, error)
-	CreateDiagramLabel(ctx context.Context, projectID string, name string, color string) (*thunderdome.DiagramLabel, error)
-	UpdateDiagramLabel(ctx context.Context, projectID string, labelID string, name string, color string) error
-	DeleteDiagramLabel(ctx context.Context, projectID string, labelID string) error
-	CloneDiagram(ctx context.Context, projectID string, diagramID string, userID string, targetID string, name string,
-		version int) (*thunderdome.Diagram, error)
-	MoveDiagram(ctx context.Context, projectID string, diagramID string, targetID string) error
-	FindDiagram(ctx context.Context, viewerID string, diagramID string) (string, error)
-	SetDiagramDetails(ctx context.Context, projectID string, diagramID string, description string, labelIDs []string) error
-	ListItemDiagrams(ctx context.Context, projectID string, itemID string) ([]*thunderdome.ItemDiagram, error)
-	AttachDiagram(ctx context.Context, projectID string, itemID string, diagramID string, userID string) error
-	DetachDiagram(ctx context.Context, projectID string, itemID string, diagramID string) error
-	ApplyDiagramOps(ctx context.Context, projectID string, diagramID string, userID string,
-		ops []thunderdome.DiagramOp) (int, error)
-	PublishDiagram(ctx context.Context, projectID string, diagramID string, userID string, note string,
-		revision int) (int, error)
-	ListDiagramVersions(ctx context.Context, projectID string, diagramID string) ([]*thunderdome.DiagramVersion, error)
-	GetDiagramVersion(ctx context.Context, projectID string, diagramID string,
-		version int) (*thunderdome.DiagramVersion, error)
-}
-
 // WorkItemDataSvc is what these handlers need of it
 type WorkItemDataSvc interface {
 	CheckGameItems(ctx context.Context, projectID string, userID string, itemIDs []string) error
@@ -108,8 +36,13 @@ type WorkItemDataSvc interface {
 	CreateRelease(ctx context.Context, projectID string, userID string, input thunderdome.ReleaseInput) (*thunderdome.Release, error)
 	UpdateRelease(ctx context.Context, projectID string, releaseID string, input thunderdome.ReleaseInput) (*thunderdome.Release, error)
 	DeleteRelease(ctx context.Context, projectID string, releaseID string, userID string) error
-	ShipRelease(ctx context.Context, projectID string, releaseID string, userID string, unfinished string, targetID string) error
+	ShipRelease(ctx context.Context, projectID string, releaseID string, userID string, unfinished string, targetID string, publishNotes bool) error
 	ReopenRelease(ctx context.Context, projectID string, releaseID string) error
+	GetReleaseNotes(ctx context.Context, projectID string, releaseID string) (*thunderdome.ReleaseNotes, error)
+	SaveReleaseNotes(ctx context.Context, projectID string, releaseID string, userID string, input thunderdome.ReleaseNotesInput) (*thunderdome.ReleaseNotes, error)
+	PublishReleaseNotes(ctx context.Context, projectID string, releaseID string, userID string) (*thunderdome.ReleaseNotes, error)
+	UnpublishReleaseNotes(ctx context.Context, projectID string, releaseID string) (*thunderdome.ReleaseNotes, error)
+	ListReleaseNotesItems(ctx context.Context, projectID string, releaseID string) ([]*thunderdome.ReleaseNotesItemGroup, error)
 	SetItemsRelease(ctx context.Context, projectID string, userID string, itemIDs []string, releaseID string, includeChildren bool, isAdmin bool) error
 
 	ListSprints(ctx context.Context, projectID string, teamID string) ([]*thunderdome.Sprint, error)

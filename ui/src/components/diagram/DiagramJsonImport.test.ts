@@ -7,7 +7,7 @@ import { diagramFile } from './diagramExport';
 function show(xfetch: any) {
   const notifications = { success: vi.fn(), danger: vi.fn() };
   const onDone = vi.fn();
-  render(DiagramJsonImport, { xfetch, notifications: notifications as any, projectId: 'p', onDone });
+  render(DiagramJsonImport, { xfetch, notifications: notifications as any, apiPrefix: '/api/projects/p', onDone });
 
   return { notifications, onDone };
 }

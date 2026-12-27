@@ -35,6 +35,7 @@ const (
 )
 
 var (
+	ErrDiagramDeleteForbidden = errors.New("DIAGRAM_DELETE_FORBIDDEN")
 	ErrDiagramNotFound        = errors.New("DIAGRAM_NOT_FOUND")
 	ErrDiagramVersionNotFound = errors.New("DIAGRAM_VERSION_NOT_FOUND")
 	ErrDiagramInvalid         = errors.New("DIAGRAM_INVALID")
@@ -346,11 +347,30 @@ func NormalizeDiagramName(name string) (string, error) {
 	return name, nil
 }
 
-// Diagram is a project's drawing as it is being worked on
+// DiagramScope names what owns a diagram, one of its IDs is set
+type DiagramScope struct {
+	ProjectID      string
+	TeamID         string
+	DepartmentID   string
+	OrganizationID string
+}
+
+// DiagramTarget is an owner diagrams can be put in, which are those sketchboards can
+type DiagramTarget = SketchboardTarget
+
+// Diagram is a drawing of a project, team, department or organization as it is being worked on
 type Diagram struct {
-	ID        string `json:"id"`
-	ProjectID string `json:"projectId"`
-	Name      string `json:"name"`
+	ID string `json:"id"`
+	// the owner, only the one it has is set
+	ProjectID      string `json:"projectId,omitempty"`
+	TeamID         string `json:"teamId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
+	Name           string `json:"name"`
+	// CreatedBy is who made it, who with the owner's admins may delete one of a team, department or organization
+	CreatedBy string `json:"createdBy"`
+	// CanDelete is whether whoever asked may delete and move it
+	CanDelete bool `json:"canDelete"`
 	// Description and Labels say what the diagram is about, and are not part of its drawing or its versions
 	Description string         `json:"description"`
 	Labels      []DiagramLabel `json:"labels"`
@@ -368,13 +388,17 @@ type Diagram struct {
 
 // DiagramVersion is a published copy of a diagram, which never changes
 type DiagramVersion struct {
-	// ProjectID is where the diagram is, sent when a version is read by the diagram's ID alone
-	ProjectID string    `json:"projectId,omitempty"`
-	Version   int       `json:"version"`
-	Name      string    `json:"name"`
-	Note      string    `json:"note"`
-	CreatedBy string    `json:"createdBy"`
-	CreatedAt time.Time `json:"createdAt"`
+	// the owner, sent when a version is read by the diagram's ID alone. DepartmentID and OrganizationID are then those
+	// above a team too, as its addresses name them
+	ProjectID      string    `json:"projectId,omitempty"`
+	TeamID         string    `json:"teamId,omitempty"`
+	DepartmentID   string    `json:"departmentId,omitempty"`
+	OrganizationID string    `json:"organizationId,omitempty"`
+	Version        int       `json:"version"`
+	Name           string    `json:"name"`
+	Note           string    `json:"note"`
+	CreatedBy      string    `json:"createdBy"`
+	CreatedAt      time.Time `json:"createdAt"`
 	// Approval is where its sign off stands, empty when no one was asked, and only set in lists
 	Approval string `json:"approval,omitempty"`
 	// Data is only sent with a single version
@@ -395,10 +419,13 @@ type ItemDiagram struct {
 
 // WikiDiagram is a diagram a wiki page can show
 type WikiDiagram struct {
-	ID          string `json:"id"`
+	ID string `json:"id"`
+	// ProjectID and ProjectName are those of a project's diagram, empty for others
 	ProjectID   string `json:"projectId"`
 	ProjectName string `json:"projectName"`
-	Name        string `json:"name"`
+	// OwnerName is that of the project, team, department or organization it belongs to
+	OwnerName string `json:"ownerName"`
+	Name      string `json:"name"`
 	// Version is the newest published one, 0 when none has been and there is nothing to show yet
 	Version int `json:"version"`
 }

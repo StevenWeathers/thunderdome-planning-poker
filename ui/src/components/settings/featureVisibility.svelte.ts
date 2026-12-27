@@ -29,7 +29,8 @@ export type ScopeFeature =
   | 'oneOnOnes'
   | 'competencies'
   | 'growth'
-  | 'sketchboards';
+  | 'sketchboards'
+  | 'diagrams';
 
 export type ScopeFeatureSettings = {
   /** hidden by this level itself */
@@ -62,6 +63,7 @@ export const scopeFeatures: ScopeFeature[] = [
   'competencies',
   'growth',
   'sketchboards',
+  'diagrams',
 ];
 
 type Owner = { organizationId?: string; departmentId?: string; teamId?: string };
@@ -93,6 +95,7 @@ export function instanceHasFeature(feature: ScopeFeature): boolean {
     projects: AppConfig.FeatureProject,
     wiki: !!AppConfig.FeatureWiki,
     sketchboards: !!AppConfig.FeatureSketchboard,
+    diagrams: !!AppConfig.FeatureDiagram,
   };
 
   // the features without a flag are always there

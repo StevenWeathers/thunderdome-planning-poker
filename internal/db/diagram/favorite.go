@@ -3,12 +3,14 @@ package diagram
 import (
 	"context"
 	"fmt"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// IsDiagramFavorite gets whether the user marked a project's diagram as a favorite
-func (s *Service) IsDiagramFavorite(ctx context.Context, projectID string, diagramID string,
+// IsDiagramFavorite gets whether the user marked an owner's diagram as a favorite
+func (s *Service) IsDiagramFavorite(ctx context.Context, scope thunderdome.DiagramScope, diagramID string,
 	userID string) (bool, error) {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return false, err
 	}
 
@@ -23,10 +25,10 @@ func (s *Service) IsDiagramFavorite(ctx context.Context, projectID string, diagr
 	return favorite, nil
 }
 
-// SetDiagramFavorite marks a project's diagram as a favorite of the user, or takes the mark back
-func (s *Service) SetDiagramFavorite(ctx context.Context, projectID string, diagramID string, userID string,
+// SetDiagramFavorite marks an owner's diagram as a favorite of the user, or takes the mark back
+func (s *Service) SetDiagramFavorite(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	favorite bool) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 
@@ -42,12 +44,16 @@ func (s *Service) SetDiagramFavorite(ctx context.Context, projectID string, diag
 	return nil
 }
 
-// favorites gets which of a project's diagrams the user marked
-func (s *Service) favorites(ctx context.Context, projectID string, userID string) (map[string]bool, error) {
+// favorites gets which of an owner's diagrams the user marked
+func (s *Service) favorites(ctx context.Context, scope thunderdome.DiagramScope, userID string) (map[string]bool, error) {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT f.diagram_id FROM thunderdome.diagram_favorite f
 		JOIN thunderdome.diagram d ON d.id = f.diagram_id
-		WHERE d.project_id = $1 AND f.user_id = $2`, projectID, userID)
+		WHERE d.`+column+` = $1 AND f.user_id = $2`, ownerID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("list diagram favorites error: %w", err)
 	}

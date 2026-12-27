@@ -33,7 +33,7 @@ func TestDiagramWatch(t *testing.T) {
 	outsider := insert(`INSERT INTO thunderdome.users (name, email, type, verified)
 		VALUES ('outsider', 'outsider@example.com', 'REGISTERED', true) RETURNING id`)
 
-	created, err := diagrams.CreateDiagram(ctx, f.teamProject, publisher, "Flow", thunderdome.DiagramData{})
+	created, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, publisher, "Flow", thunderdome.DiagramData{})
 	require.NoError(t, err)
 	listed := func(userID string) []*thunderdome.Notification {
 		list, err := notifications.GetUserNotifications(ctx, userID, true, true)
@@ -43,22 +43,22 @@ func TestDiagramWatch(t *testing.T) {
 	}
 
 	t.Run("is only of a diagram of the project", func(t *testing.T) {
-		assert.ErrorIs(t, diagrams.SetDiagramWatch(ctx, f.soloProject, created.ID, watcher, true),
+		assert.ErrorIs(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, created.ID, watcher, true),
 			thunderdome.ErrDiagramNotFound)
-		_, err := diagrams.IsDiagramWatched(ctx, f.soloProject, created.ID, watcher)
+		_, err := diagrams.IsDiagramWatched(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, created.ID, watcher)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 	})
 
 	t.Run("tells watchers who can open it of a published version", func(t *testing.T) {
 		for _, userID := range []string{publisher, watcher, outsider} {
-			require.NoError(t, diagrams.SetDiagramWatch(ctx, f.teamProject, created.ID, userID, true))
-			require.NoError(t, diagrams.SetDiagramWatch(ctx, f.teamProject, created.ID, userID, true))
+			require.NoError(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, userID, true))
+			require.NoError(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, userID, true))
 		}
-		watching, err := diagrams.IsDiagramWatched(ctx, f.teamProject, created.ID, watcher)
+		watching, err := diagrams.IsDiagramWatched(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, watcher)
 		require.NoError(t, err)
 		assert.True(t, watching)
 
-		_, err = diagrams.PublishDiagram(ctx, f.teamProject, created.ID, publisher, "", 1)
+		_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, publisher, "", 1)
 		require.NoError(t, err)
 
 		assert.Empty(t, listed(publisher), "never the one who published")
@@ -83,11 +83,11 @@ func TestDiagramWatch(t *testing.T) {
 	})
 
 	t.Run("says nothing to one who stopped watching", func(t *testing.T) {
-		require.NoError(t, diagrams.SetDiagramWatch(ctx, f.teamProject, created.ID, watcher, false))
+		require.NoError(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, watcher, false))
 		_, err := d.DB.Exec(`DELETE FROM thunderdome.notification`)
 		require.NoError(t, err)
 
-		_, err = diagrams.PublishDiagram(ctx, f.teamProject, created.ID, publisher, "", 1)
+		_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, created.ID, publisher, "", 1)
 		require.NoError(t, err)
 
 		assert.Empty(t, listed(watcher))

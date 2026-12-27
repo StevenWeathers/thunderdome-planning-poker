@@ -21,7 +21,7 @@ function show(tables: unknown = found) {
   render(DiagramSqlImport, {
     xfetch: xfetch as any,
     notifications: { danger: vi.fn() } as any,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     onDone,
     onClose: vi.fn(),
   });
@@ -85,7 +85,7 @@ describe('DiagramSqlImport into a diagram', () => {
     render(DiagramSqlImport, {
       xfetch: xfetch as any,
       notifications: { danger: vi.fn() } as any,
-      projectId: 'p',
+      apiPrefix: '/api/projects/p',
       into,
       onClose,
     });

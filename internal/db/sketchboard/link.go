@@ -37,10 +37,19 @@ func (s *Service) SketchboardLinkTargets(ctx context.Context, scope thunderdome.
 			WHERE w.id = $1 AND (i.item_key || ' ' || i.title) ILIKE $3
 			ORDER BY i.updated_at DESC, i.id LIMIT $4`
 	case thunderdome.SketchboardLinkDiagram:
-		query = `SELECT d.id, d.name, '/projects/' || d.project_id || '/diagrams/' || d.id ` + from + `
-			JOIN thunderdome.diagram d ON d.project_id = project.id
-			WHERE w.id = $1 AND d.name ILIKE $3 AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature f
-				WHERE f.project_id = d.project_id AND f.feature = 'diagrams') ORDER BY lower(d.name), d.id LIMIT $4`
+		// those of the board's owner, and of the projects under it
+		query = `SELECT id, name, path FROM (
+				SELECT d.id, d.name, '/projects/' || d.project_id || '/diagrams/' || d.id AS path ` + from + `
+				JOIN thunderdome.diagram d ON d.project_id = project.id
+				WHERE w.id = $1 AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature f
+					WHERE f.project_id = d.project_id AND f.feature = 'diagrams')
+				UNION ALL
+				SELECT r.id, r.name, '/diagrams/' || r.id
+				FROM thunderdome.sketchboard w
+				JOIN thunderdome.diagram r ON r.team_id = w.team_id OR r.department_id = w.department_id
+					OR r.organization_id = w.organization_id
+				WHERE w.id = $1 AND ($2::text = '' OR ` + notification.OwnerReader("NULLIF($2::text, '')::uuid") + `)
+			) found WHERE name ILIKE $3 ORDER BY lower(name), id LIMIT $4`
 	case thunderdome.SketchboardLinkService:
 		query = `SELECT c.id, c.name, CASE
 				WHEN c.team_id IS NOT NULL THEN '/team/' || c.team_id
