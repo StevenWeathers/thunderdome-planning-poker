@@ -103,7 +103,7 @@ func sprintReviewMarkdown(review *thunderdome.SprintReview) string {
 		b.WriteString("\n")
 	}
 
-	if notes := strings.TrimSpace(htmlToText(review.Notes)); notes != "" {
+	if notes := strings.TrimSpace(review.Notes); notes != "" {
 		fmt.Fprintf(&b, "## Notes\n\n%s\n\n", mdText(notes))
 	}
 

@@ -64,7 +64,15 @@
     const endpoint = team ? `/api/teams/${team}/users/${$user.id}/sprint-reviews` : `/api/users/${$user.id}/sprint-reviews`;
 
     xfetch(endpoint, {
-      body: { name, joinCode, facilitatorCode, sprintId, ...itemsToAdd(typed, workItemIds) },
+      body: {
+        name,
+        joinCode,
+        facilitatorCode,
+        sprintId,
+        // listed on the project's page whether or not a sprint was picked
+        projectIds: projectId ? [projectId] : [],
+        ...itemsToAdd(typed, workItemIds),
+      },
     })
       .then(res => res.json())
       .then(({ data }) => router.route(`${appRoutes.sprintReview}/${data.id}`))

@@ -63,6 +63,14 @@ CREATE INDEX sprint_review_item_project_item_idx ON thunderdome.sprint_review_it
 ALTER TABLE thunderdome.sprint_review ADD CONSTRAINT sprint_review_current_item_fkey
     FOREIGN KEY (current_item_id) REFERENCES thunderdome.sprint_review_item(id) ON DELETE SET NULL;
 
+-- the work items taken out of a review, which its sprint doesn't add again
+CREATE TABLE thunderdome.sprint_review_removed_item (
+    sprint_review_id UUID NOT NULL REFERENCES thunderdome.sprint_review(id) ON DELETE CASCADE,
+    project_item_id UUID NOT NULL REFERENCES thunderdome.project_item(id) ON DELETE CASCADE,
+    PRIMARY KEY (sprint_review_id, project_item_id)
+);
+CREATE INDEX sprint_review_removed_item_item_idx ON thunderdome.sprint_review_removed_item (project_item_id);
+
 -- feedback without an item is about the review as a whole
 CREATE TABLE thunderdome.sprint_review_feedback (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -95,6 +103,7 @@ ALTER TABLE thunderdome.user_item_email_preference DROP COLUMN IF EXISTS sprint_
 DROP TABLE IF EXISTS thunderdome.sprint_review_feedback_reaction;
 DROP TABLE IF EXISTS thunderdome.sprint_review_feedback;
 DROP TABLE IF EXISTS thunderdome.project_sprint_review;
+DROP TABLE IF EXISTS thunderdome.sprint_review_removed_item;
 DROP TABLE IF EXISTS thunderdome.sprint_review_facilitator;
 DROP TABLE IF EXISTS thunderdome.sprint_review_user;
 ALTER TABLE thunderdome.sprint_review DROP CONSTRAINT IF EXISTS sprint_review_current_item_fkey;
