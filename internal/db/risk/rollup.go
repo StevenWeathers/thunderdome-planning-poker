@@ -21,6 +21,20 @@ func kindOf(scope thunderdome.RiskScope) (string, string) {
 	return thunderdome.RiskScopeOrganization, scope.OrganizationID
 }
 
+// scopeOf is the scope of a kind with the ID
+func scopeOf(kind string, id string) thunderdome.RiskScope {
+	switch kind {
+	case thunderdome.RiskScopeProject:
+		return thunderdome.RiskScope{ProjectID: id}
+	case thunderdome.RiskScopeTeam:
+		return thunderdome.RiskScope{TeamID: id}
+	case thunderdome.RiskScopeDepartment:
+		return thunderdome.RiskScope{DepartmentID: id}
+	}
+
+	return thunderdome.RiskScope{OrganizationID: id}
+}
+
 // rolledUp is the condition, added to that for the scope's own risks, for those of the departments, teams and projects
 // below it that the viewer can read. Its parameters follow rollUpArgs.
 func rolledUp(column string) string {

@@ -39,6 +39,14 @@ type RiskDataSvc interface {
 	AddRiskCommentReaction(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, commentID string, reaction string) error
 	RemoveRiskCommentReaction(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, reactionID string) error
 	ListRiskOwners(ctx context.Context, scope thunderdome.RiskScope) ([]*thunderdome.RiskOwner, error)
+	SetRiskWatch(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, watching bool) error
+	GetRiskOrigin(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) (*thunderdome.RiskOrigin, error)
+	ListRiskRegisters(ctx context.Context, userID string, projects bool) ([]*thunderdome.RiskSource, error)
+	ListRiskLabels(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor) (*thunderdome.RiskLabelList, error)
+	CreateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
+	UpdateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
+	DeleteRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string) error
+	ImportRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, rows []thunderdome.RiskImportRow) (*thunderdome.RiskImportResult, error)
 }
 
 // Service serves the handlers
@@ -64,6 +72,13 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskItemInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrRiskOriginInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrRiskLabelNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrRiskLabelInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrRiskLabelExists, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrRiskLabelLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrRiskImportInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrRiskImportTooMany, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, web.EINVALID},

@@ -104,6 +104,7 @@
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
+  import { provideRiskCapture } from '../../components/risk/riskCapture';
   import SessionWorkItemProgress from '../../components/integration/SessionWorkItemProgress.svelte';
   import type { ApiClient } from '../../types/apiclient';
 
@@ -207,6 +208,12 @@
     () => `/api/storyboards/${storyboardId}`,
     untrack(() => xfetch),
     untrack(() => notifications),
+  );
+  provideRiskCapture(
+    'storyboard',
+    () => storyboardId,
+    untrack(() => xfetch),
+    () => notifications,
   );
   let showColorLegend = $state(false);
   let showColorLegendForm = $state(false);

@@ -154,12 +154,18 @@ const (
 	NotificationTypeRiskCommented        = "RISK_COMMENTED"
 	NotificationTypeRiskCommentMentioned = "RISK_COMMENT_MENTIONED"
 	NotificationTypeRiskCommentReply     = "RISK_COMMENT_REPLY"
+	// those of a risk someone watches
+	NotificationTypeRiskWatchedCommented = "RISK_WATCHED_COMMENTED"
+	NotificationTypeRiskRated            = "RISK_RATED"
+	NotificationTypeRiskClosed           = "RISK_CLOSED"
+	NotificationTypeRiskReopened         = "RISK_REOPENED"
 )
 
 // RiskNotificationTypes are the notifications about a risk, which their reference ID names
 var RiskNotificationTypes = []string{
 	NotificationTypeRiskAssigned, NotificationTypeRiskReviewDue, NotificationTypeRiskCommented,
-	NotificationTypeRiskCommentMentioned, NotificationTypeRiskCommentReply,
+	NotificationTypeRiskCommentMentioned, NotificationTypeRiskCommentReply, NotificationTypeRiskWatchedCommented,
+	NotificationTypeRiskRated, NotificationTypeRiskClosed, NotificationTypeRiskReopened,
 }
 
 // SketchboardNotificationTypes are the notifications about a sketchboard, which their reference ID names
