@@ -223,7 +223,7 @@
         <button
           type="button"
           class="h-6 w-6 rounded-md border {values[key] === name
-            ? 'outline-2 outline-offset-1 outline-blue-500'
+            ? 'outline outline-2 outline-offset-1 outline-blue-500'
             : 'border-gray-300 dark:border-gray-600'}"
           style:background-color={swatch(key, name)}
           aria-label={colorNames[name]}
