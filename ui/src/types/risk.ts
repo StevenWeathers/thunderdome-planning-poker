@@ -1,3 +1,5 @@
+import type { InitiativeStatus } from './initiative';
+
 export type RiskBand = 'low' | 'medium' | 'high';
 
 export type RiskResponse = '' | 'avoid' | 'mitigate' | 'transfer' | 'accept';
@@ -16,6 +18,7 @@ export type RiskSource = {
   linksRemoved?: number;
   /** how many of its labels moving there would remove */
   labelsRemoved?: number;
+  initiativesRemoved?: number;
 };
 
 export interface RiskRating {
@@ -26,6 +29,34 @@ export interface RiskRating {
   /** empty for the rating a risk had when history began, and for those since deleted */
   userName: string;
   createdAt: string;
+}
+
+/** a risk as told of on what it is tied to */
+export interface RiskRef {
+  id: string;
+  title: string;
+  likelihood: number;
+  impact: number;
+  score: number;
+  band: RiskBand;
+  closed: boolean;
+  source: RiskSource;
+}
+
+export interface RiskInitiative {
+  id: string;
+  title: string;
+  status: InitiativeStatus;
+  teamId?: string;
+  departmentId?: string;
+  organizationId?: string;
+}
+
+export interface RiskInitiatives {
+  items: RiskInitiative[];
+  /** how many linked initiatives the viewer can't open */
+  hiddenCount: number;
+  canLink: boolean;
 }
 
 export type RiskLabel = {

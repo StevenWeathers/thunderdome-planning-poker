@@ -200,7 +200,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	}
 	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
-	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger}
+	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project}
 	inviteMaxAttempts, _, _ := c.InviteResendLimits()
 	emailRetryDataSvc := &emailretry.Service{DB: d.DB, Logger: logger}
 	mailer := &emailRetry.Mailer{Service: emailSvc, Email: emailSvc, Queue: emailRetryDataSvc, Logger: logger}

@@ -10,6 +10,7 @@
   import RiskComments from './RiskComments.svelte';
   import RiskItems from './RiskItems.svelte';
   import RiskHistory from './RiskHistory.svelte';
+  import RiskInitiatives from './RiskInitiatives.svelte';
   import RiskLabelChip from './RiskLabelChip.svelte';
   import RiskMove from './RiskMove.svelte';
   import { AppConfig } from '../../config';
@@ -156,6 +157,15 @@
     <!-- without Projects there are no work items. What rolled up is read where it is registered, and linked there. -->
     {#if AppConfig.FeatureProject}
       <RiskItems
+        {xfetch}
+        {notifications}
+        prefix={`${registered}/risks/${risk.id}`}
+        readOnly={risk.rolledUp}
+      />
+    {/if}
+
+    {#if AppConfig.FeatureProject}
+      <RiskInitiatives
         {xfetch}
         {notifications}
         prefix={`${registered}/risks/${risk.id}`}

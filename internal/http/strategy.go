@@ -15,5 +15,6 @@ func (s *Service) strategy() *strategy.Service {
 		InitiativeDataSvc:    s.InitiativeDataSvc,
 		OrganizationDataSvc:  s.OrganizationDataSvc,
 		TeamDataSvc:          s.TeamDataSvc,
+		Risks:                s.Config.FeatureRisks,
 	}
 }

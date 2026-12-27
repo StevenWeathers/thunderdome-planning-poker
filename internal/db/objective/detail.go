@@ -78,7 +78,7 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
 			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
 			` + initiativeWork + `
-			WHERE l.key_result_id = $2 AND ` + readable("o", "$1") + `
+			WHERE l.key_result_id = $2 AND ` + Readable("o", "$1") + `
 			ORDER BY LOWER(o.title), o.id`
 	case thunderdome.ObjectiveRelatedItems:
 		query = `SELECT i.id, i.title, COALESCE(i.item_key, ''), project.name, project.id::text,
@@ -184,7 +184,7 @@ func (s *Service) GetObjective(ctx context.Context, scope thunderdome.ObjectiveS
 	}
 
 	if detail.Children, err = queryObjectives(ctx, s.DB, "list objective children", selectObjectives(
-		`o.parent_id = $2 AND `+readable("o", "$1"), `ORDER BY LOWER(o.title), o.id`),
+		`o.parent_id = $2 AND `+Readable("o", "$1"), `ORDER BY LOWER(o.title), o.id`),
 		viewerParam(viewer), objectiveID); err != nil {
 		return nil, err
 	}
@@ -457,7 +457,7 @@ func candidates(source string, column string) (string, error) {
 			LEFT JOIN thunderdome.team t ON t.id = o.team_id
 			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
 			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
-			WHERE ` + inScope(column, "$1::uuid") + ` AND ` + readable("o", "$2") + `
+			WHERE ` + inScope(column, "$1::uuid") + ` AND ` + Readable("o", "$2") + `
 				AND ($3::text = '' OR strpos(lower(o.title), $3::text) > 0)`, nil
 	}
 
@@ -634,7 +634,7 @@ func (s *Service) ListItemObjectives(ctx context.Context, projectID string, item
 	viewer thunderdome.ItemViewer,
 ) ([]*thunderdome.Objective, error) {
 	objectives, err := queryObjectives(ctx, s.DB, "list item objectives", selectObjectives(
-		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
+		Readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
 				WHERE it.id = $2 AND it.project_id = $3)
 			AND EXISTS (SELECT 1 FROM thunderdome.objective_key_result k WHERE k.objective_id = o.id AND (
 				EXISTS (SELECT 1 FROM thunderdome.objective_key_result_item l WHERE l.key_result_id = k.id

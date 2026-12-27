@@ -40,6 +40,12 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 			write(s.handleReactionDelete(pathName)))
 		// without Projects there are no work items to link
 		if projects {
+			// initiatives are part of Projects
+			router.Handle("GET "+path+"/risks/{riskId}/initiatives", read(s.handleInitiatives(pathName)))
+			router.Handle("GET "+path+"/risks/{riskId}/initiative-candidates", read(s.handleInitiativeCandidates(pathName)))
+			router.Handle("POST "+path+"/risks/{riskId}/initiatives", write(s.handleInitiativeLink(pathName)))
+			router.Handle("DELETE "+path+"/risks/{riskId}/initiatives/{initiativeId}",
+				write(s.handleInitiativeUnlink(pathName)))
 			router.Handle("GET "+path+"/risks/{riskId}/items", read(s.handleItems(pathName)))
 			router.Handle("GET "+path+"/risks/{riskId}/item-candidates", read(s.handleItemCandidates(pathName)))
 			router.Handle("POST "+path+"/risks/{riskId}/items", write(s.handleItemLink(pathName)))
