@@ -22,6 +22,8 @@ const (
 	SketchboardMaxElements = 5000
 	// SketchboardMaxPoints is the most points one stroke holds
 	SketchboardMaxPoints = 2000
+	// SketchboardMaxArrowPoints is the most points a line or arrow goes through between its ends
+	SketchboardMaxArrowPoints = 100
 	// SketchboardTextMaxLength is the longest text of an element, in characters
 	SketchboardLinkMaxLength = 2000
 	// sketchboardLinkLabelMaxLength is the longest name kept with a link to something of the app, in characters
@@ -120,10 +122,16 @@ type SketchElement struct {
 	// Z orders elements from back to front
 	Z     int    `json:"z"`
 	Style string `json:"style" enums:"clean,sketchy,cartoon"`
-	// Points are a stroke's x, y offsets from X and Y, and Pressures one per point from a pen
+	// Points are x, y offsets from X and Y: of a stroke all of it, and of a line or arrow what it goes through between
+	// its ends. Pressures are one per point of a stroke from a pen
 	Points    []float64 `json:"points,omitempty"`
 	Pressures []float64 `json:"pressures,omitempty"`
 	Text      string    `json:"text,omitempty"`
+	// ArrowType is how a line or arrow gets from end to end, left out when straight. Only arrows are elbowed
+	ArrowType string `json:"arrowType,omitempty" enums:"curved,elbow"`
+	// StartHead and EndHead are an arrow's. Left out, the start has none and the end has an arrow
+	StartHead string `json:"startHead,omitempty" enums:"arrow,triangle,triangle_outline,circle,circle_outline,diamond,diamond_outline,bar"`
+	EndHead   string `json:"endHead,omitempty" enums:"none,arrow,triangle,triangle_outline,circle,circle_outline,diamond,diamond_outline,bar"`
 	// From and To are the elements an arrow's ends are attached to
 	From string `json:"from,omitempty"`
 	To   string `json:"to,omitempty"`
@@ -162,6 +170,35 @@ var sketchElementTypes = []string{
 }
 
 var sketchElementStyles = []string{"clean", "sketchy", "cartoon"}
+
+var sketchArrowHeads = []string{
+	"arrow", "triangle", "triangle_outline", "circle", "circle_outline", "diamond", "diamond_outline", "bar",
+}
+
+// validShape checks the points, type and heads are ones the kind of element has
+func (e *SketchElement) validShape() bool {
+	points := len(e.Points)
+	linear := e.Type == "line" || e.Type == "arrow"
+	switch {
+	case points%2 != 0 || !withinSketch(e.Points...) || !withinSketch(e.Pressures...):
+		return false
+	case e.Type == "draw":
+		if points == 0 || points > 2*SketchboardMaxPoints || len(e.Pressures) > 0 && len(e.Pressures) != points/2 {
+			return false
+		}
+	case len(e.Pressures) > 0, points > 0 && !linear, points > 2*SketchboardMaxArrowPoints:
+		return false
+	}
+	if e.ArrowType != "" && (e.ArrowType != "curved" || !linear) && (e.ArrowType != "elbow" || e.Type != "arrow") {
+		return false
+	}
+	if e.Type != "arrow" {
+		return e.StartHead == "" && e.EndHead == ""
+	}
+
+	return (e.StartHead == "" || slices.Contains(sketchArrowHeads, e.StartHead)) &&
+		(e.EndHead == "" || e.EndHead == "none" || slices.Contains(sketchArrowHeads, e.EndHead))
+}
 
 // validSketchLink allows only addresses that are safe to open, as anyone on the board can follow them
 func validSketchLink(link string) bool {
@@ -203,7 +240,6 @@ func withinSketch(values ...float64) bool {
 
 // Validate checks the element can be kept
 func (e *SketchElement) Validate() error {
-	points := len(e.Points)
 	switch {
 	case !ValidSketchID(e.ID), !slices.Contains(sketchElementTypes, e.Type),
 		!slices.Contains(sketchElementStyles, e.Style),
@@ -213,9 +249,7 @@ func (e *SketchElement) Validate() error {
 		e.FontSize != 0 && (e.FontSize < 8 || e.FontSize > 96), !slices.Contains([]string{"", "start", "center", "end"}, e.Align),
 		!slices.Contains([]string{"", "top", "bottom"}, e.VAlign), e.Dash != "" && e.Dash != "dashed" && e.Dash != "dotted",
 		!withinSketch(e.X, e.Y, e.W, e.H, e.Angle), e.Z < math.MinInt32 || e.Z > math.MaxInt32,
-		points%2 != 0 || points > 2*SketchboardMaxPoints || !withinSketch(e.Points...),
-		len(e.Pressures) > 0 && len(e.Pressures) != points/2 || !withinSketch(e.Pressures...),
-		(e.Type == "draw") != (points > 0),
+		!e.validShape(),
 		(e.Type == "image") != (e.Image != ""), e.Image != "" && !sketchImageID.MatchString(e.Image),
 		utf8.RuneCountInString(e.Text) > SketchboardTextMaxLength,
 		e.From != "" && !ValidSketchID(e.From), e.To != "" && !ValidSketchID(e.To),

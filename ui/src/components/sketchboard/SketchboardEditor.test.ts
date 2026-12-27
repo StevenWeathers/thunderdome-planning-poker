@@ -766,3 +766,162 @@ describe('sketchboard pictures and pieces', () => {
     expect(latest[1].x - latest[0].x).toBe(200);
   });
 });
+
+describe('SketchboardEditor arrows', () => {
+  const arrow = (more: Partial<SketchElement> = {}): SketchElement => ({
+    id: 'ar',
+    type: 'arrow',
+    x: 100,
+    y: 200,
+    w: 300,
+    h: 0,
+    angle: 0,
+    z: 1,
+    style: 'clean',
+    ...more,
+  });
+  const press = (board: ReturnType<typeof setup>, x: number, y: number) =>
+    board.drag([
+      [x, y],
+      [x, y],
+    ]);
+  const key = (name: string, more: KeyboardEventInit = {}) => {
+    page
+      .getByRole('application')
+      .element()
+      .dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, ...more }));
+    flushSync();
+  };
+
+  it('draws the next arrow with the type and heads chosen, and changes the selected one', async () => {
+    const board = setup();
+
+    await board.pick('Arrow');
+    await board.pick('Curved');
+    await userEvent.click(page.getByRole('group', { name: 'Start arrowhead' }).getByRole('button', { name: 'Bar' }));
+    board.drag([
+      [100, 200],
+      [400, 200],
+    ]);
+    expect(board.elements()[0]).toMatchObject({ arrowType: 'curved', startHead: 'bar' });
+    expect(board.elements()[0].endHead).toBeUndefined();
+
+    await userEvent.click(page.getByRole('group', { name: 'End arrowhead' }).getByRole('button', { name: 'None' }));
+    await board.pick('Straight');
+    expect(board.elements()[0]).toMatchObject({ startHead: 'bar', endHead: 'none' });
+    expect(board.elements()[0].arrowType).toBeUndefined();
+  });
+
+  it('draws a line without an elbow, which only arrows have', async () => {
+    const board = setup();
+
+    await board.pick('Arrow');
+    await board.pick('Elbow');
+    await board.pick('Line');
+    await expect.element(page.getByRole('button', { name: 'Elbow', exact: true })).not.toBeInTheDocument();
+    board.drag([
+      [100, 200],
+      [400, 300],
+    ]);
+    expect(board.elements()[0].arrowType).toBeUndefined();
+  });
+
+  it('adds a point by dragging the middle of a stretch, moves it and deletes it, each one undo step', async () => {
+    const board = setup([arrow()]);
+
+    press(board, 150, 200);
+    await board.pick('Edit arrow');
+    board.drag([
+      [250, 200],
+      [250, 300],
+    ]);
+    expect(board.elements()[0].points).toEqual([150, 100]);
+
+    board.drag([
+      [250, 300],
+      [260, 320],
+    ]);
+    expect(board.elements()[0].points).toEqual([160, 120]);
+    await board.pick('Undo');
+    expect(board.elements()[0].points).toEqual([150, 100]);
+
+    press(board, 250, 300);
+    key('Delete');
+    expect(board.elements()).toHaveLength(1);
+    expect(board.elements()[0].points).toBeUndefined();
+  });
+
+  it('keeps the two ends, and leaves editing on Escape with the arrow still selected', async () => {
+    const board = setup([arrow({ points: [150, 100] })]);
+
+    press(board, 175, 250);
+    key('Enter', { ctrlKey: true });
+    press(board, 100, 200);
+    key('Delete');
+    expect(board.elements()).toMatchObject([{ x: 100, points: [150, 100] }]);
+
+    key('Escape');
+    // the middle of a stretch is now just part of the line, so dragging it moves the whole
+    board.drag([
+      [175, 250],
+      [185, 260],
+    ]);
+    expect(board.elements()).toMatchObject([{ x: 110, y: 210, points: [150, 100] }]);
+  });
+
+  it('edits points after a double click', async () => {
+    const board = setup([arrow()]);
+    const canvas = page.getByTestId('sketchboard-canvas').element();
+    const box = canvas.getBoundingClientRect();
+
+    canvas.dispatchEvent(
+      new MouseEvent('dblclick', { clientX: box.left + 150, clientY: box.top + 200, bubbles: true }),
+    );
+    flushSync();
+    board.drag([
+      [250, 200],
+      [250, 260],
+    ]);
+    expect(board.elements()[0].points).toEqual([150, 60]);
+  });
+
+  it('keeps the points where they are when an end is dragged', async () => {
+    const board = setup([arrow({ points: [150, 100] })]);
+
+    press(board, 175, 250);
+    board.drag([
+      [100, 200],
+      [50, 100],
+    ]);
+    expect(board.elements()[0]).toMatchObject({ x: 50, y: 100, w: 350, h: 100, points: [200, 200] });
+  });
+
+  it('does not edit a locked arrow', async () => {
+    const board = setup([arrow({ locked: true })]);
+
+    press(board, 150, 200);
+    key('Enter', { ctrlKey: true });
+    await expect.element(page.getByRole('button', { name: 'Edit arrow' })).not.toBeInTheDocument();
+    board.drag([
+      [250, 200],
+      [250, 300],
+    ]);
+    expect(board.elements()[0].points).toBeUndefined();
+  });
+
+  it('moves a stretch of an elbow arrow sideways, and goes back to its own route', async () => {
+    const board = setup([arrow({ h: 100, arrowType: 'elbow' })]);
+
+    // the way there is across, down the middle and across
+    press(board, 130, 200);
+    await board.pick('Edit arrow');
+    board.drag([
+      [250, 250],
+      [300, 270],
+    ]);
+    expect(board.elements()[0].points).toEqual([200, 0, 200, 100]);
+
+    await board.pick('Reset route');
+    expect(board.elements()[0].points).toBeUndefined();
+  });
+});

@@ -34,9 +34,13 @@
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import {
+    MAX_ARROW_POINTS,
     MAX_ELEMENTS,
     MAX_TEXT,
     arrowEnds,
+    arrowPath,
+    midpoints,
+    withPath,
     bounds,
     boxOf,
     center,
@@ -61,6 +65,7 @@
     turned,
   } from './sketchModel';
   import type { Point, SketchElement, SketchKind } from './sketchModel';
+  import { across, slid, squared, tidied } from './sketchRoute';
   import { clipboardText, pasted, pastedFrom } from './sketchClipboard';
   import { fileText, fromFile, readFile, rehomed } from './sketchFile';
   import { fetchPicture, loadPicture, picture } from './sketchImages';
@@ -166,6 +171,8 @@
     | { kind: 'rotate'; around: Point; moving: ReadonlySet<string>; turning: SketchElement[] }
     | { kind: 'resize'; id: string; sx: -1 | 1; sy: -1 | 1 }
     | { kind: 'end'; id: string; end: 0 | 1 }
+    | { kind: 'point'; id: string; index: number; added: boolean }
+    | { kind: 'segment'; id: string; index: number; path: Point[] }
     | { kind: 'band'; to: Point }
     | { kind: 'lasso'; path: Point[] }
     | { kind: 'laser'; trail: string }
@@ -179,6 +186,9 @@
     align: 'start',
     valign: 'middle',
     opacity: 100,
+    arrowType: 'straight',
+    startHead: 'none',
+    endHead: 'arrow',
   });
   // notes keep their own, so that a color chosen for shapes does not take the yellow from the next note
   let nextNote = $state<Look>({ ...untrack(() => next), font: 'hand', align: 'center' });
@@ -230,6 +240,9 @@
   let selected = $state.raw<ReadonlySet<string>>(new Set());
   let view = $state.raw<View>({ x: 0, y: 0, zoom: 1 });
   let editing = $state.raw<SketchElement>();
+  // the line or arrow whose points are being edited, and which of them is picked
+  let pointsOf = $state<string>();
+  let pointPicked: number | undefined;
 
   let holder: HTMLDivElement;
   let still: HTMLCanvasElement;
@@ -290,6 +303,9 @@
     align: kind => kind === 'note' || kind === 'text',
     valign: kind => kind === 'note',
     opacity: () => true,
+    arrowType: kind => kind === 'arrow' || kind === 'line',
+    startHead: kind => kind === 'arrow',
+    endHead: kind => kind === 'arrow',
   };
 
   /** as shown in the panel: what is left out of an element is the usual */
@@ -305,6 +321,9 @@
     align: el.align ?? (el.type === 'note' ? 'center' : 'start'),
     valign: el.valign ?? 'middle',
     opacity: el.opacity ?? 100,
+    arrowType: el.arrowType ?? 'straight',
+    startHead: el.startHead ?? 'none',
+    endHead: el.endHead ?? 'arrow',
   });
 
   const USUAL: Partial<Record<keyof Look, unknown[]>> = {
@@ -316,11 +335,16 @@
     fontSize: [16],
     valign: ['middle'],
     opacity: [100],
+    arrowType: ['straight'],
+    startHead: ['none'],
+    endHead: ['arrow'],
   };
 
   /** as kept on an element, leaving out what is the usual, which for writing differs between a note and text */
   const kept = <K extends keyof Look>(key: K, value: Look[K], kind: SketchKind) => {
     const writing: Partial<Look> = kind === 'note' ? { font: 'hand', align: 'center' } : { font: 'sans', align: 'start' };
+    // only an arrow is elbowed
+    if (value === 'elbow' && kind !== 'arrow') return;
     return writing[key] === value || USUAL[key]?.includes(value) ? undefined : value;
   };
 
@@ -349,7 +373,11 @@
     ),
   );
   const values = $derived.by(() => {
-    if (!picked.length) return tool === 'bucket' ? { fill: poured } : nextFor(panelKind);
+    if (!picked.length) {
+      if (tool === 'bucket') return { fill: poured };
+      const look = nextFor(panelKind);
+      return panelKind === 'line' && look.arrowType === 'elbow' ? { ...look, arrowType: 'straight' as const } : look;
+    }
     const found: Partial<Look> = {};
     for (const key of shown) {
       const all = new Set(picked.filter(el => takes(key, el)).map(el => lookOf(el)[key]));
@@ -361,6 +389,8 @@
   const unlocked = () => new Set(chosen().flatMap(el => (fixed(el) ? [] : [el.id])));
   /** what goes along when the selection is moved or copied, which for a frame is what is inside it */
   const carried = () => new Set([...selected, ...framed(elements, selected, byId)]);
+  /** the one line or arrow selected, whose points can be edited */
+  const editable = $derived(picked.length === 1 && !anyLocked && isLinear(picked[0]) ? picked[0] : undefined);
 
   function record(before: SketchElement[]) {
     if (before === elements) return;
@@ -486,7 +516,13 @@
   function changingNow() {
     if (editing) return [editing.id];
     if (gesture?.kind === 'move' || gesture?.kind === 'rotate') return [...gesture.moving];
-    if (gesture?.kind === 'resize' || gesture?.kind === 'end') return [gesture.id];
+    if (
+      gesture?.kind === 'resize' ||
+      gesture?.kind === 'end' ||
+      gesture?.kind === 'point' ||
+      gesture?.kind === 'segment'
+    )
+      return [gesture.id];
     return [];
   }
 
@@ -642,8 +678,39 @@
     outline: Point[];
     corners: { at: Point; sx: -1 | 1; sy: -1 | 1 }[];
     ends: Point[];
+    /** the points a line goes through, and the middles of its stretches, while its points are edited */
+    through: Point[];
+    mids: { at: Point; segment: number }[];
     turn?: Point;
     middle: Point;
+  }
+
+  /** the line or arrow whose points are being edited, while it is the one selected and may be changed */
+  function editedLine() {
+    const el = pointsOf && selected.size === 1 && selected.has(pointsOf) ? byId.get(pointsOf) : undefined;
+    return el && !fixed(el) ? el : undefined;
+  }
+
+  function editPoints(id?: string) {
+    pointsOf = id;
+    pointPicked = undefined;
+    schedule();
+  }
+
+  function pointHandles(el: SketchElement): Pick<Handles, 'through' | 'mids'> {
+    const path = arrowPath(el, byId);
+    const elbow = el.arrowType === 'elbow';
+    const full = !elbow && path.length - 2 >= MAX_ARROW_POINTS;
+    return {
+      through: elbow ? [] : path.slice(1, -1),
+      // a stretch too short to take hold of apart from its ends has no handle
+      mids: full
+        ? []
+        : midpoints(el, byId).flatMap((at, segment) => {
+            const [a, b] = [path[segment], path[segment + 1]];
+            return Math.hypot(b.x - a.x, b.y - a.y) * view.zoom > 24 ? [{ at, segment }] : [];
+          }),
+    };
   }
 
   function handles(): Handles | undefined {
@@ -654,7 +721,8 @@
     const still = shown.some(fixed);
     if (shown.length === 1 && isLinear(shown[0]) && !still) {
       const ends = arrowEnds(shown[0], byId);
-      return { outline: [], corners: [], ends, middle: center(shown[0]) };
+      const points = editedLine() ? pointHandles(shown[0]) : { through: [], mids: [] };
+      return { outline: [], corners: [], ends, ...points, middle: center(shown[0]) };
     }
     if (shown.length === 1) {
       const el = shown[0];
@@ -669,6 +737,8 @@
         outline: points,
         corners: still ? [] : points.map((at, i) => ({ at, sx: signs[i][0], sy: signs[i][1] })),
         ends: [],
+        through: [],
+        mids: [],
         turn: still ? undefined : rotate({ x: el.x + el.w / 2, y: el.y - stalk }, center(el), el.angle),
         middle: center(el),
       };
@@ -688,6 +758,8 @@
       ],
       corners: [],
       ends: [],
+      through: [],
+      mids: [],
       turn: still ? undefined : { x: box.x + box.w / 2, y: box.y - stalk },
       middle: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
     };
@@ -717,14 +789,20 @@
       ctx.closePath();
       ctx.stroke();
     }
-    const dot = (p: Point) => {
+    const dot = (p: Point, radius = 5) => {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 5 / view.zoom, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, radius / view.zoom, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
     };
     shown.corners.forEach(c => dot(c.at));
-    shown.ends.forEach(dot);
+    shown.ends.forEach(p => dot(p));
+    shown.mids.forEach(m => dot(m.at, 3.5));
+    shown.through.forEach((p, i) => {
+      ctx.fillStyle = pointPicked === i + 1 ? '#3b82f6' : '#ffffff';
+      dot(p);
+    });
+    ctx.fillStyle = '#ffffff';
     if (shown.turn) dot(shown.turn);
   }
 
@@ -755,12 +833,38 @@
       byId,
     )?.id;
 
-  /** an arrow as free ends where it is now drawn, keeping only the attachments to the shapes asked for */
+  /** what is kept of a line's way: its ends and points, not a route that is found for it */
+  const keptPath = (el: SketchElement) =>
+    el.arrowType === 'elbow' && !el.points ? arrowEnds(el, byId) : arrowPath(el, byId);
+
+  /** an arrow laid where it is now drawn, keeping only the attachments to the shapes asked for */
   function freed(el: SketchElement, keep: (shape: string) => boolean = () => true): SketchElement {
-    const [a, b] = arrowEnds(el, byId);
     const from = el.from && keep(el.from) ? el.from : undefined;
     const to = el.to && keep(el.to) ? el.to : undefined;
-    return { ...el, x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y, angle: 0, from, to };
+    return { ...withPath(el, keptPath(el)), from, to };
+  }
+
+  /** an end of a line taken somewhere else, its points staying where they are */
+  function endMoved(el: SketchElement, end: 0 | 1, to: Point): SketchElement {
+    const path = keptPath({ ...el, from: undefined, to: undefined });
+    const last = path.length - 1;
+    const flat = [across(path[0], path[1]), across(path[last - 1], path[last])] as const;
+    path[end === 0 ? 0 : last] = to;
+    const laid = withPath(el, el.arrowType === 'elbow' ? squared(path, ...flat) : path);
+    return { ...laid, [end === 0 ? 'from' : 'to']: shapeAt(to, el.id) };
+  }
+
+  function removePoint() {
+    const el = editedLine();
+    if (!el || pointPicked === undefined) return false;
+    const path = arrowPath(el, byId);
+    // the ends stay
+    if (pointPicked > 0 && pointPicked < path.length - 1) {
+      const next = withPath(el, path.toSpliced(pointPicked, 1));
+      pointPicked = undefined;
+      change(elements.map(other => (other === el ? next : other)));
+    }
+    return true;
   }
 
   const isSelected = (id: string) => selected.has(id);
@@ -816,6 +920,7 @@
   /** a drawing tool lets go of the selection, so the look chosen next is for what is drawn, not for what was */
   function pick(picked: Tool) {
     tool = picked;
+    editPoints();
     if (picked !== 'stamp') browsing = false;
     if (!['select', 'hand', 'lasso'].includes(picked)) selected = new Set();
     linking = false;
@@ -856,7 +961,12 @@
     const from = boardPoint(screen);
     // a handle of the selection is taken hold of before a mark that is near it
     const held = handles();
-    const onHandle = [...(held?.corners.map(c => c.at) ?? []), ...(held?.ends ?? [])].some(
+    const onHandle = [
+      ...(held?.corners.map(c => c.at) ?? []),
+      ...(held?.ends ?? []),
+      ...(held?.through ?? []),
+      ...(held?.mids.map(m => m.at) ?? []),
+    ].some(
       at => Math.hypot(at.x - from.x, at.y - from.y) <= 12 / view.zoom,
     );
     if ((tool === 'select' || tool === 'hand' || readOnly) && event.button === 0 && !onHandle) {
@@ -955,8 +1065,23 @@
     const only = selected.size === 1 ? [...selected][0] : '';
     const corner = shown?.corners.find(c => near(c.at));
     const end = shown?.ends.findIndex(near) ?? -1;
+    const line = editedLine();
+    const through = line ? (shown?.through.findIndex(near) ?? -1) : -1;
+    const mid = line && end < 0 ? shown?.mids.find(m => near(m.at)) : undefined;
 
-    if (shown?.turn && near(shown.turn)) {
+    if (line && through >= 0) {
+      pointPicked = through + 1;
+      gesture = { ...base, kind: 'point', id: line.id, index: through + 1, added: false };
+    } else if (line && mid && line.arrowType === 'elbow') {
+      pointPicked = undefined;
+      gesture = { ...base, kind: 'segment', id: line.id, index: mid.segment, path: arrowPath(line, byId) };
+    } else if (line && mid) {
+      const index = mid.segment + 1;
+      const next = withPath(line, arrowPath(line, byId).toSpliced(index, 0, from));
+      set(elements.map(el => (el === line ? next : el)));
+      pointPicked = index;
+      gesture = { ...base, kind: 'point', id: line.id, index, added: true };
+    } else if (shown?.turn && near(shown.turn)) {
       const moving = new Set([...carried()].filter(id => !fixed(byId.get(id)!)));
       // attached arrows that are turned by hand let go of what they are not turned with
       set(elements.map(el => (moving.has(el.id) && el.type === 'arrow' ? freed(el, id => moving.has(id)) : el)));
@@ -964,10 +1089,14 @@
     } else if (corner) {
       gesture = { ...base, kind: 'resize', id: only, sx: corner.sx, sy: corner.sy };
     } else if (end >= 0) {
+      if (line) pointPicked = end === 0 ? 0 : arrowPath(line, byId).length - 1;
       set(elements.map(el => (el.id === only ? freed(el) : el)));
       gesture = { ...base, kind: 'end', id: only, end: end as 0 | 1 };
     } else {
       const hit = hitTest(elements, from, byId, 6 / view.zoom);
+      // pressing anything else is done with the points
+      if (pointsOf && hit?.id !== pointsOf) editPoints();
+      pointPicked = undefined;
       if (!hit) {
         selected = new Set();
         gesture = { ...base, kind: 'band', to: from };
@@ -1074,18 +1203,18 @@
       }
       case 'end': {
         const { id, end } = gesture;
-        update(id, el => {
-          const [a, b] = arrowEnds({ ...el, from: undefined, to: undefined }, byId);
-          const [start, finish] = end === 0 ? [at, b] : [a, at];
-          return {
-            ...el,
-            x: start.x,
-            y: start.y,
-            w: finish.x - start.x,
-            h: finish.y - start.y,
-            [end === 0 ? 'from' : 'to']: shapeAt(at, id),
-          };
-        });
+        update(id, el => endMoved(el, end, at));
+        break;
+      }
+      case 'point': {
+        const { id, index } = gesture;
+        update(id, el => withPath(el, arrowPath(el, byId).with(index, at)));
+        break;
+      }
+      case 'segment': {
+        const { id, index, path } = gesture;
+        const way = slid(path, index, { x: at.x - from.x, y: at.y - from.y });
+        if (way.length - 2 <= MAX_ARROW_POINTS) update(id, el => withPath(el, way));
         break;
       }
     }
@@ -1130,6 +1259,10 @@
     } else if (done.kind !== 'pan' && done.kind !== 'erase' && at.x === done.from.x && at.y === done.from.y) {
       // a click: nothing was moved, so attachments stay as they were
       set(done.before);
+      if (done.kind === 'point' && done.added) pointPicked = undefined;
+    } else if (done.kind === 'segment') {
+      // stretches that now run into one another are one
+      set(elements.map(el => (el.id === done.id ? withPath(el, tidied(arrowPath(el, byId))) : el)));
     }
 
     if (done.kind !== 'pan' && done.kind !== 'laser') record(done.before);
@@ -1197,7 +1330,12 @@
   function doubleClick(event: MouseEvent) {
     if (readOnly) return;
     const hit = hitTest(elements, boardPoint(screenPoint(event)), byId);
-    if (hit && isShape(hit) && !fixed(hit)) void edit(hit);
+    if (!hit || fixed(hit)) return;
+    if (isShape(hit)) void edit(hit);
+    else if (isLinear(hit)) {
+      selected = new Set([hit.id]);
+      editPoints(hit.id);
+    }
   }
 
   function finishEditing() {
@@ -1255,8 +1393,11 @@
     else (notes ? nextNote : next)[key] = value;
     apply(el => {
       const stored = kept(key, value, el.type);
-      if (!takes(key, el) || el[key] === stored) return;
-      const changed = { ...el, [key]: stored };
+      // a line has no elbow to be given
+      if (!takes(key, el) || el[key] === stored || (value === 'elbow' && el.type !== 'arrow')) return;
+      // to or from an elbow, the points it went through are not the new way's
+      const relaid = key === 'arrowType' && (value === 'elbow' || el.arrowType === 'elbow');
+      const changed = { ...(relaid ? { ...freed(el), points: undefined } : el), [key]: stored };
       // other writing wraps elsewhere, and the box of a text is as tall as what it holds
       if (el.type === 'text' && (key === 'font' || key === 'fontSize')) changed.h = textHeight(changed);
       return changed;
@@ -1440,10 +1581,14 @@
       else if (key === 'd') duplicate();
       else if (key === 'g') event.shiftKey ? ungroup() : group();
       else if (key === 'k' && picked.length === 1) linking = true;
+      else if (key === 'enter' && editable) editPoints(editedLine() ? undefined : editable.id);
       else if (event.code === 'BracketRight') restack(event.shiftKey ? 'front' : 'forward');
       else if (event.code === 'BracketLeft') restack(event.shiftKey ? 'back' : 'backward');
       else return;
-    } else if (key === 'delete' || key === 'backspace') remove();
+    } else if (key === 'delete' || key === 'backspace') {
+      // a picked point goes before the line it is on
+      if (!removePoint()) remove();
+    } else if (key === 'escape' && editedLine() && !gesture) editPoints();
     else if (key === 'escape') {
       // leaves full screen once there is nothing else to back out of
       if (full && !gesture && !coloring && !browsing && !exporting && !selected.size && ['select', 'hand'].includes(tool))
@@ -1869,6 +2014,7 @@
           {values}
           {shown}
           {dark}
+          elbow={picked.length ? picked.every(el => el.type !== 'line') : panelKind !== 'line'}
           note={picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note'}
           bind:linking
           onset={paintWith}
@@ -1887,6 +2033,20 @@
                 toggleLock,
                 setLink,
                 linkLabel: picked.length === 1 ? picked[0].linkLabel : undefined,
+                points: editable
+                  ? {
+                      arrow: editable.type === 'arrow',
+                      editing: pointsOf === editable.id,
+                      toggle: () => {
+                        editPoints(pointsOf === editable.id ? undefined : editable.id);
+                        holder.focus({ preventScroll: true });
+                      },
+                      reset:
+                        editable.arrowType === 'elbow' && editable.points
+                          ? () => apply(el => ({ ...el, points: undefined }))
+                          : undefined,
+                    }
+                  : undefined,
               }
             : undefined}
         />
