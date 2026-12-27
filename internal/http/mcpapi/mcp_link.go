@@ -13,7 +13,7 @@ type mcpSessionLinksInput struct {
 	RetroID      string `json:"retroId,omitempty" jsonschema:"the retro ID"`
 	StoryboardID string `json:"storyboardId,omitempty" jsonschema:"the storyboard ID"`
 	GameID       string `json:"gameId,omitempty" jsonschema:"the Planning Poker game ID"`
-	StoryID      string `json:"storyId,omitempty" jsonschema:"with gameId, the ID of the story, from get_poker_game"`
+	StoryID      string `json:"storyId,omitempty" jsonschema:"with gameId or storyboardId, the ID of its story, from get_poker_game or get_storyboard"`
 }
 
 // path is the REST route of what one session, or one story of a game, has linked
@@ -31,11 +31,15 @@ func (in mcpSessionLinksInput) path(config *Config) (string, error) {
 			paths = append(paths, session.base+url.PathEscape(session.id))
 		}
 	}
-	if len(paths) != 1 || (in.StoryID != "" && in.GameID == "") {
-		return "", errors.New("give one of retroId, storyboardId or gameId, and storyId only with gameId")
+	if len(paths) != 1 || (in.StoryID != "" && in.RetroID != "") {
+		return "", errors.New("give one of retroId, storyboardId or gameId, and storyId not with retroId")
 	}
 	if in.StoryID != "" {
-		paths[0] += "/plans/" + url.PathEscape(in.StoryID)
+		stories := "/plans/"
+		if in.StoryboardID != "" {
+			stories = "/stories/"
+		}
+		paths[0] += stories + url.PathEscape(in.StoryID)
 	}
 
 	return paths[0] + "/links", nil
@@ -51,9 +55,10 @@ func linksOn(config *Config) bool {
 func (c *mcpCaller) addLinkTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "get_session_links",
-		Description: "Get the wiki pages, diagrams and sketchboards of a retro, storyboard or Planning Poker story: " +
-			"those linked to it, wiki pages linking to it, and for a story those of its work item. A game without " +
-			"storyId gives only the wiki pages linking to the game. restricted counts those the person can't open. " +
+		Description: "Get the wiki pages, diagrams and sketchboards of a retro, storyboard, storyboard story or " +
+			"Planning Poker story: those linked to it, wiki pages linking to it, and for a story those of its work " +
+			"item. A storyboard without storyId doesn't include its stories' links, and a game without storyId " +
+			"gives only the wiki pages linking to the game. restricted counts those the person can't open. " +
 			"targetId is the ID of the page, diagram or sketchboard",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpSessionLinksInput,

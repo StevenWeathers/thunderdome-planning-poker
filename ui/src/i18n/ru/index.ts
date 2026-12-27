@@ -8909,6 +8909,7 @@ const ru: Translation = {
   riskImportFull: 'Реестр заполнен',
   systemJobRiskReviews: 'Напоминания о пересмотре рисков',
   systemOffRisks: 'Реестр рисков отключён',
+  storyboardStoryLinkCount: 'Ссылок: {count:number}',
   sessionLinks: 'Ссылки',
   sessionLink: 'Добавить ссылку',
   sessionLinkAdd: 'Добавить ссылку',

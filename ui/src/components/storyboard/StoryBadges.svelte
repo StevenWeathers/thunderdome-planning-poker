@@ -7,7 +7,7 @@
     Lock,
     Paperclip,
     TriangleAlert,
-    Link2,
+    Waypoints,
   } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
@@ -139,7 +139,7 @@
       {:else if entry.kind === 'question'}
         <CircleHelp class="h-3 w-3 text-blue-600 dark:text-blue-300" aria-hidden="true" />
       {:else if entry.kind === 'dependency'}
-        <Link2 class="h-3 w-3 text-purple-600 dark:text-purple-300" aria-hidden="true" />
+        <Waypoints class="h-3 w-3 text-purple-600 dark:text-purple-300" aria-hidden="true" />
       {:else}
         <Lightbulb class="h-3 w-3 text-yellow-600 dark:text-yellow-300" aria-hidden="true" />
       {/if}

@@ -144,6 +144,30 @@
   const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
   // goes up when the links are to be read again
   let linksVersion = $state(0);
+  // how many links each story has, by its ID
+  let storyLinkCounts = $state<Record<string, number>>({});
+  // only the answer to the latest request is used
+  let latestCounts = 0;
+  $effect(() => {
+    // the first is once the board has been joined, which reading them takes
+    if (!linksEnabled || linksVersion === 0) {
+      return;
+    }
+    untrack(() => {
+      const request = ++latestCounts;
+      xfetch(`/api/storyboards/${storyboardId}/story-link-counts`)
+        .then(res => res.json())
+        .then(result => {
+          if (request === latestCounts) {
+            storyLinkCounts = result.data ?? {};
+          }
+        })
+        .catch(() => {
+          notifications.danger($LL.sessionLinkLoadError());
+        });
+    });
+  });
+
   let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
 
   function addLink(toggleSubmenu: () => void) {
@@ -195,6 +219,8 @@
     stories: () => storyRefs(storyboard.goals ?? []),
     storyMap: () => storyMap,
     releases: () => storyboard.releases ?? [],
+    linkCount: id => storyLinkCounts[id] ?? 0,
+    linksVersion: () => linksVersion,
     isFacilitator: () => isFacilitator,
     moderatesComments: () => moderatesComments,
     mentionable: () => mentionable,
@@ -258,6 +284,8 @@
         break;
       case 'session_work_items_changed':
         issueLinks.refreshWorkItems();
+        // a story shows what is on its work item
+        linksVersion++;
         break;
       case 'links_changed':
         linksVersion++;
@@ -291,6 +319,7 @@
         const revealed = JSON.parse(parsedEvent.value);
         storyboard.goals = revealed.goals;
         workshop.apply(revealed.workshop);
+        linksVersion++;
         break;
       }
       case 'my_dots_updated':
@@ -342,6 +371,8 @@
         break;
       case 'storyboard_updated': {
         const updated = JSON.parse(parsedEvent.value);
+        // stories may have come onto the board with links, from another or an earlier version of it
+        linksVersion++;
         // the board may have been put back, so what was done is no longer where it was
         undoStack.clear();
         storyboard = updated;
@@ -397,6 +428,8 @@
       case 'stories_restored':
         storyboard.goals = JSON.parse(parsedEvent.value);
         archiveVersion++;
+        // archived stories aren't counted, so what comes back has to be
+        linksVersion++;
         break;
       case 'releases_updated':
         storyboard.releases = JSON.parse(parsedEvent.value);
