@@ -8889,20 +8889,19 @@ const fr: Translation = {
     techDebtPerSprint: 'Livré par cycle',
     techDebtNoSprints: "Aucun cycle n'est encore terminé.",
   },
-  sessionAttachments: 'Pièces jointes',
-  sessionAttach: 'Joindre',
+  sessionAttachments: 'Liens',
+  sessionAttach: 'Lier',
   sessionAttachSearch: 'Rechercher par titre',
-  sessionAttachNone: 'Rien à joindre.',
+  sessionAttachNone: 'Rien à lier.',
   sessionAttachmentRemove: 'Retirer {name:string}',
-  sessionAttachmentsRestricted:
-    '{count:number} {{pièce jointe que vous ne pouvez pas ouvrir|pièces jointes que vous ne pouvez pas ouvrir}}',
+  sessionAttachmentsRestricted: '{count:number} {{lien que vous ne pouvez pas ouvrir|liens que vous ne pouvez pas ouvrir}}',
   sessionAttachmentWikiPage: 'Page de wiki',
   sessionAttachmentDiagram: 'Diagramme',
   sessionAttachmentSketchboard: 'Tableau de croquis',
-  sessionAttachmentLoadError: 'Impossible de charger les pièces jointes.',
-  sessionAttachmentError: 'Impossible de joindre cet élément.',
-  sessionAttachmentLimit: '20 pièces jointes au maximum.',
-  sessionAttachmentRemoveError: 'Impossible de retirer la pièce jointe.',
+  sessionAttachmentLoadError: 'Impossible de charger les liens.',
+  sessionAttachmentError: 'Impossible de lier cet élément.',
+  sessionAttachmentLimit: '20 liens au maximum.',
+  sessionAttachmentRemoveError: 'Impossible de retirer le lien.',
 };
 
 export default fr;
