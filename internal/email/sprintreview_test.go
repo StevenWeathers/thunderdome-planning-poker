@@ -10,7 +10,7 @@ import (
 
 func TestSprintReviewMarkdown(t *testing.T) {
 	got := sprintReviewMarkdown(&thunderdome.SprintReview{
-		Notes: "<p>Ship it</p>",
+		Notes: "Ship it",
 		Items: []*thunderdome.SprintReviewItem{
 			{ID: "1", ItemKey: "A-1", Title: "Login", PresenterName: "Ana", Status: thunderdome.SprintReviewItemShown},
 			{ID: "2", Title: "Search", Status: thunderdome.SprintReviewItemSkipped},

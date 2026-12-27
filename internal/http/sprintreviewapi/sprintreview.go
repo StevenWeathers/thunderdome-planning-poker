@@ -94,6 +94,7 @@ func (s *Service) fail(w http.ResponseWriter, r *http.Request, action string, er
 		errors.Is(err, thunderdome.ErrSprintReviewTooManyItems),
 		errors.Is(err, thunderdome.ErrSprintReviewSprintInvalid),
 		errors.Is(err, thunderdome.ErrSprintReviewActionInvalid),
+		errors.Is(err, thunderdome.ErrSprintReviewFeedbackInvalid),
 		errors.Is(err, thunderdome.ErrRetroActionDueDateInvalid):
 		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	default:

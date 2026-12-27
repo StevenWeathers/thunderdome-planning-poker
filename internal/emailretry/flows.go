@@ -353,7 +353,7 @@ func (s *Sender) prepareTeamDigest(ctx context.Context, q thunderdome.QueuedEmai
 	}, nil
 }
 
-// prepareRetroOverview writes the overview of a retro that is still completed, for whoever is still emailed it.
+// prepareSprintReviewSummary writes the summary of a review that is still completed, for whoever is still emailed it.
 // Reopening it drops the email, as completing it again sends another.
 func (s *Sender) prepareSprintReviewSummary(ctx context.Context, q thunderdome.QueuedEmail) (func() error, error) {
 	users, err := s.SprintReviews.CompletedEmailUsers(ctx, q.Data.SprintReviewID)
@@ -376,6 +376,8 @@ func (s *Sender) prepareSprintReviewSummary(ctx context.Context, q thunderdome.Q
 	}, nil
 }
 
+// prepareRetroOverview writes the overview of a retro that is still completed, for whoever is still emailed it.
+// Reopening it drops the email, as completing it again sends another.
 func (s *Sender) prepareRetroOverview(ctx context.Context, q thunderdome.QueuedEmail) (func() error, error) {
 	users, err := s.Retros.RetroGetCompletedEmailUsers(ctx, q.Data.RetroID)
 	if err != nil {

@@ -21,11 +21,9 @@
     recordId: string;
     /** what the form starts with, which the person can change before it is sent */
     draft: () => { title: string; description: string };
-    /** only shows the issues there are */
-    readOnly?: boolean;
   }
 
-  let { records, recordId, draft, readOnly = false }: Props = $props();
+  let { records, recordId, draft }: Props = $props();
 
   const session = useIssueLinks();
   const links = session?.links ?? readable<IssueLink[]>([]);
@@ -33,7 +31,7 @@
 
   const mine = $derived($links.filter(link => link.recordId === recordId));
   const canCreate = $derived(
-    !readOnly && !viewOnly() && $user.rank !== 'GUEST' && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
+    !viewOnly() && $user.rank !== 'GUEST' && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
   );
 
   let open = $state(false);
