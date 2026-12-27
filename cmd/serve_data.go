@@ -206,6 +206,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	}
 	feedbackDataSvc := &feedback.Service{
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: bluemonday.StrictPolicy(), NotifyByEmail: c.Smtp.Enabled,
+		SubscriptionsEnabled: c.Config.SubscriptionsEnabled,
 	}
 	storyboardService.ProjectLookups = workItemDataSvc
 	integrationSvc.ImportProjects = workItemDataSvc

@@ -6,8 +6,36 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+// mailablePortal is the condition of a portal, queried as `f`, whose followers can be sent to it: an open one, of a
+// subscribed project where there are subscriptions. A lock is left to the caller, as it only holds emails back.
+func (s *Service) mailablePortal() string {
+	if !s.SubscriptionsEnabled {
+		return openPortal
+	}
+
+	return openPortal + ` AND EXISTS (SELECT 1 FROM thunderdome.project
+		WHERE project.id = f.project_id AND ` + project.Subscribed() + `)`
+}
+
+// discardUnservedEmails gives up on the waiting emails of portals that are no longer served. Those of a locked portal
+// are kept until it is unlocked.
+func (s *Service) discardUnservedEmails(ctx context.Context) error {
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.feedback_notification n SET discarded_at = NOW()
+		FROM thunderdome.feedback_post p
+		JOIN thunderdome.feedback_portal f ON f.project_id = p.project_id
+		WHERE p.id = n.post_id AND n.sent_at IS NULL AND n.discarded_at IS NULL
+			AND f.share_locked_at IS NULL AND NOT (`+s.mailablePortal()+`)`,
+	); err != nil {
+		return fmt.Errorf("discard feedback emails error: %w", err)
+	}
+
+	return nil
+}
 
 // queueEmails queues an email about a status to each follower of the posts, in the transaction of the change
 func (s *Service) queueEmails(ctx context.Context, tx *sql.Tx, postIDs []string, status string) error {
@@ -19,8 +47,8 @@ func (s *Service) queueEmails(ctx context.Context, tx *sql.Tx, postIDs []string,
 		SELECT s.post_id, s.email, s.token, $2 FROM thunderdome.feedback_subscriber s
 		JOIN thunderdome.feedback_post p ON p.id = s.post_id
 		JOIN thunderdome.feedback_portal f ON f.project_id = p.project_id
-		-- followers of a portal an admin locked aren't written to
-		WHERE s.post_id = ANY($1) AND f.share_locked_at IS NULL`,
+		-- followers aren't sent to a portal the public isn't served
+		WHERE s.post_id = ANY($1) AND `+s.mailablePortal()+` AND f.share_locked_at IS NULL`,
 		postIDs, status); err != nil {
 		return fmt.Errorf("queue feedback emails error: %w", err)
 	}
@@ -85,9 +113,14 @@ func (s *Service) SyncFeedbackStatuses(ctx context.Context) error {
 }
 
 // ClaimFeedbackEmails takes the emails that are waiting to be sent, counting a try for each so that one that keeps
-// failing is given up on. Those of a locked portal wait until it is unlocked.
+// failing is given up on. Those of a locked portal wait until it is unlocked, and those of a portal that isn't served
+// are dropped.
 func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retryDelay time.Duration, limit int,
 ) ([]thunderdome.QueuedFeedbackEmail, error) {
+	if err := s.discardUnservedEmails(ctx); err != nil {
+		return nil, err
+	}
+
 	rows, err := s.DB.QueryContext(ctx,
 		`WITH claimed AS (
 			UPDATE thunderdome.feedback_notification n
