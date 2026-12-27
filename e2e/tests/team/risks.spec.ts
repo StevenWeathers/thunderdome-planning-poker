@@ -26,19 +26,18 @@ test.describe("Risk register", { tag: ["@team", "@registered"] }, () => {
     await expect(risks.rows).toHaveCount(1);
     await risks.cell(2, 2).click();
 
-    await risks.row("Vendor slips").getByRole("button", { name: "Vendor slips" }).click();
-    await registeredPage.page.getByTestId("risk-close").click();
+    await risks.openRisk("Vendor slips");
+    await risks.close();
     await expect(risks.detail).toContainText("Closed by");
     await risks.closeDialog();
     await expect(risks.rows).toHaveCount(1);
 
-    await registeredPage.page.locator("#riskState").selectOption("closed");
-    await risks.row("Vendor slips").getByRole("button", { name: "Vendor slips" }).click();
-    await registeredPage.page.getByTestId("risk-reopen").click();
-    await expect(registeredPage.page.getByTestId("risk-close")).toBeVisible();
-    await registeredPage.page.getByTestId("risk-delete").click();
-    await registeredPage.page.getByTestId("confirm-confirm").click();
-    await registeredPage.page.locator("#riskState").selectOption("all");
+    await risks.show("closed");
+    await risks.openRisk("Vendor slips");
+    await risks.reopen();
+    await expect(risks.closeButton).toBeVisible();
+    await risks.delete();
+    await risks.show("all");
     await expect(risks.rows).toHaveCount(1);
   });
 });

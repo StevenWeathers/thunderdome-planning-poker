@@ -38,7 +38,7 @@
   );
   let owners = $state.raw<RiskOwner[]>([]);
   let saving = $state(false);
-  let titleInput: any;
+  let titleInput: ReturnType<typeof TextInput> | undefined = $state();
 
   const heading = $derived(risk ? $LL.riskEdit() : $LL.riskAdd());
   // an owner who has lost access stays listed, so saving leaves them as they are

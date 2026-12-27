@@ -274,3 +274,24 @@ func holds(values []string, value string) bool {
 
 	return false
 }
+
+func TestArchivedProjectRisksAreReadOnly(t *testing.T) {
+	f := newRiskFixture(t)
+	ctx := context.Background()
+	orgAdmin := f.member("organization_user", "organization_id", f.org, "ADMIN")
+	scope := thunderdome.RiskScope{ProjectID: f.teamProject}
+	made, err := f.risks.CreateRisk(ctx, scope, riskAdmin(orgAdmin), riskInput("Frozen", 1, 1))
+	require.NoError(t, err)
+
+	f.exec(`UPDATE thunderdome.project SET archived_at = NOW() WHERE id = $1`, f.teamProject)
+
+	list, err := f.risks.ListRisks(ctx, scope, riskAdmin(orgAdmin), thunderdome.RiskStateOpen)
+	require.NoError(t, err)
+	assert.False(t, list.CanAdd)
+	require.Len(t, list.Risks, 1)
+	assert.False(t, list.Risks[0].CanEdit)
+	assert.False(t, list.Risks[0].CanReopen)
+	assert.False(t, list.Risks[0].CanDelete)
+	_, err = f.risks.SetRiskClosed(ctx, scope, riskAdmin(orgAdmin), made.ID, true)
+	assert.ErrorIs(t, err, thunderdome.ErrRiskForbidden)
+}

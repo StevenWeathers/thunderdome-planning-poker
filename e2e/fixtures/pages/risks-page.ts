@@ -35,6 +35,31 @@ export class RisksPage {
     await this.page.getByTestId("risk-save").click();
   }
 
+  async show(state: "open" | "closed" | "all") {
+    await this.page.locator("#riskState").selectOption(state);
+  }
+
+  async openRisk(title: string) {
+    await this.row(title).getByRole("button", { name: title }).click();
+  }
+
+  get closeButton() {
+    return this.page.getByTestId("risk-close");
+  }
+
+  async close() {
+    await this.closeButton.click();
+  }
+
+  async reopen() {
+    await this.page.getByTestId("risk-reopen").click();
+  }
+
+  async delete() {
+    await this.page.getByTestId("risk-delete").click();
+    await this.page.getByTestId("confirm-confirm").click();
+  }
+
   cell(likelihood: number, impact: number) {
     return this.page.getByTestId(`risk-cell-${likelihood}-${impact}`);
   }

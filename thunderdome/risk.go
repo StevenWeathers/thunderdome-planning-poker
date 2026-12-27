@@ -85,9 +85,9 @@ type RiskActor struct {
 	Writer bool
 }
 
-// MayAdd reports whether the actor may register risks in the scope, and edit, close and reopen any of them: any writer
+// MayManage reports whether the actor may register risks in the scope, and edit, close and reopen any of them: any writer
 // of a team or project, only admins of an organization or department
-func (a RiskActor) MayAdd(scope RiskScope) bool {
+func (a RiskActor) MayManage(scope RiskScope) bool {
 	if !a.Writer {
 		return false
 	}

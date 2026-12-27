@@ -1644,7 +1644,8 @@ risks. An owner who leaves or is disabled stays on the risk, marked as no longer
 it. Deleting their account leaves the risk without an owner.
 
 Closing a risk records when and by whom, and can be undone. Deleting a Project, team, department or organization
-deletes its risks. Project templates don't copy risks.
+deletes its risks. Project templates don't copy risks. Each team, department, organization and Project keeps up to
+1,000 risks, and an archived Project's risks can only be read.
 
 
 ## Teams, Organizations, and Departments

@@ -24,6 +24,25 @@ type querier interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }
 
+// standing is the actor as they are in the scope now: an archived project is read only, so no one writes there
+func (s *Service) standing(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+) (thunderdome.RiskActor, error) {
+	if scope.ProjectID == "" {
+		return actor, nil
+	}
+	var archived bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.project WHERE id = $1 AND archived_at IS NOT NULL)`, scope.ProjectID,
+	).Scan(&archived); err != nil {
+		return actor, fmt.Errorf("check risk project error: %w", err)
+	}
+	if archived {
+		actor.Writer = false
+	}
+
+	return actor, nil
+}
+
 // scopeColumn is the risk column holding what registers it, and its ID
 func scopeColumn(scope thunderdome.RiskScope) (string, string, error) {
 	switch {
@@ -69,7 +88,7 @@ func scanRisk(row interface{ Scan(dest ...any) error }, scope thunderdome.RiskSc
 	}
 	r.Score = r.Likelihood * r.Impact
 	r.Band = thunderdome.RiskBand(r.Likelihood, r.Impact)
-	r.CanReopen = actor.MayAdd(scope)
+	r.CanReopen = actor.MayManage(scope)
 	r.CanEdit = r.CanReopen || (actor.Writer && r.OwnerID == actor.UserID)
 	r.CanDelete = actor.Writer && (actor.Admin || r.CreatedBy == actor.UserID)
 
@@ -84,6 +103,9 @@ func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, ac
 	if err != nil {
 		return nil, err
 	}
+	if actor, err = s.standing(ctx, scope, actor); err != nil {
+		return nil, err
+	}
 
 	rows, err := s.DB.QueryContext(ctx,
 		selectRisks()+` WHERE r.`+column+` = $1
@@ -95,7 +117,7 @@ func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, ac
 	}
 	defer rows.Close()
 
-	list := &thunderdome.RiskList{Risks: make([]*thunderdome.Risk, 0), CanAdd: actor.MayAdd(scope)}
+	list := &thunderdome.RiskList{Risks: make([]*thunderdome.Risk, 0), CanAdd: actor.MayManage(scope)}
 	for rows.Next() {
 		r, err := scanRisk(rows, scope, actor)
 		if err != nil {
@@ -117,6 +139,9 @@ func (s *Service) GetRisk(ctx context.Context, scope thunderdome.RiskScope, acto
 	if err != nil {
 		return nil, err
 	}
+	if actor, err = s.standing(ctx, scope, actor); err != nil {
+		return nil, err
+	}
 	r, err := scanRisk(s.DB.QueryRowContext(ctx,
 		selectRisks()+` WHERE r.`+column+` = $1 AND r.id = $2`, scopeID, riskID), scope, actor)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -136,7 +161,10 @@ func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 	if err != nil {
 		return nil, err
 	}
-	if !actor.MayAdd(scope) {
+	if actor, err = s.standing(ctx, scope, actor); err != nil {
+		return nil, err
+	}
+	if !actor.MayManage(scope) {
 		return nil, thunderdome.ErrRiskForbidden
 	}
 	if err := input.Normalize(); err != nil {
@@ -176,6 +204,9 @@ func (s *Service) change(ctx context.Context, scope thunderdome.RiskScope, actor
 	apply func(tx *sql.Tx, r *thunderdome.Risk) error) error {
 	column, scopeID, err := scopeColumn(scope)
 	if err != nil {
+		return err
+	}
+	if actor, err = s.standing(ctx, scope, actor); err != nil {
 		return err
 	}
 	tx, err := s.DB.BeginTx(ctx, nil)

@@ -87,7 +87,7 @@ describe('RiskRegister', () => {
 
   it('shows those who need an owner, which the heat map counts too', async () => {
     show();
-    await page.getByLabelText('Needs an owner').click();
+    await page.getByText('Needs an owner').click();
 
     await expect.element(page.getByText('Outage')).not.toBeInTheDocument();
     expect(rows()).toHaveLength(2);

@@ -3,6 +3,12 @@
 
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import Checkbox from '../forms/Checkbox.svelte';
+  import HeadCol from '../table/HeadCol.svelte';
+  import RowCol from '../table/RowCol.svelte';
+  import Table from '../table/Table.svelte';
+  import TableContainer from '../table/TableContainer.svelte';
+  import TableRow from '../table/TableRow.svelte';
   import RiskDetail from './RiskDetail.svelte';
   import RiskForm from './RiskForm.svelte';
   import RiskHeatMap, { type HeatMapCell } from './RiskHeatMap.svelte';
@@ -11,7 +17,7 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Risk, RiskState } from '../../types/risk';
+  import type { Risk, RiskList, RiskState } from '../../types/risk';
 
   interface Props {
     xfetch: ApiClient;
@@ -49,8 +55,9 @@
       .then(res => res.json())
       .then(result => {
         if (current === request) {
-          risks = result.data.risks;
-          canAdd = result.data.canAdd;
+          const list: RiskList = result.data;
+          risks = list.risks;
+          canAdd = list.canAdd;
           loaded = true;
         }
       })
@@ -98,10 +105,9 @@
           <option value="all">{$LL.riskStateAll()}</option>
         </SelectInput>
       </div>
-      <label class="flex items-center gap-2 pb-2 text-gray-700 dark:text-gray-300">
-        <input type="checkbox" class="h-4 w-4" bind:checked={ownerless} />
-        {$LL.riskNeedsOwner()}
-      </label>
+      <div class="pb-2">
+        <Checkbox bind:checked={ownerless} id="riskNeedsOwner" name="riskNeedsOwner" label={$LL.riskNeedsOwner()} />
+      </div>
       {#if cell}
         <button type="button" class="pb-2 text-blue-700 underline dark:text-blue-300" onclick={() => (cell = null)}>
           {$LL.riskHeatMapClear()}
@@ -123,54 +129,56 @@
         {risks.length === 0 ? $LL.risksNone() : $LL.risksNoMatch()}
       </p>
     {:else}
-      <div class="overflow-x-auto rounded-lg bg-white shadow-md dark:bg-gray-800">
-        <table class="w-full text-start text-sm text-gray-700 dark:text-gray-200">
-          <thead class="bg-gray-50 text-xs uppercase dark:bg-gray-700 dark:text-gray-400">
+      <TableContainer>
+        <Table>
+          {#snippet header()}
             <tr>
-              <th scope="col" class="p-3 text-start">{$LL.riskScore()}</th>
-              <th scope="col" class="p-3 text-start">{$LL.riskTitle()}</th>
-              <th scope="col" class="p-3 text-start">{$LL.owner()}</th>
-              <th scope="col" class="p-3 text-start">{$LL.riskReviewDate()}</th>
+              <HeadCol>{$LL.riskScore()}</HeadCol>
+              <HeadCol>{$LL.riskTitle()}</HeadCol>
+              <HeadCol>{$LL.owner()}</HeadCol>
+              <HeadCol>{$LL.riskReviewDate()}</HeadCol>
             </tr>
-          </thead>
-          <tbody>
-            {#each shown as risk (risk.id)}
-              <tr class="border-b dark:border-gray-600" data-testid="risk-row">
-                <td class="p-3">
-                  <span class="whitespace-nowrap rounded px-2 py-1 font-semibold {bandClasses[risk.band]}">
-                    {risk.score} · {bandLabel($LL, risk.band)}
-                  </span>
-                </td>
-                <td class="p-3">
-                  <button
-                    type="button"
-                    class="break-words text-start font-semibold text-blue-700 hover:underline dark:text-blue-300"
-                    onclick={() => (viewing = risk)}
-                  >
-                    {risk.title}
-                  </button>
-                  {#if risk.closedAt}
-                    <span class="ms-2 text-xs uppercase text-gray-500">{$LL.riskStateClosed()}</span>
-                  {/if}
-                </td>
-                <td class="p-3">
-                  {#if !risk.ownerId}
-                    <span class="text-gray-500 dark:text-gray-400">{$LL.riskOwnerNone()}</span>
-                  {:else}
-                    {risk.ownerName}
-                    {#if !risk.ownerHasAccess}
-                      <span class="block text-xs text-red-700 dark:text-red-400">{$LL.riskOwnerNoAccess()}</span>
+          {/snippet}
+          {#snippet body({ class: className })}
+            <tbody class={className}>
+              {#each shown as risk (risk.id)}
+                <TableRow testid="risk-row">
+                  <RowCol>
+                    <span class="rounded px-2 py-1 font-semibold {bandClasses[risk.band]}">
+                      {risk.score} · {bandLabel($LL, risk.band)}
+                    </span>
+                  </RowCol>
+                  <RowCol class="!whitespace-normal">
+                    <button
+                      type="button"
+                      class="break-words text-start font-semibold text-blue-700 hover:underline dark:text-blue-300"
+                      onclick={() => (viewing = risk)}
+                    >
+                      {risk.title}
+                    </button>
+                    {#if risk.closedAt}
+                      <span class="ms-2 text-xs uppercase text-gray-500">{$LL.riskStateClosed()}</span>
                     {/if}
-                  {/if}
-                </td>
-                <td class="p-3">
-                  {risk.reviewDate ? new Date(`${risk.reviewDate}T00:00:00`).toLocaleDateString($locale) : ''}
-                </td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+                  </RowCol>
+                  <RowCol>
+                    {#if !risk.ownerId}
+                      <span class="text-gray-500 dark:text-gray-400">{$LL.riskOwnerNone()}</span>
+                    {:else}
+                      {risk.ownerName}
+                      {#if !risk.ownerHasAccess}
+                        <span class="block text-xs text-red-700 dark:text-red-400">{$LL.riskOwnerNoAccess()}</span>
+                      {/if}
+                    {/if}
+                  </RowCol>
+                  <RowCol>
+                    {risk.reviewDate ? new Date(`${risk.reviewDate}T00:00:00`).toLocaleDateString($locale) : ''}
+                  </RowCol>
+                </TableRow>
+              {/each}
+            </tbody>
+          {/snippet}
+        </Table>
+      </TableContainer>
     {/if}
   {/if}
 </div>
