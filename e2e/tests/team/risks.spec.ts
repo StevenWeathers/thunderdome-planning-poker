@@ -1,5 +1,6 @@
 import { expect, test } from "@fixtures/user-sessions";
 import { setupDB } from "@fixtures/db/setup";
+import { ThunderdomeSeeder } from "@fixtures/db/seeder";
 import { RisksPage } from "@fixtures/pages/risks-page";
 
 test.describe(
@@ -10,21 +11,12 @@ test.describe(
       registeredPage,
     }) => {
       const pool = setupDB();
-      const orgId = (
-        await pool.query(`INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`, [
-          `E2E RISK ORG ${Date.now()}`,
-        ])
-      ).rows[0].id as string;
-      const teamId = (
-        await pool.query(
-          `INSERT INTO thunderdome.team (name, organization_id) VALUES ($1, $2) RETURNING id`,
-          ["E2E RISK ORG TEAM", orgId],
-        )
-      ).rows[0].id as string;
-      await pool.query(
-        `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
-        [orgId, registeredPage.user.id],
+      const seeder = new ThunderdomeSeeder(pool);
+      const { id: orgId } = await seeder.createOrganization(
+        `E2E RISK ORG ${Date.now()}`,
+        registeredPage.user.id,
       );
+      const { id: teamId } = await seeder.createOrgTeam("E2E RISK ORG TEAM", orgId);
       await pool.end();
 
       const risks = new RisksPage(registeredPage.page);

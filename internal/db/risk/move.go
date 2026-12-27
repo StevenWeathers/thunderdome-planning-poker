@@ -24,10 +24,7 @@ const organizationOf = `(SELECT id FROM thunderdome.organization WHERE id = $1
 // administers each. Nothing is offered to a risk outside an organization.
 func places() string {
 	org := organizationOf
-	projectAdmin := `EXISTS (SELECT 1 FROM thunderdome.active_team_user x
-			WHERE x.team_id = p.team_id AND x.user_id = {user} AND x.role = 'ADMIN')
-		OR ` + departmentAdmin("od.id") + `
-		OR ` + orgAdmin("COALESCE(p.organization_id, t.organization_id, od.organization_id)") + `
+	administersProject := projectAdmin() + `
 		OR EXISTS (SELECT 1 FROM thunderdome.active_project_user x
 			WHERE x.project_id = p.id AND x.user_id = {user} AND x.role = 'ADMIN')`
 
@@ -47,7 +44,7 @@ func places() string {
 		FROM thunderdome.team t
 		LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id
 		WHERE COALESCE(t.organization_id, od.organization_id) = `+org+`
-		UNION ALL SELECT 'project', p.id, p.name, '', '', `+projectAdmin+`
+		UNION ALL SELECT 'project', p.id, p.name, '', '', `+administersProject+`
 		FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)

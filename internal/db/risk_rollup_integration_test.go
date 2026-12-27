@@ -61,7 +61,7 @@ func TestRiskRollUp(t *testing.T) {
 			[]string{"dept", "team", "dept project", "team project"}},
 		{"team member", "team", riskWriter(teamMember), []string{"team", "team project"}},
 		{"application admin", "org",
-			thunderdome.RiskActor{UserID: insertOutsider(f), Writer: true, Admin: true, Global: true},
+			thunderdome.RiskActor{UserID: addSoloTeamMember(f), Writer: true, Admin: true, Global: true},
 			[]string{"org", "dept", "team", "org project", "dept project", "team project"}},
 		{"a project rolls nothing up", "team project", riskWriter(teamMember), []string{"team project"}},
 	}
@@ -105,7 +105,7 @@ func scopeTitle(scope thunderdome.RiskScope, scopes map[string]thunderdome.RiskS
 	return ""
 }
 
-func insertOutsider(f riskFixture) string {
+func addSoloTeamMember(f riskFixture) string {
 	return f.member("team_user", "team_id", f.soloTeam, "MEMBER")
 }
 

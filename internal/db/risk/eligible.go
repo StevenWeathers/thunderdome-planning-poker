@@ -28,10 +28,7 @@ func projectWriter() string {
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
 		WHERE p.id = r.project_id AND (
-			EXISTS (SELECT 1 FROM thunderdome.active_team_user x
-				WHERE x.team_id = p.team_id AND x.user_id = {user} AND x.role = 'ADMIN')
-			OR ` + departmentAdmin("od.id") + `
-			OR ` + orgAdmin("COALESCE(p.organization_id, t.organization_id, od.organization_id)") + `
+			` + projectAdmin() + `
 			-- a role on the project itself is the most specific
 			OR ` + member("active_project_user", "project_id", "p.id") + `
 			OR (NOT EXISTS (SELECT 1 FROM thunderdome.active_project_user x
@@ -52,6 +49,15 @@ func projectWriter() string {
 func departmentAdmin(department string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.active_department_user x
 		WHERE x.department_id = ` + department + ` AND x.user_id = {user} AND x.role = 'ADMIN')`
+}
+
+// projectAdmin is the condition that the user administers the project `p` from above it: its team `t`, its
+// department `od` or its organization. A role on the project itself is checked by each user of this.
+func projectAdmin() string {
+	return `EXISTS (SELECT 1 FROM thunderdome.active_team_user x
+			WHERE x.team_id = p.team_id AND x.user_id = {user} AND x.role = 'ADMIN')
+		OR ` + departmentAdmin("od.id") + `
+		OR ` + orgAdmin("COALESCE(p.organization_id, t.organization_id, od.organization_id)")
 }
 
 // eligible is the condition over `r`, anything with the owner columns of a risk, that the user named by the SQL
