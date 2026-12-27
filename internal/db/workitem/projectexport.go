@@ -38,7 +38,8 @@ Everything in this file is the project's own data, in open formats.
   dismissed.
 - attachments/<attachment id>/<file name>: the files attached to work items. data/attachments.jsonl says which item
   and who attached each.
-- images/<image id>.<extension>: the pictures in descriptions and comments. Their HTML points at
+- data/release_notes.jsonl: what was written about each release, drafts too. The body is HTML.
+- images/<image id>.<extension>: the pictures in descriptions, comments and release notes. Their HTML points at
   /api/projects/<project id>/images/<image id>.
 - data/wiki_pages.jsonl: the pages of the project's wiki, those in the trash too, with data/wiki_page_versions.jsonl
   what each was after every save. Pages written in Markdown keep it. data/wiki_page_comments.jsonl holds what was
@@ -64,6 +65,8 @@ var exportQueries = []exportQuery{
 	{"disabled_features", `SELECT to_jsonb(t) FROM thunderdome.project_disabled_feature t WHERE t.project_id = $1`},
 	{"labels", `SELECT to_jsonb(t) FROM thunderdome.project_label t WHERE t.project_id = $1 ORDER BY t.name`},
 	{"releases", `SELECT to_jsonb(t) FROM thunderdome.project_release t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"release_notes", `SELECT to_jsonb(t) FROM thunderdome.project_release_notes t WHERE t.project_id = $1
+		ORDER BY t.created_at, t.release_id`},
 	{"sprints", `SELECT to_jsonb(t) FROM thunderdome.project_sprint t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"sprint_capacity", `SELECT to_jsonb(t) FROM thunderdome.project_sprint_capacity t
 		JOIN thunderdome.project_sprint s ON s.id = t.sprint_id WHERE s.project_id = $1 ORDER BY t.sprint_id, t.user_id`},
@@ -191,6 +194,7 @@ var exportQueries = []exportQuery{
 			UNION SELECT created_by FROM thunderdome.project_item_attachment WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_image WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_release WHERE project_id = $1
+			UNION SELECT unnest(ARRAY[created_by, updated_by]) FROM thunderdome.project_release_notes WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_sprint WHERE project_id = $1
 			UNION SELECT created_by FROM thunderdome.project_update WHERE project_id = $1
 			UNION SELECT user_id FROM thunderdome.project_sprint_capacity c

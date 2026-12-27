@@ -155,7 +155,7 @@ func TestInstanceConfigMarksSettingsWithoutEffect(t *testing.T) {
 	c.Auth.Method = "normal"
 	c.Config.AllowExternalApi, c.Config.OrganizationsEnabled = true, true
 	c.Config.AesHashkey = "their own key"
-	c.Feature.Poker, c.Feature.Storyboard, c.Feature.Project, c.Feature.Wiki = true, true, true, true
+	c.Feature.Poker, c.Feature.Storyboard, c.Feature.Project, c.Feature.Wiki, c.Feature.Diagram = true, true, true, true, true
 	settings = shownSettings(instanceConfig(c, signInSettings{
 		magicLinkEnabled: true, magicLinkRequired: true, passkeyEnabled: true, emailVerificationRequired: true,
 		googleAuthEnabled: true,

@@ -190,7 +190,7 @@
             <option value="">{$LL.wikiBlockChooseDiagram()}</option>
             {#each diagrams ?? [] as found (found.id)}
               <option value={found.id} disabled={!found.version}>
-                {found.projectName}: {found.name}{found.version ? '' : ` (${$LL.diagramUnpublished()})`}
+                {found.projectName || found.ownerName}: {found.name}{found.version ? '' : ` (${$LL.diagramUnpublished()})`}
               </option>
             {/each}
           </select>

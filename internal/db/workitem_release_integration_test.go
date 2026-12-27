@@ -185,7 +185,7 @@ func TestWorkItemReleases(t *testing.T) {
 
 	t.Run("releasing moves what isn't finished", func(t *testing.T) {
 		ship := func(unfinished string, target string) error {
-			return items.ShipRelease(ctx, f.teamProject, soon.ID, author, unfinished, target)
+			return items.ShipRelease(ctx, f.teamProject, soon.ID, author, unfinished, target, false)
 		}
 		assert.ErrorIs(t, ship(thunderdome.ReleaseUnfinishedMove, soon.ID), thunderdome.ErrReleaseInvalid)
 		assert.ErrorIs(t, ship(thunderdome.ReleaseUnfinishedMove, ""), thunderdome.ErrReleaseInvalid)
@@ -236,7 +236,7 @@ func TestWorkItemReleases(t *testing.T) {
 			require.NoError(t, items.ReopenRelease(ctx, f.teamProject, soon.ID))
 			set(soon.ID, false, finished)
 			require.NoError(t, items.ShipRelease(ctx, f.teamProject, soon.ID, author,
-				thunderdome.ReleaseUnfinishedKeep, ""))
+				thunderdome.ReleaseUnfinishedKeep, "", false))
 		}
 		reship()
 		require.NoError(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{finished.ID}, "", false, true))
@@ -248,7 +248,7 @@ func TestWorkItemReleases(t *testing.T) {
 		assert.ErrorIs(t, items.SetItemsRelease(ctx, f.teamProject, author, []string{unknown.ID}, soon.ID, false, false),
 			thunderdome.ErrReleaseReleased)
 		assert.ErrorIs(t, items.ShipRelease(ctx, f.teamProject, next.ID, author,
-			thunderdome.ReleaseUnfinishedMove, soon.ID), thunderdome.ErrReleaseReleased)
+			thunderdome.ReleaseUnfinishedMove, soon.ID, false), thunderdome.ErrReleaseReleased)
 
 		// one already in it can still be saved
 		in := input("finished", "story", "", "5")
@@ -261,7 +261,7 @@ func TestWorkItemReleases(t *testing.T) {
 		shipped := create(input("shipped parent", "story", "", ""))
 		set(later.ID, false, shipped)
 		require.NoError(t, items.ShipRelease(ctx, f.teamProject, later.ID, author,
-			thunderdome.ReleaseUnfinishedKeep, ""))
+			thunderdome.ReleaseUnfinishedKeep, "", false))
 		assert.Equal(t, "Later", releaseOf(shipped))
 		assert.Equal(t, "", releaseOf(create(input("after", "sub-task", shipped.ID, ""))))
 
@@ -272,7 +272,7 @@ func TestWorkItemReleases(t *testing.T) {
 
 	t.Run("removing the unfinished, then deleting, keeps the items", func(t *testing.T) {
 		require.NoError(t, items.ShipRelease(ctx, f.teamProject, next.ID, author,
-			thunderdome.ReleaseUnfinishedRemove, ""))
+			thunderdome.ReleaseUnfinishedRemove, "", false))
 		assert.Equal(t, "", releaseOf(story))
 
 		require.NoError(t, items.DeleteRelease(ctx, f.teamProject, soon.ID, author))

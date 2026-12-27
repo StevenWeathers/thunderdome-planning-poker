@@ -4,6 +4,7 @@
   import { compareImage, kindColors, type ChangeKind } from './diagramCompare';
   import { shapeName } from './diagramNames';
   import { withImages } from './diagramImages';
+  import { diagramFilesPrefix } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -63,9 +64,9 @@
       return;
     }
     const wanted = [before.data, after.data];
-    const projectPrefix = diagramPath.split('/diagrams/')[0];
+    const prefix = diagramFilesPrefix(diagramPath.split('/diagrams/')[0]);
     let stale = false;
-    void Promise.all(wanted.map(data => withImages(projectPrefix, data))).then(([was, is]) => {
+    void Promise.all(wanted.map(data => withImages(prefix, data))).then(([was, is]) => {
       if (!stale) drawings = [was, is];
     });
 

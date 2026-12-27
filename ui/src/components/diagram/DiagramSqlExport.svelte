@@ -13,7 +13,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     diagramId: string;
     name: string;
     /** the table shapes of the diagram */
@@ -25,7 +26,7 @@
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, diagramId, name, tables, selected = [], save, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, diagramId, name, tables, selected = [], save, onClose }: Props = $props();
 
   type Exported = {
     sql: string;
@@ -101,7 +102,7 @@
         ...(chosen.length === named.length ? [] : [`ids=${chosen.map(encodeURIComponent).join(',')}`]),
       ];
       const query = params.length ? `?${params.join('&')}` : '';
-      const res = await xfetch(`/api/projects/${projectId}/diagrams/${diagramId}/sql${query}`);
+      const res = await xfetch(`${apiPrefix}/diagrams/${diagramId}/sql${query}`);
       exported = (await res.json()).data;
     } catch {
       notifications.danger($LL.diagramDdlError());

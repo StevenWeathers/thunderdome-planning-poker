@@ -28,7 +28,6 @@ type Config struct {
 	AllowJiraImport            bool
 	FeatureProject             bool
 	SubscriptionsEnabled       bool
-	FeatureDiagramPublicLinks  bool
 	// TrustedProxies are those whose forwarded client addresses are believed
 	TrustedProxies []netip.Prefix
 }
@@ -40,7 +39,6 @@ type Service struct {
 	Config *Config
 	Logger *otelzap.Logger
 
-	DiagramDataSvc         DiagramDataSvc
 	WorkItemDataSvc        WorkItemDataSvc
 	CatalogDataSvc         CatalogDataSvc
 	PersonaTemplateDataSvc PersonaTemplateDataSvc
@@ -58,10 +56,7 @@ type Service struct {
 	RoadmapDataSvc         RoadmapDataSvc
 	ScopeFeatureDataSvc    ScopeFeatureDataSvc
 	// Live tells those looking at a project when it changes
-	Live        Broadcaster
-	DiagramLive DiagramReloader
-	// ShareLimiters bound the public reads of shared diagrams, see NewSharedDiagramLimiters
-	ShareLimiters *SharedDiagramLimiters
+	Live Broadcaster
 	// Drags holds the work items people are in the middle of dragging
 	Drags DragLocks
 	// InviteByCode lets only those holding a valid invite of the kind through

@@ -19,13 +19,14 @@ import (
 
 type releaseStub struct {
 	WorkItemDataSvc
-	err        error
-	input      thunderdome.ReleaseInput
-	unfinished string
-	target     string
-	itemIDs    []string
-	children   bool
-	isAdmin    bool
+	err          error
+	input        thunderdome.ReleaseInput
+	unfinished   string
+	target       string
+	publishNotes bool
+	itemIDs      []string
+	children     bool
+	isAdmin      bool
 }
 
 func (s *releaseStub) ListReleases(context.Context, string) ([]*thunderdome.Release, error) {
@@ -51,9 +52,9 @@ func (s *releaseStub) UpdateRelease(_ context.Context, _ string, _ string, input
 func (s *releaseStub) DeleteRelease(context.Context, string, string, string) error { return s.err }
 
 func (s *releaseStub) ShipRelease(_ context.Context, _ string, _ string, _ string, unfinished string,
-	target string,
+	target string, publishNotes bool,
 ) error {
-	s.unfinished, s.target = unfinished, target
+	s.unfinished, s.target, s.publishNotes = unfinished, target, publishNotes
 	return s.err
 }
 
@@ -95,6 +96,9 @@ func TestReleaseHandlers(t *testing.T) {
 				assert.Equal(t, "move", s.unfinished)
 				assert.Equal(t, scopeLookupID, s.target)
 			}},
+		{name: "publishes the notes with it", handler: (*Service).handleProjectReleaseShip,
+			body: `{"unfinished":"keep","publishReleaseNotes":true}`, status: http.StatusOK,
+			check: func(t *testing.T, s *releaseStub) { assert.True(t, s.publishNotes) }},
 		{name: "moving needs somewhere to go", handler: (*Service).handleProjectReleaseShip,
 			body: `{"unfinished":"move"}`, status: http.StatusBadRequest},
 		{name: "must say what happens to the unfinished", handler: (*Service).handleProjectReleaseShip, body: `{}`,

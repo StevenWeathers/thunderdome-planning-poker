@@ -66,6 +66,7 @@
     'sprint.started': () => $PL.projectWebhookEventSprintStarted(),
     'sprint.completed': () => $PL.projectWebhookEventSprintCompleted(),
     'release.released': () => $LL.projectWebhookEventReleaseReleased(),
+    'release.notes_published': () => $LL.projectWebhookEventReleaseNotesPublished(),
     'wiki.page_created': () => $LL.projectWebhookEventWikiPageCreated(),
     'wiki.page_updated': () => $LL.projectWebhookEventWikiPageUpdated(),
     'wiki.page_moved': () => $LL.projectWebhookEventWikiPageMoved(),

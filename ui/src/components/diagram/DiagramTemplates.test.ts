@@ -18,7 +18,7 @@ function show(isAdmin = true, list = { templates: [saved], needsSubscription: fa
   render(DiagramTemplates, {
     xfetch: xfetch as any,
     notifications: { danger: vi.fn(), success: vi.fn() } as any,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     isAdmin,
     onDone,
     onClose: vi.fn(),
@@ -91,7 +91,7 @@ describe('DiagramSaveTemplate', () => {
     render(DiagramSaveTemplate, {
       xfetch: xfetch as any,
       notifications: { danger: vi.fn(), success: vi.fn() } as any,
-      projectId: 'p',
+      apiPrefix: '/api/projects/p',
       diagramId: 'd',
       diagramName: 'Checkout',
       save,

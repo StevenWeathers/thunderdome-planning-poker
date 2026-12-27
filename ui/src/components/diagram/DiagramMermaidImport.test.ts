@@ -16,7 +16,7 @@ describe('DiagramMermaidImport', () => {
     render(DiagramMermaidImport, {
       xfetch: xfetch as any,
       notifications: { danger: vi.fn() } as any,
-      projectId: 'p',
+      apiPrefix: '/api/projects/p',
       onDone,
       onClose: vi.fn(),
     });
@@ -44,7 +44,7 @@ describe('DiagramMermaidImport', () => {
     render(DiagramMermaidImport, {
       xfetch: xfetch as any,
       notifications: { danger } as any,
-      projectId: 'p',
+      apiPrefix: '/api/projects/p',
       onClose: vi.fn(),
     });
 
@@ -68,7 +68,7 @@ describe('DiagramMermaidImport', () => {
     render(DiagramMermaidImport, {
       xfetch: xfetch as any,
       notifications: { danger: vi.fn() } as any,
-      projectId: 'p',
+      apiPrefix: '/api/projects/p',
       into,
       onClose,
     });

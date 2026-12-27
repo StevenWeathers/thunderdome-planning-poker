@@ -1,6 +1,10 @@
 package feedbackapi
 
-import "net/http"
+import (
+	"net/http"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
+)
 
 // RegisterRoutes adds the routes of these handlers
 func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
@@ -14,6 +18,10 @@ func (s *Service) RegisterPublicRoutes(router *http.ServeMux, prefix string) {
 	router.Handle("POST "+prefix+"/api/shared/feedback/{slug}/posts", s.handlePublicFeedbackPostCreate())
 	router.Handle("PUT "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", s.handlePublicFeedbackVote(true))
 	router.Handle("DELETE "+prefix+"/api/shared/feedback/{slug}/posts/{postId}/vote", s.handlePublicFeedbackVote(false))
+	router.Handle("GET "+prefix+"/api/shared/feedback/{slug}/release-notes", s.handleGetPublicReleaseNotesList())
+	router.Handle("GET "+prefix+"/api/shared/feedback/{slug}/release-notes/{releaseId}", s.handleGetPublicReleaseNotes())
+	router.Handle("GET "+prefix+"/api/shared/feedback/{slug}/images/{imageId}",
+		web.WithImageNotice(s.handleGetPublicReleaseNotesImage()))
 	router.Handle("POST "+prefix+"/api/shared/feedback-unsubscribe", s.handleFeedbackUnsubscribe())
 }
 

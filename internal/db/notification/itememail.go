@@ -96,9 +96,11 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(i.title, ''), COALESCE(project.id::text, hp.id::text, ''), COALESCE(project.name, hp.name, ''),
 			COALESCE(dg.id::text, ''), COALESCE(dg.name, ''), COALESCE(c.data->>'version', ''),
 			COALESCE(c.data->>'status', ''), COALESCE(r.id::text, ''), COALESCE(r.name, ''), COALESCE(c.data->>'health', ''),
-			COALESCE(c.data->>'projectId', skb.project_id::text, ''), COALESCE(c.data->>'teamId', skb.team_id::text, ''),
-			COALESCE(c.data->>'departmentId', skb.department_id::text, ''),
-			COALESCE(c.data->>'organizationId', skb.organization_id::text, skbd.organization_id::text, ''),
+			COALESCE(c.data->>'projectId', skb.project_id::text, dg.project_id::text, ''),
+			COALESCE(c.data->>'teamId', skb.team_id::text, dg.team_id::text, ''),
+			COALESCE(c.data->>'departmentId', skb.department_id::text, dg.department_id::text, ''),
+			COALESCE(c.data->>'organizationId', skb.organization_id::text, dg.organization_id::text,
+				skbd.organization_id::text, ''),
 			COALESCE(skb.id::text, ''), COALESCE(skb.name, ''),
 			COALESCE(sb.id::text, ''), COALESCE(sb.name, ''), COALESCE(c.data->>'storyId', ''), COALESCE(story.name, ''),
 			COALESCE(tm.id::text, ''), COALESCE(tm.name, ''), COALESCE(rt.id::text, ''), COALESCE(rt.name, ''),
@@ -128,7 +130,7 @@ func (s *Service) ItemEmailClaim(
 		LEFT JOIN thunderdome.diagram dg ON dg.id = c.reference_id AND c.type = ANY($19::text[])
 		LEFT JOIN thunderdome.project ON project.id = COALESCE(i.project_id, dg.project_id)
 		LEFT JOIN thunderdome.sketchboard skb ON skb.id = c.reference_id AND c.type = ANY($20::text[])
-		LEFT JOIN thunderdome.organization_department skbd ON skbd.id = skb.department_id
+		LEFT JOIN thunderdome.organization_department skbd ON skbd.id = COALESCE(skb.department_id, dg.department_id)
 		LEFT JOIN thunderdome.roadmap r ON r.id = c.reference_id AND c.type = $6
 		LEFT JOIN thunderdome.storyboard sb ON sb.id = c.reference_id AND c.type = ANY($7::text[])
 		LEFT JOIN thunderdome.storyboard_story story ON story.id = NULLIF(c.data->>'storyId', '')::uuid AND story.storyboard_id = sb.id

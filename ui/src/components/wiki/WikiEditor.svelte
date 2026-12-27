@@ -62,10 +62,12 @@
   let picking = $state<{ existing: string | null; apply: (text: string) => void } | null>(null);
   const chooseWorkItems = (existing: string | null, apply: (text: string) => void) => (picking = { existing, apply });
   // the diagrams a page can show, asked for when one is being put in
-  const findDiagrams = (): Promise<WikiDiagram[]> =>
-    xfetch(`${apiPrefix}/wiki/diagrams`)
-      .then((response: Response) => response.json())
-      .then((result: { data: WikiDiagram[] }) => result.data);
+  const findDiagrams = AppConfig.FeatureDiagram
+    ? (): Promise<WikiDiagram[]> =>
+        xfetch(`${apiPrefix}/wiki/diagrams`)
+          .then((response: Response) => response.json())
+          .then((result: { data: WikiDiagram[] }) => result.data)
+    : undefined;
   const findSketchboards = AppConfig.FeatureSketchboard
     ? (): Promise<WikiSketchboard[]> =>
         xfetch(`${apiPrefix}/wiki/sketchboards`)

@@ -10,6 +10,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/availabilityapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/integrationapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
@@ -169,7 +170,9 @@ type Config struct {
 	// FeatureSketchboard gives projects, teams, departments and organizations sketchboards
 	FeatureSketchboard            bool
 	FeatureSketchboardPublicLinks bool
-	// FeatureDiagramPublicLinks lets project admins give diagrams links that are read without signing in
+	// FeatureDiagram gives projects, teams, departments and organizations diagrams
+	FeatureDiagram bool
+	// FeatureDiagramPublicLinks lets admins give diagrams links that are read without signing in
 	FeatureDiagramPublicLinks bool
 	// FeatureWikiPublicLinks lets admins give wiki pages links that are read without signing in
 	FeatureWikiPublicLinks bool
@@ -473,6 +476,14 @@ type PokerDataSvc interface {
 	ArrangeStory(pokerID string, storyID string, beforeStoryID string) ([]*thunderdome.Story, error)
 	// FinalizeStory finalizes the points for a story in a Planning Poker game
 	FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error)
+	// SetAffinityPhase moves an affinity game on to sorting or review
+	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
+	// CheckAffinityMove returns why the user can't move the card now, or else whether the game hides who does
+	CheckAffinityMove(ctx context.Context, pokerID string, userID string, storyID string) (hideIdentity bool, err error)
+	// MoveAffinityCard puts a card in a column, or back among the unsized with an empty one
+	MoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string, column string) (*thunderdome.AffinityCard, error)
+	// ConfirmAffinityEstimates points every story from its column and returns the estimates to send on
+	ConfirmAffinityEstimates(ctx context.Context, pokerID string) ([]thunderdome.AffinityEstimate, error)
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
 	// UpdateSettings updates existing poker settings
@@ -731,7 +742,7 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
 
 // DiagramDataSvc is declared beside its handlers
-type DiagramDataSvc = projectapi.DiagramDataSvc
+type DiagramDataSvc = diagramapi.DiagramDataSvc
 
 // RoadmapDataSvc is declared beside its handlers
 type RoadmapDataSvc = projectapi.RoadmapDataSvc

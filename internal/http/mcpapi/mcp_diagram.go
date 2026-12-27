@@ -17,43 +17,68 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// the diagrams of a project are all answered at once, which is read here and not handed to the agent
+// the diagrams of an owner are all answered at once, which is read here and not handed to the agent
 const mcpMaxDiagramBytes = 32 << 20
 
+// mcpDiagramOwnerInput names whose diagrams they are: the most specific ID given is used
+type mcpDiagramOwnerInput struct {
+	ProjectID string `json:"projectId,omitempty" jsonschema:"the project whose it is"`
+	mcpOwnerInput
+}
+
+// path is the REST path of the owner, followed by the rest
+func (in mcpDiagramOwnerInput) path(projects bool, rest string) (string, error) {
+	if in.ProjectID != "" {
+		if !projects {
+			return "", errors.New("projects are not available")
+		}
+		return "/projects/" + url.PathEscape(in.ProjectID) + rest, nil
+	}
+	if in.TeamID == "" && in.DepartmentID == "" && in.OrganizationID == "" {
+		return "", errors.New("give projectId, teamId, departmentId or organizationId")
+	}
+
+	return in.mcpOwnerInput.path(rest)
+}
+
 type mcpDiagramInput struct {
-	ProjectID string `json:"projectId" jsonschema:"the project ID"`
+	mcpDiagramOwnerInput
 	DiagramID string `json:"diagramId" jsonschema:"the diagram ID, from list_diagrams"`
 }
 
 type mcpCreateDiagramInput struct {
-	ProjectID string `json:"projectId" jsonschema:"the project ID"`
-	Name      string `json:"name" jsonschema:"the diagram's name"`
+	mcpDiagramOwnerInput
+	Name string `json:"name" jsonschema:"the diagram's name"`
 	thunderdome.DiagramSpec
 }
 
 type mcpCreateDiagramSQLInput struct {
-	ProjectID string   `json:"projectId" jsonschema:"the project ID"`
-	Name      string   `json:"name" jsonschema:"the diagram's name"`
-	SQL       string   `json:"sql" jsonschema:"a PostgreSQL, MySQL or SQL Server schema, CREATE TABLE and the keys added after"`
-	Tables    []string `json:"tables,omitempty" jsonschema:"the tables to draw, as the script names them, all when left out"`
-	KeysOnly  bool     `json:"keysOnly,omitempty" jsonschema:"leave out the columns that are not part of a key"`
+	mcpDiagramOwnerInput
+	Name     string   `json:"name" jsonschema:"the diagram's name"`
+	SQL      string   `json:"sql" jsonschema:"a PostgreSQL, MySQL or SQL Server schema, CREATE TABLE and the keys added after"`
+	Tables   []string `json:"tables,omitempty" jsonschema:"the tables to draw, as the script names them, all when left out"`
+	KeysOnly bool     `json:"keysOnly,omitempty" jsonschema:"leave out the columns that are not part of a key"`
 }
 
 // mcpDiagram is a diagram without its drawing
 type mcpDiagram struct {
-	ID          string    `json:"id"`
-	ProjectID   string    `json:"projectId"`
-	Name        string    `json:"name"`
-	Description string    `json:"description,omitempty"`
-	Version     int       `json:"version"`
-	UpdatedAt   time.Time `json:"updatedAt"`
-	Shapes      int       `json:"shapes"`
-	Connectors  int       `json:"connectors"`
+	ID             string    `json:"id"`
+	ProjectID      string    `json:"projectId,omitempty"`
+	TeamID         string    `json:"teamId,omitempty"`
+	DepartmentID   string    `json:"departmentId,omitempty"`
+	OrganizationID string    `json:"organizationId,omitempty"`
+	Name           string    `json:"name"`
+	Description    string    `json:"description,omitempty"`
+	Version        int       `json:"version"`
+	UpdatedAt      time.Time `json:"updatedAt"`
+	Shapes         int       `json:"shapes"`
+	Connectors     int       `json:"connectors"`
 }
 
 func summarize(d thunderdome.Diagram) mcpDiagram {
 	return mcpDiagram{
-		ID: d.ID, ProjectID: d.ProjectID, Name: d.Name, Description: d.Description, Version: d.Version,
+		ID: d.ID, ProjectID: d.ProjectID, TeamID: d.TeamID, DepartmentID: d.DepartmentID,
+		OrganizationID: d.OrganizationID, Name: d.Name, Description: d.Description, Version: d.Version,
 		UpdatedAt: d.UpdatedAt, Shapes: len(d.Data.Nodes), Connectors: len(d.Data.Edges),
 	}
 }
@@ -123,11 +148,12 @@ func (c *mcpCaller) createDiagram(ctx context.Context, arguments json.RawMessage
 	if err := decoder.Decode(&in); err != nil {
 		return nil, fmt.Errorf("read the arguments: %w", err)
 	}
-	if in.ProjectID == "" {
-		return nil, errors.New("give projectId")
+	path, err := in.path(c.config.FeatureProject, "/diagram-spec")
+	if err != nil {
+		return nil, err
 	}
 	response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost,
-		"/projects/"+url.PathEscape(in.ProjectID)+"/diagram-spec", nil, struct {
+		path, nil, struct {
 			Name string `json:"name"`
 			thunderdome.DiagramSpec
 		}{in.Name, in.DiagramSpec})
@@ -143,20 +169,24 @@ func (c *mcpCaller) createDiagram(ctx context.Context, arguments json.RawMessage
 	return result, err
 }
 
-// addDiagramTools adds the tools to read and make the diagrams of projects. There is none to change one, as saving
+// addDiagramTools adds the tools to read and make the diagrams of projects, teams, departments and organizations. There is none to change one, as saving
 // replaces the whole drawing.
 func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 	readOnly := &mcp.ToolAnnotations{ReadOnlyHint: true}
 	// they only add, but are marked destructive so clients ask first, as create_work_item is
 	adds := &mcp.ToolAnnotations{DestructiveHint: new(true)}
-	path := func(projectID string) string { return "/projects/" + url.PathEscape(projectID) }
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "list_diagrams",
-		Description: "List a project's diagrams with their IDs and how much is drawn, without the drawings",
+		Name: "list_diagrams",
+		Description: "List the diagrams of a project, team, department or organization with their IDs and how much " +
+			"is drawn, without the drawings",
 		Annotations: readOnly,
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpProjectInput) (*mcp.CallToolResult, any, error) {
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodGet, path(in.ProjectID)+"/diagrams", nil, nil)
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpDiagramOwnerInput) (*mcp.CallToolResult, any, error) {
+		path, err := in.path(c.config.FeatureProject, "/diagrams")
+		if err != nil {
+			return nil, nil, err
+		}
+		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodGet, path, nil, nil)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -177,14 +207,18 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		Description: "Get one diagram with its shapes, connectors and where they are",
 		Annotations: readOnly,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpDiagramInput) (*mcp.CallToolResult, any, error) {
-		return mcpText(c.call(ctx, http.MethodGet,
-			path(in.ProjectID)+"/diagrams/"+url.PathEscape(in.DiagramID), nil, nil))
+		path, err := in.path(c.config.FeatureProject, "/diagrams/"+url.PathEscape(in.DiagramID))
+		if err != nil {
+			return nil, nil, err
+		}
+
+		return mcpText(c.call(ctx, http.MethodGet, path, nil, nil))
 	})
 
 	// added without the checks of mcp.AddTool, which don't say which shape a wrong value is on: the route's do
 	server.AddTool(&mcp.Tool{
 		Name: "create_diagram",
-		Description: "Draw a new diagram in a project, such as an architecture, flow or data model, from its shapes " +
+		Description: "Draw a new diagram for a project, team, department or organization, such as an architecture, flow or data model, from its shapes " +
 			"and connectors. Leave out positions: it is laid out for you. It can't change a diagram that exists",
 		Annotations: adds,
 		InputSchema: diagramSchema(),
@@ -200,7 +234,7 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "create_diagram_from_sql",
-		Description: "Draw a new data model diagram in a project from a SQL schema. Says what of the script was " +
+		Description: "Draw a new data model diagram from a SQL schema, for a project or another owner. Says what of the script was " +
 			"skipped or not understood. The SQL is not kept",
 		Annotations: adds,
 	}, func(ctx context.Context, _ *mcp.CallToolRequest,
@@ -208,7 +242,11 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		if strings.TrimSpace(in.SQL) == "" {
 			return nil, nil, errors.New("give sql")
 		}
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost, path(in.ProjectID)+"/diagram-sql", nil,
+		path, err := in.path(c.config.FeatureProject, "/diagram-sql")
+		if err != nil {
+			return nil, nil, err
+		}
+		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost, path, nil,
 			map[string]any{"name": in.Name, "sql": in.SQL, "tables": in.Tables, "keysOnly": in.KeysOnly})
 		if err != nil {
 			return nil, nil, err

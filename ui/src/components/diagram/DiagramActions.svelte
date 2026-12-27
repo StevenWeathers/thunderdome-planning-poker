@@ -6,7 +6,7 @@
   // What can be done with a diagram besides drawing and talking about it.
   interface Props {
     canEdit: boolean;
-    /** only they can move one */
+    /** whether they may move it, as its maker or an admin of its owner can */
     isAdmin: boolean;
     watching: boolean;
     /** whether an export is left without its background */

@@ -35,17 +35,17 @@ func TestDiagramComments(t *testing.T) {
 	node := func(id string, text string) thunderdome.DiagramNode {
 		return thunderdome.DiagramNode{ID: id, Type: "database", W: 10, H: 10, Color: "default", Text: text}
 	}
-	created, err := diagrams.CreateDiagram(ctx, f.teamProject, writer, "Flow", thunderdome.DiagramData{
+	created, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, writer, "Flow", thunderdome.DiagramData{
 		Nodes: []thunderdome.DiagramNode{node("a", "Orders\nprimary")},
 	})
 	require.NoError(t, err)
 	id := created.ID
 
 	add := func(userID string, html string, parentID string, targetID string) error {
-		return diagrams.AddDiagramComment(ctx, f.teamProject, id, userID, html, parentID, targetID)
+		return diagrams.AddDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, userID, html, parentID, targetID)
 	}
 	list := func(t *testing.T) []*thunderdome.DiagramComment {
-		comments, err := diagrams.ListDiagramComments(ctx, f.teamProject, id)
+		comments, err := diagrams.ListDiagramComments(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id)
 		require.NoError(t, err)
 
 		return comments
@@ -60,8 +60,8 @@ func TestDiagramComments(t *testing.T) {
 
 		return types
 	}
-	require.NoError(t, diagrams.SetDiagramWatch(ctx, f.teamProject, id, watcher, true))
-	require.NoError(t, diagrams.SetDiagramWatch(ctx, f.teamProject, id, mentioned, true))
+	require.NoError(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, watcher, true))
+	require.NoError(t, diagrams.SetDiagramWatch(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, mentioned, true))
 
 	var root string
 	t.Run("keeps what a comment is on, and tells each person once", func(t *testing.T) {
@@ -94,38 +94,38 @@ func TestDiagramComments(t *testing.T) {
 	t.Run("refuses nothing to say and what isn't drawn", func(t *testing.T) {
 		assert.ErrorIs(t, add(writer, "<p></p>", "", ""), thunderdome.ErrCommentEmpty)
 		assert.ErrorIs(t, add(writer, "<p>x</p>", "", "gone"), thunderdome.ErrDiagramInvalid)
-		assert.ErrorIs(t, diagrams.AddDiagramComment(ctx, f.soloProject, id, writer, "<p>x</p>", "", ""),
+		assert.ErrorIs(t, diagrams.AddDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id, writer, "<p>x</p>", "", ""),
 			thunderdome.ErrDiagramNotFound)
 	})
 
 	t.Run("is edited by its writer alone, and deleted by them or an admin", func(t *testing.T) {
-		assert.ErrorIs(t, diagrams.UpdateDiagramComment(ctx, f.teamProject, id, other, root, "<p>no</p>"),
+		assert.ErrorIs(t, diagrams.UpdateDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, "<p>no</p>"),
 			thunderdome.ErrCommentForbidden)
-		require.NoError(t, diagrams.UpdateDiagramComment(ctx, f.teamProject, id, writer, root, "<p>yes</p>"))
+		require.NoError(t, diagrams.UpdateDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, writer, root, "<p>yes</p>"))
 		assert.Equal(t, "<p>yes</p>", list(t)[0].Comment)
-		assert.ErrorIs(t, diagrams.DeleteDiagramComment(ctx, f.teamProject, id, other, root, false),
+		assert.ErrorIs(t, diagrams.DeleteDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, false),
 			thunderdome.ErrCommentForbidden)
 	})
 
 	t.Run("is resolved and reopened, and reacted to", func(t *testing.T) {
-		require.NoError(t, diagrams.ResolveDiagramComment(ctx, f.teamProject, id, other, root, true))
-		require.NoError(t, diagrams.ResolveDiagramComment(ctx, f.teamProject, id, writer, root, true))
+		require.NoError(t, diagrams.ResolveDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, true))
+		require.NoError(t, diagrams.ResolveDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, writer, root, true))
 		assert.Equal(t, "other", list(t)[0].ResolvedByName)
-		require.NoError(t, diagrams.ResolveDiagramComment(ctx, f.teamProject, id, writer, root, false))
+		require.NoError(t, diagrams.ResolveDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, writer, root, false))
 		assert.Nil(t, list(t)[0].ResolvedAt)
 
-		require.NoError(t, diagrams.AddDiagramCommentReaction(ctx, f.teamProject, id, other, root, "👍"))
-		require.NoError(t, diagrams.AddDiagramCommentReaction(ctx, f.teamProject, id, other, root, "👍"))
+		require.NoError(t, diagrams.AddDiagramCommentReaction(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, "👍"))
+		require.NoError(t, diagrams.AddDiagramCommentReaction(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, "👍"))
 		reactions := list(t)[0].Reactions
 		require.Len(t, reactions, 1)
-		assert.ErrorIs(t, diagrams.RemoveDiagramCommentReaction(ctx, f.teamProject, id, writer, reactions[0].ID),
+		assert.ErrorIs(t, diagrams.RemoveDiagramCommentReaction(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, writer, reactions[0].ID),
 			thunderdome.ErrCommentReactionNotFound)
-		require.NoError(t, diagrams.RemoveDiagramCommentReaction(ctx, f.teamProject, id, other, reactions[0].ID))
+		require.NoError(t, diagrams.RemoveDiagramCommentReaction(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, reactions[0].ID))
 		assert.Empty(t, list(t)[0].Reactions)
 	})
 
 	t.Run("goes with its replies", func(t *testing.T) {
-		require.NoError(t, diagrams.DeleteDiagramComment(ctx, f.teamProject, id, other, root, true))
+		require.NoError(t, diagrams.DeleteDiagramComment(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, other, root, true))
 		assert.Empty(t, list(t))
 	})
 
@@ -148,8 +148,12 @@ func TestDiagramComments(t *testing.T) {
 		_, err = items.GetImage(ctx, f.teamProject, unused)
 		require.ErrorIs(t, err, thunderdome.ErrImageNotFound)
 
-		require.NoError(t, diagrams.MoveDiagram(ctx, f.teamProject, id, f.soloProject))
-		moved, err := diagrams.ListDiagramComments(ctx, f.soloProject, id)
+		shown, err := diagrams.DiagramImages(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id)
+		require.NoError(t, err)
+		assert.Equal(t, []string{used}, shown)
+		require.NoError(t, diagrams.MoveDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, thunderdome.DiagramScope{ProjectID: f.soloProject},
+			copyProjectImages(t, d, f.teamProject, f.soloProject, writer, shown...)))
+		moved, err := diagrams.ListDiagramComments(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id)
 		require.NoError(t, err)
 		body := moved[len(moved)-1].Comment
 		prefix := "/api/projects/" + f.soloProject + "/images/"
@@ -157,6 +161,6 @@ func TestDiagramComments(t *testing.T) {
 		copied := strings.SplitN(strings.SplitN(body, prefix, 2)[1], `"`, 2)[0]
 		_, err = items.GetImage(ctx, f.soloProject, copied)
 		require.NoError(t, err)
-		require.NoError(t, diagrams.MoveDiagram(ctx, f.soloProject, id, f.teamProject))
+		require.NoError(t, diagrams.MoveDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id, thunderdome.DiagramScope{ProjectID: f.teamProject}, nil))
 	})
 }
