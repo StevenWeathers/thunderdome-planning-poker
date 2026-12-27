@@ -287,7 +287,7 @@ func (s *Service) Edit(ctx context.Context, reviewID string, name string, joinCo
 
 // SetNotes keeps the facilitator's overall notes
 func (s *Service) SetNotes(ctx context.Context, reviewID string, notes string) error {
-	notes = s.sanitize(notes)
+	// notes are plain text and only ever shown as text, so they are kept as typed
 	if len([]rune(notes)) > thunderdome.SprintReviewTextMaxLength {
 		return thunderdome.ErrSprintReviewInvalid
 	}
