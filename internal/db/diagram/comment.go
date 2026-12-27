@@ -43,10 +43,10 @@ func (s *Service) comments() *comment.Thread {
 	})
 }
 
-// ListDiagramComments gets the comments of a project's diagram, replies among them, oldest first
-func (s *Service) ListDiagramComments(ctx context.Context, projectID string,
+// ListDiagramComments gets the comments of an owner's diagram, replies among them, oldest first
+func (s *Service) ListDiagramComments(ctx context.Context, scope thunderdome.DiagramScope,
 	diagramID string) ([]*thunderdome.DiagramComment, error) {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return nil, err
 	}
 
@@ -112,9 +112,9 @@ func (s *Service) ListDiagramComments(ctx context.Context, projectID string,
 
 // AddDiagramComment comments on a diagram, or on the shape or connector targetID names, or replies to the comment
 // parentID names, which the reply is then about too. Those mentioned, replied to and watching are told.
-func (s *Service) AddDiagramComment(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) AddDiagramComment(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	html string, parentID string, targetID string) error {
-	found, err := s.GetDiagram(ctx, projectID, diagramID)
+	found, err := s.GetDiagram(ctx, scope, diagramID)
 	if err != nil {
 		return err
 	}
@@ -149,19 +149,19 @@ func (s *Service) AddDiagramComment(ctx context.Context, projectID string, diagr
 }
 
 // UpdateDiagramComment changes what a comment says, only its writer may
-func (s *Service) UpdateDiagramComment(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) UpdateDiagramComment(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	commentID string, html string) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 
 	return s.comments().Edit(ctx, diagramID, userID, commentID, html)
 }
 
-// DeleteDiagramComment removes a comment and its replies, for its writer or a project admin
-func (s *Service) DeleteDiagramComment(ctx context.Context, projectID string, diagramID string, userID string,
+// DeleteDiagramComment removes a comment and its replies, for its writer or an admin of the owner
+func (s *Service) DeleteDiagramComment(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	commentID string, isAdmin bool) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 	if _, err := uuid.Parse(commentID); err != nil {
@@ -192,9 +192,9 @@ func (s *Service) DeleteDiagramComment(ctx context.Context, projectID string, di
 }
 
 // ResolveDiagramComment marks the thread a comment starts as done by the user, or open again
-func (s *Service) ResolveDiagramComment(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) ResolveDiagramComment(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	commentID string, resolved bool) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 	if _, err := uuid.Parse(commentID); err != nil {
@@ -220,9 +220,9 @@ func (s *Service) ResolveDiagramComment(ctx context.Context, projectID string, d
 }
 
 // AddDiagramCommentReaction adds the user's reaction to a comment, ignoring one they already made
-func (s *Service) AddDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) AddDiagramCommentReaction(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	commentID string, reaction string) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 	reaction = strings.TrimSpace(reaction)
@@ -234,9 +234,9 @@ func (s *Service) AddDiagramCommentReaction(ctx context.Context, projectID strin
 }
 
 // RemoveDiagramCommentReaction takes back the user's own reaction
-func (s *Service) RemoveDiagramCommentReaction(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) RemoveDiagramCommentReaction(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	reactionID string) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 

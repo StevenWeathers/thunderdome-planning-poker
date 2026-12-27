@@ -200,6 +200,16 @@ func queueSprintWebhook(ctx context.Context, tx *sql.Tx, projectID string, sprin
 		FROM thunderdome.project_sprint WHERE id = $1`, sprintID, []string{"id", "name", "startDate", "endDate"})
 }
 
+// queueReleaseNotesWebhook tells the endpoints of a project that what shipped in a release was published
+func queueReleaseNotesWebhook(ctx context.Context, tx *sql.Tx, projectID string, releaseID string,
+	actorID string,
+) error {
+	return queueGroupWebhook(ctx, tx, projectID, actorID, thunderdome.WebhookEventReleaseNotesPublished, "release",
+		`SELECT r.id, r.name, n.title FROM thunderdome.project_release r
+		JOIN thunderdome.project_release_notes n ON n.release_id = r.id WHERE r.id = $1`,
+		releaseID, []string{"id", "name", "title"})
+}
+
 // queueReleaseWebhook tells the endpoints of a project that a release shipped
 func queueReleaseWebhook(ctx context.Context, tx *sql.Tx, projectID string, releaseID string, actorID string) error {
 	return queueGroupWebhook(ctx, tx, projectID, actorID, thunderdome.WebhookEventReleaseReleased, "release",

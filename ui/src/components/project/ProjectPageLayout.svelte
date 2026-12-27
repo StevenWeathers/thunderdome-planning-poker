@@ -286,7 +286,7 @@
             label: $LL.diagrams(),
             path: `${appRoutes.projects}/${projectId}/diagrams`,
             icon: Shapes,
-            enabled: on('diagrams'),
+            enabled: !!AppConfig.FeatureDiagram && on('diagrams'),
           },
           {
             name: 'sketchboards',

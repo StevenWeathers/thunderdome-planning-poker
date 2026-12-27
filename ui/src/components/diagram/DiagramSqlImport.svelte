@@ -13,7 +13,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     onDone?: (diagramId: string) => void;
     /** the open diagram to add the tables to, in place of making one */
     into?: {
@@ -25,7 +26,7 @@
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, onDone = () => {}, into, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, onDone = () => {}, into, onClose }: Props = $props();
 
   type Changes = {
     ops: DiagramOp[];
@@ -53,7 +54,7 @@
   let updateColumns = $state(false);
   let changes = $state.raw<Changes | null>(null);
 
-  const path = $derived(`/api/projects/${projectId}/diagram-sql`);
+  const path = $derived(`${apiPrefix}/diagram-sql`);
   const tooMany = $derived(chosen.length > MAX_SHAPES);
   const ready = $derived(!busy && chosen.length > 0 && !tooMany && (!!into || Boolean(name.trim())));
   const names = (list: string[]) => list.join(', ');
@@ -149,7 +150,7 @@
       notifications.danger($LL.diagramSaveError());
       return;
     }
-    changes = await send(`/api/projects/${projectId}/diagrams/${into!.diagramId}/sql`, {
+    changes = await send(`${apiPrefix}/diagrams/${into!.diagramId}/sql`, {
       sql,
       tables: chosen,
       keysOnly,

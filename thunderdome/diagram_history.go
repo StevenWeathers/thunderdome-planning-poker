@@ -151,9 +151,13 @@ func CompareDiagrams(beforeName string, before DiagramData, afterName string, af
 	return changes
 }
 
-// DiagramLocation is the project a diagram is in now
+// DiagramLocation is what owns a diagram now
 type DiagramLocation struct {
-	ProjectID string `json:"projectId"`
+	ProjectID string `json:"projectId,omitempty"`
+	TeamID    string `json:"teamId,omitempty"`
+	// DepartmentID and OrganizationID are the owner's, or those above a team
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
 }
 
 // Unlink removes the links of the shapes, which name things of the project the drawing is in, giving how many

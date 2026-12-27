@@ -20,11 +20,15 @@ func labelError(action string, err error) error {
 	return fmt.Errorf("%s diagram label error: %w", action, err)
 }
 
-// ListDiagramLabels gets the labels of a project's diagrams, by name
-func (s *Service) ListDiagramLabels(ctx context.Context, projectID string) ([]*thunderdome.DiagramLabel, error) {
+// ListDiagramLabels gets the labels of an owner's diagrams, by name
+func (s *Service) ListDiagramLabels(ctx context.Context, scope thunderdome.DiagramScope) ([]*thunderdome.DiagramLabel, error) {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT id, name, color FROM thunderdome.diagram_label WHERE project_id = $1 ORDER BY lower(name), id`,
-		projectID)
+		`SELECT id, name, color FROM thunderdome.diagram_label WHERE `+column+` = $1 ORDER BY lower(name), id`,
+		ownerID)
 	if err != nil {
 		return nil, fmt.Errorf("list diagram labels error: %w", err)
 	}
@@ -45,15 +49,19 @@ func (s *Service) ListDiagramLabels(ctx context.Context, projectID string) ([]*t
 	return labels, nil
 }
 
-// CreateDiagramLabel adds a label to a project that has room for it
-func (s *Service) CreateDiagramLabel(ctx context.Context, projectID string, name string,
+// CreateDiagramLabel adds a label to an owner that has room for it
+func (s *Service) CreateDiagramLabel(ctx context.Context, scope thunderdome.DiagramScope, name string,
 	color string) (*thunderdome.DiagramLabel, error) {
 	l := &thunderdome.DiagramLabel{Name: name, Color: color}
-	err := s.DB.QueryRowContext(ctx,
-		`INSERT INTO thunderdome.diagram_label (project_id, name, color)
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
+	err = s.DB.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.diagram_label (`+column+`, name, color)
 		SELECT $1, $2, $3
-		WHERE (SELECT COUNT(*) FROM thunderdome.diagram_label WHERE project_id = $1) < $4
-		RETURNING id`, projectID, name, color, thunderdome.DiagramLabelsMax,
+		WHERE (SELECT COUNT(*) FROM thunderdome.diagram_label WHERE `+column+` = $1) < $4
+		RETURNING id`, ownerID, name, color, thunderdome.DiagramLabelsMax,
 	).Scan(&l.ID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrDiagramLabelLimitReached
@@ -65,12 +73,16 @@ func (s *Service) CreateDiagramLabel(ctx context.Context, projectID string, name
 	return l, nil
 }
 
-// UpdateDiagramLabel renames or recolors a label of the project
-func (s *Service) UpdateDiagramLabel(ctx context.Context, projectID string, labelID string, name string,
+// UpdateDiagramLabel renames or recolors a label of the owner
+func (s *Service) UpdateDiagramLabel(ctx context.Context, scope thunderdome.DiagramScope, labelID string, name string,
 	color string) error {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return err
+	}
 	result, err := s.DB.ExecContext(ctx,
-		`UPDATE thunderdome.diagram_label SET name = $3, color = $4 WHERE project_id = $1 AND id = $2`,
-		projectID, labelID, name, color)
+		`UPDATE thunderdome.diagram_label SET name = $3, color = $4 WHERE `+column+` = $1 AND id = $2`,
+		ownerID, labelID, name, color)
 	if err != nil {
 		return labelError("update", err)
 	}
@@ -78,10 +90,14 @@ func (s *Service) UpdateDiagramLabel(ctx context.Context, projectID string, labe
 	return oneLabel(result)
 }
 
-// DeleteDiagramLabel removes a label of the project, from its diagrams too
-func (s *Service) DeleteDiagramLabel(ctx context.Context, projectID string, labelID string) error {
+// DeleteDiagramLabel removes a label of the owner, from its diagrams too
+func (s *Service) DeleteDiagramLabel(ctx context.Context, scope thunderdome.DiagramScope, labelID string) error {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return err
+	}
 	result, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.diagram_label WHERE project_id = $1 AND id = $2`, projectID, labelID)
+		`DELETE FROM thunderdome.diagram_label WHERE `+column+` = $1 AND id = $2`, ownerID, labelID)
 	if err != nil {
 		return labelError("delete", err)
 	}
@@ -100,9 +116,13 @@ func oneLabel(result sql.Result) error {
 }
 
 // SetDiagramDetails replaces what is said about a diagram, which is not part of its drawing: its description and which
-// of the project's labels it has
-func (s *Service) SetDiagramDetails(ctx context.Context, projectID string, diagramID string, description string,
+// of the owner's labels it has
+func (s *Service) SetDiagramDetails(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, description string,
 	labelIDs []string) error {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return err
+	}
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("set diagram details error: %w", err)
@@ -110,8 +130,8 @@ func (s *Service) SetDiagramDetails(ctx context.Context, projectID string, diagr
 	defer func() { _ = tx.Rollback() }()
 
 	result, err := tx.ExecContext(ctx,
-		`UPDATE thunderdome.diagram SET description = $3, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
-		projectID, diagramID, description)
+		`UPDATE thunderdome.diagram SET description = $3, updated_at = NOW() WHERE `+column+` = $1 AND id = $2`,
+		ownerID, diagramID, description)
 	if err != nil {
 		return fmt.Errorf("set diagram details error: %w", err)
 	}
@@ -126,8 +146,8 @@ func (s *Service) SetDiagramDetails(ctx context.Context, projectID string, diagr
 	}
 	added, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.diagram_label_link (diagram_id, label_id)
-		SELECT $2, id FROM thunderdome.diagram_label WHERE project_id = $1 AND id = ANY($3::uuid[])`,
-		projectID, diagramID, labelIDs)
+		SELECT $2, id FROM thunderdome.diagram_label WHERE `+column+` = $1 AND id = ANY($3::uuid[])`,
+		ownerID, diagramID, labelIDs)
 	if err != nil {
 		return fmt.Errorf("set diagram labels error: %w", err)
 	}

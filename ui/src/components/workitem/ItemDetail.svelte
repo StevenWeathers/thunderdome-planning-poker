@@ -910,7 +910,7 @@
           />
         {/if}
 
-        {#if featureOn('diagrams')}
+        {#if AppConfig.FeatureDiagram && featureOn('diagrams')}
           <ItemDiagrams
             {xfetch}
             {notifications}

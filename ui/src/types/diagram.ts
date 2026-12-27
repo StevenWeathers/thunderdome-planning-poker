@@ -190,7 +190,13 @@ export interface Diagram {
   description: string;
   labels: DiagramLabel[];
   id: string;
-  projectId: string;
+  /** what owns it, one of these */
+  projectId?: string;
+  teamId?: string;
+  departmentId?: string;
+  organizationId?: string;
+  /** whether the person may delete and move it */
+  canDelete?: boolean;
   name: string;
   data: DiagramData;
   revision: number;
@@ -244,6 +250,8 @@ export type WikiDiagram = {
   id: string;
   projectId: string;
   projectName: string;
+  /** the team, department or organization it is of, when not a project's */
+  ownerName?: string;
   name: string;
   version: number;
 };
