@@ -176,6 +176,7 @@ describe('Storyboard watchers', () => {
 
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
 
+    await page.getByTestId('participants-toggle').click();
     await expect.element(page.getByTestId('watchers').getByText('Val Viewer')).toBeVisible();
   });
 });

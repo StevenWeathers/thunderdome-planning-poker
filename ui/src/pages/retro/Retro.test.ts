@@ -265,7 +265,7 @@ describe('Retro watchers', () => {
 
   it('names who is watching, apart from the participants', () => {
     const { container } = setup();
-    container.querySelector<HTMLButtonElement>('[data-testid="retro-participants-toggle"]')?.click();
+    container.querySelector<HTMLButtonElement>('[data-testid="participants-toggle"]')?.click();
     flushSync();
     expect(container.querySelector('[data-testid="watchers"]')).toBeNull();
 
