@@ -1,6 +1,7 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 
-const affinityEvents = ['move_card', 'card_hold', 'card_release', 'affinity_phase', 'affinity_confirm'];
+// holding a card is renewed while it is dragged, so a refused hold isn't reported, the move that follows is
+const affinityEvents = ['move_card', 'affinity_phase', 'affinity_confirm'];
 
 /** why the server rejected something done on the board, nothing for events that aren't the board's */
 export function affinityErrorMessage(LL: TranslationFunctions, event: string, code: string): string {

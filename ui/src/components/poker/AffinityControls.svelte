@@ -3,10 +3,10 @@
   import SolidButton from '../global/SolidButton.svelte';
   import { affinityColumns, boardCards, UNSIZED } from './affinity';
 
-  import type { PokerStory } from '../../types/poker';
+  import type { PokerGame, PokerStory } from '../../types/poker';
 
   interface Props {
-    phase: string;
+    phase: PokerGame['affinityPhase'];
     plans: Array<PokerStory>;
     points: Array<string>;
     sendSocketEvent: (type: string, value: string) => void;
@@ -16,7 +16,7 @@
 
   let unsized = $derived(boardCards(plans, affinityColumns(points))[UNSIZED].length);
 
-  const moveTo = (next: string) => sendSocketEvent('affinity_phase', JSON.stringify({ phase: next }));
+  const moveTo = (next: PokerGame['affinityPhase']) => sendSocketEvent('affinity_phase', JSON.stringify({ phase: next }));
 </script>
 
 <div class="space-y-3 p-4 dark:text-gray-300" data-testid="affinity-controls">

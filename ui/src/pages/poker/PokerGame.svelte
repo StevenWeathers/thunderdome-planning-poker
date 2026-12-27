@@ -141,6 +141,12 @@
   let isAffinity = $derived(pokerGame.votingMode === 'affinity');
   // setup and voting of an async game, when votes are hidden and stories can't be opened live
   let collectingVotes = $derived(isAsync && pokerGame.asyncPhase !== 'review');
+  let affinityPhaseLabels = $derived({
+    setup: $LL.asyncPhaseSetup,
+    sorting: $LL.affinityPhaseSorting,
+    review: $LL.asyncPhaseReview,
+    confirmed: $LL.affinityPhaseConfirmed,
+  });
   // cards others are moving
   const heldCards = new ClaimStore();
   // the card this person is dragging, whose hold isn't shown back to them
@@ -973,15 +979,7 @@
       {/if}
       {#if isAffinity && !gameOver}
         <span class="inline-block ms-2" data-testid="affinity-phase">
-          <Badge
-            label={pokerGame.affinityPhase === 'setup'
-              ? $LL.asyncPhaseSetup()
-              : pokerGame.affinityPhase === 'sorting'
-                ? $LL.affinityPhaseSorting()
-                : pokerGame.affinityPhase === 'review'
-                  ? $LL.asyncPhaseReview()
-                  : $LL.affinityPhaseConfirmed()}
-          />
+          <Badge label={affinityPhaseLabels[pokerGame.affinityPhase ?? 'setup']()} />
         </span>
       {/if}
       {#if pokerGame.endTime}
@@ -1188,7 +1186,7 @@
 
         {#if isFacilitator && !gameOver && isAffinity}
           <AffinityControls
-            phase={pokerGame.affinityPhase ?? ''}
+            phase={pokerGame.affinityPhase}
             plans={pokerGame.plans}
             {points}
             {sendSocketEvent}
