@@ -194,6 +194,7 @@
         apiPrefix={projectPrefix}
         scope={'project'}
         projectTeams={teams}
+        teamId={project.teamId ?? ''}
         {notifications}
         {router}
         {xfetch}
@@ -203,6 +204,7 @@
         apiPrefix={projectPrefix}
         scope={'project'}
         projectTeams={teams}
+        teamId={project.teamId ?? ''}
         {notifications}
         {router}
         {xfetch}

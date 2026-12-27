@@ -417,6 +417,7 @@ const fa: Translation = {
   getRetrosErrorMessage: 'خطا در دریافت رتروها',
   getStoryboardErrorMessage: 'خطا در دریافت استوری‌بورد',
   getStoryboardsErrorMessage: 'خطا در دریافت استوری‌بوردها',
+  defaultSettingsError: 'دریافت تنظیمات پیش‌فرض ناموفق بود',
   getTeamsError: 'خطا در دریافت تیم‌ها',
   getUserError: 'خطا در دریافت کاربر',
   getUsersError: 'خطا در دریافت کاربران',

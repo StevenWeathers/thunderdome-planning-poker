@@ -463,3 +463,6 @@ export interface TeamSprintSummary {
     staleDays: number;
   }[];
 }
+
+/** What is needed of a team to load the default settings of its sessions */
+export type DefaultsTeam = Pick<Team, 'id' | 'name' | 'organization_id' | 'department_id'> & { subscribed?: boolean };

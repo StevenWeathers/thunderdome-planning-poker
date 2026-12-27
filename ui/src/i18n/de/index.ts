@@ -426,6 +426,7 @@ const de: Translation = {
   getRetrosErrorMessage: 'Fehler beim Abrufen der Retros',
   getStoryboardErrorMessage: 'Fehler beim Abrufen des Storyboards',
   getStoryboardsErrorMessage: 'Fehler beim Abrufen der Storyboards',
+  defaultSettingsError: 'Standardeinstellungen konnten nicht geladen werden',
   getTeamsError: 'Fehler beim Abrufen der Teams',
   getUserError: 'Fehler beim Abrufen des Benutzers',
   getUsersError: 'Fehler beim Abrufen der Benutzer',

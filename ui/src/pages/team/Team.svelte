@@ -628,7 +628,7 @@
 
     {#if showCreateBattle}
       <Modal closeModal={toggleCreateBattle}>
-        <CreateBattle apiPrefix={teamPrefix} {notifications} {router} {xfetch} />
+        <CreateBattle apiPrefix={teamPrefix} {teamId} {notifications} {router} {xfetch} />
       </Modal>
     {/if}
   {/if}
@@ -685,7 +685,7 @@
 
     {#if showCreateRetro}
       <Modal closeModal={toggleCreateRetro}>
-        <CreateRetro apiPrefix={teamPrefix} {notifications} {router} {xfetch} />
+        <CreateRetro apiPrefix={teamPrefix} {teamId} {notifications} {router} {xfetch} />
       </Modal>
     {/if}
   {/if}

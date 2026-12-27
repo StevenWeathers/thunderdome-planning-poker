@@ -21,6 +21,8 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
   import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
+  import { teamDefaults, withOpenedTeam } from '../global/teamDefaults';
+  import type { DefaultsTeam } from '../../types/team';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -33,6 +35,8 @@
     scope?: 'user' | 'project';
     /** project teams the user can create the game for */
     projectTeams?: ProjectTeam[];
+    /** the team the game is for unless another is picked: the team whose page or project this is */
+    teamId?: string;
     /** the project's work items the game's stories are made from, instead of ones entered here */
     workItemIds?: string[];
     /** a suggested name */
@@ -46,6 +50,7 @@
     apiPrefix = '/api',
     scope = 'user',
     projectTeams = [],
+    teamId = '',
     workItemIds,
     name = '',
   }: Props = $props();
@@ -58,7 +63,7 @@
   let allowedPointValues = $state([]);
   let points = $state([]);
   let plans = $state([]);
-  let teams = $state([]);
+  let teams = $state<DefaultsTeam[]>([]);
   let publicEstimationScales = [];
   let teamEstimationScales = [];
   let organizationEstimationScales = [];
@@ -78,9 +83,18 @@
     affinitySortStyle: 'free',
   };
   let pokerSettings = $state({ ...defaultSettings, battleName: untrack(() => name) });
-  let teamPokerSettings = {};
-  let departmentPokerSettings = {};
-  let orgPokerSettings = {};
+  // the form's settings that a team, its department or organization can set defaults for
+  const { battleName: _, selectedTeam: __, ...builtInSettings } = defaultSettings;
+  const loadDefaultSettings = teamDefaults({
+    xfetch: untrack(() => xfetch),
+    kind: 'poker-settings',
+    builtIn: builtInSettings,
+    isAdmin: () => validateUserIsAdmin($user),
+    onError: () => notifications.danger($LL.defaultSettingsError()),
+    // the form calls the facilitator code by its older name
+    fromSettings: settings => ({ ...settings, leaderCode: settings.facilitatorCode }),
+    apply: update => (pokerSettings = update(pokerSettings)),
+  });
 
   let battleNameTextInput: TextInput | null = $state(null);
 
@@ -217,10 +231,22 @@
       .then(function (result) {
         // sessions can't be added to a team that is only viewed
         teams = result.data.filter((team: { role?: string }) => team.role !== 'VIEWER');
+        if (teamId) {
+          selectOpenedTeam(result.data);
+        }
       })
       .catch(function () {
         notifications.danger($LL.getTeamsError());
       });
+  }
+
+  // picks the team whose page the form was opened on
+  async function selectOpenedTeam(memberships: DefaultsTeam[]) {
+    teams = await withOpenedTeam(xfetch, teams, memberships, teamId);
+    if (pokerSettings.selectedTeam === '' && teams.some(t => t.id === teamId)) {
+      pokerSettings.selectedTeam = teamId;
+      handleTeamChange();
+    }
   }
 
   function getPublicEstimateScales() {
@@ -313,81 +339,6 @@
     });
   };
 
-  function getCustomPokerSettings() {
-    teamPokerSettings = {};
-    departmentPokerSettings = {};
-    orgPokerSettings = {};
-    combinePokerSettings();
-
-    // don't get custom poker settings if a team isn't selected
-    if (pokerSettings.selectedTeam === '') {
-      return;
-    }
-    const team = teams.find(t => t.id === pokerSettings.selectedTeam);
-    // if subscriptions are enabled and the team (or its parent org) isn't subscribed
-    // don't attempt to get poker settings
-    if (AppConfig.SubscriptionsEnabled && !validateUserIsAdmin($user) && !team.subscribed) {
-      return;
-    }
-
-    xfetch(`/api/teams/${team.id}/poker-settings`)
-      .then(res => res.json())
-      .then(function (result) {
-        if (!result.data) {
-          return;
-        }
-        teamPokerSettings = result.data;
-        combinePokerSettings();
-      })
-      .catch(function () {
-        notifications.danger('Failed to get team poker settings');
-      });
-
-    if (team.organization_id !== '') {
-      xfetch(`/api/organizations/${team.organization_id}/poker-settings`)
-        .then(res => res.json())
-        .then(function (result) {
-          if (!result.data) {
-            return;
-          }
-          orgPokerSettings = result.data;
-          combinePokerSettings();
-        })
-        .catch(async function (error) {
-          if (!(await isUnsubscribedOrganization(error))) {
-            notifications.danger('Failed to get organization poker settings');
-          }
-        });
-    }
-
-    if (team.department_id !== '') {
-      xfetch(`/api/organizations/${team.organization_id}/departments/${team.department_id}/poker-settings`)
-        .then(res => res.json())
-        .then(function (result) {
-          if (!result.data) {
-            return;
-          }
-          departmentPokerSettings = result.data;
-          combinePokerSettings();
-        })
-        .catch(async function (error) {
-          if (!(await isUnsubscribedOrganization(error))) {
-            notifications.danger('Failed to get department poker settings');
-          }
-        });
-    }
-  }
-
-  const combinePokerSettings = () => {
-    // settings priority order (Team -> Department -> Organization -> Default)
-    pokerSettings = {
-      ...pokerSettings,
-      ...orgPokerSettings,
-      ...departmentPokerSettings,
-      ...teamPokerSettings,
-    };
-  };
-
   const updatePointValues = (event: CustomEvent) => {
     const scale = event.detail;
     selectedEstimationScale = scale.id;
@@ -403,9 +354,23 @@
 
   function handleTeamChange() {
     // get custom poker settings before estimation scales
-    getCustomPokerSettings();
+    loadDefaultSettings(teams.find(t => t.id === pokerSettings.selectedTeam));
     getPrivateEstimationScales();
   }
+
+  const loadProjectDefaults = () => loadDefaultSettings(projectTeamId || teamId || undefined);
+
+  function handleProjectTeamChange() {
+    loadProjectDefaults();
+    getProjectEstimationScales();
+  }
+
+  // a project's own team may only be known once the project has loaded
+  $effect(() => {
+    if (scope === 'project' && teamId) {
+      untrack(loadProjectDefaults);
+    }
+  });
 
   onMount(() => {
     if (!$user.id) {
@@ -441,7 +406,7 @@
   </div>
 
   {#if scope === 'project'}
-    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={getProjectEstimationScales} />
+    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={handleProjectTeamChange} />
   {/if}
 
   {#if scope !== 'project' && $user.rank !== 'GUEST'}

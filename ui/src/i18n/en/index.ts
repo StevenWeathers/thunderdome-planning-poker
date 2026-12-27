@@ -421,6 +421,7 @@ const en: BaseTranslation = {
   getRetrosErrorMessage: 'error getting retros',
   getStoryboardErrorMessage: 'error getting storyboard',
   getStoryboardsErrorMessage: 'error getting storyboards',
+  defaultSettingsError: 'Failed to get default settings',
   getTeamsError: 'Error getting teams',
   getUserError: 'Error getting user',
   getUsersError: 'Error getting users',
