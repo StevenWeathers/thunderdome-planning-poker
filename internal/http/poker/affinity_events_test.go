@@ -26,7 +26,7 @@ func (s *affinityPokerStub) SetAffinityPhase(_ context.Context, _ string, phase 
 	return s.err
 }
 
-func (s *affinityPokerStub) CanMoveAffinityCard(_ context.Context, _ string, _ string, _ string) (bool, error) {
+func (s *affinityPokerStub) CheckAffinityMove(_ context.Context, _ string, _ string, _ string) (bool, error) {
 	return s.hidden, s.err
 }
 

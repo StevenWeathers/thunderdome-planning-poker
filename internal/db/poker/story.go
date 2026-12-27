@@ -65,13 +65,16 @@ func (d *Service) GetStories(pokerID string, userID string) []*thunderdome.Story
 			s.active OR COALESCE(p.async_phase IN ($2, $3), false) AS hide_votes,
 			COALESCE(p.async_phase IN ($2, $3), false) AS async_hide,
 			p.hide_voter_identity,
-			COALESCE(s.affinity_column, ''), s.affinity_contest_moves >= $4
+			-- a column the game has since dropped leaves the card unsized
+			CASE WHEN s.affinity_column = $5 OR s.affinity_column = ANY(p.point_values_allowed)
+				THEN s.affinity_column ELSE '' END,
+			s.affinity_contest_moves >= $4
 			FROM thunderdome.poker_story s
 			JOIN thunderdome.poker p ON p.id = s.poker_id
 			WHERE s.poker_id = $1 ORDER BY s.position
 		`,
 		pokerID, thunderdome.PokerAsyncPhaseSetup, thunderdome.PokerAsyncPhaseVoting,
-		thunderdome.PokerAffinityContestMoves,
+		thunderdome.PokerAffinityContestMoves, thunderdome.PokerAffinityUnsureColumn,
 	)
 	if storiesErr == nil {
 		defer storyRows.Close()

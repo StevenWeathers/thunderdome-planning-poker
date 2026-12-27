@@ -7,7 +7,6 @@ import (
 	"slices"
 
 	"github.com/google/uuid"
-	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -72,23 +71,13 @@ func (s *Service) sendEstimates(ctx context.Context, pokerID string, userID stri
 		s.applyEstimate(ctx, estimate.StoryID, userID, estimate.Points)
 		s.pushEstimate(ctx, pokerID, userID, estimate.StoryID)
 
-		if s.storyboards.data == nil {
-			continue
-		}
-		storyboardID, err := s.storyboards.data.ApplyPokerEstimate(ctx, estimate.StoryID, estimate.Points)
-		if err != nil {
-			s.logger.Ctx(ctx).Error("apply storyboard estimate error", zap.Error(err),
-				zap.String("story_id", estimate.StoryID), zap.String("session_user_id", userID))
-			continue
-		}
+		storyboardID := s.writeStoryboardEstimate(ctx, estimate.StoryID, userID, estimate.Points)
 		if storyboardID != "" && !slices.Contains(storyboards, storyboardID) {
 			storyboards = append(storyboards, storyboardID)
 		}
 	}
 	for _, storyboardID := range storyboards {
-		if s.storyboards.changed != nil {
-			s.storyboards.changed(storyboardID)
-		}
+		s.storyboardChanged(storyboardID)
 	}
 }
 
@@ -108,11 +97,8 @@ func cardValue(eventValue string) (storyID string, column string, err error) {
 	return p.StoryID, p.Column, nil
 }
 
-// heldEvent says a card was held or let go of, naming who only when the game shows who voted
-func heldEvent(event string, storyID string, userID string, hideIdentity bool) []byte {
-	if hideIdentity {
-		userID = ""
-	}
+// cardEvent says what happened to a card, without naming who when userID is empty
+func cardEvent(event string, storyID string, userID string) []byte {
 	value, _ := json.Marshal(map[string]string{"planId": storyID})
 
 	return wshub.CreateSocketEvent(event, string(value), userID)
@@ -124,7 +110,7 @@ func (s *Service) CardHold(ctx context.Context, pokerID string, userID string, e
 	if err != nil {
 		return nil, nil, err, false
 	}
-	hidden, err := s.PokerService.CanMoveAffinityCard(ctx, pokerID, userID, storyID)
+	hideIdentity, err := s.PokerService.CheckAffinityMove(ctx, pokerID, userID, storyID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -132,7 +118,11 @@ func (s *Service) CardHold(ctx context.Context, pokerID string, userID string, e
 		return nil, nil, err, false
 	}
 
-	return nil, heldEvent("card_held", storyID, userID, hidden), nil, false
+	if hideIdentity {
+		userID = ""
+	}
+
+	return nil, cardEvent("card_held", storyID, userID), nil, false
 }
 
 // CardRelease lets go of a card without moving it
@@ -144,10 +134,8 @@ func (s *Service) CardRelease(ctx context.Context, pokerID string, userID string
 	if !s.cards.Release(pokerID, claimCard, storyID, userID) {
 		return nil, nil, nil, false
 	}
-	// someone who may no longer move the card isn't told whether identity is hidden, so is left unnamed
-	hidden, err := s.PokerService.CanMoveAffinityCard(ctx, pokerID, userID, storyID)
-
-	return nil, heldEvent("card_released", storyID, userID, hidden || err != nil), nil, false
+	// only the holder can let go, so who did doesn't need saying
+	return nil, cardEvent("card_released", storyID, ""), nil, false
 }
 
 // CardMove puts a card in a column, or back among the unsized, and lets go of it

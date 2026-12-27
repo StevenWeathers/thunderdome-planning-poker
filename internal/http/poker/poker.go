@@ -90,8 +90,8 @@ type PokerDataSvc interface {
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
 	// SetAffinityPhase moves an affinity game on to sorting or review
 	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
-	// CanMoveAffinityCard returns why the user can't move the card now, and whether the game hides who does
-	CanMoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string) (bool, error)
+	// CheckAffinityMove returns why the user can't move the card now, or else whether the game hides who does
+	CheckAffinityMove(ctx context.Context, pokerID string, userID string, storyID string) (hideIdentity bool, err error)
 	// MoveAffinityCard puts a card in a column, or back among the unsized with an empty one
 	MoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string, column string) (*thunderdome.AffinityCard, error)
 	// ConfirmAffinityEstimates points every story from its column and returns the estimates to send on

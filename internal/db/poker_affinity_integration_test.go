@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"sync"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -170,7 +171,7 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, card.MovedBy)
 
-		hidden, err := games.CanMoveAffinityCard(ctx, gameID, alice, ids[0])
+		hidden, err := games.CheckAffinityMove(ctx, gameID, alice, ids[0])
 		require.NoError(t, err)
 		assert.True(t, hidden)
 	})
@@ -198,6 +199,38 @@ func TestPokerAffinityEstimation(t *testing.T) {
 			assert.Equal(t, step.contested, card.Contested, "step %d", i)
 		}
 		assert.True(t, story(t, gameID, ids[0]).Contested)
+	})
+
+	t.Run("people can move different cards at once", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "one", "two", "three", "four")
+		sorting(t, gameID)
+
+		var wg sync.WaitGroup
+		errs := make(chan error, 200)
+		for i, userID := range []string{alice, bob, facilitator, alice} {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for n := range 50 {
+					errs <- move(gameID, userID, ids[i], []string{"1", "2"}[n%2])
+				}
+			}()
+		}
+		wg.Wait()
+		close(errs)
+		for err := range errs {
+			require.NoError(t, err)
+		}
+	})
+
+	t.Run("a card in a column the game dropped shows as unsized", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "3"))
+		require.NoError(t, games.UpdateGame(gameID, "integration", []string{"1", "2"}, true, "ceil", false, "", "", "",
+			thunderdome.PokerVoteTimer{}))
+
+		assert.Equal(t, "", story(t, gameID, ids[0]).AffinityColumn)
 	})
 
 	t.Run("only the facilitator moves cards in review, without contesting them", func(t *testing.T) {

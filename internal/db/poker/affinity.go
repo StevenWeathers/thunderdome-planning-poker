@@ -66,8 +66,8 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 	return nil
 }
 
-// affinityMove is a card as it stands, locked for a move by a user who may make one
-type affinityMove struct {
+// lockedCard is a card as it stands, locked for a move by a user who may make one
+type lockedCard struct {
 	phase        string
 	hideIdentity bool
 	columns      []string
@@ -78,18 +78,19 @@ type affinityMove struct {
 }
 
 // lockAffinityCard returns the card when the user may move it now, or the error that says why not
-func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID string, storyID string) (*affinityMove, error) {
+func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID string, storyID string) (*lockedCard, error) {
 	var (
-		card                             affinityMove
+		card                             lockedCard
 		ended, facilitator, participates bool
 		values                           pgtype.Array[string]
 	)
-	// sharing the game's row keeps its phase from changing under the move
+	// locking the game's row keeps its phase from changing under the move, and takes the moves of a game in turn: a move
+	// may go on to update the row's last_active, which would deadlock two moves that only shared it
 	err := tx.QueryRowContext(ctx, `
 		SELECT COALESCE(p.affinity_phase, ''), p.end_time IS NOT NULL, p.hide_voter_identity, p.point_values_allowed,
 			EXISTS (SELECT 1 FROM thunderdome.poker_facilitator f WHERE f.poker_id = p.id AND f.user_id = $2),
 			EXISTS (SELECT 1 FROM thunderdome.poker_user u WHERE u.poker_id = p.id AND u.user_id = $2 AND NOT u.spectator)
-		FROM thunderdome.poker p WHERE p.id = $1 FOR SHARE;`,
+		FROM thunderdome.poker p WHERE p.id = $1 FOR NO KEY UPDATE;`,
 		pokerID, userID,
 	).Scan(&card.phase, &ended, &card.hideIdentity, pgtype.NewMap().SQLScanner(&values), &facilitator, &participates)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -134,8 +135,9 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 	return &card, nil
 }
 
-// CanMoveAffinityCard returns why the user can't move the card now, and whether the game hides who does
-func (d *Service) CanMoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string) (bool, error) {
+// CheckAffinityMove returns an error saying why the user can't move the card now. Without one, hideIdentity says
+// whether the game keeps who moves cards to itself.
+func (d *Service) CheckAffinityMove(ctx context.Context, pokerID string, userID string, storyID string) (hideIdentity bool, err error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
 		return false, fmt.Errorf("can move affinity card begin error: %w", err)
@@ -180,15 +182,10 @@ func (d *Service) MoveAffinityCard(ctx context.Context, pokerID string, userID s
 			UPDATE thunderdome.poker_story
 			SET affinity_column = NULLIF($2, ''), affinity_last_column = NULLIF($3, ''),
 				affinity_moved_by = NULLIF($4, '')::uuid, affinity_contest_moves = $5, updated_date = NOW()
-			WHERE id = $1;`,
-			storyID, column, card.lastColumn, card.movedBy, card.contestMoves,
+			WHERE id = $1 AND poker_id = $6;`,
+			storyID, column, card.lastColumn, card.movedBy, card.contestMoves, pokerID,
 		); err != nil {
 			return nil, fmt.Errorf("move affinity card query error: %w", err)
-		}
-		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.poker SET last_active = NOW() WHERE id = $1;`, pokerID,
-		); err != nil {
-			return nil, fmt.Errorf("move affinity card last active query error: %w", err)
 		}
 	}
 
