@@ -5997,9 +5997,13 @@ definitions:
         type: integer
       activeStoryboardUserCount:
         type: integer
+      affinityBattleCount:
+        type: integer
       apikeyCount:
         type: integer
       assignedOrganizationRoleCount:
+        type: integer
+      asyncBattleCount:
         type: integer
       attachmentCount:
         type: integer
@@ -6051,6 +6055,8 @@ definitions:
         description: IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud",
           "linear"
         type: object
+      liveBattleCount:
+        type: integer
       memberSkillCount:
         type: integer
       objectiveCount:

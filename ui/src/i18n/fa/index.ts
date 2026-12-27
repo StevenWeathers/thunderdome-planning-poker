@@ -6013,6 +6013,7 @@ const fa: Translation = {
   adminStatsGroupPlanning: 'برنامه‌ریزی',
   adminStatsGroupFeedbackIncidents: 'بازخورد و رخدادها',
   adminStatsGroupIntegrations: 'یکپارچه‌سازی‌ها',
+  adminStatsGroupGameTypes: 'بازی‌ها بر اساس نوع',
   adminStatsGroupLast30Days: '۳۰ روز گذشته',
   adminStatWorkItems: 'آیتم‌های کاری',
   adminStatCustomTypes: 'نوع‌های سفارشی',

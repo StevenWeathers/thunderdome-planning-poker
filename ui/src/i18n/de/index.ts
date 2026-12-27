@@ -6148,6 +6148,7 @@ const de: Translation = {
   adminStatsGroupPlanning: 'Planung',
   adminStatsGroupFeedbackIncidents: 'Feedback & Vorfälle',
   adminStatsGroupIntegrations: 'Integrationen',
+  adminStatsGroupGameTypes: 'Spiele nach Typ',
   adminStatsGroupLast30Days: 'Letzte 30 Tage',
   adminStatWorkItems: 'Arbeitselemente',
   adminStatCustomTypes: 'Benutzerdefinierte Typen',

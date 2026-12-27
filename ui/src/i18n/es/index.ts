@@ -6110,6 +6110,7 @@ const es: Translation = {
   adminStatsGroupPlanning: 'Planificación',
   adminStatsGroupFeedbackIncidents: 'Comentarios e incidentes',
   adminStatsGroupIntegrations: 'Integraciones',
+  adminStatsGroupGameTypes: 'Partidas por tipo',
   adminStatsGroupLast30Days: 'Últimos 30 días',
   adminStatWorkItems: 'Elementos de trabajo',
   adminStatCustomTypes: 'Tipos personalizados',
