@@ -17,6 +17,7 @@ func (s *Service) sketchboardAPI() *sketchboardapi.Service {
 		Images:             sketchboardImages{s},
 		Owners:             sketchboardOwners{s},
 		ImageUploads:       s.Config.FeatureProjectImageUploads,
+		WithoutDiagrams:    !s.Config.FeatureDiagram,
 		PublicLinks:        s.Config.FeatureSketchboardPublicLinks,
 		TrustedProxies:     s.Config.TrustedProxies,
 	}

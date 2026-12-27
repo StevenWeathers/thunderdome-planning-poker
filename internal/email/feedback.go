@@ -24,6 +24,20 @@ func (s *Service) SendFeedbackStatus(n thunderdome.QueuedFeedbackEmail) error {
 		status = n.Status
 	}
 
+	button := hermes.Action{
+		Instructions: "See what else is being worked on.",
+		Button: hermes.Button{
+			Color: "#22BC66",
+			Text:  "View Feedback",
+			Link:  s.Config.AppURL + "feedback/" + n.PortalSlug,
+		},
+	}
+	if n.ReleaseNotesID != "" {
+		button.Instructions = "See what shipped."
+		button.Button.Text = "Read the release notes"
+		button.Button.Link += "/whats-new/" + n.ReleaseNotesID
+	}
+
 	emailBody, err := s.generateBody(hermes.Body{
 		Name:      "there",
 		Greeting:  "Hello",
@@ -32,16 +46,7 @@ func (s *Service) SendFeedbackStatus(n thunderdome.QueuedFeedbackEmail) error {
 			fmt.Sprintf("The status of \"%s\", which you asked for or voted for in the feedback of %s, is now %s.",
 				n.PostTitle, n.ProjectName, status),
 		},
-		Actions: []hermes.Action{
-			{
-				Instructions: "See what else is being worked on.",
-				Button: hermes.Button{
-					Color: "#22BC66",
-					Text:  "View Feedback",
-					Link:  s.Config.AppURL + "feedback/" + n.PortalSlug,
-				},
-			},
-		},
+		Actions: []hermes.Action{button},
 		Outros: []string{
 			"You get this email because you gave your address to follow this post. " +
 				"To stop emails about the feedback of " + n.ProjectName + ", open: " +

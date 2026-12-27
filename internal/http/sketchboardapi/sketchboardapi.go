@@ -123,6 +123,8 @@ type Service struct {
 	Owners Owners
 	// ImageUploads is off where the instance takes no pictures, those already there still being shown
 	ImageUploads bool
+	// WithoutDiagrams is where the instance has none, so there are none to link to
+	WithoutDiagrams bool
 	// PublicLinks is whether boards can be given view only links that are read without signing in
 	PublicLinks bool
 	// TrustedProxies are those whose word is taken for who is reading a public link

@@ -50,7 +50,7 @@ func (s *releaseStub) UpdateRelease(_ context.Context, _ string, _ string, input
 func (s *releaseStub) DeleteRelease(context.Context, string, string, string) error { return s.err }
 
 func (s *releaseStub) ShipRelease(_ context.Context, _ string, _ string, _ string, unfinished string,
-	target string,
+	target string, _ bool,
 ) error {
 	s.unfinished, s.target = unfinished, target
 	return s.err

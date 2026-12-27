@@ -15,14 +15,18 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// requireVersion confirms the project's diagram has the published version
-func (s *Service) requireVersion(ctx context.Context, projectID string, diagramID string, version int) error {
+// requireVersion confirms the owner's diagram has the published version
+func (s *Service) requireVersion(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, version int) error {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return err
+	}
 	var found bool
 	if err := s.DB.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.diagram_version v
 			JOIN thunderdome.diagram d ON d.id = v.diagram_id
-			WHERE d.project_id = $1 AND v.diagram_id = $2 AND v.version = $3)`,
-		projectID, diagramID, version,
+			WHERE d.`+column+` = $1 AND v.diagram_id = $2 AND v.version = $3)`,
+		ownerID, diagramID, version,
 	).Scan(&found); err != nil {
 		return fmt.Errorf("find diagram version error: %w", err)
 	}
@@ -33,10 +37,10 @@ func (s *Service) requireVersion(ctx context.Context, projectID string, diagramI
 	return nil
 }
 
-// GetDiagramApproval gets the sign off of a version of a project's diagram
-func (s *Service) GetDiagramApproval(ctx context.Context, projectID string, diagramID string,
+// GetDiagramApproval gets the sign off of a version of an owner's diagram
+func (s *Service) GetDiagramApproval(ctx context.Context, scope thunderdome.DiagramScope, diagramID string,
 	version int) (*thunderdome.DiagramApproval, error) {
-	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
+	if err := s.requireVersion(ctx, scope, diagramID, version); err != nil {
 		return nil, err
 	}
 	approval := &thunderdome.DiagramApproval{}
@@ -56,12 +60,12 @@ func (s *Service) GetDiagramApproval(ctx context.Context, projectID string, diag
 }
 
 // SetDiagramApprovalRule sets how many of those asked must approve a version, 0 for all of them
-func (s *Service) SetDiagramApprovalRule(ctx context.Context, projectID string, diagramID string, version int,
+func (s *Service) SetDiagramApprovalRule(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, version int,
 	min int) error {
 	if min < 0 || min > thunderdome.DiagramApproversMax {
 		return thunderdome.ErrDiagramApprovalInvalid
 	}
-	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
+	if err := s.requireVersion(ctx, scope, diagramID, version); err != nil {
 		return err
 	}
 	if _, err := s.DB.ExecContext(ctx,
@@ -135,22 +139,22 @@ func (s *Service) approvalStatuses(ctx context.Context, diagramID string) (map[i
 }
 
 // RequestDiagramApproval asks people to approve a version, and asks again those listed who haven't decided. Each must
-// be able to open the project and not be a guest, disabled or the one asking.
-func (s *Service) RequestDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string,
+// be able to see the owner and not be a guest, disabled or the one asking.
+func (s *Service) RequestDiagramApproval(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	version int, approverIDs []string) error {
 	approverIDs = slices.Compact(slices.Sorted(slices.Values(approverIDs)))
 	if len(approverIDs) == 0 || len(approverIDs) > thunderdome.DiagramApproversMax ||
 		slices.Contains(approverIDs, userID) {
 		return thunderdome.ErrDiagramApprovalInvalid
 	}
-	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
+	if err := s.requireVersion(ctx, scope, diagramID, version); err != nil {
 		return err
 	}
 	var able int
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT COUNT(*) FROM thunderdome.users u JOIN thunderdome.project ON project.id = $1
+		`SELECT COUNT(*) FROM thunderdome.users u JOIN thunderdome.diagram r ON r.id = $1
 		WHERE u.id = ANY($2::text[]::uuid[]) AND u.type <> 'GUEST' AND u.disabled IS NOT TRUE
-			AND `+project.VisibleTo("u.id"), projectID, approverIDs,
+			AND `+notification.OwnerReader("u.id"), diagramID, approverIDs,
 	).Scan(&able); err != nil {
 		return fmt.Errorf("check diagram approvers error: %w", err)
 	}
@@ -164,7 +168,7 @@ func (s *Service) RequestDiagramApproval(ctx context.Context, projectID string, 
 	}
 	defer func() { _ = tx.Rollback() }()
 	// holds others asking at once, so that the limit holds
-	if _, err := lock(ctx, tx, projectID, diagramID); err != nil {
+	if _, err := lock(ctx, tx, scope, diagramID); err != nil {
 		return err
 	}
 	if _, err := tx.ExecContext(ctx,
@@ -208,9 +212,13 @@ func (s *Service) RequestDiagramApproval(ctx context.Context, projectID string, 
 
 // DecideDiagramApproval records what an approver decided on a version, and tells the one who asked. They can change
 // their mind.
-func (s *Service) DecideDiagramApproval(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) DecideDiagramApproval(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	version int, decision string, note string) error {
 	note, err := thunderdome.NormalizeDiagramDecision(decision, note)
+	if err != nil {
+		return err
+	}
+	column, ownerID, err := owner(scope)
 	if err != nil {
 		return err
 	}
@@ -218,11 +226,11 @@ func (s *Service) DecideDiagramApproval(ctx context.Context, projectID string, d
 	err = s.DB.QueryRowContext(ctx,
 		`UPDATE thunderdome.diagram_version_approver a SET decision = $5, note = $6, decided_at = NOW()
 		FROM thunderdome.diagram d
-		JOIN thunderdome.project ON project.id = d.project_id
-		WHERE a.diagram_id = d.id AND d.project_id = $1 AND d.id = $2 AND a.user_id = $3 AND a.version = $4
+		LEFT JOIN thunderdome.project ON project.id = d.project_id
+		WHERE a.diagram_id = d.id AND d.`+column+` = $1 AND d.id = $2 AND a.user_id = $3 AND a.version = $4
 			AND `+project.Active+`
 		RETURNING a.requested_by`,
-		projectID, diagramID, userID, version, decision, note,
+		ownerID, diagramID, userID, version, decision, note,
 	).Scan(&requestedBy)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrDiagramApproverNotFound
@@ -245,9 +253,9 @@ func (s *Service) DecideDiagramApproval(ctx context.Context, projectID string, d
 
 // RemoveDiagramApprover takes back the asking of a person. Only an admin can remove one who has decided, so that an
 // objection isn't quietly dropped.
-func (s *Service) RemoveDiagramApprover(ctx context.Context, projectID string, diagramID string, version int,
+func (s *Service) RemoveDiagramApprover(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, version int,
 	approverID string, isAdmin bool) error {
-	if err := s.requireVersion(ctx, projectID, diagramID, version); err != nil {
+	if err := s.requireVersion(ctx, scope, diagramID, version); err != nil {
 		return err
 	}
 	result, err := s.DB.ExecContext(ctx,

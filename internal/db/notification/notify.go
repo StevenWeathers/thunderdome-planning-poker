@@ -73,10 +73,11 @@ func projectAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
-// diagramAudience is everyone who can open the diagram's project, and admins, unless the project is archived
+// diagramAudience is everyone who works in what owns the diagram, and admins, unless its project is archived
 func diagramAudience(users string, userID string, ref string) string {
-	return `EXISTS (SELECT 1 FROM thunderdome.diagram dgm JOIN thunderdome.project ON project.id = dgm.project_id
-		WHERE dgm.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
+	return `EXISTS (SELECT 1 FROM thunderdome.diagram r WHERE r.id = ` + ref + `
+		AND (r.project_id IS NULL OR EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = r.project_id AND ` + project.Active + `))
+		AND (` + users + `.type = 'ADMIN' OR ` + OwnerReader(userID) + `))`
 }
 
 // sketchboardAudience is everyone who works in what owns the board, and admins, unless its project is archived

@@ -15,7 +15,7 @@ import (
 )
 
 // pruneImages removes the project's images that no item, comment, work log entry, wiki page, diagram, diagram comment,
-// sketchboard or Planning Poker story uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
+// sketchboard, release notes or Planning Poker story uses. Uploads are kept for a day, so that one added to an item that hasn't been saved yet survives.
 func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.project_image img
@@ -62,6 +62,8 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 				WHERE sb.project_id = img.project_id AND strpos(scm.comment, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_template st
 				WHERE st.project_id = img.project_id AND strpos(st.data::text, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.project_release_notes rn
+				WHERE rn.project_id = img.project_id AND strpos(rn.body, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker_story_image s WHERE s.image_id = img.id)`,
 		projectID,
 	); err != nil {

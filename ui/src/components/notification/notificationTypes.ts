@@ -1,5 +1,6 @@
 import { appRoutes } from '../../config';
 import { itemLookupName } from '../workitem/itemLookups';
+import { diagramsRoute } from '../diagram/diagramScope';
 import { roadmapOwner } from '../roadmap/roadmapScope';
 import { agreementLocation } from '../team/agreement';
 import { wikiPagePath } from '../wiki/wikiPath';
@@ -41,20 +42,20 @@ const workItem = (message: (LL: TranslationFunctions, actor: string, data: Recor
   href: ({ referenceId, data }: UserNotification) => `${appRoutes.projects}/${data.projectId}/items/${referenceId}`,
 });
 
-// about a comment on a diagram
+// a diagram, which the owner named in the data has
+const diagramPath = (referenceId: string, data: Record<string, string>) => `${diagramsRoute(data)}/${referenceId}`;
+
 // about the sign-off of a diagram version, which opens with it shown
 const diagramSignOff = (message: (LL: TranslationFunctions, actor: string, version: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser(), data.version),
-  href: ({ referenceId, data }: UserNotification) =>
-    `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}?signoff=${data.version}`,
+  href: ({ referenceId, data }: UserNotification) => `${diagramPath(referenceId, data)}?signoff=${data.version}`,
 });
 
 const diagramComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
     message(LL, data.actor || LL.commentDeletedUser()),
-  href: ({ referenceId, data }: UserNotification) =>
-    `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}?comments`,
+  href: ({ referenceId, data }: UserNotification) => `${diagramPath(referenceId, data)}?comments`,
 });
 
 // about a sketchboard, which the owner named in the data has
@@ -291,7 +292,7 @@ export const notificationTypes: Record<string, NotificationType> = {
   DIAGRAM_PUBLISHED: {
     message: (LL, _, data) =>
       LL.notificationDiagramPublished({ actor: data.actor || LL.commentDeletedUser(), version: data.version }),
-    href: ({ referenceId, data }) => `${appRoutes.projects}/${data.projectId}/diagrams/${referenceId}`,
+    href: ({ referenceId, data }) => diagramPath(referenceId, data),
   },
   // comments on a diagram, which opens with them shown
   DIAGRAM_COMMENTED: diagramComment((LL, actor) => LL.notificationDiagramCommented({ actor })),

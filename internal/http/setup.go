@@ -5,10 +5,10 @@ import (
 	"time"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/checkin"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/poker"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectlive"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
@@ -29,8 +29,10 @@ func (s *Service) setUp() {
 	s.feedbackPostLimiter = ratelimit.New(max(s.Config.FeedbackPostLimit, 1), time.Hour)
 	s.feedbackVoteLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)
 	s.feedbackReadLimiter = ratelimit.New(120, time.Minute)
+	// a page of release notes can show many images, each a request
+	s.feedbackImageLimiter = ratelimit.New(600, time.Minute)
 	s.storyboardShareLimiter = storyboardapi.NewShareLimiter()
-	s.diagramShareLimiters = projectapi.NewSharedDiagramLimiters()
+	s.diagramShareLimiters = diagramapi.NewSharedDiagramLimiters()
 	s.feedbackVoterLimiter = ratelimit.New(max(s.Config.FeedbackVoteLimit, 1), time.Minute)
 	s.feedbackDuplicates = feedbackapi.NewDuplicateGuard(time.Duration(s.Config.FeedbackGuard.DuplicateWindowMinutes) * time.Minute)
 	if s.Config.OrgSSOEnabled && s.OrgSSOProviders == nil {
@@ -75,7 +77,6 @@ type liveServices struct {
 	storyboard  *storyboard.Service
 	checkin     *checkin.Service
 	projectLive *projectlive.Service
-	diagramLive *diagramlive.Service
 }
 
 // startLiveServices makes the websocket services, and notes whose sockets to close when access ends
@@ -119,14 +120,10 @@ func (s *Service) startLiveServices() liveServices {
 		pokerSvc.EnableStoryboardEstimates(s.StoryboardDataSvc, storyboardSvc.StoryPointsChanged)
 	}
 
-	diagramLiveSvc := diagramlive.New(diagramlive.Config{Transport: transport}, s.Logger, s.Cookie.ValidateSessionCookie,
-		s.Cookie.ValidateUserCookie, s.UserDataSvc, s.AuthDataSvc, s.ProjectDataSvc, s.DiagramDataSvc)
-	s.diagramLive = diagramLiveSvc
-
 	s.userSockets = []socketRevoker{
-		pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub(), diagramLiveSvc.Hub(),
+		pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub(),
 	}
-	s.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub(), diagramLiveSvc.Hub()}
+	s.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub()}
 	s.projectLive = projectLiveSvc
 	s.projectDrags = projectLiveSvc
 	if s.Config.FeatureWiki {
@@ -134,6 +131,13 @@ func (s *Service) startLiveServices() liveServices {
 		s.userSockets = append(s.userSockets, wikiLive)
 		s.teamSockets = append(s.teamSockets, wikiLive)
 		s.wikiLive = wikiLive
+	}
+
+	if s.Config.FeatureDiagram {
+		diagramLive := diagramlive.New(diagramlive.Config{Transport: transport}, s.Logger, s.UserDataSvc, s.DiagramDataSvc)
+		s.userSockets = append(s.userSockets, diagramLive.Hub())
+		s.teamSockets = append(s.teamSockets, diagramLive.Hub())
+		s.diagramLive = diagramLive
 	}
 
 	if s.Config.FeatureSketchboard {
@@ -145,6 +149,5 @@ func (s *Service) startLiveServices() liveServices {
 
 	return liveServices{
 		poker: pokerSvc, retro: retroSvc, storyboard: storyboardSvc, checkin: checkinSvc, projectLive: projectLiveSvc,
-		diagramLive: diagramLiveSvc,
 	}
 }

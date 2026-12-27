@@ -255,94 +255,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(s.handleProjectImportMappingGet()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/imports/{importId}/mapping", projectImport(s.handleProjectImportMappingSave()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/imports/{importId}/run", projectImport(s.handleProjectImportRun()))
-		diagrams := prefix + "/api/projects/{projectId}/diagrams"
-		// a diagram's public link is made and taken away by the project's admins, and read by anyone with it
-		router.Handle("GET "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleGetProjectDiagramShare()))
-		router.Handle("POST "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleProjectDiagramShareCreate()))
-		router.Handle("DELETE "+diagrams+"/{diagramId}/share", s.ProjectAdmin(s.handleProjectDiagramShareDelete()))
-		if s.Config.FeatureDiagramPublicLinks {
-			shared := prefix + "/api/shared/diagrams/{token}"
-			router.Handle("GET "+shared, s.handleGetSharedDiagram())
-			router.Handle("GET "+shared+"/files/{fileId}", s.handleGetSharedDiagramFile())
-		}
-		templates := prefix + "/api/projects/{projectId}/diagram-templates"
-		router.Handle("GET "+templates, s.ProjectUser(s.handleGetProjectDiagramTemplates()))
-		router.Handle("POST "+templates, s.ProjectAdmin(s.handleProjectDiagramTemplateCreate()))
-		router.Handle("PUT "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateRename()))
-		router.Handle("DELETE "+templates+"/{templateId}", s.ProjectAdmin(s.handleProjectDiagramTemplateDelete()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagram-spec",
-			s.ProjectUser(s.handleProjectDiagramSpecCreate()))
-		diagramSQL := prefix + "/api/projects/{projectId}/diagram-sql"
-		router.Handle("POST "+diagramSQL, s.ProjectUser(s.handleProjectDiagramSQLCreate()))
-		router.Handle("POST "+diagramSQL+"/tables", s.ProjectUser(s.handleProjectDiagramSQLTables()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagrams/{diagramId}/sql",
-			s.ProjectUser(s.handleProjectDiagramSQLMerge()))
-		router.Handle("GET "+prefix+"/api/projects/{projectId}/diagrams/{diagramId}/sql",
-			s.ProjectUser(s.handleProjectDiagramSQLExport()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagrams/{diagramId}/arrange",
-			s.ProjectUser(s.handleProjectDiagramArrange()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagram-import", s.ProjectUser(s.handleProjectDiagramImport()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagram-mermaid",
-			s.ProjectUser(s.handleProjectDiagramMermaidCreate()))
-		router.Handle("POST "+prefix+"/api/projects/{projectId}/diagrams/{diagramId}/mermaid",
-			s.ProjectUser(s.handleProjectDiagramMermaidMerge()))
-		router.Handle("GET "+diagrams, s.ProjectUser(s.handleGetProjectDiagrams()))
-		router.Handle("POST "+diagrams, s.ProjectUser(s.handleProjectDiagramCreate()))
-		router.Handle("GET "+diagrams+"/{diagramId}", s.ProjectUser(s.handleGetProjectDiagram()))
-		router.Handle("PUT "+diagrams+"/{diagramId}", s.ProjectUser(s.handleProjectDiagramUpdate()))
-		router.Handle("DELETE "+diagrams+"/{diagramId}", s.ProjectAdmin(s.handleProjectDiagramDelete()))
-		router.Handle("GET "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleGetProjectDiagramVersions()))
-		router.Handle("POST "+diagrams+"/{diagramId}/versions", s.ProjectUser(s.handleProjectDiagramPublish()))
-		router.Handle("GET "+diagrams+"/{diagramId}/versions/{version}", s.ProjectUser(s.handleGetProjectDiagramVersion()))
-		router.Handle("POST "+diagrams+"/{diagramId}/versions/{version}/restore",
-			s.ProjectUser(s.handleProjectDiagramVersionRestore()))
-		router.Handle("PUT "+diagrams+"/{diagramId}/details", s.ProjectUser(s.handleProjectDiagramDetails()))
-		comments := diagrams + "/{diagramId}/comments"
-		router.Handle("GET "+comments, s.ProjectUser(s.handleGetProjectDiagramComments()))
-		router.Handle("POST "+comments, s.ProjectUser(s.handleProjectDiagramCommentCreate()))
-		router.Handle("PUT "+comments+"/{commentId}", s.ProjectUser(s.handleProjectDiagramCommentUpdate()))
-		router.Handle("DELETE "+comments+"/{commentId}", s.ProjectUser(s.handleProjectDiagramCommentDelete()))
-		router.Handle("PUT "+comments+"/{commentId}/resolved", s.ProjectUser(s.handleProjectDiagramCommentResolve()))
-		router.Handle("POST "+comments+"/{commentId}/reactions", s.ProjectUser(s.handleProjectDiagramCommentReactionAdd()))
-		router.Handle("DELETE "+comments+"/{commentId}/reactions/{reactionId}",
-			s.ProjectUser(s.handleProjectDiagramCommentReactionDelete()))
-		version := diagrams + "/{diagramId}/versions/{version}"
-		router.Handle("GET "+version+"/approvals", s.ProjectUser(s.handleGetProjectDiagramApproval()))
-		router.Handle("PUT "+version+"/approval-rule", s.ProjectUser(s.handleProjectDiagramApprovalRule()))
-		router.Handle("POST "+version+"/approvals", s.ProjectUser(s.handleProjectDiagramApprovalRequest()))
-		router.Handle("DELETE "+version+"/approvals/{userId}", s.ProjectUser(s.handleProjectDiagramApproverRemove()))
-		// those who can only read the project may be asked too
-		router.Handle("PUT "+version+"/decision", s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramDecision())))
-		favorite := diagrams + "/{diagramId}/favorite"
-		router.Handle("GET "+favorite, s.ProjectUser(s.handleGetProjectDiagramFavorite()))
-		router.Handle("PUT "+favorite, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramFavorite(true))))
-		router.Handle("DELETE "+favorite, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramFavorite(false))))
-		watch := diagrams + "/{diagramId}/watch"
-		router.Handle("GET "+watch, s.ProjectUser(s.handleGetProjectDiagramWatch()))
-		// viewers can watch, as that changes nothing of the project
-		router.Handle("PUT "+watch, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramWatch(true))))
-		router.Handle("DELETE "+watch, s.Guard.UserOnly(s.Guard.ProjectReaderOnly(s.handleProjectDiagramWatch(false))))
-		router.Handle("GET "+diagrams+"/{diagramId}/history", s.ProjectUser(s.handleGetProjectDiagramHistory()))
-		router.Handle("GET "+diagrams+"/{diagramId}/history/{entryId}", s.ProjectUser(s.handleGetProjectDiagramHistoryEntry()))
-		router.Handle("POST "+diagrams+"/{diagramId}/history/{entryId}/restore",
-			s.ProjectUser(s.handleProjectDiagramHistoryRestore()))
-		router.Handle("POST "+diagrams+"/{diagramId}/clone", s.ProjectUser(s.handleProjectDiagramClone()))
-		router.Handle("PUT "+diagrams+"/{diagramId}/project", s.ProjectAdmin(s.handleProjectDiagramMove()))
-		router.Handle("GET "+prefix+"/api/diagrams/{diagramId}/location", s.Guard.UserOnly(s.handleGetDiagramLocation()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/transfer-targets",
 			s.ProjectUser(s.handleGetProjectTransferTargets()))
-		diagramLabels := prefix + "/api/projects/{projectId}/diagram-labels"
-		router.Handle("GET "+diagramLabels, s.ProjectUser(s.handleGetProjectDiagramLabels()))
-		router.Handle("POST "+diagramLabels, s.ProjectUser(s.handleProjectDiagramLabelCreate()))
-		router.Handle("PUT "+diagramLabels+"/{labelId}", s.ProjectAdmin(s.handleProjectDiagramLabelUpdate()))
-		router.Handle("DELETE "+diagramLabels+"/{labelId}", s.ProjectAdmin(s.handleProjectDiagramLabelDelete()))
-		// a wiki page names a diagram by its ID alone, so that it is found wherever the diagram is moved to
-		router.Handle("GET "+prefix+"/api/diagrams/{diagramId}/versions/{version}",
-			s.Guard.UserOnly(s.handleGetViewableDiagramVersion()))
-		itemDiagrams := prefix + "/api/projects/{projectId}/items/{itemId}/diagrams"
-		router.Handle("GET "+itemDiagrams, s.ProjectUser(s.handleGetItemDiagrams()))
-		router.Handle("PUT "+itemDiagrams+"/{diagramId}", s.ProjectUser(s.handleItemDiagramAttach()))
-		router.Handle("DELETE "+itemDiagrams+"/{diagramId}", s.ProjectUser(s.handleItemDiagramDetach()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases", s.ProjectUser(s.handleGetProjectReleases()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases", s.ProjectAdmin(s.handleProjectReleaseCreate()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}", s.ProjectUser(s.handleGetProjectRelease()))
@@ -350,6 +264,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/releases/{releaseId}", s.ProjectAdmin(s.handleProjectReleaseDelete()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases/{releaseId}/release", s.ProjectAdmin(s.handleProjectReleaseShip()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases/{releaseId}/reopen", s.ProjectAdmin(s.handleProjectReleaseReopen()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes", s.ProjectUser(s.handleGetReleaseNotes()))
+		router.Handle("PUT "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes", s.ProjectAdmin(s.handleReleaseNotesSave()))
+		router.Handle("POST "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/publish", s.ProjectAdmin(s.handleReleaseNotesPublish()))
+		router.Handle("DELETE "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/publish", s.ProjectAdmin(s.handleReleaseNotesUnpublish()))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/releases/{releaseId}/notes/work-items", s.ProjectUser(s.handleGetReleaseNotesItems()))
 		router.Handle("PUT "+prefix+"/api/projects/{projectId}/item-release", s.ProjectUser(s.handleProjectItemRelease()))
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprints", s.ProjectUser(s.handleGetProjectSprints()))
 		router.Handle("POST "+prefix+"/api/projects/{projectId}/sprints", s.ProjectUser(s.handleProjectSprintCreate()))
