@@ -3314,6 +3314,12 @@ type RootTranslation = {
 	 */
 	retroReadyCount: RequiredParams<'ready' | 'total'>
 	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e​ ​v​o​t​i​n​g
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	retroVotedCount: RequiredParams<'done' | 'total'>
+	/**
 	 * V​o​t​i​n​g​.​.​.
 	 */
 	retroVotingInProgress: string
@@ -38101,6 +38107,10 @@ export type TranslationFunctions = {
 	 * {ready} of {total} ready
 	 */
 	retroReadyCount: (arg: { ready: number, total: number }) => LocalizedString
+	/**
+	 * {done} of {total} done voting
+	 */
+	retroVotedCount: (arg: { done: number, total: number }) => LocalizedString
 	/**
 	 * Voting...
 	 */

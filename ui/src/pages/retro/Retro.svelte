@@ -1182,7 +1182,9 @@
       facilitators={retro.facilitators}
       readyUsers={retro.readyUsers}
       votes={retro.votes}
+      items={retro.items}
       maxVotes={retro.maxVotes}
+      allowCumulativeVoting={retro.allowCumulativeVoting}
       hideVotesDuringVoting={retro.hideVotesDuringVoting}
       {handleAddFacilitator}
       {handleRemoveFacilitator}

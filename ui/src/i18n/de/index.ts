@@ -873,6 +873,7 @@ const de: Translation = {
   retroParticipants: 'Teilnehmer',
   retroParticipantsCount: 'Teilnehmer ({count:number})',
   retroReadyCount: '{ready:number} von {total:number} bereit',
+  retroVotedCount: '{done:number} von {total:number} mit Abstimmung fertig',
   retroVotingInProgress: 'Abstimmung läuft...',
   retroVotesLeft: 'Noch {count} {{Stimme|Stimmen}}',
   retroVotesRemaining: 'Noch {remaining} von {limit} Stimmen übrig',

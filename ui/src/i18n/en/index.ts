@@ -857,6 +857,7 @@ const en: BaseTranslation = {
   retroParticipants: 'Participants',
   retroParticipantsCount: 'Participants ({count:number})',
   retroReadyCount: '{ready:number} of {total:number} ready',
+  retroVotedCount: '{done:number} of {total:number} done voting',
   retroVotingInProgress: 'Voting...',
   retroVotesLeft: '{count:number} {{vote|votes}} left',
   retroVotesRemaining: '{remaining:number} of {limit:number} votes remaining',

@@ -861,6 +861,7 @@ const ru: Translation = {
   retroParticipants: 'Участники',
   retroParticipantsCount: 'Участники ({count:number})',
   retroReadyCount: 'Готовы: {ready:number} из {total:number}',
+  retroVotedCount: 'Проголосовали: {done:number} из {total:number}',
   retroVotingInProgress: 'Голосование...',
   retroVotesLeft: 'Осталось голосов: {count}',
   retroVotesRemaining: 'Осталось голосов: {remaining} из {limit}',

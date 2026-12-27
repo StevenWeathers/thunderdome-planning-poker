@@ -4,6 +4,7 @@
   import Watchers from '../global/Watchers.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { user as sessionUser } from '../../stores';
+  import { hasFinishedVoting, votesAvailablePerUser, votesCast } from './phaseReady';
   import type { Watcher } from '../../types/user';
 
   interface Participant {
@@ -21,7 +22,9 @@
     facilitators?: string[];
     readyUsers?: string[];
     votes?: { userId: string; count: number }[];
+    items?: { groupId: string }[];
     maxVotes?: number;
+    allowCumulativeVoting?: boolean;
     hideVotesDuringVoting?: boolean;
     phase?: string;
     viewOnly?: boolean;
@@ -37,7 +40,9 @@
     facilitators = [],
     readyUsers = [],
     votes = [],
+    items = [],
     maxVotes = 3,
+    allowCumulativeVoting = false,
     hideVotesDuringVoting = false,
     phase = '',
     viewOnly = false,
@@ -58,10 +63,11 @@
   const takesPart = $derived(!viewOnly && present.some(u => u.id === $sessionUser.id));
   const imReady = $derived(!!readyUsers?.includes($sessionUser.id));
 
-  const votesCast = (userId: string) =>
-    (votes ?? []).reduce((total, v) => (v.userId === userId ? total + v.count : total), 0);
+  const voting = $derived({ items: items ?? [], votes: votes ?? [], maxVotes, allowCumulativeVoting });
   const isDone = (userId: string) =>
-    (phase === 'brainstorm' && !!readyUsers?.includes(userId)) || (phase === 'vote' && votesCast(userId) >= maxVotes);
+    (phase === 'brainstorm' && !!readyUsers?.includes(userId)) ||
+    (phase === 'vote' && hasFinishedVoting(voting, userId));
+  const votedCount = $derived(present.filter(u => hasFinishedVoting(voting, u.id)).length);
   const readyCount = $derived(present.filter(u => readyUsers?.includes(u.id)).length);
 
   function dismissable(node: HTMLElement) {
@@ -90,6 +96,11 @@
 </script>
 
 <div class="flex flex-wrap items-center justify-end gap-3 ms-auto">
+  {#if phase === 'vote'}
+    <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="retro-voted-count">
+      {$LL.retroVotedCount({ done: votedCount, total: present.length })}
+    </span>
+  {/if}
   {#if phase === 'brainstorm' && takesPart}
     <span class="text-sm text-gray-600 dark:text-gray-400" data-testid="retro-ready-count">
       {$LL.retroReadyCount({ ready: readyCount, total: present.length })}
@@ -220,7 +231,7 @@
                   <span class="text-sm text-blue-600 dark:text-sky-400">
                     {hideVotesDuringVoting
                       ? $LL.retroVotingInProgress()
-                      : $LL.retroVotesLeft({ count: maxVotes - votesCast(person.id) })}
+                      : $LL.retroVotesLeft({ count: votesAvailablePerUser(voting) - votesCast(voting, person.id) })}
                   </span>
                 {/if}
               {/if}

@@ -84,18 +84,40 @@ describe('RetroParticipants', () => {
     expect(page.getByTestId('retro-ready').elements()).toHaveLength(0);
   });
 
-  it('shows how many votes each person has left', async () => {
+  const groups = (count: number) => Array.from({ length: count }, (_, i) => ({ groupId: `group-${i}` }));
+
+  it('shows how many have finished voting and the votes each has left', async () => {
     signIn();
     render(RetroParticipants, {
       users: people(2),
+      items: groups(3),
       phase: 'vote',
       maxVotes: 3,
       votes: [{ userId: 'user-1', count: 3 }],
     });
 
+    await expect.element(page.getByTestId('retro-voted-count')).toHaveTextContent('1 of 2 done voting');
     await toggle().click();
 
     await expect.element(page.getByText('All votes in')).toBeVisible();
     await expect.element(page.getByText('3 votes left')).toBeVisible();
+  });
+
+  it('counts someone as done once there is nothing left to vote on', async () => {
+    signIn();
+    render(RetroParticipants, {
+      users: people(2),
+      items: groups(2),
+      phase: 'vote',
+      maxVotes: 3,
+      votes: [
+        { userId: 'user-1', count: 1 },
+        { userId: 'user-1', count: 1 },
+      ],
+    });
+
+    await expect.element(page.getByTestId('retro-voted-count')).toHaveTextContent('1 of 2 done voting');
+    await toggle().click();
+    await expect.element(page.getByText('2 votes left')).toBeVisible();
   });
 });

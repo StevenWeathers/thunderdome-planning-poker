@@ -854,6 +854,7 @@ const fa: Translation = {
   retroParticipants: 'شرکت‌کنندگان',
   retroParticipantsCount: 'شرکت‌کنندگان ({count:number})',
   retroReadyCount: '{ready:number} از {total:number} آماده',
+  retroVotedCount: 'رأی‌گیری {done:number} از {total:number} نفر تمام شده',
   retroVotingInProgress: 'در حال رأی دادن...',
   retroVotesLeft: '{count} رأی باقی مانده',
   retroVotesRemaining: '{remaining} از {limit} رأی باقی مانده',
