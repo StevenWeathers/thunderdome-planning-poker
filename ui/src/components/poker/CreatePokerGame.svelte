@@ -557,9 +557,12 @@
     <SelectInput bind:value={pokerSettings.votingMode} id="votingMode" name="votingMode">
       <option value="sync">{$LL.votingModeSync()}</option>
       <option value="async">{$LL.votingModeAsync()}</option>
+      <option value="affinity">{$LL.votingModeAffinity()}</option>
     </SelectInput>
     {#if pokerSettings.votingMode === 'async'}
       <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.votingModeAsyncHelp()}</p>
+    {:else if pokerSettings.votingMode === 'affinity'}
+      <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.votingModeAffinityHelp()}</p>
     {/if}
   </div>
 

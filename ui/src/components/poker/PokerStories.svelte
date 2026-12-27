@@ -31,6 +31,8 @@
     users?: Array<PokerUser>;
     pointValues?: Array<string>;
     hideVoterIdentity?: boolean;
+    /** whether stories are opened for voting from the list */
+    canActivate?: boolean;
   }
 
   let {
@@ -44,9 +46,10 @@
     users = [],
     pointValues = [],
     hideVoterIdentity = false,
+    canActivate = true,
   }: Props = $props();
 
-  let nextStoryId = $derived(getNextStory(plans, plans.find(p => p.active)?.id)?.id);
+  let nextStoryId = $derived(canActivate ? getNextStory(plans, plans.find(p => p.active)?.id)?.id : undefined);
 
   let defaultPlan = {
     id: '',
@@ -406,7 +409,7 @@
               <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
                 {$LL.edit()}
               </HollowButton>
-              {#if !plan.active}
+              {#if canActivate && !plan.active}
                 <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
                   {$LL.activate()}
                 </HollowButton>
@@ -427,7 +430,7 @@
                   </button>
                 {/snippet}
                 {#snippet children({ toggleSubmenu })}
-                  {#if !plan.active}
+                  {#if canActivate && !plan.active}
                     <SubMenuItem
                       onClickHandler={() => {
                         activatePlan(plan.id)();
@@ -510,7 +513,7 @@
               <HollowButton color="purple" onClick={toggleAddPlan(plan.id)} testid="plan-edit">
                 {$LL.edit()}
               </HollowButton>
-              {#if !plan.active}
+              {#if canActivate && !plan.active}
                 <HollowButton onClick={activatePlan(plan.id)} testid="plan-activate">
                   {$LL.activate()}
                 </HollowButton>

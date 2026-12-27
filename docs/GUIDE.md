@@ -25,6 +25,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Create a Game](#create-a-game)
   - [Game](#game)
   - [Asynchronous Voting](#asynchronous-voting)
+  - [Affinity Estimation](#affinity-estimation)
   - [Stories](#stories)
   - [Users](#users)
   - [Invite](#invite)
@@ -529,6 +530,28 @@ and the facilitator moves it between them. No emails or other reminders are sent
    votes. Players can change their votes while voting is reopened.
 
 A game that is ended before review can only be cancelled, and its votes stay hidden.
+
+### Affinity Estimation
+
+Size a large batch of stories by comparing them instead of voting on them one at a time. Choose **Affinity Estimation**
+as the voting mode when creating the game. The columns are the game's point values in order, plus **?** for stories the
+team can't size. The coffee card has no column. The facilitator moves the game through its phases, and nothing ends on
+its own.
+
+1. **Setting up**  
+   Add your stories, then start sorting. Stories that already have points start in their matching column, the others
+   start unsized. Stories added later are unsized.
+2. **Sorting**  
+   Players and facilitators move cards, by dragging them or with the list on each card. Everyone sees the moves as they
+   happen, and a card someone is dragging can't be moved by anyone else. Spectators watch.
+3. **Review**  
+   Only the facilitator moves cards.
+4. **Confirm**  
+   Every story gets its column as its points, and the estimates are sent to work items, storyboards and connected tools.
+   Unsized stories and those in **?** have their points cleared in the game, while estimates already sent elsewhere are
+   left alone.
+
+If you end a game before confirming, no points are saved.
 
 ### Stories
 

@@ -20,6 +20,10 @@ export class PokerGamePage {
   readonly storyNameField: Locator;
   readonly storyTypeField: Locator;
   readonly saveStoryBtn: Locator;
+  readonly affinitySetup: Locator;
+  readonly startSortingBtn: Locator;
+  readonly startReviewBtn: Locator;
+  readonly confirmEstimatesBtn: Locator;
   readonly asyncSetup: Locator;
   readonly asyncStories: Locator;
   readonly asyncSummary: Locator;
@@ -48,6 +52,11 @@ export class PokerGamePage {
     this.storyNameField = page.locator("input[name=planName]");
     this.storyTypeField = page.locator("select[name=planType]");
     this.saveStoryBtn = page.locator("data-testid=plan-save");
+
+    this.affinitySetup = page.getByTestId("affinity-setup");
+    this.startSortingBtn = page.getByTestId("affinity-start-sorting");
+    this.startReviewBtn = page.getByTestId("affinity-start-review");
+    this.confirmEstimatesBtn = page.getByTestId("affinity-confirm");
 
     this.asyncSetup = page.getByTestId("async-setup");
     this.asyncStories = page.getByTestId("async-stories");
@@ -87,5 +96,19 @@ export class PokerGamePage {
 
   asyncProgressFor(userId: string) {
     return this.page.locator(`[data-testid="async-progress-user"][data-userid="${userId}"]`);
+  }
+
+  // a card of an affinity game, wherever it is
+  affinityCard(name: string): Locator {
+    return this.page.locator(`[data-testid="affinity-card"][aria-label="${name}"]`);
+  }
+
+  // the column of an affinity game, the unsized pile when empty
+  affinityColumn(column: string): Locator {
+    return this.page.locator(`[data-testid="affinity-zone"][data-column="${column}"]`);
+  }
+
+  async moveAffinityCard(name: string, column: string) {
+    await this.affinityCard(name).getByTestId("affinity-card-move").selectOption(column);
   }
 }

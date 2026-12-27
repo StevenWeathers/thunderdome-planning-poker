@@ -26,6 +26,8 @@
     xfetch: ApiClient;
     votesHidden?: boolean;
     initialReason?: string;
+    /** what ending the game now loses */
+    warning?: string;
   }
 
   let {
@@ -35,6 +37,7 @@
     xfetch,
     votesHidden = false,
     initialReason = '',
+    warning = '',
   }: Props = $props();
 
   // a game whose votes were never revealed can only be cancelled
@@ -64,6 +67,8 @@
     <div class="text-lg font-bold mb-4 dark:text-white">{$LL.endGame()}</div>
     {#if votesHidden}
       <p class="mb-4 text-yellow-800 dark:text-yellow-400" role="alert">{$LL.asyncEndGameWarning()}</p>
+    {:else if warning}
+      <p class="mb-4 text-yellow-800 dark:text-yellow-400" role="alert">{warning}</p>
     {/if}
     <div class="mb-4">
       <label class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2" for="reason">

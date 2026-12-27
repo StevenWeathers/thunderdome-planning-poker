@@ -190893,7 +190893,8 @@ const docTemplate = `{
                     "type": "string",
                     "enum": [
                         "sync",
-                        "async"
+                        "async",
+                        "affinity"
                     ]
                 },
                 "workItemIds": {

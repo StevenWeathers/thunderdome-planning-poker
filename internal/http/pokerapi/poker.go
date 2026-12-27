@@ -66,7 +66,7 @@ type BattleRequestBody struct {
 	Stories              []*thunderdome.Story `json:"plans"`
 	PointAverageRounding string               `json:"pointAverageRounding" validate:"required,oneof=ceil round floor"`
 	HideVoterIdentity    bool                 `json:"hideVoterIdentity"`
-	VotingMode           string               `json:"votingMode" validate:"omitempty,oneof=sync async"`
+	VotingMode           string               `json:"votingMode" validate:"omitempty,oneof=sync async affinity"`
 	Facilitators         []string             `json:"battleLeaders"`
 	JoinCode             string               `json:"joinCode"`
 	FacilitatorCode      string               `json:"leaderCode"`
