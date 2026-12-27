@@ -16,6 +16,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       wiki: true,
       wikiAutoWatch: true,
       retros: true,
+      sprintReviews: true,
       digests: true,
     });
 
@@ -28,6 +29,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       wiki: false,
       wikiAutoWatch: false,
       retros: false,
+      sprintReviews: false,
       digests: false,
     };
     const saved = await context.put(endpoint, { data: chosen });
@@ -36,7 +38,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
     const after = await context.get(endpoint);
     expect((await after.json()).data).toEqual(chosen);
 
-    // a client that doesn't know the roadmaps, wiki, retros or digests choices leaves them on
+    // a client that doesn't know the roadmaps, wiki, retros, Sprint Reviews or digests choices leaves them on
     const older = await context.put(endpoint, {
       data: { assigned: true, mentioned: true, watched: true, replies: true },
     });
@@ -45,6 +47,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
       wiki: true,
       wikiAutoWatch: true,
       retros: true,
+      sprintReviews: true,
       digests: true,
     });
 
@@ -59,6 +62,7 @@ test.describe("Work item email preferences API", { tag: ["@api", "@user", "@regi
         wiki: true,
         wikiAutoWatch: true,
         retros: true,
+        sprintReviews: true,
         digests: true,
       },
     });
