@@ -27,11 +27,7 @@ func (r *reader) table(line int, name string, alias string) string {
 	name = label(name)
 	node := r.node(name, "table", r.fit(line, name))
 	if alias != "" {
-		rest := ""
-		if at := strings.IndexByte(node.Text, '\n'); at >= 0 {
-			rest = node.Text[at:]
-		}
-		node.Text = r.fit(line, label(alias)+rest)
+		r.retitle(line, node, label(alias))
 	}
 
 	return node.ID
@@ -41,7 +37,7 @@ func (r *reader) entities(lines []statement) {
 	// the entity whose attributes are being read
 	open := -1
 	for _, s := range lines {
-		if len(r.spec.Edges) > thunderdome.DiagramMaxEdges || len(r.spec.Nodes) > thunderdome.DiagramMaxNodes {
+		if r.full() {
 			return
 		}
 		if open >= 0 {

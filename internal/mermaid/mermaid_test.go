@@ -171,7 +171,7 @@ erDiagram
 				"Shape > Square none dashed triangle/none",
 				"Left > Right none none/none",
 			},
-			skipped: []Skipped{{20, SelfLink}, {21, Styling}, {22, Unreadable}},
+			skipped: []Skipped{{19, Styling}, {20, SelfLink}, {21, Styling}, {22, Unreadable}},
 		},
 		{
 			name: "namespaces and notes of a class diagram",
@@ -215,7 +215,7 @@ erDiagram
 				"● > Still end", "Still > Moving end : push", "Moving > Crash end", "Crash > ◉ end",
 				"Moving > Coming to rest end", "Still > check end",
 			},
-			skipped: []Skipped{{14, SelfLink}, {15, Styling}, {16, Styling}, {17, Unreadable}},
+			skipped: []Skipped{{5, Styling}, {14, SelfLink}, {15, Styling}, {16, Styling}, {17, Unreadable}},
 		},
 		{
 			name: "composite states and notes of a state diagram",
@@ -241,6 +241,44 @@ erDiagram
 				"Nothing to do > Idle none dashed",
 			},
 			skipped: []Skipped{{5, Unreadable}},
+		},
+		{
+			name: "class diagram lines that are about it, styled or written on one line",
+			text: `classDiagram
+  accTitle: My model
+  accDescr: About it
+  accDescr {
+    Several lines
+  }
+  namespace Shop["The shop"] {
+    class Cart{ +int total }
+  }
+  A:::hot <|-- B
+  C --> D:::hot
+  Cart:::hot`,
+			drawn: []string{
+				"group The shop", "table Cart|+total int in The shop", "table A", "table B", "table C", "table D",
+				"A > B none triangle/none", "C > D none none/open",
+			},
+			skipped: []Skipped{{10, Styling}, {11, Styling}, {12, Styling}},
+		},
+		{
+			name: "state diagram lines that are about it, styled or of regions",
+			text: `stateDiagram-v2
+  accTitle: My machine
+  accDescr {
+    Hello
+  }
+  state On {
+    [*] --> A:::hot
+    --
+    [*] --> B
+  }`,
+			drawn: []string{
+				"group On", "ellipse ● in On", "rounded A in On", "ellipse ● in On", "rounded B in On",
+				"● > A end", "● > B end",
+			},
+			skipped: []Skipped{{7, Styling}, {8, Unreadable}},
 		},
 	}
 

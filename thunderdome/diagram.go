@@ -30,6 +30,9 @@ const (
 	// DiagramMinFontSize and DiagramMaxFontSize bound the size of a label
 	DiagramMinFontSize = 8
 	DiagramMaxFontSize = 72
+	// DiagramStartMark and DiagramEndMark label the start and end of a state diagram, which are drawn as dots
+	DiagramStartMark = "●"
+	DiagramEndMark   = "◉"
 	// diagramMaxCoordinate keeps shapes on a canvas that can still be drawn
 	diagramMaxCoordinate = 100000
 )

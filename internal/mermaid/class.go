@@ -14,12 +14,12 @@ const className = "(`[^`]+`|" + `[\p{L}\p{N}_]+(?:[-.][\p{L}\p{N}_]+)*(?:~[^\s:{
 var (
 	classRelation = regexp.MustCompile(`^` + className + `\s*(?:"([^"]*)"\s*)?(<\||\*|o|<)?(--|\.\.)(\|>|\*|o\b|>)?` +
 		`\s*(?:"([^"]*)"\s*)?` + className + `\s*(?::\s*(.*))?$`)
-	classDeclaration = regexp.MustCompile(`^class\s+` + className + `(?:\s*\[(.*)\])?(:::[\w-]+)?\s*(\{\s*\}?)?$`)
+	classDeclaration = regexp.MustCompile(`^class\s+` + className + `(?:\s*\[(.*)\])?\s*(?:\{\s*(.*?)\s*(\})?)?$`)
+	bareClass        = regexp.MustCompile(`^` + className + `$`)
 	annotation       = regexp.MustCompile(`^<<\s*(.+?)\s*>>\s*(.*)$`)
-	classStyled      = regexp.MustCompile(`^` + className + `:::[\w-]+$`)
 	classMember      = regexp.MustCompile(`^` + className + `\s*:\s*(.+)$`)
 	classNote        = regexp.MustCompile(`^note\s+(?:for\s+` + className + `\s+)?"(.*)"$`)
-	namespace        = regexp.MustCompile(`^namespace\s+([^\s{]+)\s*\{$`)
+	namespace        = regexp.MustCompile(`^namespace\s+([^\s{\[]+)\s*(?:\[(.*)\])?\s*\{$`)
 )
 
 // the arrowhead at the end of a relationship that has the sign
@@ -191,8 +191,14 @@ func (r *reader) classes(lines []statement) {
 			if m[2] != "" {
 				r.retitle(s.line, &r.spec.Nodes[at], label(m[2]))
 			}
-			if m[4] == "{" {
-				open = at
+			// a body may be opened, and closed, on the one line
+			if strings.Contains(s.text, "{") {
+				if m[3] != "" {
+					r.addMember(s.line, at, m[3])
+				}
+				if m[4] == "" {
+					open = at
+				}
 			}
 		} else if m := annotation.FindStringSubmatch(s.text); m != nil && m[2] != "" {
 			r.annotate(s.line, r.class(s.line, m[2], parent), m[1])
@@ -206,13 +212,18 @@ func (r *reader) classes(lines []statement) {
 			// apart from classes, one of which may have its name
 			key := "namespace\x00" + m[1]
 			node := r.node(key, "group", r.fit(s.line, m[1]))
+			if m[2] != "" {
+				node.Text = r.fit(s.line, label(m[2]))
+			}
 			r.within(node, parent)
 			spaces = append(spaces, node.ID)
 		} else if s.text == "}" && len(spaces) > 0 {
 			spaces = spaces[:len(spaces)-1]
-		} else if classStyled.MatchString(s.text) || first == "style" || first == "classDef" || first == "cssClass" ||
+		} else if first == "style" || first == "classDef" || first == "cssClass" ||
 			first == "click" || first == "link" || first == "callback" {
 			r.skip(s.line, Styling)
+		} else if m := bareClass.FindStringSubmatch(s.text); m != nil && r.styled(s.line) {
+			r.class(s.line, m[1], parent)
 		} else if m := classMember.FindStringSubmatch(s.text); m != nil {
 			r.addMember(s.line, r.class(s.line, m[1], parent), m[2])
 		} else {

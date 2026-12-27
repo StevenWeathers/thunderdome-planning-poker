@@ -241,7 +241,7 @@ func (r *reader) flowchart(lines []statement) {
 		default:
 			r.chain(s, parent())
 		}
-		if len(r.spec.Edges) > thunderdome.DiagramMaxEdges || len(r.spec.Nodes) > thunderdome.DiagramMaxNodes {
+		if r.full() {
 			return
 		}
 	}

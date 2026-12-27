@@ -9,19 +9,16 @@ import (
 
 const (
 	stateName = `[\p{L}\p{N}_]+(?:[-.][\p{L}\p{N}_]+)*`
-	// a state, or the start or end of them, which a class may be given
-	stateEnd = `(\[\*\]|` + stateName + `)(?::::[\w-]+)?`
-	// what the start and end of a state diagram are drawn with
-	startMark = "●"
-	endMark   = "◉"
+	// either side of a transition: a state, or the start or end of them
+	transitionSide = `(\[\*\]|` + stateName + `)`
 )
 
 var (
-	transition       = regexp.MustCompile(`^` + stateEnd + `\s*-->\s*` + stateEnd + `\s*(?::\s*(.*))?$`)
-	stateDeclaration = regexp.MustCompile(`^state\s+(?:"([^"]*)"\s+as\s+)?(` + stateName + `)(?::::[\w-]+)?` +
+	transition       = regexp.MustCompile(`^` + transitionSide + `\s*-->\s*` + transitionSide + `\s*(?::\s*(.*))?$`)
+	stateDeclaration = regexp.MustCompile(`^state\s+(?:"([^"]*)"\s+as\s+)?(` + stateName + `)` +
 		`\s*(?:(?:<<|\[\[)(\w+)(?:>>|\]\]))?\s*(\{\s*\}?)?$`)
 	stateDescription = regexp.MustCompile(`^(` + stateName + `)\s*:([^:].*)$`)
-	bareState        = regexp.MustCompile(`^(` + stateName + `)(:::[\w-]+)?$`)
+	bareState        = regexp.MustCompile(`^(` + stateName + `)$`)
 	stateNote        = regexp.MustCompile(`^note\s+(?:left|right)\s+of\s+(` + stateName + `)\s*(?::\s*(.*))?$`)
 	floatingNote     = regexp.MustCompile(`^note\s+"([^"]*)"\s+as\s+` + stateName + `$`)
 )
@@ -29,12 +26,12 @@ var (
 // state gives the shape of a state, or of the start or end of those within the parent
 func (r *reader) state(line int, name string, parent string, starts bool) int {
 	if name == "[*]" {
-		mark := endMark
+		mark := thunderdome.DiagramEndMark
 		if starts {
-			mark = startMark
+			mark = thunderdome.DiagramStartMark
 		}
-		// each composite state has a start and end of its own
-		key := mark + "\x00" + parent
+		// each composite state, and each region of one, has a start and end of its own
+		key := mark + "\x00" + parent + strings.Repeat("\x00", r.regions[parent])
 		r.node(key, "ellipse", mark).Parent = parent
 
 		return r.ids[key]
@@ -138,15 +135,15 @@ func (r *reader) states(lines []statement) {
 			r.note(s.line, m[1], parent, -1)
 		} else if m := bareState.FindStringSubmatch(s.text); m != nil {
 			r.state(s.line, m[1], parent, false)
-			if m[2] != "" {
-				r.skip(s.line, Styling)
-			}
 		} else if first == "style" || first == "classDef" || first == "class" || first == "click" {
 			r.skip(s.line, Styling)
 		} else if m := stateDescription.FindStringSubmatch(s.text); m != nil {
 			r.describe(s.line, m[1], r.state(s.line, m[1], parent, false), label(m[2]))
 		} else {
-			// a line that splits a composite state into regions among them
+			// regions aren't drawn, but what is in each keeps its own start and end
+			if s.text == "--" {
+				r.regions[parent]++
+			}
 			r.skip(s.line, Unreadable)
 		}
 	}

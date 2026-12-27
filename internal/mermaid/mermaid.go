@@ -4,8 +4,11 @@
 package mermaid
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
+	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -53,6 +56,8 @@ type reader struct {
 	skipped []Skipped
 	// ids are the shapes by what the text calls them
 	ids map[string]int
+	// regions are how many times a composite state has been split, by its ID
+	regions map[string]int
 }
 
 func (r *reader) skip(line int, reason string) {
@@ -171,6 +176,7 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 		spec:    thunderdome.DiagramSpec{Nodes: []thunderdome.DiagramSpecNode{}, Edges: []thunderdome.DiagramSpecEdge{}},
 		skipped: []Skipped{},
 		ids:     make(map[string]int),
+		regions: make(map[string]int),
 	}
 	if len(text) > MaxBytes {
 		return r.spec, r.skipped, ErrTooLarge
@@ -193,9 +199,9 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 	case "flowchart", "graph":
 		r.flowchart(head[1:])
 	case "classDiagram", "classDiagram-v2":
-		r.classes(statements(text, false)[1:])
+		r.classes(r.unstyled(described(statements(text, false)[1:])))
 	case "stateDiagram", "stateDiagram-v2":
-		r.states(statements(text, false)[1:])
+		r.states(r.unstyled(described(statements(text, false)[1:])))
 	case "erDiagram":
 		r.entities(statements(text, false)[1:])
 	default:
@@ -205,5 +211,51 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 		return r.spec, r.skipped, ErrTooLarge
 	}
 
-	return r.spec, r.skipped, nil
+	// what was taken off lines before they were read is told in its place
+	slices.SortStableFunc(r.skipped, func(a, b Skipped) int { return cmp.Compare(a.Line, b.Line) })
+
+	return r.spec, slices.Compact(r.skipped), nil
+}
+
+var (
+	accessibility = regexp.MustCompile(`^acc(?:Title|Descr)\s*[:{]`)
+	// the class a shape is given, written after it
+	styleClass = regexp.MustCompile("([\\p{L}\\p{N}_\\]~`]):::[\\w-]+")
+)
+
+// described leaves out the title and description a class or state diagram gives those who can't see it
+func described(lines []statement) []statement {
+	var out []statement
+	open := false
+	for _, s := range lines {
+		switch {
+		case open:
+			open = !strings.Contains(s.text, "}")
+		case accessibility.MatchString(s.text):
+			// only a description in braces goes on over more lines
+			_, body, braced := strings.Cut(s.text, "{")
+			open = braced && strings.HasPrefix(s.text, "accDescr") && !strings.Contains(body, "}")
+		default:
+			out = append(out, s)
+		}
+	}
+
+	return out
+}
+
+// styled is whether the line had a class taken off, so that a name alone was one being given it
+func (r *reader) styled(line int) bool {
+	return slices.Contains(r.skipped, Skipped{Line: line, Reason: Styling})
+}
+
+// unstyled takes off the classes that shapes are given, saying that it did
+func (r *reader) unstyled(lines []statement) []statement {
+	for i, s := range lines {
+		if styleClass.MatchString(s.text) {
+			r.skip(s.line, Styling)
+			lines[i].text = styleClass.ReplaceAllString(s.text, "$1")
+		}
+	}
+
+	return lines
 }
