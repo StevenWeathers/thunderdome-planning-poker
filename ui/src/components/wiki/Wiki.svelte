@@ -10,6 +10,7 @@
   import WikiSearch from './WikiSearch.svelte';
   import WikiBreadcrumbs from './WikiBreadcrumbs.svelte';
   import WikiSubpages from './WikiSubpages.svelte';
+  import UsedIn from '../session/UsedIn.svelte';
   import WikiQuickLinks from './WikiQuickLinks.svelte';
   import { printComments, printOrder, printedPage, readPrintPages, type PrintComment, type PrintPage } from './wikiPrint';
   import WikiTemplates from './WikiTemplates.svelte';
@@ -1861,6 +1862,7 @@
       {#if page.showChildren && pages && !hasBlock(page.bodyHtml, 'children')}
         <WikiSubpages {pages} pageId={page.id} {basePath} />
       {/if}
+      <UsedIn kind="wiki_page" targetId={page.id} {xfetch} {notifications} class="mt-8" />
       {#if page.backlinks?.length}
         <section class="mt-8 border-t border-gray-300 pt-3 dark:border-gray-600" data-testid="wiki-backlinks">
           <h3 class="mb-1 font-semibold dark:text-white">{$LL.wikiBacklinks()}</h3>

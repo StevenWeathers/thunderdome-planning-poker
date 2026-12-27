@@ -8928,6 +8928,8 @@ const de: Translation = {
   sessionLinkError: 'Verknüpfen nicht möglich.',
   sessionLinkLimit: 'Höchstens 20 Verknüpfungen.',
   sessionLinkRemoveError: 'Die Verknüpfung konnte nicht entfernt werden.',
+  sessionUsedIn: 'Verwendet in',
+  sessionUsedInError: 'Die Verwendungen konnten nicht geladen werden',
 };
 
 export default de;

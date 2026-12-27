@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/microcosm-cc/bluemonday"
@@ -453,4 +454,65 @@ func TestSessionLinkingPages(t *testing.T) {
 		assert.Empty(t, list(f.retro, f.member).Links)
 		assert.Empty(t, list(wholeGame, f.member).Links)
 	})
+}
+
+func TestLinkUses(t *testing.T) {
+	f := newLinkFixture(t)
+	ctx := context.Background()
+	board := f.insert(`INSERT INTO thunderdome.storyboard (owner_id, name) VALUES ($1, 'Map') RETURNING id`, f.member)
+	game := f.insert(`INSERT INTO thunderdome.poker (name, team_id) VALUES ('Refine', $1) RETURNING id`, f.team)
+	story := f.insert(`INSERT INTO thunderdome.poker_story (poker_id, name, position) VALUES ($1, 'Sign in', 0)
+		RETURNING id`, game)
+	f.link(t, thunderdome.SessionLinkDiagram, f.diagram)
+	f.exec(`INSERT INTO thunderdome.session_link (storyboard_id, diagram_id) VALUES ($1, $2)`, board, f.diagram)
+	f.exec(`INSERT INTO thunderdome.session_link (poker_story_id, diagram_id) VALUES ($1, $2)`, story, f.diagram)
+	uses := func(userID string) []string {
+		found, err := f.svc.Uses(ctx, f.viewer(userID), thunderdome.SessionLinkDiagram, f.diagram)
+		require.NoError(t, err)
+		named := make([]string, 0, len(found))
+		for _, use := range found {
+			named = append(named, strings.TrimSuffix(use.Name+" "+use.StoryName, " ")+" "+use.Path)
+		}
+
+		return named
+	}
+
+	assert.Equal(t, []string{"Map /storyboard/" + board, "Refine Sign in /battle/" + game,
+		"Sprint 1 /retro/" + f.retro.ID}, uses(f.member))
+	assert.Len(t, uses(""), 3, "a global admin")
+	// the team's admin administers above its sessions, and the storyboard is another's without a team
+	assert.Equal(t, []string{"Refine Sign in /battle/" + game, "Sprint 1 /retro/" + f.retro.ID}, uses(f.admin))
+
+	// someone who joined the storyboard is told of it once they can open the diagram
+	f.exec(`INSERT INTO thunderdome.storyboard_user (storyboard_id, user_id) VALUES ($1, $2)`, board, f.admin)
+	assert.Len(t, uses(f.admin), 3)
+
+	_, err := f.svc.Uses(ctx, f.viewer(f.outside), thunderdome.SessionLinkDiagram, f.diagram)
+	assert.ErrorIs(t, err, thunderdome.ErrSessionLinkNotFound, "what they can't open")
+}
+
+func TestSessionLinksHiddenByOwner(t *testing.T) {
+	f := newLinkFixture(t)
+	ctx := context.Background()
+	// a retro of no team, so only the owner of what is linked can hide it
+	retro := thunderdome.LinkSession{Type: thunderdome.SessionTypeRetro, ID: f.insert(
+		`INSERT INTO thunderdome.retro (owner_id, name) VALUES ($1, 'mine') RETURNING id`, f.member)}
+	require.NoError(t, f.svc.Link(ctx, retro, f.member, f.viewer(f.member), thunderdome.SessionLinkDiagram, f.diagram))
+	f.exec(`INSERT INTO thunderdome.team_hidden_feature (team_id, feature) VALUES ($1, $2)`,
+		f.team, thunderdome.ScopeFeatureDiagrams)
+
+	list, err := f.svc.List(ctx, retro, f.viewer(f.member))
+	require.NoError(t, err)
+	assert.Empty(t, list.Links)
+	assert.Zero(t, list.Restricted)
+	targets, err := f.svc.Targets(ctx, retro, f.viewer(f.member), "Flow")
+	require.NoError(t, err)
+	assert.Empty(t, targets)
+	_, err = f.svc.Uses(ctx, f.viewer(f.member), thunderdome.SessionLinkDiagram, f.diagram)
+	assert.ErrorIs(t, err, thunderdome.ErrSessionLinkNotFound)
+
+	f.exec(`DELETE FROM thunderdome.team_hidden_feature WHERE team_id = $1`, f.team)
+	list, err = f.svc.List(ctx, retro, f.viewer(f.member))
+	require.NoError(t, err)
+	assert.Equal(t, []string{"Flow"}, titles(list), "the link was kept")
 }

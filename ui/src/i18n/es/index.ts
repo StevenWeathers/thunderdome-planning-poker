@@ -8868,6 +8868,8 @@ const es: Translation = {
   sessionLinkError: 'No se pudo enlazar.',
   sessionLinkLimit: 'Como máximo 20 enlaces.',
   sessionLinkRemoveError: 'No se pudo quitar el enlace.',
+  sessionUsedIn: 'Usado en',
+  sessionUsedInError: 'No se pudo cargar dónde se usa',
 };
 
 export default es;

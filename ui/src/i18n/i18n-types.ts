@@ -34535,6 +34535,14 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
 	 */
 	sessionLinkRemoveError: string
+	/**
+	 * U​s​e​d​ ​i​n
+	 */
+	sessionUsedIn: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​w​h​e​r​e​ ​t​h​i​s​ ​i​s​ ​u​s​e​d
+	 */
+	sessionUsedInError: string
 }
 
 export type TranslationFunctions = {
@@ -67907,6 +67915,14 @@ What it does
 	 * Couldn't remove the link.
 	 */
 	sessionLinkRemoveError: () => LocalizedString
+	/**
+	 * Used in
+	 */
+	sessionUsedIn: () => LocalizedString
+	/**
+	 * Couldn't load where this is used
+	 */
+	sessionUsedInError: () => LocalizedString
 }
 
 export type Formatters = {}

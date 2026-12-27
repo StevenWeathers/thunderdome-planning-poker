@@ -30,6 +30,11 @@ type dataStub struct {
 	outside bool
 }
 
+func (s *dataStub) Uses(context.Context, thunderdome.SessionLinkViewer, string, string,
+) ([]*thunderdome.SessionLinkUse, error) {
+	return nil, s.err
+}
+
 func (s *dataStub) CanRead(context.Context, thunderdome.LinkSession, string) (bool, error) {
 	return !s.outside, nil
 }

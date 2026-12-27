@@ -8731,6 +8731,8 @@ const fa: Translation = {
   sessionLinkError: 'پیوند دادن ممکن نشد.',
   sessionLinkLimit: 'حداکثر ۲۰ پیوند.',
   sessionLinkRemoveError: 'حذف پیوند ممکن نشد.',
+  sessionUsedIn: 'استفاده‌شده در',
+  sessionUsedInError: 'بارگیری محل‌های استفاده ممکن نشد',
 };
 
 export default fa;

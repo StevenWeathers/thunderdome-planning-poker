@@ -8804,6 +8804,8 @@ const ru: Translation = {
   sessionLinkError: 'Не удалось добавить ссылку.',
   sessionLinkLimit: 'Не более 20 ссылок.',
   sessionLinkRemoveError: 'Не удалось убрать ссылку.',
+  sessionUsedIn: 'Используется в',
+  sessionUsedInError: 'Не удалось загрузить места использования',
 };
 
 export default ru;

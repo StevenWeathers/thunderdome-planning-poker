@@ -8921,6 +8921,8 @@ const fr: Translation = {
   sessionLinkError: 'Impossible de lier cet élément.',
   sessionLinkLimit: '20 liens au maximum.',
   sessionLinkRemoveError: 'Impossible de retirer le lien.',
+  sessionUsedIn: 'Utilisé dans',
+  sessionUsedInError: 'Impossible de charger les utilisations',
 };
 
 export default fr;

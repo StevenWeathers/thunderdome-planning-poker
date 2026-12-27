@@ -8837,6 +8837,8 @@ const pt: Translation = {
   sessionLinkError: 'Não foi possível vincular.',
   sessionLinkLimit: 'No máximo 20 links.',
   sessionLinkRemoveError: 'Não foi possível remover o link.',
+  sessionUsedIn: 'Usado em',
+  sessionUsedInError: 'Não foi possível carregar onde é usado',
 };
 
 export default pt;

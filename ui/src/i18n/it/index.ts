@@ -8872,6 +8872,8 @@ const it: Translation = {
   sessionLinkError: 'Impossibile collegare.',
   sessionLinkLimit: 'Al massimo 20 collegamenti.',
   sessionLinkRemoveError: 'Impossibile rimuovere il collegamento.',
+  sessionUsedIn: 'Usato in',
+  sessionUsedInError: 'Impossibile caricare dove è usato',
 };
 
 export default it;

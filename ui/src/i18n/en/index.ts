@@ -8755,6 +8755,8 @@ const en: BaseTranslation = {
   sessionLinkError: "Couldn't link it.",
   sessionLinkLimit: 'At most 20 links.',
   sessionLinkRemoveError: "Couldn't remove the link.",
+  sessionUsedIn: 'Used in',
+  sessionUsedInError: "Couldn't load where this is used",
 };
 
 export default en;

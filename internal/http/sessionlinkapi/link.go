@@ -26,6 +26,8 @@ type DataSvc interface {
 	Link(ctx context.Context, session thunderdome.LinkSession, userID string,
 		viewer thunderdome.SessionLinkViewer, kind string, targetID string) error
 	Unlink(ctx context.Context, session thunderdome.LinkSession, linkID string) error
+	Uses(ctx context.Context, viewer thunderdome.SessionLinkViewer, kind string, targetID string,
+	) ([]*thunderdome.SessionLinkUse, error)
 	// CanRead reports whether the user may open the session: they are in it, or it has no join code
 	CanRead(ctx context.Context, session thunderdome.LinkSession, userID string) (bool, error)
 }
