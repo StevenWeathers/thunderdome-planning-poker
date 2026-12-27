@@ -249,7 +249,8 @@ func (d *Service) ConfirmAffinityEstimates(ctx context.Context, pokerID string) 
 			JOIN thunderdome.poker p ON p.id = s.poker_id
 			WHERE s.poker_id = $1
 		), pointed AS (
-			UPDATE thunderdome.poker_story s SET points = sized.points, updated_date = NOW()
+			UPDATE thunderdome.poker_story s
+			SET points = sized.points, affinity_confirmed_column = s.affinity_column, updated_date = NOW()
 			FROM sized WHERE s.id = sized.id
 		)
 		SELECT id, points FROM sized

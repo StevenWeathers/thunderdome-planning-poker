@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -36,6 +37,24 @@ func (s *Service) affinityEvent(pokerID string) ([]byte, error) {
 	}
 
 	return wshub.CreateSocketEvent("affinity_updated", string(value), ""), nil
+}
+
+// confirmedCards is the board of an affinity game that has been confirmed, or nil for any other game
+func (s *Service) confirmedCards(ctx context.Context, pokerID string) []byte {
+	game, err := s.PokerService.GetGameByID(pokerID, "")
+	if err == nil && !game.AffinityConfirmed {
+		return nil
+	}
+	var msg []byte
+	if err == nil {
+		msg, err = s.affinityEvent(pokerID)
+	}
+	if err != nil {
+		s.logger.Ctx(ctx).Error("ended affinity board error", zap.Error(err), zap.String("poker_id", pokerID))
+		return nil
+	}
+
+	return msg
 }
 
 // AffinityPhase handles the facilitator moving an affinity game on to sorting or review

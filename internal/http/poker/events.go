@@ -433,6 +433,11 @@ func (s *Service) EndGame(ctx context.Context, pokerID string, userID string, ev
 
 	msg := wshub.CreateSocketEvent("game_ended", string(endedGameJson), "")
 
+	// ending a reopened affinity game moves cards back, so send the board again for the summary
+	if cards := s.confirmedCards(ctx, pokerID); cards != nil {
+		s.hub.Broadcast(wshub.Message{Data: cards, Room: pokerID})
+	}
+
 	return nil, msg, nil, false
 }
 

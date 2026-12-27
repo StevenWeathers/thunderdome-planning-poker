@@ -302,6 +302,28 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.Equal(t, "", story(t, gameID, ids[2]).Points)
 	})
 
+	t.Run("ending a reopened game puts cards back where they were confirmed", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "moved after", "unsure", "added after")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "3"))
+		require.NoError(t, move(gameID, alice, ids[1], "?"))
+		review(t, gameID)
+		_, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		review(t, gameID)
+		require.NoError(t, move(gameID, facilitator, ids[0], "2"))
+		require.NoError(t, move(gameID, facilitator, ids[1], "1"))
+		require.NoError(t, move(gameID, facilitator, ids[2], "1"))
+
+		_, _, err = games.EndGame(ctx, gameID, "Completed")
+		require.NoError(t, err)
+
+		assert.Equal(t, thunderdome.PokerAffinityPhaseConfirmed, phase(t, gameID))
+		assert.Equal(t, "3", story(t, gameID, ids[0]).AffinityColumn)
+		assert.Equal(t, "?", story(t, gameID, ids[1]).AffinityColumn)
+		assert.Equal(t, "", story(t, gameID, ids[2]).AffinityColumn)
+	})
+
 	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {
 		gameID, ids := newGame(t, false, "first")
 		sorting(t, gameID)

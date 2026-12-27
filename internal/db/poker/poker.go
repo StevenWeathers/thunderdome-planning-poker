@@ -748,10 +748,18 @@ func (d *Service) GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, i
 
 func (d *Service) EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error) {
 	row := d.DB.QueryRowContext(ctx, `
+		-- a reopened affinity game keeps what was last confirmed, so put its cards back where they were then
+		WITH restored AS (
+			UPDATE thunderdome.poker_story s SET affinity_column = s.affinity_confirmed_column
+			FROM thunderdome.poker p
+			WHERE p.id = $1 AND s.poker_id = p.id AND p.affinity_confirmed_date IS NOT NULL
+				AND p.affinity_phase <> $3
+		)
 		UPDATE thunderdome.poker
-		SET end_time = NOW(), end_reason = $2, updated_date = NOW()
+		SET end_time = NOW(), end_reason = $2, updated_date = NOW(),
+			affinity_phase = CASE WHEN affinity_confirmed_date IS NULL THEN affinity_phase ELSE $3 END
 		WHERE id = $1 RETURNING end_reason, end_time`,
-		pokerID, endReason,
+		pokerID, endReason, thunderdome.PokerAffinityPhaseConfirmed,
 	)
 
 	var reason string
