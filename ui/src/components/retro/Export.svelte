@@ -194,8 +194,10 @@
 
 {#if publishingWiki && retroId && xfetch}
   <PublishWikiPage
-    {retroId}
-    retroName={retro.name}
+    path={`/api/retros/${retroId}`}
+    name={retro.name}
+    labels={() => ({ actionItemsLabel: $LL.actionItems(), linksLabel: $LL.sessionLinks() })}
+    notice={$LL.retroPublishWikiNotice()}
     {xfetch}
     {notifications}
     closeModal={() => (publishingWiki = false)}
@@ -204,8 +206,10 @@
 
 {#if publishing && retroId && xfetch}
   <PublishPage
-    {retroId}
-    retroName={retro.name}
+    path={`/api/retros/${retroId}`}
+    name={retro.name}
+    labels={() => ({ actionItemsLabel: $LL.actionItems() })}
+    notice={$LL.retroPublishNotice()}
     {xfetch}
     {notifications}
     closeModal={() => (publishing = false)}

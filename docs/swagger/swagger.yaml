@@ -3312,6 +3312,81 @@ definitions:
     - actionItemsLabel
     - title
     type: object
+  http.publishSprintReviewPageBody:
+    properties:
+      actionItemsLabel:
+        maxLength: 100
+        type: string
+      attendeesLabel:
+        maxLength: 100
+        type: string
+      connectionId:
+        type: string
+      feedbackLabel:
+        maxLength: 100
+        type: string
+      notesLabel:
+        maxLength: 100
+        type: string
+      parentId:
+        description: ParentID is the page to go under, empty for the top of the space
+        maxLength: 255
+        type: string
+      presenterLabel:
+        maxLength: 100
+        type: string
+      skippedLabel:
+        maxLength: 100
+        type: string
+      spaceKey:
+        maxLength: 255
+        type: string
+      title:
+        maxLength: 255
+        type: string
+    required:
+    - actionItemsLabel
+    - attendeesLabel
+    - connectionId
+    - feedbackLabel
+    - notesLabel
+    - presenterLabel
+    - skippedLabel
+    - spaceKey
+    - title
+    type: object
+  http.publishSprintReviewWikiPageBody:
+    properties:
+      actionItemsLabel:
+        maxLength: 100
+        type: string
+      attendeesLabel:
+        maxLength: 100
+        type: string
+      feedbackLabel:
+        maxLength: 100
+        type: string
+      notesLabel:
+        maxLength: 100
+        type: string
+      presenterLabel:
+        maxLength: 100
+        type: string
+      skippedLabel:
+        maxLength: 100
+        type: string
+      title:
+        maxLength: 255
+        type: string
+    required:
+    - actionItemsLabel
+    - attendeesLabel
+    - feedbackLabel
+    - notesLabel
+    - presenterLabel
+    - skippedLabel
+    - title
+    type: object
   http.releaseNotesRequestBody:
     properties:
       body:
@@ -123403,6 +123478,98 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Add Sprint Review Items
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/pages:
+    post:
+      description: |-
+        for facilitators, makes a page of a completed Sprint Review, feedback authors' names included, in a wiki such
+        as Confluence, with the user's own connection. The page is made from the review, not from what is sent. API
+        keys can't be used.
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      - description: where the page goes
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.publishSprintReviewPageBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.PublishedPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      summary: Publish Sprint Review Page
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/wiki-page:
+    post:
+      description: |-
+        for facilitators who can edit the team's wiki, makes a page there of a completed Sprint Review: what was
+        shown, the feedback with its authors' names, the notes, action items and attendees. The page is made from the
+        review, not from what is sent.
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      - description: what the page is titled
+        in: body
+        name: page
+        required: true
+        schema:
+          $ref: '#/definitions/http.publishSprintReviewWikiPageBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.WikiItemPage'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Publish Sprint Review to Team Wiki
       tags:
       - sprint-review
   /sprint-reviews/{reviewId}/work-items:

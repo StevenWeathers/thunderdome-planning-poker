@@ -3479,6 +3479,10 @@ const it: Translation = {
   sprintReviewActionAdded: 'Azione aggiunta',
   sprintReviewActionError: "Impossibile aggiungere l'azione",
   sprintReviewActionCount: 'Azioni: {count:number}',
+  sprintReviewPublishNotice:
+    'Gli elementi mostrati, i feedback con i nomi, le note, le azioni e i partecipanti vengono inviati al wiki Confluence/GitLab come nuova pagina.',
+  sprintReviewPublishWikiNotice:
+    'Aggiunge al wiki del team una pagina con gli elementi mostrati, i feedback con i nomi, le note, le azioni e i partecipanti.',
   sprintReviewNoFeedback: 'Ancora nessun feedback.',
   sprintReviewNotes: 'Note',
   sprintReviewAttendees: 'Partecipanti',

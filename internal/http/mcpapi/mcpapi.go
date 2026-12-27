@@ -19,6 +19,7 @@ type Config struct {
 	FeatureWiki          bool
 	FeaturePoker         bool
 	FeatureRetro         bool
+	FeatureSprintReview  bool
 	FeatureStoryboard    bool
 	FeatureHealthCheck   bool
 	OrganizationsEnabled bool

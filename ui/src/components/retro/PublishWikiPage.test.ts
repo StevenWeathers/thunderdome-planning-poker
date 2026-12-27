@@ -23,8 +23,10 @@ function setup(status = 200) {
   );
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
   render(PublishWikiPage, {
-    retroId: 'r1',
-    retroName: 'Sprint 4',
+    path: '/api/retros/r1',
+    name: 'Sprint 4',
+    labels: () => ({ actionItemsLabel: 'Action Items', linksLabel: 'Links' }),
+    notice: 'Adds a page',
     xfetch: xfetch as any,
     notifications,
     closeModal: vi.fn(),

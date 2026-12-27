@@ -1078,6 +1078,14 @@ A completed review is read-only, apart from follow-ups, and a facilitator can re
 presenters, the feedback with names and what was made of it, the attendees and the facilitator's notes. Registered attendees are emailed the
 summary, which each person can turn off under their profile's email preferences.
 
+### Publish to a wiki
+
+A facilitator can publish a completed review by hand to the team's wiki, or with their own connection to Confluence or a
+GitLab wiki, which on the hosted service needs a subscription. Unlike a retro's page, it names who gave each piece of
+feedback. It is a copy made at that moment: later changes to the review don't change the page.
+
+AI agents connected over MCP can list and read the Sprint Reviews the person can open.
+
 ## Story Mapping
 
 New to the practice? The Story Mapping guide at `/guides/story-mapping` explains it, with a worked example. The guides

@@ -114,21 +114,37 @@
   {/snippet}
 
   {#snippet inThunderdome()}
-    <p>A <strong>Project</strong> has what a review needs to look back and forward.</p>
+    <p>
+      A <strong>Sprint Review</strong> session is a live page for showing what was finished and collecting what people
+      make of it. It is free, and works with or without a Project.
+    </p>
     <ol>
       <li>
-        <strong>Open the sprint's page</strong> for its goal, progress and items by status, and its burndown once started.
+        <strong>Create the review</strong> from the Sprint Reviews page, picking the sprint so its finished items are
+        copied in, or typing, picking or importing items.
       </li>
       <li>
-        <strong>Complete the sprint</strong> from the Backlog page, and the sprint’s page keeps a record of what was committed, completed, added and
-        removed. Unfinished work moves to the next sprint or the backlog, or is dropped.
+        <strong>Share the link</strong> before the meeting. Stakeholders can join, as guests where the instance allows
+        them, and leave feedback early.
       </li>
       <li>
-        <strong>Look ahead</strong> with the velocity report, releases and a roadmap. Admins can post a status update, so those who
-        were away know where the project stands.
+        <strong>Run it</strong> by presenting one item at a time, with a presenter and a time box if you like. Everyone
+        follows along and comments, with their name shown.
       </li>
-      <li><strong>Capture feedback</strong> as work items, or as comments on the ones it is about.</li>
+      <li>
+        <strong>Follow up</strong> on feedback by turning it into an action item for the team, a work item, or a Jira
+        issue.
+      </li>
+      <li>
+        <strong>Complete it</strong> to keep a read-only summary, which registered attendees are emailed. It can also be
+        published to a wiki.
+      </li>
     </ol>
+    <p>
+      In a <strong>Project</strong>, the sprint's page shows its goal, progress and burndown, and completing the sprint
+      on the Backlog page records what was committed and completed. The velocity report, releases and a roadmap help to
+      look ahead.
+    </p>
     {#if portalEnabled}
       <p>
         To hear from people who aren't in the meeting, a project can have a public feedback portal{planNote}, where

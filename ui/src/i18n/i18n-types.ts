@@ -13717,6 +13717,14 @@ type RootTranslation = {
 	 */
 	sprintReviewActionCount: RequiredParams<'count'>
 	/**
+	 * W​h​a​t​ ​w​a​s​ ​s​h​o​w​n​,​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​w​i​t​h​ ​n​a​m​e​s​,​ ​n​o​t​e​s​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​a​t​t​e​n​d​e​e​s​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e​.
+	 */
+	sprintReviewPublishNotice: string
+	/**
+	 * A​d​d​s​ ​a​ ​p​a​g​e​ ​o​f​ ​w​h​a​t​ ​w​a​s​ ​s​h​o​w​n​,​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​w​i​t​h​ ​n​a​m​e​s​,​ ​n​o​t​e​s​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​a​t​t​e​n​d​e​e​s​ ​t​o​ ​t​h​e​ ​t​e​a​m​'​s​ ​w​i​k​i​.
+	 */
+	sprintReviewPublishWikiNotice: string
+	/**
 	 * N​o​ ​f​e​e​d​b​a​c​k​ ​y​e​t​.
 	 */
 	sprintReviewNoFeedback: string
@@ -48434,6 +48442,14 @@ export type TranslationFunctions = {
 	 * Action items: {count}
 	 */
 	sprintReviewActionCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * What was shown, the feedback with names, notes, action items and attendees are sent to Confluence/GitLab Wiki as a new page.
+	 */
+	sprintReviewPublishNotice: () => LocalizedString
+	/**
+	 * Adds a page of what was shown, the feedback with names, notes, action items and attendees to the team's wiki.
+	 */
+	sprintReviewPublishWikiNotice: () => LocalizedString
 	/**
 	 * No feedback yet.
 	 */

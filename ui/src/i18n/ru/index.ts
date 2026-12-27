@@ -3457,6 +3457,10 @@ const ru: Translation = {
   sprintReviewActionAdded: 'Задача добавлена',
   sprintReviewActionError: 'Не удалось добавить задачу',
   sprintReviewActionCount: 'Задач к выполнению: {count:number}',
+  sprintReviewPublishNotice:
+    'Показанное, отзывы с именами, заметки, задачи и список участников будут отправлены в вики Confluence/GitLab новой страницей.',
+  sprintReviewPublishWikiNotice:
+    'Добавляет в вики команды страницу с показанным, отзывами с именами, заметками, задачами и участниками.',
   sprintReviewNoFeedback: 'Отзывов пока нет.',
   sprintReviewNotes: 'Заметки',
   sprintReviewAttendees: 'Участники',

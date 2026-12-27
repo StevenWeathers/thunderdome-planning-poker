@@ -35,6 +35,7 @@ func (s *Service) wikiAPI() *wikiapi.Service {
 		TeamDataSvc:         s.TeamDataSvc,
 		ProjectDataSvc:      s.ProjectDataSvc,
 		RetroDataSvc:        s.RetroDataSvc,
+		SprintReviewDataSvc: s.SprintReviewDataSvc,
 		WorkItemDataSvc:     s.WorkItemDataSvc,
 		SubscriptionDataSvc: s.SubscriptionDataSvc,
 		Live:                s.wikiLive,

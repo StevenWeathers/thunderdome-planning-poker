@@ -22,6 +22,10 @@ type mcpGameInput struct {
 	GameID string `json:"gameId" jsonschema:"the Planning Poker game ID"`
 }
 
+type mcpSprintReviewInput struct {
+	ReviewID string `json:"reviewId" jsonschema:"the Sprint Review ID"`
+}
+
 type mcpRetroInput struct {
 	RetroID string `json:"retroId" jsonschema:"the retro ID"`
 }
@@ -109,6 +113,25 @@ func (c *mcpCaller) addCollaborationTools(server *mcp.Server) {
 			Annotations: readOnly,
 		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpRetroInput) (*mcp.CallToolResult, any, error) {
 			return mcpText(c.call(ctx, http.MethodGet, "/retros/"+url.PathEscape(in.RetroID), nil, nil))
+		})
+	}
+
+	if c.config.FeatureSprintReview {
+		mcp.AddTool(server, &mcp.Tool{
+			Name: "list_sprint_reviews",
+			Description: "List Sprint Reviews (sprint demos) the person can open, or those of one team, with the IDs " +
+				"get_sprint_review takes",
+			Annotations: readOnly,
+		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpTeamPageInput) (*mcp.CallToolResult, any, error) {
+			return c.scoped(ctx, "/sprint-reviews", "/sprint-reviews", in)
+		})
+		mcp.AddTool(server, &mcp.Tool{
+			Name: "get_sprint_review",
+			Description: "Get one Sprint Review: what was shown and by whom, the stakeholder feedback, notes, action items " +
+				"and attendees",
+			Annotations: readOnly,
+		}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpSprintReviewInput) (*mcp.CallToolResult, any, error) {
+			return mcpText(c.call(ctx, http.MethodGet, "/sprint-reviews/"+url.PathEscape(in.ReviewID), nil, nil))
 		})
 	}
 

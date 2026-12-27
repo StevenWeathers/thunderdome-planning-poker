@@ -11,6 +11,7 @@ func (s *Service) mcpConfig() *mcpapi.Config {
 		FeatureWiki:          s.Config.FeatureWiki,
 		FeaturePoker:         s.Config.FeaturePoker,
 		FeatureRetro:         s.Config.FeatureRetro,
+		FeatureSprintReview:  s.Config.FeatureSprintReview,
 		FeatureStoryboard:    s.Config.FeatureStoryboard,
 		FeatureHealthCheck:   s.Config.FeatureHealthCheck,
 		OrganizationsEnabled: s.Config.OrganizationsEnabled,

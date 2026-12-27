@@ -3499,6 +3499,10 @@ const de: Translation = {
   sprintReviewActionAdded: 'Maßnahme hinzugefügt',
   sprintReviewActionError: 'Die Maßnahme konnte nicht hinzugefügt werden',
   sprintReviewActionCount: 'Maßnahmen: {count:number}',
+  sprintReviewPublishNotice:
+    'Das Gezeigte, das Feedback mit Namen, Notizen, Maßnahmen und Teilnehmende werden als neue Seite an das Confluence-/GitLab-Wiki gesendet.',
+  sprintReviewPublishWikiNotice:
+    'Fügt dem Team-Wiki eine Seite mit dem Gezeigten, dem Feedback mit Namen, Notizen, Maßnahmen und Teilnehmenden hinzu.',
   sprintReviewNoFeedback: 'Noch keine Rückmeldungen.',
   sprintReviewNotes: 'Notizen',
   sprintReviewAttendees: 'Teilnehmende',

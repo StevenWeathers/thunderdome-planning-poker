@@ -47,7 +47,8 @@ func TestMCPCollaborationTools(t *testing.T) {
 		deptID = "33333333-3333-4333-8333-333333333333"
 		gameID = "44444444-4444-4444-8444-444444444444"
 	)
-	all := &Config{FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, FeatureHealthCheck: true}
+	all := &Config{FeaturePoker: true, FeatureRetro: true, FeatureSprintReview: true, FeatureStoryboard: true,
+		FeatureHealthCheck: true}
 	tests := []struct {
 		name  string
 		tool  string
@@ -61,6 +62,8 @@ func TestMCPCollaborationTools(t *testing.T) {
 		{"a poker game", "get_poker_game", map[string]any{"gameId": gameID}, "/api/battles/" + gameID, ""},
 		{"user's retros", "list_retros", map[string]any{}, "/api/users/" + ownerUserID + "/retros", "limit=20"},
 		{"team's retros", "list_retros", map[string]any{"teamId": teamID}, "/api/teams/" + teamID + "/retros", "limit=20"},
+		{"team's sprint reviews", "list_sprint_reviews", map[string]any{"teamId": teamID}, "/api/teams/" + teamID + "/sprint-reviews", "limit=20"},
+		{"a sprint review", "get_sprint_review", map[string]any{"reviewId": gameID}, "/api/sprint-reviews/" + gameID, ""},
 		{"a retro", "get_retro", map[string]any{"retroId": gameID}, "/api/retros/" + gameID, ""},
 		{"user's storyboards", "list_storyboards", map[string]any{}, "/api/users/" + ownerUserID + "/storyboards",
 			"limit=20"},
@@ -151,6 +154,8 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 		names(&Config{FeaturePoker: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_retros", "get_retro"),
 		names(&Config{FeatureRetro: true}))
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_sprint_reviews", "get_sprint_review"),
+		names(&Config{FeatureSprintReview: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_storyboards", "get_storyboard"),
 		names(&Config{FeatureStoryboard: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_team_health_checks", "get_team_health_check"),
