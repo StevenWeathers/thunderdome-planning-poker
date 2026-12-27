@@ -87,6 +87,9 @@ var areaCounts = map[string][]statCount{
 	},
 	thunderdome.AdminStatsAreaPoker: {
 		{"battleCount", `SELECT COUNT(*) FROM thunderdome.poker`},
+		{"liveBattleCount", `SELECT COUNT(*) FROM thunderdome.poker WHERE voting_mode = 'sync'`},
+		{"asyncBattleCount", `SELECT COUNT(*) FROM thunderdome.poker WHERE voting_mode = 'async'`},
+		{"affinityBattleCount", `SELECT COUNT(*) FROM thunderdome.poker WHERE voting_mode = 'affinity'`},
 		{"planCount", `SELECT COUNT(*) FROM thunderdome.poker_story`},
 		{"estimationScaleCount", `SELECT COUNT(*) FROM thunderdome.estimation_scale`},
 		{"publicEstimationScaleCount", `SELECT COUNT(*) FROM thunderdome.estimation_scale WHERE is_public IS TRUE`},

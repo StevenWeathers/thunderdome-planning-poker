@@ -45,6 +45,36 @@ func TestAdminStatsAreasHoldEveryStat(t *testing.T) {
 	assert.Len(t, held, len(stats))
 }
 
+func TestAdminStatsPokerGamesByType(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	ada := insertID(t, d, `INSERT INTO thunderdome.users (name, type) VALUES ('ada', 'REGISTERED') RETURNING id`)
+	game := func(columns, values string) {
+		insertID(t, d, `INSERT INTO thunderdome.poker (owner_id, name`+columns+`)
+			VALUES ($1, 'g'`+values+`) RETURNING id`, ada)
+	}
+	game("", "")
+	game(", voting_mode", ", 'sync'")
+	game(", voting_mode, async_phase", ", 'async', 'voting'")
+
+	counts := func(svc *admin.Service) []int64 {
+		t.Helper()
+		poker, err := svc.StatsArea(ctx, thunderdome.AdminStatsAreaPoker)
+		require.NoError(t, err)
+		return []int64{poker.Counts["liveBattleCount"], poker.Counts["asyncBattleCount"], poker.Counts["affinityBattleCount"]}
+	}
+	assert.Equal(t, []int64{2, 1, 0}, counts(&admin.Service{DB: d.DB, Logger: d.Logger}))
+
+	game(", voting_mode, affinity_phase", ", 'affinity', 'setup'")
+	// a new service, as totals are cached for a minute
+	svc := &admin.Service{DB: d.DB, Logger: d.Logger}
+	assert.Equal(t, []int64{2, 1, 1}, counts(svc))
+
+	stats, err := svc.GetAppStats(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, []int{2, 1, 1}, []int{stats.LivePokerCount, stats.AsyncPokerCount, stats.AffinityPokerCount})
+}
+
 func TestAdminStatsOverviewAndAreas(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()

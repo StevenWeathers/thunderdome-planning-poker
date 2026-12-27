@@ -6130,6 +6130,7 @@ const it: Translation = {
   adminStatsGroupPlanning: 'Pianificazione',
   adminStatsGroupFeedbackIncidents: 'Feedback e incidenti',
   adminStatsGroupIntegrations: 'Integrazioni',
+  adminStatsGroupGameTypes: 'Partite per tipo',
   adminStatsGroupLast30Days: 'Ultimi 30 giorni',
   adminStatWorkItems: 'Elementi di lavoro',
   adminStatCustomTypes: 'Tipi personalizzati',

@@ -130,6 +130,14 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
           ],
         },
         {
+          title: LL.adminStatsGroupGameTypes(),
+          stats: [
+            { key: 'liveBattleCount', label: LL.votingModeSync() },
+            { key: 'asyncBattleCount', label: LL.votingModeAsync() },
+            { key: 'affinityBattleCount', label: LL.votingModeAffinity() },
+          ],
+        },
+        {
           title: LL.estimationScales(),
           stats: [
             { key: 'estimationScaleCount', label: LL.estimationScales() },

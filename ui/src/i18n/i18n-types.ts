@@ -24020,6 +24020,10 @@ type RootTranslation = {
 	 */
 	adminStatsGroupIntegrations: string
 	/**
+	 * G​a​m​e​s​ ​b​y​ ​T​y​p​e
+	 */
+	adminStatsGroupGameTypes: string
+	/**
 	 * L​a​s​t​ ​3​0​ ​D​a​y​s
 	 */
 	adminStatsGroupLast30Days: string
@@ -57679,6 +57683,10 @@ What it does
 	 * Integrations
 	 */
 	adminStatsGroupIntegrations: () => LocalizedString
+	/**
+	 * Games by Type
+	 */
+	adminStatsGroupGameTypes: () => LocalizedString
 	/**
 	 * Last 30 Days
 	 */

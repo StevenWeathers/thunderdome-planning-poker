@@ -6083,6 +6083,7 @@ const ru: Translation = {
   adminStatsGroupPlanning: 'Планирование',
   adminStatsGroupFeedbackIncidents: 'Обратная связь и инциденты',
   adminStatsGroupIntegrations: 'Интеграции',
+  adminStatsGroupGameTypes: 'Игры по типам',
   adminStatsGroupLast30Days: 'Последние 30 дней',
   adminStatWorkItems: 'Рабочие элементы',
   adminStatCustomTypes: 'Пользовательские типы',
