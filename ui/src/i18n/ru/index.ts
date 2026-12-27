@@ -2287,6 +2287,7 @@ const ru: Translation = {
   affinityContested: 'Спорная',
   affinityColumn: 'Колонка',
   affinityReopen: 'Открыть проверку снова',
+  affinityBackToSorting: 'Вернуться к сортировке',
   asyncPhaseSetup: 'Подготовка',
   asyncPhaseVoting: 'Голосование открыто',
   asyncPhaseReview: 'Разбор',

@@ -196,7 +196,7 @@
     <p>
       In an Affinity Estimation game the facilitator adds the stories and starts sorting, where everyone moves cards into
       columns, by dragging or with each card's list. In review only the facilitator moves cards, then confirms to point
-      every story at once. Stories left unsized or in <em>?</em> get no points. A story the team kept moving is marked as
+      every story at once. The facilitator can also send the board back to sorting, keeping the cards where they are. Stories left unsized or in <em>?</em> get no points. A story the team kept moving is marked as
       contested, and a confirmed game can be reopened to review.
     </p>
     <p>

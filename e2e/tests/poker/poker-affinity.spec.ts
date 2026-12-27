@@ -64,6 +64,13 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
     await expect(player.page.getByTestId("affinity-card-move")).toHaveCount(0);
     await facilitator.moveAffinityCard("Defeat Thanos", "2");
 
+    // the facilitator can send the board back to everyone, with the cards where they were
+    await facilitator.page.getByTestId("affinity-back-to-sorting").click();
+    await expect(player.affinityColumn("2").getByText("Defeat Thanos")).toBeVisible();
+    await player.moveAffinityCard("Defeat Loki", "1");
+    await expect(facilitator.affinityColumn("1").getByText("Defeat Loki")).toBeVisible();
+    await facilitator.startReviewBtn.click();
+
     // one card can be put to a vote, which freezes the board until it is placed
     await facilitator.page.getByRole("button", { name: "Vote on Defeat Loki" }).click();
     await expect(facilitator.page.getByTestId("affinity-card-move")).toHaveCount(0);

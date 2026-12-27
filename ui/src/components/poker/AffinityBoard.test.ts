@@ -78,6 +78,7 @@ describe('AffinityControls', () => {
     ['setup', 'affinity-start-sorting', 'affinity_phase', '{"phase":"sorting"}'],
     ['sorting', 'affinity-start-review', 'affinity_phase', '{"phase":"review"}'],
     ['review', 'affinity-confirm', 'affinity_confirm', ''],
+    ['review', 'affinity-back-to-sorting', 'affinity_phase', '{"phase":"sorting"}'],
     ['confirmed', 'affinity-reopen', 'affinity_phase', '{"phase":"review"}'],
   ])('moves a game on from %s', async (phase, button, event, value) => {
     const sendSocketEvent = vi.fn();

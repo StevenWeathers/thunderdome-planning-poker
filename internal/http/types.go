@@ -476,7 +476,7 @@ type PokerDataSvc interface {
 	ArrangeStory(pokerID string, storyID string, beforeStoryID string) ([]*thunderdome.Story, error)
 	// FinalizeStory finalizes the points for a story in a Planning Poker game
 	FinalizeStory(pokerID string, storyID string, points string) ([]*thunderdome.Story, error)
-	// SetAffinityPhase moves an affinity game on to sorting or review
+	// SetAffinityPhase moves an affinity game on to sorting or review, or back a step
 	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
 	// CheckAffinityMove returns why the user can't move the card now, or else whether the game hides who does
 	CheckAffinityMove(ctx context.Context, pokerID string, userID string, storyID string) (hideIdentity bool, err error)

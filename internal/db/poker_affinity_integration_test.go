@@ -112,6 +112,37 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.Equal(t, thunderdome.PokerAffinityPhaseReview, phase(t, gameID))
 	})
 
+	t.Run("review can go back to sorting without moving cards", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first", "second")
+		// pointed before sorting, so starting sorting puts it in a column
+		_, err := d.DB.ExecContext(ctx, `UPDATE thunderdome.poker_story SET points = '2' WHERE id = $1;`, ids[0])
+		require.NoError(t, err)
+		sorting(t, gameID)
+		review(t, gameID)
+		require.NoError(t, move(gameID, "", ids[0], ""))
+		require.NoError(t, move(gameID, "", ids[1], "3"))
+
+		sorting(t, gameID)
+
+		assert.Equal(t, thunderdome.PokerAffinityPhaseSorting, phase(t, gameID))
+		stories := games.GetStories(gameID, "")
+		require.Len(t, stories, 2)
+		assert.Empty(t, stories[0].AffinityColumn)
+		assert.Equal(t, "3", stories[1].AffinityColumn)
+	})
+
+	t.Run("an open vote keeps a game in review", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "first")
+		sorting(t, gameID)
+		review(t, gameID)
+		_, err := games.StartAffinityVote(ctx, gameID, ids[0])
+		require.NoError(t, err)
+
+		assert.ErrorIs(t, games.SetAffinityPhase(ctx, gameID, thunderdome.PokerAffinityPhaseSorting),
+			thunderdome.ErrPokerVoteOpen)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseReview, phase(t, gameID))
+	})
+
 	t.Run("sorting can't start without stories", func(t *testing.T) {
 		gameID, _ := newGame(t, false)
 

@@ -2305,6 +2305,7 @@ const es: Translation = {
   affinityContested: 'Disputada',
   affinityColumn: 'Columna',
   affinityReopen: 'Reabrir la revisión',
+  affinityBackToSorting: 'Volver a ordenar',
   asyncPhaseSetup: 'Preparación',
   asyncPhaseVoting: 'Votación abierta',
   asyncPhaseReview: 'Revisión',

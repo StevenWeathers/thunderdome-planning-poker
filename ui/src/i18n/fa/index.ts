@@ -2272,6 +2272,7 @@ const fa: Translation = {
   affinityContested: 'مورد اختلاف',
   affinityColumn: 'ستون',
   affinityReopen: 'بازگشایی بازبینی',
+  affinityBackToSorting: 'بازگشت به مرتب‌سازی',
   asyncPhaseSetup: 'آماده‌سازی',
   asyncPhaseVoting: 'رأی‌گیری باز است',
   asyncPhaseReview: 'بررسی',

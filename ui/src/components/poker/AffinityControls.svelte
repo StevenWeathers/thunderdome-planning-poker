@@ -11,7 +11,7 @@
     turn?: AffinityTurn;
     /** counts refused changes of style, so the choice shown goes back to the game's */
     refused?: number;
-    /** a card is being voted on, which confirming waits for */
+    /** a card is being voted on, which confirming and going back wait for */
     voting?: boolean;
     points: Array<string>;
     sendSocketEvent: (type: string, value: string) => void;
@@ -90,6 +90,15 @@
       testid="affinity-confirm"
     >
       {$LL.affinityConfirm()}
+    </SolidButton>
+    <SolidButton
+      additionalClasses="w-full"
+      color="blue"
+      disabled={voting}
+      onClick={() => moveTo('sorting')}
+      testid="affinity-back-to-sorting"
+    >
+      {$LL.affinityBackToSorting()}
     </SolidButton>
   {:else if phase === 'confirmed'}
     <SolidButton additionalClasses="w-full" onClick={() => moveTo('review')} testid="affinity-reopen">
