@@ -77,6 +77,10 @@ func mcpInstructionsFor(config *Config) string {
 			"get_wiki_page. Ask the person before adding or changing a page with create_wiki_page or update_wiki_page."
 	}
 
+	if linksOn(config) {
+		instructions += " get_session_links reads what is linked to a session."
+	}
+
 	if config.OrganizationsEnabled {
 		instructions += " To find who has a skill or role in an organization, or who reports to whom, use find_people " +
 			"and get_person."
@@ -333,6 +337,9 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 	}
 	if c.config.FeatureWiki {
 		c.addWikiTools(server)
+	}
+	if linksOn(c.config) {
+		c.addLinkTools(server)
 	}
 
 	return server
