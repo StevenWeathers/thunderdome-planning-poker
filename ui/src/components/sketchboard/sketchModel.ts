@@ -2,12 +2,24 @@
 // rotation is part of the stored form from the start. Elements are never changed in place: a change makes a new object,
 // which is what undo and the render cache rely on.
 
+import { across, elbowRoute, sidePoint, squared } from './sketchRoute';
 import type { DiagramColor } from '../../types/diagram';
 
 export const KINDS = ['rect', 'ellipse', 'diamond', 'frame', 'note', 'text', 'draw', 'line', 'arrow', 'image'] as const;
 export type SketchKind = (typeof KINDS)[number];
 /** how sloppily a shape or line is drawn */
 export type SketchStyle = 'clean' | 'sketchy' | 'cartoon';
+export const ARROW_HEADS = [
+  'arrow',
+  'triangle',
+  'triangle_outline',
+  'circle',
+  'circle_outline',
+  'diamond',
+  'diamond_outline',
+  'bar',
+] as const;
+export type ArrowHead = (typeof ARROW_HEADS)[number];
 
 export interface Point {
   x: number;
@@ -29,11 +41,17 @@ export interface SketchElement {
   z: number;
   /** how a shape or line is drawn. A sticky note looks the same either way */
   style: SketchStyle;
-  /** a freehand stroke, as x, y offsets from x and y */
+  /** x, y offsets from x and y: all of a freehand stroke, or what a line or arrow goes through between its ends */
   points?: number[];
   /** one per point, only from a device that reports it */
   pressures?: number[];
   text?: string;
+  /** how a line or arrow gets from end to end, left out when straight. Only arrows are elbowed */
+  arrowType?: 'curved' | 'elbow';
+  /** of an arrow, left out for none */
+  startHead?: ArrowHead;
+  /** of an arrow, left out for the usual arrow */
+  endHead?: ArrowHead | 'none';
   /** the shapes an arrow's ends are attached to */
   from?: string;
   to?: string;
@@ -72,6 +90,7 @@ export interface SketchElement {
 /** as the API enforces them, see thunderdome/sketchboard.go */
 export const MAX_ELEMENTS = 5000;
 export const MAX_POINTS = 2000;
+export const MAX_ARROW_POINTS = 100;
 export const MAX_TEXT = 2000;
 export const MAX_COORDINATE = 1_000_000;
 export const MAX_LINK = 2000;
@@ -241,23 +260,117 @@ function edgeToward(el: SketchElement, target: Point, gap = 4): Point {
   return rotate({ x: c.x + dx * scale, y: c.y + dy * scale }, c, el.angle);
 }
 
-/** the two ends of an arrow as drawn, which follow the shapes they are attached to */
-export function arrowEnds(el: SketchElement, byId: Map<string, SketchElement>): [Point, Point] {
+const pairs = (points: number[] = []) =>
+  Array.from({ length: points.length / 2 }, (_, i) => ({ x: points[2 * i], y: points[2 * i + 1] }));
+
+/**
+ * what a line or arrow goes from, through and to as drawn: its ends, which follow the shapes they are attached to, and
+ * the points between, which stay where they are
+ */
+export function arrowPath(el: SketchElement, byId: Map<string, SketchElement>): Point[] {
   const from = el.from ? byId.get(el.from) : undefined;
   const to = el.to ? byId.get(el.to) : undefined;
   const c = center(el);
-  const start = rotate({ x: el.x, y: el.y }, c, el.angle);
-  const end = rotate({ x: el.x + el.w, y: el.y + el.h }, c, el.angle);
-  const towardStart = from ? center(from) : start;
-  const towardEnd = to ? center(to) : end;
-  return [from ? edgeToward(from, towardEnd) : start, to ? edgeToward(to, towardStart) : end];
+  const placed = (x: number, y: number) => rotate({ x: el.x + x, y: el.y + y }, c, el.angle);
+  const start = placed(0, 0);
+  const end = placed(el.w, el.h);
+  const through = pairs(el.points).map(p => placed(p.x, p.y));
+
+  if (el.arrowType !== 'elbow') {
+    const towardStart = through[0] ?? (to ? center(to) : end);
+    const towardEnd = through.at(-1) ?? (from ? center(from) : start);
+    return [from ? edgeToward(from, towardStart) : start, ...through, to ? edgeToward(to, towardEnd) : end];
+  }
+  const fromBox = from && boxOf(corners(from));
+  const toBox = to && boxOf(corners(to));
+  if (!through.length) return elbowRoute(start, end, fromBox, toBox);
+  // which way its first and last stretches were laid, to be kept so wherever the ends now are
+  const first = across(start, through[0]);
+  const last = across(through[through.length - 1], end);
+  return squared(
+    [
+      fromBox ? sidePoint(fromBox, first, through[0]) : start,
+      ...through,
+      toBox ? sidePoint(toBox, last, through[through.length - 1]) : end,
+    ],
+    first,
+    last,
+  );
+}
+
+/** the two ends of an arrow as drawn */
+export function arrowEnds(el: SketchElement, byId: Map<string, SketchElement>): [Point, Point] {
+  const path = arrowPath(el, byId);
+  return [path[0], path[path.length - 1]];
+}
+
+/** the curve through points, as the two that pull each stretch of it */
+export function curveThrough(path: Point[]) {
+  return path.slice(1).map((end, i) => {
+    const start = path[i];
+    const before = path[i - 1] ?? start;
+    const after = path[i + 2] ?? end;
+    return {
+      start,
+      pull: { x: start.x + (end.x - before.x) / 6, y: start.y + (end.y - before.y) / 6 },
+      draw: { x: end.x - (after.x - start.x) / 6, y: end.y - (after.y - start.y) / 6 },
+      end,
+    };
+  });
+}
+
+// points along each stretch of a curve, an even number so that its middle is one of them
+const STEPS = 16;
+
+/** the line as drawn, a curve as many short straight ones */
+export function linePath(el: SketchElement, byId: Map<string, SketchElement>): Point[] {
+  const path = arrowPath(el, byId);
+  if (el.arrowType !== 'curved' || path.length < 3) return path;
+  return [
+    path[0],
+    ...curveThrough(path).flatMap(({ start, pull, draw, end }) =>
+      Array.from({ length: STEPS }, (_, i) => {
+        if (i === STEPS - 1) return end;
+        const t = (i + 1) / STEPS;
+        const u = 1 - t;
+        const at = (axis: 'x' | 'y') =>
+          u * u * u * start[axis] + 3 * u * u * t * pull[axis] + 3 * u * t * t * draw[axis] + t * t * t * end[axis];
+        return { x: at('x'), y: at('y') };
+      }),
+    ),
+  ];
+}
+
+/** the middle of each stretch of a line, as drawn */
+export function midpoints(el: SketchElement, byId: Map<string, SketchElement>): Point[] {
+  const path = arrowPath(el, byId);
+  if (el.arrowType === 'curved' && path.length > 2) {
+    const drawn = linePath(el, byId);
+    return path.slice(1).map((_, i) => drawn[i * STEPS + STEPS / 2]);
+  }
+  return path.slice(1).map((b, i) => ({ x: (path[i].x + b.x) / 2, y: (path[i].y + b.y) / 2 }));
+}
+
+/** a line or arrow laid along a path, unturned, with its attachments as they were */
+export function withPath(el: SketchElement, path: Point[]): SketchElement {
+  const [start, end] = [path[0], path[path.length - 1]];
+  const through = path.slice(1, -1).flatMap(p => [p.x - start.x, p.y - start.y]);
+  return {
+    ...el,
+    x: start.x,
+    y: start.y,
+    w: end.x - start.x,
+    h: end.y - start.y,
+    angle: 0,
+    points: through.length ? through : undefined,
+  };
 }
 
 export function bounds(el: SketchElement, byId: Map<string, SketchElement>): Box {
-  return boxOf(isLinear(el) ? arrowEnds(el, byId) : corners(el));
+  return boxOf(isLinear(el) ? linePath(el, byId) : corners(el));
 }
 
-function distanceToSegment(p: Point, a: Point, b: Point) {
+export function distanceToSegment(p: Point, a: Point, b: Point) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = dx * dx + dy * dy;
@@ -267,8 +380,8 @@ function distanceToSegment(p: Point, a: Point, b: Point) {
 
 export function hits(el: SketchElement, at: Point, byId: Map<string, SketchElement>, slack = 6): boolean {
   if (isLinear(el)) {
-    const [a, b] = arrowEnds(el, byId);
-    return distanceToSegment(at, a, b) <= slack;
+    const path = linePath(el, byId);
+    return path.slice(1).some((b, i) => distanceToSegment(at, path[i], b) <= slack);
   }
   const local = rotate(at, center(el), -el.angle);
   const inside =
@@ -344,7 +457,7 @@ export function fillTarget(elements: SketchElement[], at: Point, byId: Map<strin
 
 /** points around what is seen of an element, which for a round or pointed shape is not its box */
 function extent(el: SketchElement, byId: Map<string, SketchElement>): Point[] {
-  if (isLinear(el)) return arrowEnds(el, byId);
+  if (isLinear(el)) return linePath(el, byId);
   const c = center(el);
   const turn = (points: Point[]) => points.map(p => rotate(p, c, el.angle));
   if (el.type === 'draw') return turn(outlineOf(el));
@@ -447,6 +560,15 @@ export function moved(el: SketchElement, dx: number, dy: number): SketchElement 
 
 /** turned around a point, which for a single element is its middle and for several is the middle of them all */
 export function turned(el: SketchElement, around: Point, by: number): SketchElement {
+  // an elbow stays square: by quarter turns its bends go round with it, else its ends do and the way is found again
+  if (el.arrowType === 'elbow') {
+    const quarter = Math.abs(Math.sin(2 * by)) < 1e-6;
+    const c = center(el);
+    const path = [{ x: 0, y: 0 }, ...pairs(el.points), { x: el.w, y: el.h }].map(p =>
+      rotate(rotate({ x: el.x + p.x, y: el.y + p.y }, c, el.angle), around, by),
+    );
+    return withPath(el, quarter ? path : [path[0], path[path.length - 1]]);
+  }
   const from = center(el);
   const to = rotate(from, around, by);
   return { ...moved(el, to.x - from.x, to.y - from.y), angle: el.angle + by };

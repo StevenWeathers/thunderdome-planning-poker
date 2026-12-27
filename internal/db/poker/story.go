@@ -10,6 +10,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"go.uber.org/zap"
@@ -190,6 +191,37 @@ func anonymizeVotes(votes []*thunderdome.Vote, userID string, spectators map[str
 
 // CreateStory adds a new story to the game
 func (d *Service) CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error) {
+	d.createStory(pokerID, name, storyType, referenceID, link, description, acceptanceCriteria, priority)
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// CreateStoryboardStory adds a story imported from a storyboard. When that one has a work item the user can open, the
+// new story is linked to it too.
+func (d *Service) CreateStoryboardStory(ctx context.Context, pokerID string, storyboardStoryID string, userID string, name string,
+	storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32,
+) ([]*thunderdome.Story, error) {
+	storyID := d.createStory(pokerID, name, storyType, referenceID, link, description, acceptanceCriteria, priority)
+	if storyID != "" {
+		if _, err := d.DB.ExecContext(ctx,
+			`INSERT INTO thunderdome.poker_story_item (story_id, item_id)
+			SELECT $1, i.id FROM thunderdome.session_work_item w
+			JOIN thunderdome.project_item i ON i.id = w.item_id
+			JOIN thunderdome.project ON project.id = i.project_id
+			JOIN thunderdome.users u ON u.id = $3
+			WHERE w.storyboard_story_id = $2 AND (u.type = 'ADMIN' OR `+project.VisibleTo("u.id")+`)`,
+			storyID, storyboardStoryID, userID,
+		); err != nil {
+			d.Logger.Error("link imported storyboard story item error", zap.Error(err),
+				zap.String("PokerID", pokerID), zap.String("StoryID", storyID))
+		}
+	}
+
+	return d.GetStories(pokerID, ""), nil
+}
+
+// createStory adds the story, returning its ID, or nothing when it couldn't be added
+func (d *Service) createStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) string {
 	sanitizedDescription := d.HTMLSanitizerPolicy.Sanitize(description)
 	sanitizedAcceptanceCriteria := d.HTMLSanitizerPolicy.Sanitize(acceptanceCriteria)
 	// default priority should be 99 for sort order purposes
@@ -214,9 +246,7 @@ func (d *Service) CreateStory(pokerID string, name string, storyType string, ref
 		d.recordStoryImages(context.Background(), storyID, sanitizedDescription, sanitizedAcceptanceCriteria)
 	}
 
-	stories := d.GetStories(pokerID, "")
-
-	return stories, nil
+	return storyID
 }
 
 // ActivateStoryVoting sets the story by ID to active, wipes any previous votes/points, and disables votingLock

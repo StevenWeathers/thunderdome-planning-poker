@@ -61,6 +61,42 @@ func TestSketchboardChangeValidate(t *testing.T) {
 		{"a link to nowhere", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Link = "https://" })}}, false},
 		{"too wide", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.StrokeWidth = 9 })}}, false},
 		{"more than solid", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Opacity = 101 })}}, false},
+		{"a curved arrow through points with two heads", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.ArrowType, e.Points, e.StartHead, e.EndHead = "arrow", "curved", []float64{1, 2}, "bar", "none"
+		})}}, true},
+		{"an elbow arrow", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.ArrowType = "arrow", "elbow"
+		})}}, true},
+		{"a curved line with points", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.ArrowType, e.Points = "line", "curved", []float64{1, 2}
+		})}}, true},
+		{"an elbow line", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.ArrowType = "line", "elbow"
+		})}}, false},
+		{"a rectangle with an arrow type", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.ArrowType = "curved"
+		})}}, false},
+		{"unknown arrow type", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.ArrowType = "arrow", "wiggly"
+		})}}, false},
+		{"unknown head", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.EndHead = "arrow", "star"
+		})}}, false},
+		{"a start head of none", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.StartHead = "arrow", "none"
+		})}}, false},
+		{"a head on a line", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.EndHead = "line", "arrow"
+		})}}, false},
+		{"points on a rectangle", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Points = []float64{1, 2}
+		})}}, false},
+		{"an arrow with too many points", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.Points = "arrow", make([]float64, 2*SketchboardMaxArrowPoints+2)
+		})}}, false},
+		{"an arrow with pressures", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) {
+			e.Type, e.Points, e.Pressures = "arrow", []float64{1, 2}, []float64{0.5}
+		})}}, false},
 		{"nothing", SketchboardChange{}, false},
 		{"unknown type", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Type = "video" })}}, false},
 		{"unknown style", SketchboardChange{Upsert: []*SketchElement{rect(func(e *SketchElement) { e.Style = "" })}}, false},

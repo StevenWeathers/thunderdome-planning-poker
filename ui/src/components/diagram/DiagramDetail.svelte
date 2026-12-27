@@ -8,6 +8,7 @@
   import { onMount, tick } from 'svelte';
   import DiagramEditor from './DiagramEditor.svelte';
   import DiagramDetails from './DiagramDetails.svelte';
+  import UsedIn from '../session/UsedIn.svelte';
   import DiagramTransfer from './DiagramTransfer.svelte';
   import DiagramHistory from './DiagramHistory.svelte';
   import DiagramComments from './DiagramComments.svelte';
@@ -431,6 +432,7 @@
           {/if}
         </ol>
       </nav>
+      <UsedIn kind="diagram" targetId={diagramId} {xfetch} {notifications} />
       <div class="flex flex-wrap items-center gap-3">
         <input
           class="min-w-[10rem] flex-1 rounded border border-gray-300 bg-white p-2 text-lg font-semibold text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"

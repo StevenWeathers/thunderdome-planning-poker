@@ -252,5 +252,6 @@
     description={viewing.description}
     acceptanceCriteria={viewing.acceptanceCriteria}
     priority={viewing.priority}
+    storyId={viewing.id}
   />
 {/if}

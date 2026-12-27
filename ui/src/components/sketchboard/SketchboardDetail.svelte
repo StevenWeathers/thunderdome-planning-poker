@@ -2,6 +2,7 @@
   // one sketchboard, saved as it is drawn on and worked on by everyone who has it open
   import { onMount } from 'svelte';
   import SketchboardEditor from './SketchboardEditor.svelte';
+  import UsedIn from '../session/UsedIn.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import SketchboardSaveTemplate from './SketchboardSaveTemplate.svelte';
@@ -359,6 +360,7 @@
   {#if sketchboard.description}
     <p class="mb-2 whitespace-pre-line break-words text-gray-600 dark:text-gray-400">{sketchboard.description}</p>
   {/if}
+  <UsedIn kind="sketchboard" targetId={sketchboardId} {xfetch} {notifications} class="mb-2" />
   {#snippet status()}
     {#if offline}
       <span role="alert">{$LL.sketchboardOffline()}</span>
