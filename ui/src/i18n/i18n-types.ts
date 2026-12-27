@@ -34408,57 +34408,57 @@ type RootTranslation = {
 	/**
 	 * L​i​n​k​s
 	 */
-	sessionAttachments: string
+	sessionLinks: string
 	/**
 	 * L​i​n​k
 	 */
-	sessionAttach: string
+	sessionLink: string
 	/**
 	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
 	 */
-	sessionAttachSearch: string
+	sessionLinkSearch: string
 	/**
 	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​l​i​n​k​.
 	 */
-	sessionAttachNone: string
+	sessionLinkNone: string
 	/**
 	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	sessionAttachmentRemove: RequiredParams<'name'>
+	sessionLinkRemove: RequiredParams<'name'>
 	/**
 	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
 	 * @param {number} count
 	 */
-	sessionAttachmentsRestricted: RequiredParams<'count'>
+	sessionLinksRestricted: RequiredParams<'count'>
 	/**
 	 * W​i​k​i​ ​p​a​g​e
 	 */
-	sessionAttachmentWikiPage: string
+	sessionLinkWikiPage: string
 	/**
 	 * D​i​a​g​r​a​m
 	 */
-	sessionAttachmentDiagram: string
+	sessionLinkDiagram: string
 	/**
 	 * S​k​e​t​c​h​b​o​a​r​d
 	 */
-	sessionAttachmentSketchboard: string
+	sessionLinkSketchboard: string
 	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​l​i​n​k​s​.
 	 */
-	sessionAttachmentLoadError: string
+	sessionLinkLoadError: string
 	/**
 	 * C​o​u​l​d​n​'​t​ ​l​i​n​k​ ​i​t​.
 	 */
-	sessionAttachmentError: string
+	sessionLinkError: string
 	/**
 	 * A​t​ ​m​o​s​t​ ​2​0​ ​l​i​n​k​s​.
 	 */
-	sessionAttachmentLimit: string
+	sessionLinkLimit: string
 	/**
 	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
 	 */
-	sessionAttachmentRemoveError: string
+	sessionLinkRemoveError: string
 }
 
 export type TranslationFunctions = {
@@ -67706,55 +67706,55 @@ What it does
 	/**
 	 * Links
 	 */
-	sessionAttachments: () => LocalizedString
+	sessionLinks: () => LocalizedString
 	/**
 	 * Link
 	 */
-	sessionAttach: () => LocalizedString
+	sessionLink: () => LocalizedString
 	/**
 	 * Search by title
 	 */
-	sessionAttachSearch: () => LocalizedString
+	sessionLinkSearch: () => LocalizedString
 	/**
 	 * Nothing found to link.
 	 */
-	sessionAttachNone: () => LocalizedString
+	sessionLinkNone: () => LocalizedString
 	/**
 	 * Remove {name}
 	 */
-	sessionAttachmentRemove: (arg: { name: string }) => LocalizedString
+	sessionLinkRemove: (arg: { name: string }) => LocalizedString
 	/**
 	 * {count} link{{s}} you can't open
 	 */
-	sessionAttachmentsRestricted: (arg: { count: number }) => LocalizedString
+	sessionLinksRestricted: (arg: { count: number }) => LocalizedString
 	/**
 	 * Wiki page
 	 */
-	sessionAttachmentWikiPage: () => LocalizedString
+	sessionLinkWikiPage: () => LocalizedString
 	/**
 	 * Diagram
 	 */
-	sessionAttachmentDiagram: () => LocalizedString
+	sessionLinkDiagram: () => LocalizedString
 	/**
 	 * Sketchboard
 	 */
-	sessionAttachmentSketchboard: () => LocalizedString
+	sessionLinkSketchboard: () => LocalizedString
 	/**
 	 * Failed to load links.
 	 */
-	sessionAttachmentLoadError: () => LocalizedString
+	sessionLinkLoadError: () => LocalizedString
 	/**
 	 * Couldn't link it.
 	 */
-	sessionAttachmentError: () => LocalizedString
+	sessionLinkError: () => LocalizedString
 	/**
 	 * At most 20 links.
 	 */
-	sessionAttachmentLimit: () => LocalizedString
+	sessionLinkLimit: () => LocalizedString
 	/**
 	 * Couldn't remove the link.
 	 */
-	sessionAttachmentRemoveError: () => LocalizedString
+	sessionLinkRemoveError: () => LocalizedString
 }
 
 export type Formatters = {}

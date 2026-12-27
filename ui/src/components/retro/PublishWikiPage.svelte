@@ -36,7 +36,7 @@
     publishing = true;
     error = '';
     xfetch(`/api/retros/${retroId}/wiki-page`, {
-      body: { title, actionItemsLabel: $LL.actionItems(), attachmentsLabel: $LL.sessionAttachments() },
+      body: { title, actionItemsLabel: $LL.actionItems(), linksLabel: $LL.sessionLinks() },
     })
       .then(res => res.json())
       .then(result => {

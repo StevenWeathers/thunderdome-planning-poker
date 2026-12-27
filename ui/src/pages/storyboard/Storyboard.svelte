@@ -12,7 +12,7 @@
   import DuplicateStoryboard from '../../components/storyboard/DuplicateStoryboard.svelte';
   import StoryboardShare from '../../components/storyboard/StoryboardShare.svelte';
   import { AppConfig, appRoutes } from '../../config';
-  import SessionAttachments from '../../components/session/SessionAttachments.svelte';
+  import SessionLinks from '../../components/session/SessionLinks.svelte';
   import { user } from '../../stores';
   import LL from '../../i18n/i18n-svelte';
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
@@ -140,9 +140,9 @@
   });
   // viewers watch without taking part
   let viewOnly = $state(false);
-  const attachmentsEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
-  // goes up when the attachments are to be read again
-  let attachmentsVersion = $state(0);
+  const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
+  // goes up when the links are to be read again
+  let linksVersion = $state(0);
   let watchers: Watcher[] = $state([]);
   // the workshop the facilitator runs: the timer, brainstorm, dot voting and who is editing what
   const workshop = new WorkshopState();
@@ -246,8 +246,8 @@
       case 'session_work_items_changed':
         issueLinks.refreshWorkItems();
         break;
-      case 'attachments_changed':
-        attachmentsVersion++;
+      case 'links_changed':
+        linksVersion++;
         break;
       case 'join_code_required':
         JoinPassRequired = true;
@@ -263,7 +263,7 @@
         break;
       case 'init':
         // they may have changed while the connection was down
-        attachmentsVersion++;
+        linksVersion++;
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -1477,11 +1477,11 @@
   {/if}
   <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
   <WorkshopBanner {sendSocketEvent} {notifications} />
-  {#if attachmentsEnabled && storyboard.id}
-    <SessionAttachments
+  {#if linksEnabled && storyboard.id}
+    <SessionLinks
       basePath="/api/storyboards/{storyboardId}"
       canManage={isFacilitator}
-      version={attachmentsVersion}
+      version={linksVersion}
       {xfetch}
       {notifications}
       class="px-6 py-2 border-b border-gray-200 dark:border-gray-700 print:hidden"
