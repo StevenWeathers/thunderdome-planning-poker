@@ -16,12 +16,14 @@ import (
 
 // RiskDataSvc keeps the risk registers
 type RiskDataSvc interface {
-	ListRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, state string) (*thunderdome.RiskList, error)
+	ListRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, filter thunderdome.RiskFilter) (*thunderdome.RiskList, error)
 	GetRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) (*thunderdome.Risk, error)
 	CreateRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, input thunderdome.RiskInput) (*thunderdome.Risk, error)
 	UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, input thunderdome.RiskInput) (*thunderdome.Risk, error)
 	SetRiskClosed(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, closed bool) (*thunderdome.Risk, error)
 	DeleteRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) error
+	MoveRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, target thunderdome.RiskScope) error
+	ListRiskMoveTargets(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, projects bool) ([]*thunderdome.RiskSource, error)
 	ListRiskOwners(ctx context.Context, scope thunderdome.RiskScope) ([]*thunderdome.RiskOwner, error)
 }
 
@@ -31,6 +33,8 @@ type Service struct {
 	Guard       *access.Guard
 	Logger      *otelzap.Logger
 	RiskDataSvc RiskDataSvc
+	// projects is whether the instance has Projects, set as routes are registered
+	projects bool
 }
 
 func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string, err error) {
@@ -43,6 +47,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrRiskInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskOwnerInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+		{thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskLimitReached, http.StatusConflict, web.ECONFLICT},
 	} {
 		if errors.Is(err, known.err) {
@@ -81,7 +86,7 @@ func actor(r *http.Request, pathName string) thunderdome.RiskActor {
 	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
 	a := thunderdome.RiskActor{UserID: userID}
 	if userType, _ := ctx.Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
-		a.Admin, a.Writer = true, true
+		a.Admin, a.Writer, a.Global = true, true, true
 
 		return a
 	}

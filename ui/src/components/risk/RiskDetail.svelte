@@ -4,7 +4,8 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
-  import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel } from './riskLabels';
+  import RiskMove from './RiskMove.svelte';
+  import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel, riskPath } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -17,13 +18,14 @@
     notifications: NotificationService;
     onClose: () => void;
     onEdit: () => void;
-    /** after a close, reopen or delete */
+    /** after a close, reopen, move or delete, null for a risk no longer here */
     onChanged: (risk: Risk | null) => void;
   }
 
   let { risk, apiPrefix, xfetch, notifications, onClose, onEdit, onChanged }: Props = $props();
 
   let confirmingDelete = $state(false);
+  let moving = $state(false);
 
   function setClosed(closed: boolean) {
     xfetch(`${apiPrefix}/risks/${risk.id}/${closed ? 'close' : 'reopen'}`, { method: 'POST' })
@@ -47,6 +49,12 @@
 <Modal closeModal={onClose} ariaLabel={risk.title} widthClasses="md:w-2/3 lg:w-1/2">
   <div class="space-y-4 text-gray-800 dark:text-gray-200" data-testid="risk-detail">
     <h2 class="break-words text-2xl font-semibold font-rajdhani">{risk.title}</h2>
+    {#if risk.rolledUp}
+      <p class="text-sm">
+        {$LL.riskFrom()}:
+        <a class="text-blue-700 underline dark:text-blue-300" href={riskPath(risk)}>{risk.source.name}</a>
+      </p>
+    {/if}
     <p>
       <span class="rounded px-2 py-1 text-sm font-semibold {bandClasses[risk.band]}">
         {bandLabel($LL, risk.band)} · {risk.score}
@@ -108,6 +116,9 @@
           {$LL.delete()}
         </HollowButton>
       {/if}
+      {#if risk.canMove}
+        <HollowButton color="blue" onClick={() => (moving = true)} testid="risk-move">{$LL.riskMove()}</HollowButton>
+      {/if}
       {#if !risk.closedAt && risk.canEdit}
         <HollowButton color="teal" onClick={() => setClosed(true)} testid="risk-close">{$LL.riskClose()}</HollowButton>
       {:else if risk.closedAt && risk.canReopen}
@@ -121,6 +132,17 @@
     </div>
   </div>
 </Modal>
+
+{#if moving}
+  <RiskMove
+    {risk}
+    {apiPrefix}
+    {xfetch}
+    {notifications}
+    onClose={() => (moving = false)}
+    onMoved={() => onChanged(null)}
+  />
+{/if}
 
 {#if confirmingDelete}
   <DeleteConfirmation

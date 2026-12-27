@@ -8,6 +8,7 @@ type guard func(http.HandlerFunc) http.HandlerFunc
 // projects when the instance has them. Who may change which risk is decided as each is changed, since the owner of a
 // risk may edit it whatever their role.
 func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects bool) {
+	s.projects = projects
 	register := func(path string, pathName string, read guard, write guard) {
 		router.Handle("GET "+path+"/risks", read(s.handleList(pathName)))
 		router.Handle("POST "+path+"/risks", write(s.handleCreate(pathName)))
@@ -17,6 +18,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("DELETE "+path+"/risks/{riskId}", write(s.handleDelete(pathName)))
 		router.Handle("POST "+path+"/risks/{riskId}/close", write(s.handleClose(pathName)))
 		router.Handle("POST "+path+"/risks/{riskId}/reopen", write(s.handleReopen(pathName)))
+		router.Handle("GET "+path+"/risks/{riskId}/move-targets", read(s.handleMoveTargets(pathName)))
+		router.Handle("POST "+path+"/risks/{riskId}/move", write(s.handleMove(pathName)))
 	}
 
 	member := func(check guard) guard {

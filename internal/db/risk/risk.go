@@ -66,8 +66,16 @@ func selectRisks() string {
 		r.impact, r.response, r.mitigation_plan, COALESCE(r.owner_id::text, ''), COALESCE(ow.name, ''),
 		r.owner_id IS NOT NULL AND ` + eligible("r.owner_id") + `,
 		COALESCE(to_char(r.review_date, 'YYYY-MM-DD'), ''), r.closed_at, COALESCE(cb.name, ''),
-		COALESCE(r.created_by::text, ''), r.created_at, r.updated_at
+		COALESCE(r.created_by::text, ''), r.created_at, r.updated_at,
+		COALESCE(o.name, d.name, t.name, p.name, ''),
+		COALESCE(d.organization_id::text, t.organization_id::text, td.organization_id::text, ''),
+		COALESCE(t.department_id::text, '')
 	FROM thunderdome.risk r
+	LEFT JOIN thunderdome.organization o ON o.id = r.organization_id
+	LEFT JOIN thunderdome.organization_department d ON d.id = r.department_id
+	LEFT JOIN thunderdome.team t ON t.id = r.team_id
+	LEFT JOIN thunderdome.organization_department td ON td.id = t.department_id
+	LEFT JOIN thunderdome.project p ON p.id = r.project_id
 	LEFT JOIN thunderdome.users ow ON ow.id = r.owner_id
 	LEFT JOIN thunderdome.users cb ON cb.id = r.closed_by`
 }
@@ -80,6 +88,7 @@ func scanRisk(row interface{ Scan(dest ...any) error }, scope thunderdome.RiskSc
 	if err := row.Scan(&r.ID, &r.OrganizationID, &r.DepartmentID, &r.TeamID, &r.ProjectID, &r.Title,
 		&r.Description, &r.Likelihood, &r.Impact, &r.Response, &r.MitigationPlan, &r.OwnerID, &r.OwnerName,
 		&r.OwnerHasAccess, &r.ReviewDate, &closedAt, &r.ClosedByName, &r.CreatedBy, &r.CreatedAt, &r.UpdatedAt,
+		&r.Source.Name, &r.Source.OrganizationID, &r.Source.DepartmentID,
 	); err != nil {
 		return nil, err
 	}
@@ -88,17 +97,26 @@ func scanRisk(row interface{ Scan(dest ...any) error }, scope thunderdome.RiskSc
 	}
 	r.Score = r.Likelihood * r.Impact
 	r.Band = thunderdome.RiskBand(r.Likelihood, r.Impact)
+	registered := thunderdome.RiskScope{
+		OrganizationID: r.OrganizationID, DepartmentID: r.DepartmentID, TeamID: r.TeamID, ProjectID: r.ProjectID,
+	}
+	r.Source.Kind, r.Source.ID = kindOf(registered)
+	r.RolledUp = registered != scope
+	// what rolls up is only changed where it is registered
+	if r.RolledUp {
+		return r, nil
+	}
 	r.CanReopen = actor.MayManage(scope)
 	r.CanEdit = r.CanReopen || (actor.Writer && r.OwnerID == actor.UserID)
 	r.CanDelete = actor.Writer && (actor.Admin || r.CreatedBy == actor.UserID)
+	r.CanMove = actor.Writer && actor.Admin
 
 	return r, nil
 }
 
-// ListRisks gets the risks a scope registers, highest score first. The state picks the open ones, the closed ones or
-// all of them.
+// ListRisks gets the risks of a scope and of what is below it that the actor can read, highest score first
 func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
-	state string) (*thunderdome.RiskList, error) {
+	filter thunderdome.RiskFilter) (*thunderdome.RiskList, error) {
 	column, scopeID, err := scopeColumn(scope)
 	if err != nil {
 		return nil, err
@@ -108,10 +126,10 @@ func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, ac
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		selectRisks()+` WHERE r.`+column+` = $1
+		selectRisks()+` WHERE (r.`+column+` = $1`+rolledUp(column)+`)
 			AND ($2 = 'all' OR (r.closed_at IS NOT NULL) = ($2 = 'closed'))
 		ORDER BY r.likelihood * r.impact DESC, r.impact DESC, r.created_at, r.id`,
-		scopeID, state)
+		rollUpArgs(column, scopeID, actor, filter)...)
 	if err != nil {
 		return nil, fmt.Errorf("list risks error: %w", err)
 	}

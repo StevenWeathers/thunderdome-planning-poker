@@ -2,11 +2,13 @@ package db_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/risk"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -14,6 +16,7 @@ import (
 type riskFixture struct {
 	projectFixture
 	risks *risk.Service
+	db    *db.Service
 	exec  func(query string, args ...any)
 	// member adds a new user to what the table names, with the role
 	member func(table string, column string, id string, role string) string
@@ -24,6 +27,7 @@ func newRiskFixture(t *testing.T) riskFixture {
 	f := riskFixture{
 		projectFixture: newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) }),
 		risks:          &risk.Service{DB: d.DB, Logger: d.Logger},
+		db:             d,
 	}
 	f.exec = func(query string, args ...any) {
 		_, err := d.DB.Exec(query, args...)
@@ -51,6 +55,11 @@ func riskAdmin(userID string) thunderdome.RiskActor {
 	return thunderdome.RiskActor{UserID: userID, Writer: true, Admin: true}
 }
 
+// own is the risks of a list registered in the scope listed, without those rolled up into it
+func own(list *thunderdome.RiskList) []*thunderdome.Risk {
+	return slices.DeleteFunc(slices.Clone(list.Risks), func(r *thunderdome.Risk) bool { return r.RolledUp })
+}
+
 func TestRiskRegister(t *testing.T) {
 	f := newRiskFixture(t)
 	ctx := context.Background()
@@ -68,10 +77,11 @@ func TestRiskRegister(t *testing.T) {
 			made[i] = r
 		}
 		for i, s := range scopes {
-			list, err := f.risks.ListRisks(ctx, s, riskAdmin(teamMember), thunderdome.RiskStateOpen)
+			list, err := f.risks.ListRisks(ctx, s, riskAdmin(teamMember), openRisks)
 			require.NoError(t, err)
-			require.Len(t, list.Risks, 1)
-			assert.Equal(t, made[i].ID, list.Risks[0].ID)
+			held := own(list)
+			require.Len(t, held, 1)
+			assert.Equal(t, made[i].ID, held[0].ID)
 
 			other := made[(i+1)%len(made)].ID
 			_, err = f.risks.GetRisk(ctx, s, riskAdmin(teamMember), other)
@@ -93,8 +103,9 @@ func TestRiskRegister(t *testing.T) {
 		medium, err := f.risks.CreateRisk(ctx, scope, riskWriter(teamMember), riskInput("Medium", 5, 1))
 		require.NoError(t, err)
 
-		list, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskStateOpen)
+		list, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), openRisks)
 		require.NoError(t, err)
+		list.Risks = own(list)
 		require.Len(t, list.Risks, 3)
 		assert.True(t, list.CanAdd)
 		assert.Equal(t, []string{high.ID, medium.ID, low.ID},
@@ -111,16 +122,16 @@ func TestRiskRegister(t *testing.T) {
 		require.NotNil(t, closed.ClosedAt)
 		assert.Equal(t, "integration", closed.ClosedByName)
 
-		open, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskStateOpen)
+		open, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), openRisks)
 		require.NoError(t, err)
-		assert.Len(t, open.Risks, 2)
-		done, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskStateClosed)
+		assert.Len(t, own(open), 2)
+		done, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskFilter{State: thunderdome.RiskStateClosed})
 		require.NoError(t, err)
-		require.Len(t, done.Risks, 1)
-		assert.Equal(t, high.ID, done.Risks[0].ID)
-		all, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskStateAll)
+		require.Len(t, own(done), 1)
+		assert.Equal(t, high.ID, own(done)[0].ID)
+		all, err := f.risks.ListRisks(ctx, scope, riskWriter(teamMember), thunderdome.RiskFilter{State: thunderdome.RiskStateAll})
 		require.NoError(t, err)
-		assert.Len(t, all.Risks, 3)
+		assert.Len(t, own(all), 3)
 
 		reopened, err := f.risks.SetRiskClosed(ctx, scope, riskWriter(teamMember), high.ID, false)
 		require.NoError(t, err)
@@ -259,7 +270,7 @@ func TestRiskOwners(t *testing.T) {
 		require.NoError(t, err)
 		f.exec(`DELETE FROM thunderdome.team WHERE id = $1`, f.soloTeam)
 		list, err := f.risks.ListRisks(ctx, thunderdome.RiskScope{TeamID: f.soloTeam}, riskAdmin(orgAdmin),
-			thunderdome.RiskStateAll)
+			thunderdome.RiskFilter{State: thunderdome.RiskStateAll})
 		require.NoError(t, err)
 		assert.Empty(t, list.Risks)
 	})
@@ -285,7 +296,7 @@ func TestArchivedProjectRisksAreReadOnly(t *testing.T) {
 
 	f.exec(`UPDATE thunderdome.project SET archived_at = NOW() WHERE id = $1`, f.teamProject)
 
-	list, err := f.risks.ListRisks(ctx, scope, riskAdmin(orgAdmin), thunderdome.RiskStateOpen)
+	list, err := f.risks.ListRisks(ctx, scope, riskAdmin(orgAdmin), openRisks)
 	require.NoError(t, err)
 	assert.False(t, list.CanAdd)
 	require.Len(t, list.Risks, 1)

@@ -1646,6 +1646,18 @@ The list is sorted by score, under a 5x5 heat map counting the risks in each cel
 and again to see them all. Open risks are shown, and **Show** also lists the closed ones. **Needs an owner** shows the
 risks with no owner, or whose owner no longer has access.
 
+### Risks from below
+
+The register of an organization, department or team also lists the risks of the departments, teams and Projects below
+it, as far as you can already see them. A team's list takes in the Projects it owns, not those it only takes part in.
+**From** says where such a risk is registered, and leads there to change it. The heat map counts whatever the list shows,
+and **Owned here only** leaves the risks from below out.
+
+### Move a risk
+
+Open a risk and select **Move** to send it to another team, department, Project or the organization itself, within the
+same organization. You see the places you administer. An owner who has no access at the new place is removed.
+
 ### Who can do what
 
 - **See** risks: the members of the team, department or organization, viewers included, and the admins above it. A
@@ -1654,6 +1666,7 @@ risks with no owner, or whose owner no longer has access.
   only admins.
 - The **owner** of a risk can edit and close it, wherever it is.
 - **Delete**: admins of where it is, and whoever added it.
+- **Move**: someone who administers both where it is and where it goes.
 
 An owner is an active member of the team, department, organization or Project, or an admin above it. Viewers can't own
 risks. An owner who leaves or is disabled stays on the risk, marked as no longer having access, until someone changes

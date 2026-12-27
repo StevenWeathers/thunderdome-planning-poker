@@ -13,7 +13,7 @@
   import RiskForm from './RiskForm.svelte';
   import RiskHeatMap, { type HeatMapCell } from './RiskHeatMap.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
-  import { bandClasses, bandLabel, needsOwner } from './riskLabels';
+  import { bandClasses, bandLabel, needsOwner, riskPath } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -34,13 +34,15 @@
   let loaded = $state(false);
   let status = $state<RiskState>('open');
   let ownerless = $state(false);
+  let ownedHere = $state(false);
   let cell = $state.raw<HeatMapCell | null>(null);
   let viewing = $state.raw<Risk | null>(null);
   let editing = $state.raw<Risk | null>(null);
   let adding = $state(false);
 
   // what the map counts, and the list narrows by the cell picked in it
-  const filtered = $derived(ownerless ? risks.filter(needsOwner) : risks);
+  const rolledUp = $derived(risks.some(r => r.rolledUp));
+  const filtered = $derived(risks.filter(r => (!ownerless || needsOwner(r)) && (!ownedHere || !r.rolledUp)));
   const shown = $derived(
     cell ? filtered.filter(r => r.likelihood === cell?.likelihood && r.impact === cell?.impact) : filtered,
   );
@@ -108,6 +110,11 @@
       <div class="pb-2">
         <Checkbox bind:checked={ownerless} id="riskNeedsOwner" name="riskNeedsOwner" label={$LL.riskNeedsOwner()} />
       </div>
+      {#if rolledUp}
+        <div class="pb-2">
+          <Checkbox bind:checked={ownedHere} id="riskOwnedHere" name="riskOwnedHere" label={$LL.riskOwnedHere()} />
+        </div>
+      {/if}
       {#if cell}
         <button type="button" class="pb-2 text-blue-700 underline dark:text-blue-300" onclick={() => (cell = null)}>
           {$LL.riskHeatMapClear()}
@@ -135,6 +142,9 @@
             <tr>
               <HeadCol>{$LL.riskScore()}</HeadCol>
               <HeadCol>{$LL.riskTitle()}</HeadCol>
+              {#if rolledUp}
+                <HeadCol>{$LL.riskFrom()}</HeadCol>
+              {/if}
               <HeadCol>{$LL.owner()}</HeadCol>
               <HeadCol>{$LL.riskReviewDate()}</HeadCol>
             </tr>
@@ -160,6 +170,15 @@
                       <span class="ms-2 text-xs uppercase text-gray-500">{$LL.riskStateClosed()}</span>
                     {/if}
                   </RowCol>
+                  {#if rolledUp}
+                    <RowCol>
+                      {#if risk.rolledUp}
+                        <a class="text-blue-700 hover:underline dark:text-blue-300" href={riskPath(risk)}>
+                          {risk.source.name}
+                        </a>
+                      {/if}
+                    </RowCol>
+                  {/if}
                   <RowCol>
                     {#if !risk.ownerId}
                       <span class="text-gray-500 dark:text-gray-400">{$LL.riskOwnerNone()}</span>

@@ -27,6 +27,9 @@ const risk = (over: Partial<Risk>): Risk => ({
   canEdit: true,
   canReopen: true,
   canDelete: true,
+  canMove: true,
+  source: { kind: 'team', id: 't1', name: 'Platform' },
+  rolledUp: false,
   ...over,
 });
 
@@ -125,5 +128,55 @@ describe('RiskRegister', () => {
 
     expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/risks/r1/close', { method: 'POST' });
     await expect.element(page.getByTestId('risk-reopen')).toBeInTheDocument();
+  });
+
+  const below = risk({
+    id: 'r4',
+    title: 'Vendor',
+    rolledUp: true,
+    canEdit: false,
+    canReopen: false,
+    canDelete: false,
+    canMove: false,
+    source: { kind: 'project', id: 'p1', name: 'Apollo' },
+  });
+
+  it('says where rolled up risks come from, and can leave them out', async () => {
+    xfetch.mockImplementation(() => response({ risks: [...risks, below], canAdd }));
+    show();
+    await expect.element(page.getByRole('link', { name: 'Apollo' })).toHaveAttribute('href', '/projects/p1/risks/r4');
+
+    await page.getByText('Owned here only').click();
+
+    await expect.element(page.getByText('Vendor')).not.toBeInTheDocument();
+    expect(rows()).toHaveLength(3);
+    await expect.element(page.getByTestId('risk-cell-4-5')).toHaveTextContent('1');
+  });
+
+  it('offers no filter for where risks come from when all are owned here', async () => {
+    show();
+    await expect.element(page.getByText('Outage')).toBeInTheDocument();
+    expect(page.getByText('Owned here only').query()).toBeNull();
+  });
+
+  it('moves a risk to one of the places offered', async () => {
+    xfetch.mockImplementation((url: string) => {
+      if (url.endsWith('/move-targets')) {
+        return response([{ kind: 'department', id: 'd1', name: 'Engineering' }]);
+      }
+
+      return response({ risks, canAdd });
+    });
+    show();
+    await page.getByRole('button', { name: 'Outage' }).click();
+    await page.getByTestId('risk-move').click();
+    await userEvent.selectOptions(page.getByLabelText('Move to'), 'department:d1');
+    await page.getByTestId('risk-move-confirm').click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/risks/r1/move', {
+      method: 'POST',
+      body: { kind: 'department', id: 'd1' },
+    });
+    await expect.element(page.getByTestId('risk-detail')).not.toBeInTheDocument();
   });
 });
