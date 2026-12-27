@@ -1175,6 +1175,7 @@
     <EditPokerGame
       battleName={pokerGame.name}
       {points}
+      scaleValues={pokerGame.estimationScale?.values}
       votingLocked={pokerGame.votingLocked}
       autoFinishVoting={pokerGame.autoFinishVoting}
       voteTimeLimitSec={pokerGame.voteTimeLimitSec}

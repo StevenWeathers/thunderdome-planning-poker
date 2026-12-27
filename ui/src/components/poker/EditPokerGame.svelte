@@ -4,7 +4,7 @@
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { user } from '../../stores';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import TextInput from '../forms/TextInput.svelte';
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
@@ -15,13 +15,13 @@
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
 
-  const allowedPointValues = AppConfig.AllowedPointValues;
   const allowedPointAverages = ['ceil', 'round', 'floor'];
 
   interface Props {
     toggleEditBattle?: any;
     handleBattleEdit?: any;
     points?: any;
+    scaleValues?: string[];
     battleName?: string;
     votingLocked?: boolean;
     autoFinishVoting?: boolean;
@@ -41,6 +41,7 @@
     toggleEditBattle = () => {},
     handleBattleEdit = (battle: any) => {},
     points = $bindable([]),
+    scaleValues = [],
     battleName = $bindable(''),
     votingLocked = false,
     autoFinishVoting = $bindable(true),
@@ -62,6 +63,18 @@
 
   let teams = $state([]);
 
+  // Fixed when opened, so an unchecked value stays on offer. The scale may have been edited since the game
+  // was created: values the game still has are kept in their place.
+  const pointChoices = untrack(() => {
+    const choices = [...scaleValues];
+    points.forEach((point: string, i: number) => {
+      if (!choices.includes(point)) {
+        choices.splice(choices.indexOf(points[i - 1]) + 1, 0, point);
+      }
+    });
+    return choices;
+  });
+
   function getTeams() {
     xfetch(`/api/users/${$user.id}/teams?limit=100`)
       .then(res => res.json())
@@ -77,7 +90,7 @@
   function saveBattle(e: Event) {
     e.preventDefault();
 
-    const pointValuesAllowed = allowedPointValues.filter((pv: string) => {
+    const pointValuesAllowed = pointChoices.filter((pv: string) => {
       return points.includes(pv);
     });
 
@@ -132,7 +145,7 @@
             {$LL.battleEditPointsDisabled()}
           </div>
         {/if}
-        {#each allowedPointValues as point}
+        {#each pointChoices as point}
           <label
             class="
                         {points.includes(point) ? checkedPointColor : uncheckedPointColor}
