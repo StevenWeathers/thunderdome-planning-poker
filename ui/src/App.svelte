@@ -871,6 +871,12 @@
       router.on(`${appRoutes.feedbackUnsubscribe}/:token`, params => {
         showPage(() => import('./pages/feedback/FeedbackUnsubscribe.svelte'), params, 'feedback-unsubscribe');
       });
+      router.on(`${appRoutes.feedbackPortal}/:slug/whats-new`, params => {
+        showPage(() => import('./pages/feedback/FeedbackWhatsNew.svelte'), params, 'feedback-whats-new');
+      });
+      router.on(`${appRoutes.feedbackPortal}/:slug/whats-new/:releaseId`, params => {
+        showPage(() => import('./pages/feedback/FeedbackWhatsNew.svelte'), params, 'feedback-release-notes');
+      });
       router.on(`${appRoutes.feedbackPortal}/:slug`, params => {
         showPage(() => import('./pages/feedback/FeedbackPortal.svelte'), params, 'feedback-portal');
       });

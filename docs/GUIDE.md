@@ -3453,7 +3453,9 @@ What admins can do with a post, under **Waiting for approval**, **Open** and **C
   shipped.
 
 Everyone who voted or asked to be told is emailed when the status of a post changes, including when it follows its
-work. Emails need `smtp.enabled`. Without it nothing is queued. Nothing is queued either while the portal is not found,
+work. They are told an idea shipped only once, even when its release is reopened and released again, and that email
+links to the [release notes](#release-notes) when they are published. Notes published later send no email, and an idea
+linked to a single work item can ship before its release, when the email has no link. Emails need `smtp.enabled`. Without it nothing is queued. Nothing is queued either while the portal is not found,
 and emails still waiting then are not sent. Those of a locked portal wait until it is unlocked.
 
 Moving a linked work item to another project unlinks its posts, which keep the status they had.
@@ -4531,7 +4533,26 @@ and delete releases. Everyone who can open the project can put items in upcoming
 - **Release** marks it released. Choose whether unfinished items move to another upcoming release, leave it, or stay.
 - A released release takes no new items until an admin chooses **Reopen**. Only project admins can take items out of it,
   including by moving them to another release.
-- Deleting a release keeps its work items, which are then in no release.
+- Deleting a release keeps its work items, which are then in no release. Its release notes are deleted with it.
+
+#### Release notes
+
+The page of a release has its **Release notes**: a title, which starts as the release's name, and text with headings,
+lists, links, images, code and tables. Project admins write them, at any time, and everyone who can open the project can
+read them. **Start from work items** adds the titles of the delivered, unarchived work items in the release, grouped by
+type, without sub-tasks, requirements or incidents, to what is already written. A save is refused when someone else
+saved since you opened the notes. Images count against the project's image allowance, and notes are part of a project
+export. Writing notes is free.
+
+Admins **Publish** the notes of a released release on the project's [feedback portal](#feedback-portal), which must be
+on. Publishing is paid. **Release** offers to publish a draft at the same time, so that the emails about shipped ideas
+can link to it. Changes to published notes are public as soon as they are saved. **Unpublish**, or reopening the
+release, returns them to a draft.
+
+The portal then has a **What's new** tab, with its own address and a link for each release, newest first, which search
+engines are asked not to index. Each entry lists the public ideas linked to the release or to its work items, and
+shipped ideas link back to it. It is hidden while the portal is off or the subscription has lapsed, or **Releases** is
+turned off for the project. Notes are kept, and their images are public only while they are published.
 
 ### Timeline
 
@@ -5265,6 +5286,7 @@ enters the address (http or https) and ticks the events to send. The signing sec
 | `item.commented` | A comment or reply is added |
 | `sprint.started`, `sprint.completed` | A sprint starts or is completed |
 | `release.released` | A release is shipped |
+| `release.notes_published` | The [notes of a release](#release-notes) are published for the first time. The `release` has their `title` |
 | `wiki.page_created` | A wiki page is created, or copied or moved in from another wiki |
 | `wiki.page_updated` | A wiki page's title or body is saved |
 | `wiki.page_moved` | A wiki page is moved or reordered in its wiki |

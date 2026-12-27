@@ -248,9 +248,9 @@ func (s *Service) DeleteRelease(ctx context.Context, projectID string, releaseID
 }
 
 // ShipRelease marks a release released. Its unfinished active items are moved to another upcoming release, taken out,
-// or kept in it.
+// or kept in it. With publishNotes its release notes are published too, or neither happens.
 func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID string, userID string,
-	unfinished string, targetID string,
+	unfinished string, targetID string, publishNotes bool,
 ) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		released, err := isReleased(ctx, tx, projectID, releaseID)
@@ -295,6 +295,11 @@ func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID s
 		); err != nil {
 			return fmt.Errorf("release error: %w", err)
 		}
+		if publishNotes {
+			if err := publishReleaseNotes(ctx, tx, projectID, releaseID, userID); err != nil {
+				return err
+			}
+		}
 
 		return queueReleaseWebhook(ctx, tx, projectID, releaseID, userID)
 	})
@@ -312,6 +317,13 @@ func (s *Service) ReopenRelease(ctx context.Context, projectID string, releaseID
 			releaseID,
 		); err != nil {
 			return fmt.Errorf("reopen release error: %w", err)
+		}
+		// notes say what shipped, which an upcoming release hasn't
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.project_release_notes SET published_at = NULL WHERE project_id = $1 AND release_id = $2`,
+			projectID, releaseID,
+		); err != nil {
+			return fmt.Errorf("unpublish release notes error: %w", err)
 		}
 
 		return nil

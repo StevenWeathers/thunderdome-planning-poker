@@ -131054,9 +131054,369 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/releases/{releaseId}/notes": {
+            "get": {
+                "description": "get what was written about a release. A release without notes has version 0 and its name as the title.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Get Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReleaseNotes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "writes what shipped in a release, for project admins. Changes to published notes are public at once.\nThe save is refused with 409 RELEASE_NOTES_CHANGED when the notes were saved since the version given.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Save Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the notes",
+                        "name": "notes",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.releaseNotesRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReleaseNotes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/releases/{releaseId}/notes/publish": {
+            "post": {
+                "description": "publishes the notes of a released release on the project's feedback portal, for project admins. The\nportal must be on, or 409 RELEASE_NOTES_PORTAL_OFF, and the project subscribed where the instance has\nsubscriptions, or 403. A release that isn't released is refused with 409 RELEASE_NOT_RELEASED.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Publish Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReleaseNotes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "delete": {
+                "description": "takes release notes off the feedback portal and keeps them as a draft, for project admins",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Unpublish Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.ReleaseNotes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/releases/{releaseId}/notes/work-items": {
+            "get": {
+                "description": "get the titles of a release's delivered, unarchived work items grouped by type, without sub-tasks,\nrequirements or incidents, for notes to start from",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "release"
+                ],
+                "summary": "Get Release Notes Work Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.ReleaseNotesItemGroup"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/releases/{releaseId}/release": {
             "post": {
-                "description": "marks a release released, moving its unfinished work items to another upcoming release, taking them\nout, or keeping them. For project admins.",
+                "description": "marks a release released, moving its unfinished work items to another upcoming release, taking them\nout, or keeping them. For project admins. With publishReleaseNotes the release notes are published\ntoo, which is refused, leaving the release upcoming, for the reasons publishing them is.",
                 "produces": [
                     "application/json"
                 ],
@@ -131098,6 +131458,12 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -150079,6 +150445,62 @@ const docTemplate = `{
                 }
             }
         },
+        "/shared/feedback/{slug}/images/{imageId}": {
+            "get": {
+                "description": "gets an image shown by release notes published on a public feedback portal",
+                "produces": [
+                    "image/png",
+                    "image/jpeg",
+                    "image/gif"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "Get Public Release Notes Image",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the portal's address",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the image ID",
+                        "name": "imageId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/shared/feedback/{slug}/posts": {
             "get": {
                 "description": "lists the posts of a public feedback portal that were approved, with their votes and status. Posts\nwaiting for approval and merged ones are left out, and so are the addresses of those who posted.",
@@ -150438,6 +150860,143 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared/feedback/{slug}/release-notes": {
+            "get": {
+                "description": "lists the published release notes of a public feedback portal, newest release first, each with the\npublic ideas linked to the release or its work items",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "List Public Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the portal's address",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many, at most 50",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "how many to skip",
+                        "name": "offset",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.FeedbackReleaseNotesPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/shared/feedback/{slug}/release-notes/{releaseId}": {
+            "get": {
+                "description": "gets the published notes of one release from a public feedback portal",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "feedback"
+                ],
+                "summary": "Get Public Release Notes",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the portal's address",
+                        "name": "slug",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release ID",
+                        "name": "releaseId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.FeedbackReleaseNotes"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -194517,6 +195076,25 @@ const docTemplate = `{
                 }
             }
         },
+        "http.releaseNotesRequestBody": {
+            "type": "object",
+            "required": [
+                "title"
+            ],
+            "properties": {
+                "body": {
+                    "description": "Body is HTML",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version is that of the notes when they were opened, 0 when there were none",
+                    "type": "integer"
+                }
+            }
+        },
         "http.releaseRequestBody": {
             "type": "object",
             "required": [
@@ -194544,6 +195122,10 @@ const docTemplate = `{
                 "unfinished"
             ],
             "properties": {
+                "publishReleaseNotes": {
+                    "description": "PublishReleaseNotes publishes the release's notes with it, so that the emails about what shipped link them",
+                    "type": "boolean"
+                },
                 "targetReleaseId": {
                     "description": "TargetReleaseID is the upcoming release unfinished items move to",
                     "type": "string"
@@ -201606,6 +202188,10 @@ const docTemplate = `{
                     "description": "FormToken is signed when the portal is loaded, and sent back with a post or vote to show it came from the form",
                     "type": "string"
                 },
+                "hasReleaseNotes": {
+                    "description": "HasReleaseNotes is whether any release notes are published, shown as What's new",
+                    "type": "boolean"
+                },
                 "moderated": {
                     "type": "boolean"
                 },
@@ -201648,6 +202234,10 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "releaseNotesId": {
+                    "description": "ReleaseNotesID is the release whose published notes say what shipped, empty when there are none",
+                    "type": "string"
+                },
                 "status": {
                     "type": "string"
                 },
@@ -201659,6 +202249,59 @@ const docTemplate = `{
                 },
                 "voted": {
                     "type": "boolean"
+                }
+            }
+        },
+        "thunderdome.FeedbackReleaseIdea": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.FeedbackReleaseNotes": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "description": "Body is sanitized HTML",
+                    "type": "string"
+                },
+                "ideas": {
+                    "description": "Ideas are the public posts linked to the release or to its work items",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.FeedbackReleaseIdea"
+                    }
+                },
+                "releaseId": {
+                    "type": "string"
+                },
+                "releasedAt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.FeedbackReleaseNotesPage": {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.FeedbackReleaseNotes"
+                    }
+                },
+                "total": {
+                    "type": "integer"
                 }
             }
         },
@@ -208505,6 +209148,51 @@ const docTemplate = `{
                             "$ref": "#/definitions/thunderdome.Amount"
                         }
                     ]
+                }
+            }
+        },
+        "thunderdome.ReleaseNotes": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "description": "Body is sanitized HTML",
+                    "type": "string"
+                },
+                "portalSlug": {
+                    "description": "PortalSlug is the address of the feedback portal that can show the notes, empty when there is none",
+                    "type": "string"
+                },
+                "publishedAt": {
+                    "description": "PublishedAt is set while the notes are published on the feedback portal, until then they are a draft",
+                    "type": "string"
+                },
+                "releaseId": {
+                    "type": "string"
+                },
+                "title": {
+                    "description": "Title is the release's name until notes are saved",
+                    "type": "string"
+                },
+                "updatedAt": {
+                    "type": "string"
+                },
+                "version": {
+                    "description": "Version counts the saves, 0 before the first. A save names the one it started from.",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.ReleaseNotesItemGroup": {
+            "type": "object",
+            "properties": {
+                "titles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "typeName": {
+                    "type": "string"
                 }
             }
         },

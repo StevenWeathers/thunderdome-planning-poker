@@ -13604,6 +13604,122 @@ type RootTranslation = {
 	 */
 	releaseDeleteConfirm: string
 	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotes: string
+	/**
+	 * P​u​b​l​i​s​h​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​n​o​w
+	 */
+	releaseNotesPublishNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	projectWebhookEventReleaseNotesPublished: string
+	/**
+	 * P​u​b​l​i​s​h
+	 */
+	releaseNotesPublish: string
+	/**
+	 * U​n​p​u​b​l​i​s​h
+	 */
+	releaseNotesUnpublish: string
+	/**
+	 * P​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublished: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishedNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​u​n​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesUnpublished: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​i​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishError: string
+	/**
+	 * T​h​e​s​e​ ​n​o​t​e​s​ ​c​a​n​ ​b​e​ ​p​u​b​l​i​s​h​e​d​ ​o​n​c​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​i​s​ ​r​e​l​e​a​s​e​d​.
+	 */
+	releaseNotesPublishAfterRelease: string
+	/**
+	 * P​u​b​l​i​s​h​i​n​g​ ​n​e​e​d​s​ ​a​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​t​h​a​t​ ​i​s​ ​t​u​r​n​e​d​ ​o​n​ ​a​n​d​,​ ​w​h​e​r​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​s​ ​a​p​p​l​y​,​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	releaseNotesPublishNeedsPortal: string
+	/**
+	 * H​i​d​d​e​n​ ​w​h​i​l​e​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​c​a​n​n​o​t​ ​s​h​o​w​ ​i​t​.
+	 */
+	releaseNotesHidden: string
+	/**
+	 * V​i​e​w​ ​i​n​ ​W​h​a​t​'​s​ ​n​e​w
+	 */
+	releaseNotesView: string
+	/**
+	 * W​h​a​t​'​s​ ​n​e​w
+	 */
+	feedbackWhatsNew: string
+	/**
+	 * S​e​e​ ​w​h​a​t​ ​s​h​i​p​p​e​d
+	 */
+	feedbackWhatShipped: string
+	/**
+	 * I​d​e​a​s​ ​i​n​ ​t​h​i​s​ ​r​e​l​e​a​s​e
+	 */
+	feedbackReleaseIdeas: string
+	/**
+	 * T​h​e​s​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​a​r​e​ ​n​o​t​ ​p​u​b​l​i​s​h​e​d​.
+	 */
+	feedbackReleaseNotesNotFound: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​p​u​b​l​i​s​h​e​d​ ​y​e​t
+	 */
+	feedbackNoReleaseNotes: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	feedbackAllReleases: string
+	/**
+	 * W​r​i​t​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesWrite: string
+	/**
+	 * T​i​t​l​e
+	 */
+	releaseNotesTitle: string
+	/**
+	 * D​r​a​f​t
+	 */
+	releaseNotesDraft: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	releaseNotesFromItems: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​d​e​l​i​v​e​r​e​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​t​o​ ​a​d​d
+	 */
+	releaseNotesNoItems: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​s​a​v​e​d
+	 */
+	releaseNotesSaved: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesSaveError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesLoadError: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​s​a​v​e​d​ ​t​h​e​s​e​ ​n​o​t​e​s​ ​s​i​n​c​e​ ​y​o​u​ ​o​p​e​n​e​d​ ​t​h​e​m​.​ ​C​o​p​y​ ​y​o​u​r​ ​c​h​a​n​g​e​s​,​ ​t​h​e​n​ ​c​a​n​c​e​l​ ​a​n​d​ ​e​d​i​t​ ​a​g​a​i​n​.
+	 */
+	releaseNotesChanged: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​a​n​d​ ​i​t​s​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​s​t​a​y​,​ ​i​n​ ​n​o​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseDeleteNotesConfirm: string
+	/**
 	 * F​i​l​t​e​r​ ​b​y​ ​r​e​l​e​a​s​e
 	 */
 	releaseFilter: string
@@ -47276,6 +47392,122 @@ export type TranslationFunctions = {
 	 * Delete this release? Its work items stay, in no release.
 	 */
 	releaseDeleteConfirm: () => LocalizedString
+	/**
+	 * Release notes
+	 */
+	releaseNotes: () => LocalizedString
+	/**
+	 * Publish release notes now
+	 */
+	releaseNotesPublishNow: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	projectWebhookEventReleaseNotesPublished: () => LocalizedString
+	/**
+	 * Publish
+	 */
+	releaseNotesPublish: () => LocalizedString
+	/**
+	 * Unpublish
+	 */
+	releaseNotesUnpublish: () => LocalizedString
+	/**
+	 * Published
+	 */
+	releaseNotesPublished: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	releaseNotesPublishedNow: () => LocalizedString
+	/**
+	 * Release notes unpublished
+	 */
+	releaseNotesUnpublished: () => LocalizedString
+	/**
+	 * Could not change what is published
+	 */
+	releaseNotesPublishError: () => LocalizedString
+	/**
+	 * These notes can be published once the release is released.
+	 */
+	releaseNotesPublishAfterRelease: () => LocalizedString
+	/**
+	 * Publishing needs a feedback portal that is turned on and, where subscriptions apply, subscribed.
+	 */
+	releaseNotesPublishNeedsPortal: () => LocalizedString
+	/**
+	 * Hidden while the feedback portal cannot show it.
+	 */
+	releaseNotesHidden: () => LocalizedString
+	/**
+	 * View in What's new
+	 */
+	releaseNotesView: () => LocalizedString
+	/**
+	 * What's new
+	 */
+	feedbackWhatsNew: () => LocalizedString
+	/**
+	 * See what shipped
+	 */
+	feedbackWhatShipped: () => LocalizedString
+	/**
+	 * Ideas in this release
+	 */
+	feedbackReleaseIdeas: () => LocalizedString
+	/**
+	 * These release notes are not published.
+	 */
+	feedbackReleaseNotesNotFound: () => LocalizedString
+	/**
+	 * Nothing has been published yet
+	 */
+	feedbackNoReleaseNotes: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	feedbackAllReleases: () => LocalizedString
+	/**
+	 * Write release notes
+	 */
+	releaseNotesWrite: () => LocalizedString
+	/**
+	 * Title
+	 */
+	releaseNotesTitle: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	releaseNotesDraft: () => LocalizedString
+	/**
+	 * Start from work items
+	 */
+	releaseNotesFromItems: () => LocalizedString
+	/**
+	 * There are no delivered work items to add
+	 */
+	releaseNotesNoItems: () => LocalizedString
+	/**
+	 * Release notes saved
+	 */
+	releaseNotesSaved: () => LocalizedString
+	/**
+	 * Could not save the release notes
+	 */
+	releaseNotesSaveError: () => LocalizedString
+	/**
+	 * Could not load the release notes
+	 */
+	releaseNotesLoadError: () => LocalizedString
+	/**
+	 * Someone else saved these notes since you opened them. Copy your changes, then cancel and edit again.
+	 */
+	releaseNotesChanged: () => LocalizedString
+	/**
+	 * Delete this release and its release notes? Its work items stay, in no release.
+	 */
+	releaseDeleteNotesConfirm: () => LocalizedString
 	/**
 	 * Filter by release
 	 */

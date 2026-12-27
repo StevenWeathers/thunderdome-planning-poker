@@ -30,6 +30,9 @@ type FeedbackDataSvc interface {
 	VoteFeedbackPost(ctx context.Context, projectID string, postID string, voter thunderdome.FeedbackVoter) (*thunderdome.FeedbackPublicPost, error)
 	RemoveFeedbackVote(ctx context.Context, projectID string, postID string, voterKey string) (*thunderdome.FeedbackPublicPost, error)
 	UnsubscribeFeedback(ctx context.Context, token string) error
+	ListPublicReleaseNotes(ctx context.Context, projectID string, limit int, offset int) (*thunderdome.FeedbackReleaseNotesPage, error)
+	GetPublicReleaseNotes(ctx context.Context, projectID string, releaseID string) (*thunderdome.FeedbackReleaseNotes, error)
+	PublicReleaseNotesImage(ctx context.Context, projectID string, imageID string) (bool, error)
 	RecordFeedbackBlocked(ctx context.Context, projectID string, reason string) error
 }
 
@@ -47,4 +50,5 @@ type AuthDataSvc interface {
 type WorkItemDataSvc interface {
 	CreateItemForFeedbackPost(ctx context.Context, projectID string, postID string, userID string, input thunderdome.ItemInput) (string, error)
 	GetItem(ctx context.Context, projectID string, itemID string) (*thunderdome.Item, error)
+	GetImage(ctx context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error)
 }

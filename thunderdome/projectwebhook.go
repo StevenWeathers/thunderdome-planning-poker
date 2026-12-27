@@ -21,6 +21,8 @@ const (
 	WebhookEventSprintStarted         = "sprint.started"
 	WebhookEventSprintCompleted       = "sprint.completed"
 	WebhookEventReleaseReleased       = "release.released"
+	// the first time the notes of a release are published
+	WebhookEventReleaseNotesPublished = "release.notes_published"
 	WebhookEventWikiPageCreated       = "wiki.page_created"
 	WebhookEventWikiPageUpdated       = "wiki.page_updated"
 	WebhookEventWikiPageMoved         = "wiki.page_moved"
@@ -38,7 +40,7 @@ var WebhookEvents = []string{
 	WebhookEventItemCreated, WebhookEventItemUpdated, WebhookEventItemStatusChanged, WebhookEventItemDeleted,
 	WebhookEventItemCommented, WebhookEventItemApprovalRequested, WebhookEventItemApprovalDecided,
 	WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
-	WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
+	WebhookEventReleaseNotesPublished, WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
 	WebhookEventWikiPageRestored, WebhookEventWikiApprovalRequested, WebhookEventWikiApprovalDecided,
 }
 
