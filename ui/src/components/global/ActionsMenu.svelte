@@ -26,6 +26,8 @@
     label?: string;
     /** the least width of the menu, for labels longer than a word */
     minWidthClass?: string;
+    /** styles the button that opens the menu, in place of the usual look */
+    buttonClass?: string;
   }
 
   let {
@@ -37,6 +39,7 @@
     iconSize = 'small',
     minWidthClass = 'min-w-32',
     label = '',
+    buttonClass = '',
   }: Props = $props();
 
   let showActions = $state(false);
@@ -92,7 +95,8 @@
   <button
     bind:this={toggle}
     onclick={toggleActions}
-    class="{label ? 'flex items-center text-gray-600 dark:text-gray-300' : 'text-gray-400'} p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800"
+    class={buttonClass ||
+      `${label ? 'flex items-center text-gray-600 dark:text-gray-300' : 'text-gray-400'} p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:hover:text-gray-300 transition-all duration-200 focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-gray-800`}
     aria-label={ariaLabel}
     aria-expanded={showActions}
     data-testid={testId}
