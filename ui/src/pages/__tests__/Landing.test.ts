@@ -19,6 +19,12 @@ describe('Landing Page', () => {
     await expect.element(page.getByText('Live or asynchronous voting:')).toBeInTheDocument();
   });
 
+  it('highlights Affinity Estimation', async () => {
+    render(Landing);
+
+    await expect.element(page.getByText('Affinity Estimation:')).toBeInTheDocument();
+  });
+
   it('links each tool in the overview to its section', async () => {
     render(Landing, {
       xfetch: () => Promise.resolve(new Response()),

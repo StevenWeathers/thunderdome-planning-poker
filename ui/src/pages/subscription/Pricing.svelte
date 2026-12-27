@@ -113,9 +113,10 @@
       id: 'poker',
       icon: Target,
       name: 'Planning Poker',
-      summary: 'Estimate stories together, live in a session or asynchronously on your own time.',
+      summary: 'Estimate stories together: live in a session, asynchronously on your own time or by sorting a large batch.',
       free: [
         { text: 'Planning Poker with live and asynchronous voting' },
+        { text: 'Affinity Estimation with free or turn-based sorting' },
         { text: 'Built-in scales such as Fibonacci and T-shirt sizes' },
         { text: 'Import stories from other sessions or even Storyboards', nowFree: true },
         { text: 'No User Limits' },

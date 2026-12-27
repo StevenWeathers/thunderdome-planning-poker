@@ -41,7 +41,7 @@ var publicPages = map[string]publicPage{
 	"/": {title: defaultTitle, description: defaultDescription, enabled: always},
 	"/games": {
 		title:       "Free Planning Poker for Agile Teams | Thunderdome",
-		description: "Estimate stories together with free, open source Planning Poker. Vote live or asynchronously, on any device, with no user limits.",
+		description: "Estimate stories together with free, open source Planning Poker. Vote live or asynchronously, or sort by affinity, with no user limits.",
 		enabled:     func(a thunderdome.AppConfig) bool { return a.FeaturePoker },
 	},
 	"/retros": {
