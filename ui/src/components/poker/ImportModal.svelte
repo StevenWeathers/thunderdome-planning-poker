@@ -171,6 +171,8 @@
       link: story.link || '',
       description: story.description || '',
       priority: story.priority || 99,
+      // links the new story to the work item of the storyboard's
+      ...(story.storyboardStoryId ? { storyboardStoryId: story.storyboardStoryId } : {}),
     });
   }
 

@@ -219,6 +219,14 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 		); err != nil {
 			return "", fmt.Errorf("record moved wiki pages error: %w", err)
 		}
+		// what a page is linked to goes with it
+		for from, to := range copied.pages {
+			if _, err := tx.ExecContext(ctx,
+				`UPDATE thunderdome.session_link SET wiki_page_id = $2 WHERE wiki_page_id = $1`, from, to,
+			); err != nil {
+				return "", fmt.Errorf("move wiki page links error: %w", err)
+			}
+		}
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.wiki_page SET deleted_at = CURRENT_TIMESTAMP, deleted_by = NULLIF($3, '')::uuid,
 				share_token = NULL
@@ -239,7 +247,7 @@ func (s *Service) TransferPage(ctx context.Context, t thunderdome.WikiTransfer) 
 			`SELECT body_html FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2`,
 			t.DestWikiID, copied.pages[page.id],
 		).Scan(&body); err == nil {
-			s.saveItemLinks(ctx, copied.pages[page.id], body)
+			s.saveLinks(ctx, copied.pages[page.id], body)
 		}
 	}
 

@@ -11,6 +11,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/embed"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 var validate = validator.New()
@@ -50,12 +51,22 @@ type Service struct {
 	WorkItemDataSvc     WorkItemDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 
+	// Links lists what retros have linked, of the kinds the instance has turned on
+	Links            SessionLinkLister
+	SessionLinkKinds []string
+
 	// Live relays what people writing a page together type, nil when there is no live editing
 	Live LiveSvc
 	// ExportLimiter bounds how often a wiki is exported as a site
 	ExportLimiter *ratelimit.Limiter
 	// ProjectImagesLimit is the most a project's images may take up together
 	ProjectImagesLimit func(ctx context.Context, projectID string) (int64, error)
+}
+
+// SessionLinkLister lists what a session has linked
+type SessionLinkLister interface {
+	List(ctx context.Context, session thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
+	) (*thunderdome.SessionLinkList, error)
 }
 
 // isReadRequest is access.IsReadRequest, for where a local variable is named access

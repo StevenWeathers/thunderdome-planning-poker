@@ -93,3 +93,76 @@ func TestHandlePublishRetroWikiPage(t *testing.T) {
 		})
 	}
 }
+
+type retroLinkStub struct {
+	list    *thunderdome.SessionLinkList
+	session thunderdome.LinkSession
+	viewer  thunderdome.SessionLinkViewer
+}
+
+func (s *retroLinkStub) List(_ context.Context, session thunderdome.LinkSession,
+	viewer thunderdome.SessionLinkViewer,
+) (*thunderdome.SessionLinkList, error) {
+	s.session, s.viewer = session, viewer
+
+	return s.list, nil
+}
+
+func TestPublishRetroWikiPageLinks(t *testing.T) {
+	const teamID = "55555555-5555-5555-5555-555555555555"
+	member := "MEMBER"
+	tests := []struct {
+		name     string
+		userType string
+		list     *thunderdome.SessionLinkList
+		viewerID string
+		want     string
+	}{
+		{
+			name: "those the publisher can open are linked", userType: thunderdome.RegisteredUserType,
+			list: &thunderdome.SessionLinkList{Restricted: 2, Links: []*thunderdome.SessionLink{
+				{ID: "a1", Title: "Flow <1>", Path: "/diagrams/d1"},
+				// a page that only links to the retro
+				{Title: "Linking", Path: "/team/t/wiki/p"},
+			}},
+			viewerID: ownerUserID,
+			want:     `<h2>Linked</h2><ul><li><a href="/thunder/diagrams/d1">Flow &lt;1&gt;</a></li></ul>`,
+		},
+		{
+			name: "nothing is added when there are none", userType: thunderdome.AdminUserType,
+			list: &thunderdome.SessionLinkList{},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			retro := completedRetro()
+			retro.TeamID = teamID
+			validate = validator.New()
+			stub := &wikiStub{wikiID: "w1"}
+			links := &retroLinkStub{list: tt.list}
+			s := &Service{
+				Config:      &Config{PathPrefix: "/thunder"},
+				WikiDataSvc: stub, RetroDataSvc: &pageRetroStub{retro: retro},
+				TeamDataSvc: &retroWikiTeamStub{roles: thunderdome.UserTeamRoleInfo{AssociationLevel: "TEAM", TeamRole: &member}},
+				Logger:      otelzap.New(zap.NewNop()),
+				Links:       links, SessionLinkKinds: thunderdome.SessionLinkKinds,
+			}
+			req := httptest.NewRequest(http.MethodPost, "/",
+				strings.NewReader(`{"title":"Sprint 4","actionItemsLabel":"Action Items","linksLabel":"Linked"}`))
+			req.SetPathValue("retroId", childID)
+			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID)
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, tt.userType)
+			rec := httptest.NewRecorder()
+			s.handlePublishRetroWikiPage()(rec, req.WithContext(ctx))
+
+			assert.Equal(t, http.StatusOK, rec.Code)
+			assert.Equal(t, tt.viewerID, links.viewer.UserID)
+			assert.Equal(t, thunderdome.SessionTypeRetro, links.session.Type)
+			if tt.want == "" {
+				assert.NotContains(t, stub.input.BodyHTML, "Linked")
+				return
+			}
+			assert.Contains(t, stub.input.BodyHTML, tt.want)
+		})
+	}
+}
