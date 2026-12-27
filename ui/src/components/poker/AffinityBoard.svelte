@@ -215,10 +215,10 @@
     {@render zone(UNSIZED, 'flex min-h-24 flex-wrap items-start gap-2 rounded')}
   </section>
 
-  <!-- wide scales scroll sideways -->
-  <div class="flex gap-3 overflow-x-auto pb-2">
+  <!-- wide scales wrap onto more rows, so every column is in view -->
+  <div class="grid grid-cols-[repeat(auto-fill,minmax(10rem,1fr))] gap-3">
     {#each columns as column (column)}
-      <section class="flex w-48 shrink-0 flex-col rounded-lg bg-gray-200 p-2 dark:bg-gray-800">
+      <section class="flex min-w-0 flex-col rounded-lg bg-gray-200 p-2 dark:bg-gray-800">
         <h3 class="mb-2 text-center font-rajdhani text-2xl font-semibold dark:text-white">{column}</h3>
         {@render zone(column, 'flex min-h-40 flex-1 flex-col gap-2 rounded')}
       </section>
