@@ -32,13 +32,14 @@ func (s *Service) createOrigin(ctx context.Context, userID string, origin *thund
 	if origin == nil {
 		return "", "", "", nil
 	}
-	var item string
+	// the query is built from these, never from what was sent
+	var kind, item string
 	switch origin.Type {
 	case thunderdome.RiskOriginRetro:
-		item = "thunderdome.retro_item"
+		kind, item = thunderdome.RiskOriginRetro, "thunderdome.retro_item"
 		retroID = origin.SessionID
 	case thunderdome.RiskOriginStoryboard:
-		item = "thunderdome.storyboard_story"
+		kind, item = thunderdome.RiskOriginStoryboard, "thunderdome.storyboard_story"
 		storyboardID = origin.SessionID
 	default:
 		return "", "", "", thunderdome.ErrRiskOriginInvalid
@@ -51,9 +52,9 @@ func (s *Service) createOrigin(ctx context.Context, userID string, origin *thund
 
 	var found bool
 	if err := s.DB.QueryRowContext(ctx,
-		`SELECT EXISTS (SELECT 1 FROM thunderdome.`+origin.Type+` s
-			JOIN `+item+` i ON i.`+origin.Type+`_id = s.id
-			WHERE s.id = $1 AND i.id = $3 AND `+sessionOpen(origin.Type)+`)`,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.`+kind+` s
+			JOIN `+item+` i ON i.`+kind+`_id = s.id
+			WHERE s.id = $1 AND i.id = $3 AND `+sessionOpen(kind)+`)`,
 		origin.SessionID, userID, origin.ItemID,
 	).Scan(&found); err != nil {
 		return "", "", "", fmt.Errorf("check risk origin error: %w", err)
