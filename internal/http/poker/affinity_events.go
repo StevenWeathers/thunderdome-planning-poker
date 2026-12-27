@@ -20,6 +20,8 @@ type affinityPhaseValue struct {
 	AffinityPhase     *string                   `json:"affinityPhase"`
 	AffinityConfirmed bool                      `json:"affinityConfirmed"`
 	AffinityTurn      *thunderdome.AffinityTurn `json:"affinityTurn"`
+	ActivePlanID      string                    `json:"activePlanId"`
+	VotingLocked      bool                      `json:"votingLocked"`
 	Plans             []*thunderdome.Story      `json:"plans"`
 }
 
@@ -33,6 +35,7 @@ func (s *Service) affinityEvent(pokerID string) ([]byte, error) {
 	value, err := json.Marshal(affinityPhaseValue{
 		AffinityPhase: game.AffinityPhase, AffinityConfirmed: game.AffinityConfirmed,
 		AffinityTurn: game.AffinityTurn, Plans: game.Stories,
+		ActivePlanID: game.ActiveStoryID, VotingLocked: game.VotingLocked,
 	})
 	if err != nil {
 		return nil, err
@@ -247,4 +250,36 @@ func (s *Service) broadcastTurn(ctx context.Context, pokerID string) *thunderdom
 	}
 
 	return turn
+}
+
+// AffinityVote opens a normal voting round on one card while the board is frozen. It is announced like any story being
+// opened, and votes are cast, revealed and timed the same way.
+func (s *Service) AffinityVote(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
+	stories, err := s.PokerService.StartAffinityVote(ctx, pokerID, eventValue)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	value, err := json.Marshal(stories)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, wshub.CreateSocketEvent("plan_activated", string(value), ""), nil, false
+}
+
+// AffinityVoteColumn puts the card that was voted on in the column the facilitator picked, thawing the board
+func (s *Service) AffinityVoteColumn(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
+	storyID, column, err := cardValue(eventValue)
+	if err != nil {
+		return nil, nil, err, false
+	}
+	if _, err := s.PokerService.MoveAffinityVoteCard(ctx, pokerID, storyID, column); err != nil {
+		return nil, nil, err, false
+	}
+	msg, err := s.affinityEvent(pokerID)
+	if err != nil {
+		return nil, nil, err, false
+	}
+
+	return nil, msg, nil, false
 }

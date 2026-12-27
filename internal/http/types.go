@@ -489,6 +489,10 @@ type PokerDataSvc interface {
 	SkipAffinityTurn(ctx context.Context, pokerID string, userID string) (*thunderdome.AffinityTurn, error)
 	// SyncAffinityTurn moves the turn on when its user can no longer take it, nil for a game not sorting in turns
 	SyncAffinityTurn(ctx context.Context, pokerID string) (*thunderdome.AffinityTurn, error)
+	// StartAffinityVote opens a voting round on one card of an affinity game in review
+	StartAffinityVote(ctx context.Context, pokerID string, storyID string) ([]*thunderdome.Story, error)
+	// MoveAffinityVoteCard puts the card that was voted on in a column
+	MoveAffinityVoteCard(ctx context.Context, pokerID string, storyID string, column string) (*thunderdome.AffinityCard, error)
 	// GetDefaultEstimationScale retrieves the default estimation scale for an organization or team
 	GetDefaultEstimationScale(ctx context.Context, organizationID, teamID string) (*thunderdome.EstimationScale, error)
 	// UpdateSettings updates existing poker settings

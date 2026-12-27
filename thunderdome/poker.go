@@ -74,6 +74,8 @@ var (
 	ErrPokerFacilitatorMove = errors.New("ONLY_FACILITATOR_CAN_MOVE")
 	// ErrPokerNotYourTurn is returned for a move or pass out of turn
 	ErrPokerNotYourTurn = errors.New("NOT_YOUR_TURN")
+	// ErrPokerVoteOpen is returned for what waits until the vote on a card is done
+	ErrPokerVoteOpen = errors.New("VOTE_OPEN")
 )
 
 // AffinityCard is where a card is after a move

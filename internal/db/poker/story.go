@@ -32,9 +32,9 @@ func (d *Service) requireStoryInGame(pokerID string, storyID string) error {
 }
 
 // voteOpenCondition matches a story (p1) of a game (p) whose votes may currently change: any story while
-// an async game is voting before its deadline, otherwise only the story the facilitator has opened, and none in an
-// affinity game
-const voteOpenCondition = `p.end_time IS NULL AND p.affinity_phase IS NULL AND (
+// an async game is voting before its deadline, otherwise only the story the facilitator has opened, which in an
+// affinity game is a card put to a vote in review
+const voteOpenCondition = `p.end_time IS NULL AND (p.affinity_phase IS NULL OR p.affinity_phase = 'review') AND (
 	(p.async_phase = 'voting' AND (p.voting_deadline IS NULL OR p.voting_deadline > NOW()))
 	OR (COALESCE(p.async_phase, 'review') = 'review' AND p1.active AND NOT p.voting_locked))`
 
@@ -335,7 +335,7 @@ func (d *Service) RetractVote(pokerID string, userID string, storyID string) ([]
 
 // EndStoryVoting sets story to active: false
 func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome.Story, error) {
-	if _, err := d.requireLiveControls(pokerID); err != nil {
+	if err := d.requireEndableVoting(pokerID, storyID); err != nil {
 		return nil, err
 	}
 	if _, err := d.DB.Exec(
@@ -349,9 +349,10 @@ func (d *Service) EndStoryVoting(pokerID string, storyID string) ([]*thunderdome
 	return stories, nil
 }
 
-// timedVoteCondition matches the open story (s) of a live game (p) that has a vote timer
+// timedVoteCondition matches the open story (s) of a live game, or of an affinity game in review, that has a vote timer
 const timedVoteCondition = `s.id = $1 AND s.poker_id = $2 AND p.id = s.poker_id AND s.active
-	AND NOT p.voting_locked AND p.end_time IS NULL AND p.async_phase IS NULL AND p.affinity_phase IS NULL AND p.vote_time_limit_sec > 0`
+	AND NOT p.voting_locked AND p.end_time IS NULL AND p.async_phase IS NULL
+	AND (p.affinity_phase IS NULL OR p.affinity_phase = 'review') AND p.vote_time_limit_sec > 0`
 
 // voteTimeoutGraceSec allows for the facilitator's clock running ahead of the database clock
 const voteTimeoutGraceSec = 15

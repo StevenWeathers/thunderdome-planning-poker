@@ -557,6 +557,10 @@ joiners go to the end, people who have left are passed over, and the facilitator
 facilitator is prompted to move to review once nothing is unsized and everyone has passed in a row. Hiding voter
 identities hides who moved a card, not whose turn it is.
 
+In review the facilitator can put a single card to a normal vote. The board is frozen and votes stay hidden until
+revealed, then the facilitator picks the column, with the most common vote preselected. The vote is recorded like any
+round and follows the game's auto-finish and vote timer settings.
+
 A card is marked **Contested** after it has moved between columns twice while sorting, each time by someone other than
 whoever moved it before. You can reopen a confirmed game to review and confirm again, which updates the points and sends
 only the estimates that changed. If you end a game before its first confirm, no points are saved. The summary of an ended

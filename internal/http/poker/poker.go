@@ -104,6 +104,10 @@ type PokerDataSvc interface {
 	SkipAffinityTurn(ctx context.Context, pokerID string, userID string) (*thunderdome.AffinityTurn, error)
 	// SyncAffinityTurn moves the turn on when its user can no longer take it, nil for a game not sorting in turns
 	SyncAffinityTurn(ctx context.Context, pokerID string) (*thunderdome.AffinityTurn, error)
+	// StartAffinityVote opens a voting round on one card of an affinity game in review
+	StartAffinityVote(ctx context.Context, pokerID string, storyID string) ([]*thunderdome.Story, error)
+	// MoveAffinityVoteCard puts the card that was voted on in a column
+	MoveAffinityVoteCard(ctx context.Context, pokerID string, storyID string, column string) (*thunderdome.AffinityCard, error)
 	// EndGame ends a Planning Poker game with a specified reason
 	EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error)
 }
@@ -184,6 +188,8 @@ func New(
 			"affinity_confirm":       s.AffinityConfirm,
 			"affinity_style":         s.AffinityStyle,
 			"affinity_skip":          s.AffinitySkip,
+			"affinity_vote":          s.AffinityVote,
+			"affinity_vote_column":   s.AffinityVoteColumn,
 			"add_plan":               s.StoryAdd,
 			"add_work_items":         s.StoryAddFromWorkItems,
 			"revise_plan":            s.StoryRevise,

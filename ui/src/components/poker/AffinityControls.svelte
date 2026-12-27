@@ -11,11 +11,13 @@
     turn?: AffinityTurn;
     /** counts refused changes of style, so the choice shown goes back to the game's */
     refused?: number;
+    /** a card is being voted on, which confirming waits for */
+    voting?: boolean;
     points: Array<string>;
     sendSocketEvent: (type: string, value: string) => void;
   }
 
-  let { phase, plans, turn, refused = 0, points, sendSocketEvent }: Props = $props();
+  let { phase, plans, turn, refused = 0, voting = false, points, sendSocketEvent }: Props = $props();
 
   let style = $derived(turn?.style ?? 'free');
   // turn taking is done once everyone has also passed in a row
@@ -78,6 +80,7 @@
     <SolidButton
       additionalClasses="w-full"
       color="green"
+      disabled={voting}
       onClick={() => sendSocketEvent('affinity_confirm', '')}
       testid="affinity-confirm"
     >

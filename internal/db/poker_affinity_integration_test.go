@@ -467,6 +467,62 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.Equal(t, late, order[3])
 	})
 
+	t.Run("the facilitator puts one card to a vote in review, freezing the board", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "argued", "other")
+		sorting(t, gameID)
+		require.NoError(t, move(gameID, alice, ids[0], "1"))
+		_, err := games.StartAffinityVote(ctx, gameID, ids[0])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid, "only in review")
+		review(t, gameID)
+		_, _, err = games.SetVote(gameID, alice, ids[0], "2")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteRejected, "no vote is open yet")
+		_, err = games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		review(t, gameID)
+
+		_, err = games.StartAffinityVote(ctx, gameID, ids[0])
+		require.NoError(t, err)
+		assert.Equal(t, "1", story(t, gameID, ids[0]).Points, "a vote leaves confirmed points alone")
+		assert.ErrorIs(t, move(gameID, facilitator, ids[1], "2"), thunderdome.ErrPokerVoteOpen)
+		_, err = games.ConfirmAffinityEstimates(ctx, gameID)
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteOpen)
+		_, err = games.StartAffinityVote(ctx, gameID, ids[1])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteOpen)
+		_, err = games.MoveAffinityVoteCard(ctx, gameID, ids[0], "2")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerVoteOpen, "votes are revealed first")
+
+		_, _, err = games.SetVote(gameID, alice, ids[0], "2")
+		require.NoError(t, err)
+		for _, vote := range games.GetStories(gameID, bob)[0].Votes {
+			assert.Empty(t, vote.VoteValue, "votes are hidden until revealed")
+		}
+		_, err = games.ActivateStoryVoting(gameID, ids[1])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, err = games.EndStoryVoting(gameID, ids[1])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+		_, err = games.EndStoryVoting(gameID, ids[0])
+		require.NoError(t, err)
+		assert.Equal(t, "2", games.GetStories(gameID, bob)[0].Votes[0].VoteValue)
+
+		// voting again records the first round
+		_, err = games.StartAffinityVote(ctx, gameID, ids[0])
+		require.NoError(t, err)
+		assert.Len(t, story(t, gameID, ids[0]).PreviousRounds, 1)
+		_, err = games.EndStoryVoting(gameID, ids[0])
+		require.NoError(t, err)
+
+		_, err = games.MoveAffinityVoteCard(ctx, gameID, ids[0], "")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerColumnInvalid)
+		card, err := games.MoveAffinityVoteCard(ctx, gameID, ids[0], "2")
+		require.NoError(t, err)
+		assert.Equal(t, "2", card.Column)
+		assert.Equal(t, "2", story(t, gameID, ids[0]).AffinityColumn)
+		require.NoError(t, move(gameID, facilitator, ids[1], "2"), "the board thaws")
+		game, err := games.GetGameByID(gameID, facilitator)
+		require.NoError(t, err)
+		assert.Empty(t, game.ActiveStoryID)
+	})
+
 	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {
 		gameID, ids := newGame(t, false, "first")
 		sorting(t, gameID)

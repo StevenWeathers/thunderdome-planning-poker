@@ -8,6 +8,8 @@ const affinityEvents = [
   'affinity_style',
   'affinity_pass',
   'affinity_skip',
+  'affinity_vote',
+  'affinity_vote_column',
 ];
 
 /** why the server rejected something done on the board, nothing for events that aren't the board's */
@@ -16,6 +18,8 @@ export function affinityErrorMessage(LL: TranslationFunctions, event: string, co
     return '';
   }
   switch (code) {
+    case 'VOTE_OPEN':
+      return LL.affinityErrorVoteOpen();
     case 'NOT_YOUR_TURN':
       return LL.affinityErrorNotYourTurn();
     case 'CARD_HELD':

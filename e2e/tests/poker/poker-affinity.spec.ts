@@ -64,6 +64,20 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
     await expect(player.page.getByTestId("affinity-card-move")).toHaveCount(0);
     await facilitator.moveAffinityCard("Defeat Thanos", "2");
 
+    // one card can be put to a vote, which freezes the board until it is placed
+    await facilitator.page.getByRole("button", { name: "Vote on Defeat Loki" }).click();
+    await expect(facilitator.page.getByTestId("affinity-card-move")).toHaveCount(0);
+    await player.page.getByRole("radio", { name: "5", exact: true }).click();
+    await facilitator.page.getByTestId("affinity-vote-end").click();
+    await expect(
+      facilitator.page.getByRole("combobox", { name: "Column for this card" }),
+    ).toHaveValue("5");
+    await facilitator.page
+      .getByRole("combobox", { name: "Column for this card" })
+      .selectOption("3");
+    await facilitator.page.getByTestId("affinity-vote-place").click();
+    await expect(player.page.getByTestId("affinity-vote")).toHaveCount(0);
+
     await facilitator.confirmEstimatesBtn.click();
     await player.page.getByTestId("plans-all").click();
     await expect(player.page.getByTestId("plan-points")).toHaveText(["3", "2"]);
