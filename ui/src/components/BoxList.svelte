@@ -68,6 +68,8 @@
         {/if}
         {#if item.votingMode === 'async'}
           <Badge label={$LL.votingModeAsync()} color="indigo" testId="{itemType}-async" class="ms-2 text-sm" />
+        {:else if item.votingMode === 'affinity'}
+          <Badge label={$LL.votingModeAffinity()} color="indigo" testId="{itemType}-affinity" class="ms-2 text-sm" />
         {/if}
         {#if item.endTime}
           <EndStatusBadge endTime={item.endTime} endReason={item.endReason || 'Ended'} class="inline-block ms-2" />

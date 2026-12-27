@@ -20,9 +20,10 @@ export type PokerGame = {
   teamId?: string;
   endTime?: Date;
   endReason?: string;
-  votingMode?: 'sync' | 'async';
+  votingMode?: 'sync' | 'async' | 'affinity';
   asyncPhase?: 'setup' | 'voting' | 'review';
   votingDeadline?: string | null;
+  affinityPhase?: 'setup' | 'sorting' | 'review' | 'confirmed';
 };
 
 export type PokerStory = {
@@ -51,6 +52,10 @@ export type PokerStory = {
   needsInfo?: boolean;
   /** what is missing */
   needsInfoNote?: string;
+  /** the Affinity Estimation column the story is in, empty while unsized */
+  affinityColumn?: string;
+  /** the team kept moving the story between columns */
+  contested?: boolean;
 };
 
 export type PokerStoryVote = {

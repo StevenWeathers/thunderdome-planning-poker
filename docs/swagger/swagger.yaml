@@ -256,6 +256,7 @@ definitions:
         enum:
         - sync
         - async
+        - affinity
         type: string
       workItemIds:
         description: WorkItemIds are the project's work items to make stories from,

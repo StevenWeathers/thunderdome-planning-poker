@@ -8881,6 +8881,101 @@ type RootTranslation = {
 	 */
 	votingModeAsyncHelp: string
 	/**
+	 * A​f​f​i​n​i​t​y​ ​E​s​t​i​m​a​t​i​o​n
+	 */
+	votingModeAffinity: string
+	/**
+	 * S​i​z​e​ ​a​ ​w​h​o​l​e​ ​b​a​c​k​l​o​g​ ​b​y​ ​c​o​m​p​a​r​i​s​o​n​:​ ​t​h​e​ ​t​e​a​m​ ​s​o​r​t​s​ ​s​t​o​r​i​e​s​ ​i​n​t​o​ ​s​i​z​e​ ​c​o​l​u​m​n​s​ ​t​o​g​e​t​h​e​r​.
+	 */
+	votingModeAffinityHelp: string
+	/**
+	 * S​o​r​t​i​n​g
+	 */
+	affinityPhaseSorting: string
+	/**
+	 * C​o​n​f​i​r​m​e​d
+	 */
+	affinityPhaseConfirmed: string
+	/**
+	 * U​n​s​i​z​e​d
+	 */
+	affinityUnsized: string
+	/**
+	 * M​o​v​e​ ​{​n​a​m​e​}​ ​t​o​ ​a​ ​c​o​l​u​m​n
+	 * @param {string} name
+	 */
+	affinityMoveCard: RequiredParams<'name'>
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​i​s​ ​c​a​r​d
+	 * @param {string} name
+	 */
+	affinityHeldBy: RequiredParams<'name'>
+	/**
+	 * S​o​m​e​o​n​e​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​i​s​ ​c​a​r​d
+	 */
+	affinityHeld: string
+	/**
+	 * S​t​a​r​t​ ​s​o​r​t​i​n​g
+	 */
+	affinityStartSorting: string
+	/**
+	 * A​d​d​ ​a​t​ ​l​e​a​s​t​ ​o​n​e​ ​s​t​o​r​y​ ​t​o​ ​s​t​a​r​t​ ​s​o​r​t​i​n​g​.
+	 */
+	affinityNoStories: string
+	/**
+	 * E​v​e​r​y​ ​s​t​o​r​y​ ​i​s​ ​i​n​ ​a​ ​c​o​l​u​m​n​.​ ​M​o​v​e​ ​o​n​ ​t​o​ ​r​e​v​i​e​w​ ​w​h​e​n​ ​r​e​a​d​y​.
+	 */
+	affinityAllSized: string
+	/**
+	 * M​o​v​e​ ​t​o​ ​r​e​v​i​e​w
+	 */
+	affinityStartReview: string
+	/**
+	 * {​c​o​u​n​t​}​ ​u​n​s​i​z​e​d​ ​{​{​s​t​o​r​y​|​s​t​o​r​i​e​s​}​}​ ​w​i​l​l​ ​g​e​t​ ​n​o​ ​p​o​i​n​t​s​.
+	 * @param {number} count
+	 */
+	affinityUnsizedUnpointed: RequiredParams<'count'>
+	/**
+	 * C​o​n​f​i​r​m​ ​e​s​t​i​m​a​t​e​s
+	 */
+	affinityConfirm: string
+	/**
+	 * A​d​d​ ​s​t​o​r​i​e​s​,​ ​t​h​e​n​ ​s​t​a​r​t​ ​s​o​r​t​i​n​g​.
+	 */
+	affinitySetupWaiting: string
+	/**
+	 * N​o​ ​e​s​t​i​m​a​t​e​s​ ​h​a​v​e​ ​b​e​e​n​ ​c​o​n​f​i​r​m​e​d​.​ ​I​f​ ​y​o​u​ ​e​n​d​ ​t​h​e​ ​g​a​m​e​ ​n​o​w​,​ ​n​o​ ​p​o​i​n​t​s​ ​w​i​l​l​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	affinityEndGameWarning: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​i​s​ ​m​o​v​i​n​g​ ​t​h​a​t​ ​c​a​r​d​.
+	 */
+	affinityErrorHeld: string
+	/**
+	 * S​p​e​c​t​a​t​o​r​s​ ​c​a​n​'​t​ ​m​o​v​e​ ​c​a​r​d​s​.
+	 */
+	affinityErrorSpectator: string
+	/**
+	 * O​n​l​y​ ​t​h​e​ ​f​a​c​i​l​i​t​a​t​o​r​ ​m​o​v​e​s​ ​c​a​r​d​s​ ​d​u​r​i​n​g​ ​r​e​v​i​e​w​.
+	 */
+	affinityErrorFacilitatorOnly: string
+	/**
+	 * T​h​a​t​ ​c​o​l​u​m​n​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​p​a​r​t​ ​o​f​ ​t​h​i​s​ ​g​a​m​e​.
+	 */
+	affinityErrorColumn: string
+	/**
+	 * T​h​a​t​ ​c​a​n​'​t​ ​b​e​ ​d​o​n​e​ ​i​n​ ​t​h​i​s​ ​p​h​a​s​e​ ​o​f​ ​t​h​e​ ​g​a​m​e​.
+	 */
+	affinityErrorPhase: string
+	/**
+	 * T​h​a​t​ ​s​t​o​r​y​ ​i​s​ ​n​o​ ​l​o​n​g​e​r​ ​i​n​ ​t​h​e​ ​g​a​m​e​.
+	 */
+	affinityErrorStory: string
+	/**
+	 * T​h​a​t​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​o​n​e​,​ ​t​r​y​ ​a​g​a​i​n​.
+	 */
+	affinityErrorUnknown: string
+	/**
 	 * S​e​t​t​i​n​g​ ​u​p
 	 */
 	asyncPhaseSetup: string
@@ -42704,6 +42799,98 @@ export type TranslationFunctions = {
 	 * Players vote on every story in their own time, then you review the results together.
 	 */
 	votingModeAsyncHelp: () => LocalizedString
+	/**
+	 * Affinity Estimation
+	 */
+	votingModeAffinity: () => LocalizedString
+	/**
+	 * Size a whole backlog by comparison: the team sorts stories into size columns together.
+	 */
+	votingModeAffinityHelp: () => LocalizedString
+	/**
+	 * Sorting
+	 */
+	affinityPhaseSorting: () => LocalizedString
+	/**
+	 * Confirmed
+	 */
+	affinityPhaseConfirmed: () => LocalizedString
+	/**
+	 * Unsized
+	 */
+	affinityUnsized: () => LocalizedString
+	/**
+	 * Move {name} to a column
+	 */
+	affinityMoveCard: (arg: { name: string }) => LocalizedString
+	/**
+	 * {name} is moving this card
+	 */
+	affinityHeldBy: (arg: { name: string }) => LocalizedString
+	/**
+	 * Someone is moving this card
+	 */
+	affinityHeld: () => LocalizedString
+	/**
+	 * Start sorting
+	 */
+	affinityStartSorting: () => LocalizedString
+	/**
+	 * Add at least one story to start sorting.
+	 */
+	affinityNoStories: () => LocalizedString
+	/**
+	 * Every story is in a column. Move on to review when ready.
+	 */
+	affinityAllSized: () => LocalizedString
+	/**
+	 * Move to review
+	 */
+	affinityStartReview: () => LocalizedString
+	/**
+	 * {count} unsized {{story|stories}} will get no points.
+	 */
+	affinityUnsizedUnpointed: (arg: { count: number }) => LocalizedString
+	/**
+	 * Confirm estimates
+	 */
+	affinityConfirm: () => LocalizedString
+	/**
+	 * Add stories, then start sorting.
+	 */
+	affinitySetupWaiting: () => LocalizedString
+	/**
+	 * No estimates have been confirmed. If you end the game now, no points will be saved.
+	 */
+	affinityEndGameWarning: () => LocalizedString
+	/**
+	 * Someone else is moving that card.
+	 */
+	affinityErrorHeld: () => LocalizedString
+	/**
+	 * Spectators can't move cards.
+	 */
+	affinityErrorSpectator: () => LocalizedString
+	/**
+	 * Only the facilitator moves cards during review.
+	 */
+	affinityErrorFacilitatorOnly: () => LocalizedString
+	/**
+	 * That column is no longer part of this game.
+	 */
+	affinityErrorColumn: () => LocalizedString
+	/**
+	 * That can't be done in this phase of the game.
+	 */
+	affinityErrorPhase: () => LocalizedString
+	/**
+	 * That story is no longer in the game.
+	 */
+	affinityErrorStory: () => LocalizedString
+	/**
+	 * That could not be done, try again.
+	 */
+	affinityErrorUnknown: () => LocalizedString
 	/**
 	 * Setting up
 	 */

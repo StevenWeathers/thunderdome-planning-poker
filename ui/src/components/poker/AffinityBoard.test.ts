@@ -1,0 +1,87 @@
+import { describe, expect, it, vi } from 'vitest';
+import { render } from 'vitest-browser-svelte';
+import { page } from 'vitest/browser';
+import AffinityBoard from './AffinityBoard.svelte';
+import AffinityControls from './AffinityControls.svelte';
+
+import type { PokerStory, PokerUser } from '../../types/poker';
+
+const story = (id: string, name: string, affinityColumn = '') =>
+  ({ id, name, type: 'Story', affinityColumn, votes: [] }) as unknown as PokerStory;
+
+const plans = [story('a', 'Login page', '2'), story('b', 'Billing')];
+const base = { plans, points: ['1', '2', '☕️'], onMove: () => {}, onHold: () => {} };
+
+describe('AffinityBoard', () => {
+  it('shows each story in its column, the others unsized', async () => {
+    render(AffinityBoard, base);
+
+    const zones = () =>
+      Array.from(document.querySelectorAll('[data-testid="affinity-zone"]')).map(z => [
+        z.getAttribute('data-column'),
+        Array.from(z.querySelectorAll('[data-testid="affinity-card-name"]')).map(c => c.textContent?.trim()),
+      ]);
+
+    await expect.element(page.getByTestId('affinity-unsized-count')).toHaveTextContent('1');
+    expect(zones()).toEqual([
+      ['', ['Billing']],
+      ['1', []],
+      ['2', ['Login page']],
+      ['?', []],
+    ]);
+  });
+
+  it('moves a card without dragging it', async () => {
+    const onMove = vi.fn();
+    render(AffinityBoard, { ...base, canMove: true, onMove });
+
+    await page.getByRole('combobox', { name: 'Move Billing to a column' }).selectOptions('1');
+
+    expect(onMove).toHaveBeenCalledWith('b', '1');
+  });
+
+  it('offers no moves to someone who may not move cards', async () => {
+    render(AffinityBoard, base);
+
+    await expect.element(page.getByText('Billing')).toBeVisible();
+    await expect.element(page.getByTestId('affinity-card-move')).not.toBeInTheDocument();
+  });
+
+  it('shows who else is moving a card and keeps others from moving it', async () => {
+    render(AffinityBoard, {
+      ...base,
+      canMove: true,
+      users: [{ id: 'bob', name: 'Bob' }] as PokerUser[],
+      holders: { b: { userId: 'bob' } },
+    });
+
+    await expect.element(page.getByTestId('affinity-card-held')).toHaveTextContent('Bob is moving this card');
+    await expect.element(page.getByRole('combobox', { name: 'Move Billing to a column' })).toBeDisabled();
+  });
+});
+
+describe('AffinityControls', () => {
+  it.each([
+    ['setup', 'affinity-start-sorting', 'affinity_phase', '{"phase":"sorting"}'],
+    ['sorting', 'affinity-start-review', 'affinity_phase', '{"phase":"review"}'],
+    ['review', 'affinity-confirm', 'affinity_confirm', ''],
+  ])('moves a game on from %s', async (phase, button, event, value) => {
+    const sendSocketEvent = vi.fn();
+    render(AffinityControls, { phase, plans, points: ['1', '2'], sendSocketEvent });
+
+    await page.getByTestId(button).click();
+
+    expect(sendSocketEvent).toHaveBeenCalledWith(event, value);
+  });
+
+  it('prompts for review once no cards are unsized', async () => {
+    render(AffinityControls, {
+      phase: 'sorting',
+      plans: [story('a', 'Login page', '2')],
+      points: ['1', '2'],
+      sendSocketEvent: () => {},
+    });
+
+    await expect.element(page.getByTestId('affinity-all-sized')).toBeVisible();
+  });
+});

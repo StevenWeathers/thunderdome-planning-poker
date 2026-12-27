@@ -1,0 +1,58 @@
+import { expect, test } from "@fixtures/user-sessions";
+import { PokerGamePage } from "@fixtures/pages/poker-game-page";
+
+test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
+  test("sorts stories into columns and points them all at once", async ({
+    registeredPage,
+    verifiedPage,
+  }) => {
+    const game = await registeredPage.createPokerGame({
+      name: "e2e affinity poker",
+      pointValuesAllowed: ["1", "2", "3", "5", "?"],
+      pointAverageRounding: "ceil",
+      plans: [
+        { name: "Defeat Loki", type: "Story" },
+        { name: "Defeat Thanos", type: "Epic" },
+      ],
+      autoFinishVoting: true,
+      votingMode: "affinity",
+    });
+    const facilitator = new PokerGamePage(registeredPage.page);
+    const player = new PokerGamePage(verifiedPage.page);
+
+    await facilitator.goto(game.id);
+    await player.goto(game.id);
+    await expect(player.affinitySetup).toBeVisible();
+
+    await facilitator.startSortingBtn.click();
+
+    // a move is seen by everyone
+    await player.moveAffinityCard("Defeat Loki", "3");
+    await expect(facilitator.affinityColumn("3").getByText("Defeat Loki")).toBeVisible();
+
+    // cards can also be dragged by keyboard, tabbing on past the card's own controls to the next column
+    const keyboard = registeredPage.page.keyboard;
+    await facilitator.affinityCard("Defeat Thanos").focus();
+    await keyboard.press("Enter");
+    for (const key of ["Tab", "Tab", "Tab", "Enter"]) {
+      await keyboard.press(key);
+    }
+    await expect(player.affinityColumn("1").getByText("Defeat Thanos")).toBeVisible();
+
+    await player.moveAffinityCard("Defeat Thanos", "5");
+    await expect(facilitator.affinityColumn("5").getByText("Defeat Thanos")).toBeVisible();
+
+    // only the facilitator moves cards in review
+    await facilitator.startReviewBtn.click();
+    await expect(player.page.getByTestId("affinity-card-move")).toHaveCount(0);
+    await facilitator.moveAffinityCard("Defeat Thanos", "2");
+
+    await facilitator.confirmEstimatesBtn.click();
+    await player.page.getByTestId("plans-all").click();
+    await expect(player.page.getByTestId("plan-points")).toHaveText(["3", "2"]);
+
+    // the board survives a reload
+    await verifiedPage.page.reload();
+    await expect(player.affinityColumn("2").getByText("Defeat Thanos")).toBeVisible();
+  });
+});

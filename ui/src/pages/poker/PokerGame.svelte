@@ -38,6 +38,10 @@
   import AsyncControls from '../../components/poker/AsyncControls.svelte';
   import AsyncStories from '../../components/poker/AsyncStories.svelte';
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
+  import AffinityBoard from '../../components/poker/AffinityBoard.svelte';
+  import AffinityControls from '../../components/poker/AffinityControls.svelte';
+  import { affinityErrorMessage } from '../../components/poker/affinityErrors';
+  import { ClaimStore } from '../../claims.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
@@ -134,8 +138,15 @@
   let liveMessage: string = $state('');
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
   let isAsync = $derived(pokerGame.votingMode === 'async');
+  let isAffinity = $derived(pokerGame.votingMode === 'affinity');
   // setup and voting of an async game, when votes are hidden and stories can't be opened live
   let collectingVotes = $derived(isAsync && pokerGame.asyncPhase !== 'review');
+  // cards others are moving
+  const heldCards = new ClaimStore();
+  // the card this person is dragging, whose hold isn't shown back to them
+  let holding = '';
+  // columns cards were in before moves the server hasn't confirmed, to put back a rejected one
+  let pendingMoves: Record<string, string> = {};
   let ownVotes: OwnVotes = $state({});
   // async votes sent but not yet confirmed, so a vote the server rejects is never shown as cast
   let pendingVotes: OwnVotes = {};
@@ -181,6 +192,8 @@
         pokerGame = JSON.parse(parsedEvent.value);
         points = pokerGame.pointValuesAllowed;
         pendingVotes = {};
+        pendingMoves = {};
+        heldCards.clear();
         ownVotes = syncOwnVotes(pokerGame.plans, $user.id, {});
         const { spectator = false } = pokerGame.users.find(w => w.id === $user.id) || {};
         isSpectator = spectator;
@@ -217,6 +230,7 @@
       }
       case 'user_left':
         const leftWarrior = pokerGame.users.find(w => w.id === parsedEvent.userId);
+        heldCards.dropUser(parsedEvent.userId);
         pokerGame.users = JSON.parse(parsedEvent.value);
 
         if ($user.notificationsEnabled) {
@@ -314,6 +328,50 @@
           vote = '';
           voteReason = '';
         voteReason = '';
+        }
+        break;
+      }
+      case 'affinity_updated': {
+        const updated = JSON.parse(parsedEvent.value);
+        pokerGame.affinityPhase = updated.affinityPhase;
+        pendingMoves = {};
+        heldCards.clear();
+        updatePlans(updated.plans);
+        break;
+      }
+      case 'card_moved': {
+        const card = JSON.parse(parsedEvent.value);
+        delete pendingMoves[card.planId];
+        heldCards.forget(card.planId);
+        updatePlans(
+          pokerGame.plans.map(p =>
+            p.id === card.planId ? { ...p, affinityColumn: card.column, contested: card.contested } : p,
+          ),
+        );
+        break;
+      }
+      case 'card_held': {
+        const { planId } = JSON.parse(parsedEvent.value);
+        if (planId !== holding) {
+          heldCards.set(planId, { userId: parsedEvent.userId });
+        }
+        break;
+      }
+      case 'card_released':
+        heldCards.forget(JSON.parse(parsedEvent.value).planId);
+        break;
+      case 'event_error': {
+        const { event, code } = JSON.parse(parsedEvent.value);
+        const message = affinityErrorMessage($LL, event, code);
+        if (!message) {
+          break;
+        }
+        notifications.danger(message);
+        if (event === 'move_card') {
+          updatePlans(
+            pokerGame.plans.map(p => (p.id in pendingMoves ? { ...p, affinityColumn: pendingMoves[p.id] } : p)),
+          );
+          pendingMoves = {};
         }
         break;
       }
@@ -423,6 +481,7 @@
   });
 
   onDestroy(() => {
+    heldCards.clear();
     if (ws) {
       ws.close();
     }
@@ -495,7 +554,7 @@
     longest: $LL.pokerSummaryLongest(),
   });
   // only totals leave the page, so hidden voter identities stay hidden
-  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync));
+  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync || isAffinity));
   let gameSummary = $derived(summarize(storyResults));
 
   const downloadCsv = () =>
@@ -520,6 +579,19 @@
     voteReason = '';
 
     sendSocketEvent('retract_vote', pokerGame.activePlanId);
+  };
+
+  const moveCard = (planId: string, column: string) => {
+    const story = pokerGame.plans.find(p => p.id === planId);
+    pendingMoves[planId] ??= story?.affinityColumn ?? '';
+    // shown straight away, the server has the last word
+    updatePlans(pokerGame.plans.map(p => (p.id === planId ? { ...p, affinityColumn: column } : p)));
+    sendSocketEvent('move_card', JSON.stringify({ planId, column }));
+  };
+
+  const holdCard = (planId: string, hold: boolean) => {
+    holding = hold ? planId : '';
+    sendSocketEvent(hold ? 'card_hold' : 'card_release', JSON.stringify({ planId }));
   };
 
   const handleAsyncVote = (planId: string, voteValue: string, comment?: string) => {
@@ -575,6 +647,13 @@
   let showVotingResults = $derived(pokerGame.activePlanId !== '' && pokerGame.votingLocked === true);
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
+  // everyone but spectators moves cards while sorting, only the facilitator in review
+  let canMoveCards = $derived(
+    !gameOver &&
+      !viewOnly &&
+      ((pokerGame.affinityPhase === 'sorting' && !isSpectator) ||
+        (pokerGame.affinityPhase === 'review' && isFacilitator)),
+  );
 
   // what the keys can do right now
   const shortcutContext = () => ({
@@ -761,7 +840,10 @@
   }
 
   let showCompletePrompt = $derived(
-    isFacilitator && !gameOver && !completePromptDismissed && isReadyToComplete(storyProgress, collectingVotes),
+    isFacilitator && !gameOver && !completePromptDismissed && isReadyToComplete(
+      storyProgress,
+      collectingVotes || (isAffinity && pokerGame.affinityPhase !== 'confirmed'),
+    ),
   );
 
   function toggleEndGame() {
@@ -783,7 +865,7 @@
 <svelte:window onkeydown={handleShortcut} />
 
 {#snippet votingControlsCard()}
-  {#if isFacilitator && !gameOver && !isAsync}
+  {#if isFacilitator && !gameOver && !isAsync && !isAffinity}
     <VotingControls
       bind:this={votingControls}
       {points}
@@ -812,7 +894,7 @@
   {/if}
   <div class="mb-6 flex flex-wrap">
     <div class="w-full text-center md:w-2/3 md:text-left">
-      {#if !gameOver && !isAsync}
+      {#if !gameOver && !isAsync && !isAffinity}
         <!-- what the story is, and a way to read it, above its title so that the title has the line to itself -->
         {#if currentStory.id !== ''}
           <div
@@ -889,6 +971,19 @@
           />
         </span>
       {/if}
+      {#if isAffinity && !gameOver}
+        <span class="inline-block ms-2" data-testid="affinity-phase">
+          <Badge
+            label={pokerGame.affinityPhase === 'setup'
+              ? $LL.asyncPhaseSetup()
+              : pokerGame.affinityPhase === 'sorting'
+                ? $LL.affinityPhaseSorting()
+                : pokerGame.affinityPhase === 'review'
+                  ? $LL.asyncPhaseReview()
+                  : $LL.affinityPhaseConfirmed()}
+          />
+        </span>
+      {/if}
       {#if pokerGame.endTime}
         <EndStatusBadge
           endTime={pokerGame.endTime}
@@ -896,11 +991,11 @@
           class="inline-block ms-2"
         />
       {/if}
-      {#if !gameOver && !isAsync && storyProgress.total > 0}
+      {#if !gameOver && !isAsync && !isAffinity && storyProgress.total > 0}
         <p class="text-gray-600 dark:text-gray-400" data-testid="story-progress">
           {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
         </p>      {/if}
-      {#if !isAsync}
+      {#if !isAsync && !isAffinity}
         <VoteTimer
           currentStoryId={currentStory.id}
           votingLocked={pokerGame.votingLocked}
@@ -924,7 +1019,37 @@
       {#if gameOver}
         <GameSummary summary={gameSummary} onDownloadCsv={downloadCsv} onCopyMarkdown={copyMarkdown} />
       {/if}
-      {#if isAsync}
+      {#if isAffinity}
+        {#if pokerGame.affinityPhase === 'setup'}
+          {#if !gameOver}
+            <p class="mb-4 dark:text-gray-300" data-testid="affinity-setup">{$LL.affinitySetupWaiting()}</p>
+          {/if}
+        {:else}
+          <AffinityBoard
+            plans={pokerGame.plans}
+            {points}
+            users={pokerGame.users}
+            canMove={canMoveCards}
+            holders={heldCards.holders}
+            onMove={moveCard}
+            onHold={holdCard}
+          />
+        {/if}
+        <PokerStories
+          bind:this={pokerStories}
+          plans={pokerGame.plans}
+          {isFacilitator}
+          {sendSocketEvent}
+          {notifications}
+          {xfetch}
+          gameId={pokerGame.id}
+          users={pokerGame.users}
+          pointValues={points}
+          {gameOver}
+          hideVoterIdentity={pokerGame.hideVoterIdentity}
+          canActivate={false}
+        />
+      {:else if isAsync}
         <AsyncStories
           bind:this={asyncStories}
           plans={pokerGame.plans}
@@ -1061,6 +1186,14 @@
           {/if}
         {/each}
 
+        {#if isFacilitator && !gameOver && isAffinity}
+          <AffinityControls
+            phase={pokerGame.affinityPhase ?? ''}
+            plans={pokerGame.plans}
+            {points}
+            {sendSocketEvent}
+          />
+        {/if}
         {#if isFacilitator && !gameOver && isAsync}
           <AsyncControls
             phase={pokerGame.asyncPhase}
@@ -1222,6 +1355,7 @@
 
   {#if showEndGameModal}
     <EndGameModal
+      warning={isAffinity && pokerGame.affinityPhase !== 'confirmed' ? $LL.affinityEndGameWarning() : ''}
       toggleModal={toggleEndGame}
       handleSubmit={handleEndGame}
       votesHidden={collectingVotes}

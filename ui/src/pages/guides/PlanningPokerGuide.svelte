@@ -95,7 +95,7 @@
       </li>
       <li><strong>Record the estimate</strong>, and the assumption behind it if there is one.</li>
     </ol>
-    <h3>Live or asynchronous</h3>
+    <h3>Live, asynchronous or by comparison</h3>
     <p>
       <strong>Live</strong> voting happens together, in a room or on a call, and the discussion follows each reveal.
     </p>
@@ -103,6 +103,11 @@
       <strong>Asynchronous</strong> voting lets people work through the stories in their own time, still without seeing
       each other's votes. The team then meets only about the stories where the votes disagree. It suits teams spread
       across time zones, and needs stories written well enough to be understood without someone reading them out.
+    </p>
+    <p>
+      <strong>Affinity Estimation</strong> sizes a large batch by comparing stories with each other instead of voting on
+      them one at a time: the team sorts cards into size columns. It suits a new backlog, release planning and early
+      roadmap sizing.
     </p>
   {/snippet}
 
@@ -189,7 +194,12 @@
       stories without agreement are marked. No reminders are sent, so share the link yourself.
     </p>
     <p>
-      Games, live and asynchronous voting and the built-in scales are free. Your team's or organization's own estimation
+      In an Affinity Estimation game the facilitator adds the stories and starts sorting, where everyone moves cards into
+      columns, by dragging or with each card's list. In review only the facilitator moves cards, then confirms to point
+      every story at once. Stories left unsized or in <em>?</em> get no points.
+    </p>
+    <p>
+      Games, live and asynchronous voting, Affinity Estimation and the built-in scales are free. Your team's or organization's own estimation
       scales{planNote} and default game settings{planNote}, importing from Jira, GitHub, GitLab, Linear or
       Forgejo{paidNote} and sending points back to the tools that accept them{paidNote} are extras.
     </p>

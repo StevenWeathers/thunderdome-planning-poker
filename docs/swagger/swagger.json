@@ -169495,7 +169495,8 @@
                     "type": "string",
                     "enum": [
                         "sync",
-                        "async"
+                        "async",
+                        "affinity"
                     ]
                 },
                 "workItemIds": {
