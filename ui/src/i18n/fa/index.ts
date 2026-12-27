@@ -8758,6 +8758,15 @@ const fa: Translation = {
   riskMoveHint: 'مسئولی که در آنجا دسترسی ندارد حذف می‌شود.',
   riskMoved: 'ریسک منتقل شد.',
   riskMoveError: 'انتقال ریسک ممکن نشد.',
+  riskItems: 'موارد کاری پیوندشده',
+  riskItemsNone: 'هنوز کاری پیوند نشده است.',
+  riskItemsHidden: '{count:number} مورد پنهان',
+  riskItemAdd: 'پیوند دادن کار',
+  riskItemUnlink: 'حذف پیوند {key:string}',
+  riskItemCandidatesNone: 'هیچ موردی مطابقت ندارد.',
+  riskItemError: 'بارگیری یا تغییر کار پیوندشده ممکن نشد.',
+  riskItemMitigates: 'کاهش ریسک‌ها',
+  riskMoveRemovesLinks: '{count:number} مورد پیوندشده حذف می‌شود.',
 };
 
 export default fa;

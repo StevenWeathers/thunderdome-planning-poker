@@ -4,7 +4,9 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import RiskItems from './RiskItems.svelte';
   import RiskMove from './RiskMove.svelte';
+  import { AppConfig } from '../../config';
   import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel, riskPath } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -108,6 +110,11 @@
         <h3 class={termClass}>{$LL.riskMitigationPlan()}</h3>
         <p class="whitespace-pre-wrap break-words">{risk.mitigationPlan}</p>
       </div>
+    {/if}
+
+    <!-- without Projects there are no work items, and what rolled up is linked where it is registered -->
+    {#if AppConfig.FeatureProject && !risk.rolledUp}
+      <RiskItems {xfetch} {notifications} prefix={`${apiPrefix}/risks/${risk.id}`} />
     {/if}
 
     <div class="flex flex-wrap justify-end gap-2">

@@ -8899,6 +8899,15 @@ const it: Translation = {
   riskMoveHint: 'Un responsabile senza accesso lì viene rimosso.',
   riskMoved: 'Rischio spostato.',
   riskMoveError: 'Impossibile spostare il rischio.',
+  riskItems: 'Elementi di lavoro collegati',
+  riskItemsNone: 'Nessun lavoro ancora collegato.',
+  riskItemsHidden: '{count:number} elementi nascosti',
+  riskItemAdd: 'Collega elemento',
+  riskItemUnlink: 'Scollega {key:string}',
+  riskItemCandidatesNone: 'Nessun elemento corrisponde.',
+  riskItemError: 'Impossibile caricare o modificare il lavoro collegato.',
+  riskItemMitigates: 'Mitiga rischi',
+  riskMoveRemovesLinks: '{count:number} elementi collegati verranno rimossi.',
 };
 
 export default it;

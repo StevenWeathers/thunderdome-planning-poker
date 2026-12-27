@@ -8864,6 +8864,15 @@ const pt: Translation = {
   riskMoveHint: 'Um responsável sem acesso lá é removido.',
   riskMoved: 'Risco movido.',
   riskMoveError: 'Não foi possível mover o risco.',
+  riskItems: 'Itens de trabalho vinculados',
+  riskItemsNone: 'Nenhum trabalho vinculado ainda.',
+  riskItemsHidden: '{count:number} itens ocultos',
+  riskItemAdd: 'Vincular item',
+  riskItemUnlink: 'Desvincular {key:string}',
+  riskItemCandidatesNone: 'Nenhum item corresponde.',
+  riskItemError: 'Não foi possível carregar ou alterar o trabalho vinculado.',
+  riskItemMitigates: 'Mitiga riscos',
+  riskMoveRemovesLinks: '{count:number} itens vinculados serão removidos.',
 };
 
 export default pt;

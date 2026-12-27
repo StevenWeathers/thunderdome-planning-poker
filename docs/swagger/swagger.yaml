@@ -5366,6 +5366,13 @@ definitions:
       key:
         type: string
     type: object
+  riskapi.riskItemLink:
+    properties:
+      itemId:
+        type: string
+    required:
+    - itemId
+    type: object
   riskapi.riskMove:
     properties:
       id:
@@ -14930,6 +14937,32 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.RiskItem:
+    properties:
+      id:
+        type: string
+      key:
+        type: string
+      project:
+        type: string
+      projectId:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.RiskItems:
+    properties:
+      canLink:
+        description: CanLink is whether the person asking may link and unlink
+        type: boolean
+      hiddenCount:
+        description: HiddenCount is how many more it links
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.RiskItem'
+        type: array
+    type: object
   thunderdome.RiskList:
     properties:
       canAdd:
@@ -14956,6 +14989,10 @@ definitions:
       kind:
         description: Kind is organization, department, team or project
         type: string
+      linksRemoved:
+        description: LinksRemoved is how many linked work items moving there would
+          remove
+        type: integer
       name:
         type: string
       organizationId:
@@ -34237,6 +34274,181 @@ paths:
       summary: Close Risk
       tags:
       - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
+      tags:
+      - risk
   /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/move:
     post:
       consumes:
@@ -43722,6 +43934,181 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
       tags:
       - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/move:
@@ -66920,6 +67307,181 @@ paths:
       summary: Close Risk
       tags:
       - risk
+  /organizations/{orgId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
+      tags:
+      - risk
   /organizations/{orgId}/risks/{riskId}/move:
     post:
       consumes:
@@ -78196,6 +78758,181 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
       tags:
       - risk
   /organizations/{orgId}/teams/{teamId}/risks/{riskId}/move:
@@ -103623,6 +104360,51 @@ paths:
       summary: Restore Project Item
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/risks:
+    get:
+      description: list the risks a work item reduces that the caller can read
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.Risk'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Work Item Risks
+      tags:
+      - risk
   /projects/{projectId}/items/{itemId}/sketchboards:
     get:
       description: get the project's sketchboards attached to a work item, or with
@@ -106919,6 +107701,181 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
       tags:
       - risk
   /projects/{projectId}/risks/{riskId}/move:
@@ -130854,6 +131811,181 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/item-candidates:
+    get:
+      description: search the work items the caller may link to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of a key or title
+        in: query
+        name: q
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Item Candidates
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/items:
+    get:
+      description: list the work items a risk links that the caller can open, with
+        a count of those they can not
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskItems'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Work Items
+      tags:
+      - risk
+    post:
+      description: link a work item to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskItemLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Work Item
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/items/{itemId}:
+    delete:
+      description: unlink a work item from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the work item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Work Item
       tags:
       - risk
   /teams/{teamId}/risks/{riskId}/move:

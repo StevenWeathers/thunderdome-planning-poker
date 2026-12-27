@@ -8955,6 +8955,15 @@ const de: Translation = {
   riskMoveHint: 'Ein Verantwortlicher ohne Zugriff dort wird entfernt.',
   riskMoved: 'Risiko verschoben.',
   riskMoveError: 'Das Risiko konnte nicht verschoben werden.',
+  riskItems: 'Verknüpfte Arbeitselemente',
+  riskItemsNone: 'Noch keine Arbeit verknüpft.',
+  riskItemsHidden: '{count:number} ausgeblendete Elemente',
+  riskItemAdd: 'Arbeit verknüpfen',
+  riskItemUnlink: '{key:string} trennen',
+  riskItemCandidatesNone: 'Keine passenden Arbeitselemente.',
+  riskItemError: 'Die verknüpfte Arbeit konnte nicht geändert oder geladen werden.',
+  riskItemMitigates: 'Mindert Risiken',
+  riskMoveRemovesLinks: '{count:number} verknüpfte Arbeitselemente werden entfernt.',
 };
 
 export default de;

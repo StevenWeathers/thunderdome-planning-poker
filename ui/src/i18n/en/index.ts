@@ -8782,6 +8782,15 @@ const en: BaseTranslation = {
   riskMoveHint: 'An owner without access there is cleared.',
   riskMoved: 'Risk moved.',
   riskMoveError: 'The risk could not be moved.',
+  riskItems: 'Linked work items',
+  riskItemsNone: 'No work linked yet.',
+  riskItemsHidden: '{count:number} hidden items',
+  riskItemAdd: 'Link work item',
+  riskItemUnlink: 'Unlink {key:string}',
+  riskItemCandidatesNone: 'No work items match.',
+  riskItemError: 'The linked work could not be loaded or changed.',
+  riskItemMitigates: 'Mitigates risks',
+  riskMoveRemovesLinks: '{count:number} linked work items will be removed.',
 };
 
 export default en;

@@ -12,6 +12,22 @@ export type RiskSource = {
   /** what a department or team is in */
   organizationId?: string;
   departmentId?: string;
+  /** how many linked work items moving there would remove */
+  linksRemoved?: number;
+};
+
+export type RiskItem = {
+  id: string;
+  key: string;
+  title: string;
+  project: string;
+  projectId: string;
+};
+
+export type RiskItems = {
+  items: RiskItem[];
+  hiddenCount: number;
+  canLink: boolean;
 };
 
 export type RiskInput = {

@@ -43,6 +43,37 @@ test.describe(
   },
 );
 
+test.describe("Risk register and work items", { tag: ["@team", "@registered"] }, () => {
+  test("a risk links the work that reduces it, which shows the risk", async ({
+    registeredPage,
+  }) => {
+    const page = registeredPage.page;
+    const team = await registeredPage.createTeam("E2E RISK WORK TEAM");
+    const pool = setupDB();
+    const project = await new ThunderdomeSeeder(pool).createTeamProject(
+      "RSK",
+      `Risk work ${Date.now()}`,
+      team.id,
+    );
+    await pool.end();
+    const options = await page.request.get(`/api/projects/${project.id}/item-options`);
+    const typeId = (await options.json()).data.types[0].id;
+    const made = await page.request.post(`/api/projects/${project.id}/items`, {
+      data: { title: "Add a fallback provider", typeId },
+    });
+    const itemId = (await made.json()).data.id;
+
+    const risks = new RisksPage(page);
+    await risks.gotoTeam(team.id);
+    await risks.add({ title: "Provider outage", likelihood: 4, impact: 4 });
+    await risks.linkWork("Add a fallback provider");
+    await expect(risks.detail.getByRole("link", { name: /Add a fallback provider/ })).toBeVisible();
+
+    await page.goto(`/projects/${project.id}/items/${itemId}`);
+    await expect(page.getByTestId("item-risks")).toContainText("Provider outage");
+  });
+});
+
 test.describe("Risk register", { tag: ["@team", "@registered"] }, () => {
   test("a risk is scored, found through the heat map, closed and reopened, and deleted", async ({
     registeredPage,

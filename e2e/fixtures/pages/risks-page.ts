@@ -69,6 +69,11 @@ export class RisksPage {
     await this.page.getByTestId("risk-move-confirm").click();
   }
 
+  async linkWork(title: string) {
+    await this.page.getByTestId("risk-item-add").click();
+    await this.page.getByTestId("risk-item-candidate").filter({ hasText: title }).click();
+  }
+
   async delete() {
     await this.page.getByTestId("risk-delete").click();
     await this.page.getByTestId("confirm-confirm").click();

@@ -8831,6 +8831,15 @@ const ru: Translation = {
   riskMoveHint: 'Ответственный без доступа там будет снят.',
   riskMoved: 'Риск перемещён.',
   riskMoveError: 'Не удалось переместить риск.',
+  riskItems: 'Связанные рабочие элементы',
+  riskItemsNone: 'Пока нет связанных работ.',
+  riskItemsHidden: 'Скрытых элементов: {count:number}',
+  riskItemAdd: 'Связать элемент',
+  riskItemUnlink: 'Отвязать {key:string}',
+  riskItemCandidatesNone: 'Подходящих элементов нет.',
+  riskItemError: 'Не удалось загрузить или изменить связанные работы.',
+  riskItemMitigates: 'Снижает риски',
+  riskMoveRemovesLinks: 'Будет удалено связей: {count:number}.',
 };
 
 export default ru;

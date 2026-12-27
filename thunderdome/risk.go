@@ -15,6 +15,8 @@ const (
 	RiskTextMaxLength = 4000
 	// RisksMax is the most risks one project, team, department or organization registers
 	RisksMax = 1000
+	// RiskItemsMax is the most work items one risk links
+	RiskItemsMax = 100
 	// RiskRatingMax is the highest likelihood or impact, the lowest being 1
 	RiskRatingMax = 5
 )
@@ -52,6 +54,8 @@ var (
 	ErrRiskOwnerInvalid = errors.New("RISK_OWNER_INVALID")
 	// ErrRiskForbidden is a change to a risk by someone who may not make it
 	ErrRiskForbidden = errors.New("RISK_FORBIDDEN")
+	// ErrRiskItemInvalid is a work item the risk may not link
+	ErrRiskItemInvalid = errors.New("RISK_ITEM_INVALID")
 	// ErrRiskLimitReached is a risk more than an owner registers
 	ErrRiskLimitReached = errors.New("RISK_LIMIT_REACHED")
 	// ErrRiskMoveInvalid is a move to where the risk already is, outside its organization or to what takes no changes
@@ -95,7 +99,27 @@ type RiskSource struct {
 	// OrganizationID and DepartmentID are what a department or team is in
 	OrganizationID string `json:"organizationId,omitempty"`
 	DepartmentID   string `json:"departmentId,omitempty"`
+	// LinksRemoved is how many linked work items moving there would remove
+	LinksRemoved int `json:"linksRemoved,omitempty"`
 } //	@name	thunderdome.RiskSource
+
+// RiskItem is a work item that reduces a risk
+type RiskItem struct {
+	ID        string `json:"id"`
+	Key       string `json:"key"`
+	Title     string `json:"title"`
+	Project   string `json:"project"`
+	ProjectID string `json:"projectId"`
+} //	@name	thunderdome.RiskItem
+
+// RiskItems is the work items a risk links that the person asking can open
+type RiskItems struct {
+	Items []*RiskItem `json:"items"`
+	// HiddenCount is how many more it links
+	HiddenCount int `json:"hiddenCount"`
+	// CanLink is whether the person asking may link and unlink
+	CanLink bool `json:"canLink"`
+} //	@name	thunderdome.RiskItems
 
 // RiskScope is what registers a risk: one of a project, team, department or organization
 type RiskScope struct {
