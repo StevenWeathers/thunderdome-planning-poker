@@ -25,20 +25,20 @@ func TestDiagramPublicLinks(t *testing.T) {
 			Edges: []thunderdome.DiagramEdge{},
 		}
 	}
-	created, err := diagrams.CreateDiagram(ctx, f.teamProject, user, "Flow", drawing("first"))
+	created, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, user, "Flow", drawing("first"))
 	require.NoError(t, err)
 	id := created.ID
 
-	_, err = diagrams.CreateDiagramShare(ctx, f.teamProject, id, 0)
+	_, err = diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, 0)
 	assert.ErrorIs(t, err, thunderdome.ErrDiagramUnpublished)
-	_, err = diagrams.PublishDiagram(ctx, f.teamProject, id, user, "a private note", 1)
+	_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, user, "a private note", 1)
 	require.NoError(t, err)
-	_, err = diagrams.CreateDiagramShare(ctx, f.teamProject, id, 7)
+	_, err = diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, 7)
 	assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
-	_, err = diagrams.CreateDiagramShare(ctx, f.soloProject, id, 0)
+	_, err = diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id, 0)
 	assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound, "only through its own project")
 
-	latest, err := diagrams.CreateDiagramShare(ctx, f.teamProject, id, 0)
+	latest, err := diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, 0)
 	require.NoError(t, err)
 	assert.Len(t, latest, thunderdome.DiagramShareTokenLength)
 	shared := func(token string) string {
@@ -55,18 +55,18 @@ func TestDiagramPublicLinks(t *testing.T) {
 	}
 
 	// what is being worked on is not shown until it is published
-	saved, err := diagrams.UpdateDiagram(ctx, f.teamProject, id, user, "Renamed", drawing("second"), 1)
+	saved, err := diagrams.UpdateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, user, "Renamed", drawing("second"), 1)
 	require.NoError(t, err)
 	assert.Equal(t, "first", shared(latest))
-	_, err = diagrams.PublishDiagram(ctx, f.teamProject, id, user, "", saved.Revision)
+	_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, user, "", saved.Revision)
 	require.NoError(t, err)
 	assert.Equal(t, "second", shared(latest))
 
-	fixed, err := diagrams.CreateDiagramShare(ctx, f.teamProject, id, 1)
+	fixed, err := diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, 1)
 	require.NoError(t, err)
 	gone(latest)
 	assert.Equal(t, "first", shared(fixed))
-	share, err := diagrams.GetDiagramShare(ctx, f.teamProject, id)
+	share, err := diagrams.GetDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id)
 	require.NoError(t, err)
 	assert.Equal(t, &thunderdome.DiagramShare{Token: fixed, Version: 1}, share)
 
@@ -76,7 +76,7 @@ func TestDiagramPublicLinks(t *testing.T) {
 	}
 	exec(`UPDATE thunderdome.diagram SET share_locked_at = NOW(), share_lock_reason = 'abuse' WHERE id = $1`, id)
 	gone(fixed)
-	_, err = diagrams.CreateDiagramShare(ctx, f.teamProject, id, 0)
+	_, err = diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, 0)
 	assert.ErrorIs(t, err, thunderdome.ErrPublicLinkLocked)
 	exec(`UPDATE thunderdome.diagram SET share_locked_at = NULL WHERE id = $1`, id)
 	assert.Equal(t, "first", shared(fixed))
@@ -89,22 +89,22 @@ func TestDiagramPublicLinks(t *testing.T) {
 	gone(fixed)
 	exec(`DELETE FROM thunderdome.project_disabled_feature WHERE project_id = $1`, f.teamProject)
 
-	clone, err := diagrams.CloneDiagram(ctx, f.teamProject, id, user, f.teamProject, "Copy", 0)
+	clone, err := diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, user, thunderdome.DiagramScope{ProjectID: f.teamProject}, "Copy", 0, nil)
 	require.NoError(t, err)
-	cloneShare, err := diagrams.GetDiagramShare(ctx, f.teamProject, clone.ID)
+	cloneShare, err := diagrams.GetDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, clone.ID)
 	require.NoError(t, err)
 	assert.Empty(t, cloneShare.Token, "a copy has no link")
 
-	require.NoError(t, diagrams.MoveDiagram(ctx, f.teamProject, id, f.soloProject))
+	require.NoError(t, diagrams.MoveDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, id, thunderdome.DiagramScope{ProjectID: f.soloProject}, nil))
 	gone(fixed)
 
-	moved, err := diagrams.CreateDiagramShare(ctx, f.soloProject, id, 0)
+	moved, err := diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id, 0)
 	require.NoError(t, err)
-	require.NoError(t, diagrams.DeleteDiagramShare(ctx, f.soloProject, id))
+	require.NoError(t, diagrams.DeleteDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id))
 	gone(moved)
-	again, err := diagrams.CreateDiagramShare(ctx, f.soloProject, id, 0)
+	again, err := diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id, 0)
 	require.NoError(t, err)
-	require.NoError(t, diagrams.DeleteDiagram(ctx, f.soloProject, id))
+	require.NoError(t, diagrams.DeleteDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, id))
 	gone(again)
 	gone("short")
 }

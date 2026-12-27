@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { diagramProjectId } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
   import { appRoutes } from '../../config';
   import { catalogServiceHref } from '../catalog/catalogScope';
@@ -8,12 +9,13 @@
 
   interface Props {
     xfetch: ApiClient;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     link: DiagramLink | undefined;
     onChange: (link: DiagramLink | undefined) => void;
     /** the diagram the shape is on, which can't lead to itself */
     diagramId?: string;
-    /** the project's diagrams, null until asked for and read */
+    /** the owner's diagrams, null until asked for and read */
     diagrams?: { id: string; name: string }[] | null;
     loadDiagrams?: () => Promise<{ id: string; name: string }[]>;
     onOpenDiagram?: (id: string) => void;
@@ -21,7 +23,7 @@
 
   let {
     xfetch,
-    projectId,
+    apiPrefix,
     link,
     onChange,
     diagramId = '',
@@ -30,7 +32,10 @@
     onOpenDiagram = () => {},
   }: Props = $props();
 
-  let kind = $state<DiagramLink['type']>('workItem');
+  // work items and services are a project's, so other owners' shapes lead only to diagrams
+  const projectId = $derived(diagramProjectId(apiPrefix));
+  // svelte-ignore state_referenced_locally
+  let kind = $state<DiagramLink['type']>(diagramProjectId(apiPrefix) ? 'workItem' : 'diagram');
   let search = $state('');
   let results = $state.raw<DiagramLink[]>([]);
   let services = $state.raw<any[] | null>(null);
@@ -39,7 +44,7 @@
   const loadServices = () =>
     services
       ? Promise.resolve(services)
-      : json(`/api/projects/${projectId}/services`).then(result => (services = result.data ?? []));
+      : json(`${apiPrefix}/services`).then(result => (services = result.data ?? []));
 
   let asked = 0;
   function find() {
@@ -57,7 +62,7 @@
               .filter(s => matches(s.name))
               .map(s => ({ type: kind, id: s.id, label: s.name })),
           )
-        : json(`/api/projects/${projectId}/items?limit=8&search=${encodeURIComponent(words)}`).then(result =>
+        : json(`${apiPrefix}/items?limit=8&search=${encodeURIComponent(words)}`).then(result =>
             (result.data ?? []).map((item: any) => ({ type: kind, id: item.id, label: item.itemKey })),
           );
     found
@@ -127,8 +132,10 @@
         search = '';
       }}
     >
-      <option value="workItem">{$LL.diagramLinkWorkItem()}</option>
-      <option value="service">{$LL.diagramLinkService()}</option>
+      {#if projectId}
+        <option value="workItem">{$LL.diagramLinkWorkItem()}</option>
+        <option value="service">{$LL.diagramLinkService()}</option>
+      {/if}
       {#if loadDiagrams}
         <option value="diagram">{$LL.diagramLinkDiagram()}</option>
       {/if}

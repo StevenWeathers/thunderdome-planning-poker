@@ -8,12 +8,13 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"sync"
 
 	"github.com/gorilla/websocket"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -40,81 +41,60 @@ type Config struct {
 	wshub.Transport
 }
 
-// AuthDataSvc reads who a session belongs to
-type AuthDataSvc interface {
-	GetSessionUserByID(ctx context.Context, sessionID string) (*thunderdome.User, error)
-}
-
-// UserDataSvc reads guest users
+// UserDataSvc reads who is connecting
 type UserDataSvc interface {
-	GetGuestUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
+	GetUserByID(ctx context.Context, userID string) (*thunderdome.User, error)
 }
 
-// ProjectDataSvc tells who may open and change a project
-type ProjectDataSvc interface {
-	IsUserProjectMember(ctx context.Context, userID string, projectID string) (bool, string, error)
-	IsProjectArchived(ctx context.Context, projectID string) (bool, error)
-}
-
-// DiagramDataSvc reads and changes diagrams
+// DiagramDataSvc changes diagrams
 type DiagramDataSvc interface {
-	GetDiagram(ctx context.Context, projectID string, diagramID string) (*thunderdome.Diagram, error)
-	ApplyDiagramOps(ctx context.Context, projectID string, diagramID string, userID string,
+	ApplyDiagramOps(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 		ops []thunderdome.DiagramOp) (int, error)
+}
+
+// Access is who the route lets look at a diagram and draw on it
+type Access struct {
+	Read  func(http.HandlerFunc) http.HandlerFunc
+	Write func(http.HandlerFunc) http.HandlerFunc
+	// Exists reports whether the diagram the request names is one of the owner it names
+	Exists func(r *http.Request) bool
 }
 
 // Service keeps the sockets of people with diagrams open
 type Service struct {
-	logger                *otelzap.Logger
-	validateSessionCookie func(w http.ResponseWriter, r *http.Request) (string, error)
-	validateUserCookie    func(w http.ResponseWriter, r *http.Request) (string, error)
-	userService           UserDataSvc
-	authService           AuthDataSvc
-	projectService        ProjectDataSvc
-	diagramService        DiagramDataSvc
-	hub                   *wshub.Hub
-	// projects is the project of each diagram opened here, by diagram ID
-	projects sync.Map
-	// people is who connected, by user ID
-	people sync.Map
+	logger   *otelzap.Logger
+	users    UserDataSvc
+	diagrams DiagramDataSvc
+	hub      *wshub.Hub
+
+	mu sync.Mutex
+	// people is who connected here, by diagram and user
+	people map[seat]person
 }
 
+type seat struct{ diagram, user string }
+
 type person struct {
-	name     string
-	appAdmin bool
+	name  string
+	scope thunderdome.DiagramScope
+	// member and draws ask the route's checks again whether they may still look, and draw
+	member func() bool
+	draws  func() bool
 }
 
 // New returns the service and starts its hub
-func New(
-	config Config,
-	logger *otelzap.Logger,
-	validateSessionCookie func(w http.ResponseWriter, r *http.Request) (string, error),
-	validateUserCookie func(w http.ResponseWriter, r *http.Request) (string, error),
-	userService UserDataSvc, authService AuthDataSvc, projectService ProjectDataSvc, diagramService DiagramDataSvc,
-) *Service {
-	s := &Service{
-		logger:                logger,
-		validateSessionCookie: validateSessionCookie,
-		validateUserCookie:    validateUserCookie,
-		userService:           userService,
-		authService:           authService,
-		projectService:        projectService,
-		diagramService:        diagramService,
-	}
+func New(config Config, logger *otelzap.Logger, users UserDataSvc, diagrams DiagramDataSvc) *Service {
+	s := &Service{logger: logger, users: users, diagrams: diagrams, people: make(map[seat]person)}
 
 	s.hub = wshub.NewHub(logger, wshub.RoomType{
 		Config: config.Room("diagramlive").ReportingEventErrors(),
 		Events: map[string]wshub.Handler{EventOps: s.Ops, EventPresence: s.Presence, EventLaser: s.Laser},
 		// the hub tells the others that someone left
 		RetreatUser: func(string, string) string { return "" },
-		Membership: func(ctx context.Context, diagramID string, userID string) bool {
-			projectID, ok := s.projects.Load(diagramID)
-			if !ok {
-				return false
-			}
-			member, _, err := s.projectService.IsUserProjectMember(ctx, userID, projectID.(string))
+		Membership: func(_ context.Context, diagramID string, userID string) bool {
+			who, ok := s.person(diagramID, userID)
 
-			return err == nil && member
+			return ok && who.member()
 		},
 	})
 
@@ -123,22 +103,41 @@ func New(
 	return s
 }
 
-// access reports whether the user may open the project, and whether they may change what is in it. Viewers only watch.
-func (s *Service) access(ctx context.Context, userID string, appAdmin bool, projectID string) (open bool, edit bool) {
-	userType := thunderdome.RegisteredUserType
-	if appAdmin {
-		userType = thunderdome.AdminUserType
-	}
-	standing, err := access.ProjectStandingOf(ctx, s.projectService, userID, userType, projectID)
-	if err != nil {
-		return false, false
-	}
+func (s *Service) person(diagramID string, userID string) (person, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	who, ok := s.people[seat{diagramID, userID}]
 
-	return standing.Open, standing.Edit
+	return who, ok
 }
 
-// Ops saves changes someone made and passes them on. Who may make them is checked each time, as a role can change and a
-// project be archived while the diagram is open.
+// check runs a request past a route's check. It gives the request as the check passed it on, or nil and the status
+// it was refused with.
+func check(guard func(http.HandlerFunc) http.HandlerFunc, r *http.Request, method string) (*http.Request, int) {
+	var through *http.Request
+	probe := r.Clone(context.WithoutCancel(r.Context()))
+	probe.Method = method
+	refusal := httptest.NewRecorder()
+	guard(func(_ http.ResponseWriter, passed *http.Request) { through = passed })(refusal, probe)
+
+	return through, refusal.Code
+}
+
+// ownerOf is the owner the path names, the narrowest of those in it
+func ownerOf(r *http.Request) thunderdome.DiagramScope {
+	switch {
+	case r.PathValue("projectId") != "":
+		return thunderdome.DiagramScope{ProjectID: r.PathValue("projectId")}
+	case r.PathValue("teamId") != "":
+		return thunderdome.DiagramScope{TeamID: r.PathValue("teamId")}
+	case r.PathValue("departmentId") != "":
+		return thunderdome.DiagramScope{DepartmentID: r.PathValue("departmentId")}
+	default:
+		return thunderdome.DiagramScope{OrganizationID: r.PathValue("orgId")}
+	}
+}
+
+// Ops saves changes someone made and passes them on
 func (s *Service) Ops(ctx context.Context, diagramID string, userID string, value string) (any, []byte, error, bool) {
 	var input struct {
 		ClientID string                  `json:"clientId"`
@@ -148,20 +147,13 @@ func (s *Service) Ops(ctx context.Context, diagramID string, userID string, valu
 	if err := json.Unmarshal([]byte(value), &input); err != nil {
 		return nil, nil, thunderdome.ErrDiagramInvalid, false
 	}
-	known, ok := s.projects.Load(diagramID)
-	who, found := s.people.Load(userID)
-	if !ok || !found {
-		return nil, nil, errNotAllowed, false
-	}
-	projectID := known.(string)
-	if _, edit := s.access(ctx, userID, who.(person).appAdmin, projectID); !edit {
-		return nil, nil, errNotAllowed, false
-	}
-	if archived, err := s.projectService.IsProjectArchived(ctx, projectID); err != nil || archived {
+	// who may draw is asked each time, as a role can change and a project be archived while the diagram is open
+	who, ok := s.person(diagramID, userID)
+	if !ok || !who.draws() {
 		return nil, nil, errNotAllowed, false
 	}
 
-	revision, err := s.diagramService.ApplyDiagramOps(ctx, projectID, diagramID, userID, input.Ops)
+	revision, err := s.diagrams.ApplyDiagramOps(ctx, who.scope, diagramID, userID, input.Ops)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -176,7 +168,7 @@ func (s *Service) Ops(ctx context.Context, diagramID string, userID string, valu
 }
 
 // Presence passes on where someone is pointing and what they have selected, under their own name
-func (s *Service) Presence(_ context.Context, _ string, userID string, value string) (any, []byte, error, bool) {
+func (s *Service) Presence(_ context.Context, diagramID string, userID string, value string) (any, []byte, error, bool) {
 	if len(value) > presenceMaxBytes {
 		return nil, nil, thunderdome.ErrDiagramInvalid, false
 	}
@@ -184,11 +176,11 @@ func (s *Service) Presence(_ context.Context, _ string, userID string, value str
 	if err := json.Unmarshal([]byte(value), &input); err != nil {
 		return nil, nil, thunderdome.ErrDiagramInvalid, false
 	}
-	who, ok := s.people.Load(userID)
+	who, ok := s.person(diagramID, userID)
 	if !ok {
 		return nil, nil, errNotAllowed, false
 	}
-	input["name"] = who.(person).name
+	input["name"] = who.name
 	encoded, err := json.Marshal(input)
 	if err != nil {
 		return nil, nil, err, false
@@ -227,42 +219,63 @@ func (s *Service) Commented(diagramID string) {
 // Close ends the connections of those with the diagram open, on every node. They connect again, and are let in only to
 // where the diagram now is.
 func (s *Service) Close(diagramID string) {
-	s.projects.Delete(diagramID)
 	s.hub.RevokeRoom(diagramID)
 }
 
-// ServeWs handles websocket requests from the peer
-func (s *Service) ServeWs() http.HandlerFunc {
-	identity := wshub.Identity{
-		SessionCookie: s.validateSessionCookie, UserCookie: s.validateUserCookie,
-		Sessions: s.authService, Guests: s.userService,
+// ServeWs handles websocket requests from the peer, letting in those the route's checks do
+func (s *Service) ServeWs(access Access) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		// as it arrived, to be asked about again
+		arrived := r.Clone(context.WithoutCancel(r.Context()))
+		s.hub.WebSocketHandler("diagramId", func(_ http.ResponseWriter, _ *http.Request, c *wshub.Connection,
+			diagramID string) *wshub.AuthError {
+			// asked after the upgrade, so that the browser is told why it was refused
+			passed, status := check(access.Read, arrived, http.MethodGet)
+			if passed == nil {
+				if status == http.StatusUnauthorized {
+					return &wshub.AuthError{Code: 4001, Message: "unauthorized"}
+				}
+
+				return &wshub.AuthError{Code: 4005, Message: "PROJECT_MEMBERSHIP_REQUIRED"}
+			}
+			// the diagram must be the owner's, or membership of one owner would open another's
+			if !access.Exists(passed) {
+				return &wshub.AuthError{Code: 4004, Message: thunderdome.ErrDiagramNotFound.Error()}
+			}
+			ctx := r.Context()
+			userID, _ := passed.Context().Value(web.ContextKeyUserID).(string)
+			user, err := s.users.GetUserByID(ctx, userID)
+			if err != nil {
+				return &wshub.AuthError{Code: 4005, Message: "INVALID_USER"}
+			}
+
+			s.mu.Lock()
+			s.people[seat{diagramID, userID}] = person{
+				name:  user.Name,
+				scope: ownerOf(arrived),
+				member: func() bool {
+					through, _ := check(access.Read, arrived, http.MethodGet)
+
+					return through != nil
+				},
+				draws: func() bool {
+					through, _ := check(access.Write, arrived, http.MethodPost)
+
+					return through != nil
+				},
+			}
+			s.mu.Unlock()
+
+			sub := s.hub.NewSubscriber(c.Ws, userID, diagramID)
+
+			_ = sub.Conn.Write(websocket.TextMessage, wshub.CreateSocketEvent("init", "", userID))
+
+			go sub.WritePump()
+			go sub.ReadPump(ctx, s.hub)
+
+			return nil
+		})(w, r)
 	}
-
-	return s.hub.UserHandler("diagramId", identity, func(w http.ResponseWriter, r *http.Request, c *wshub.Connection,
-		diagramID string, user *thunderdome.User) *wshub.AuthError {
-		ctx := r.Context()
-		projectID := r.PathValue("projectId")
-		appAdmin := user.Type == thunderdome.AdminUserType
-
-		if open, _ := s.access(ctx, user.ID, appAdmin, projectID); !open {
-			return &wshub.AuthError{Code: 4005, Message: "PROJECT_MEMBERSHIP_REQUIRED"}
-		}
-		// the diagram must be the project's, or membership of one project would open another's
-		if _, err := s.diagramService.GetDiagram(ctx, projectID, diagramID); err != nil {
-			return &wshub.AuthError{Code: 4004, Message: thunderdome.ErrDiagramNotFound.Error()}
-		}
-		s.projects.Store(diagramID, projectID)
-		s.people.Store(user.ID, person{name: user.Name, appAdmin: appAdmin})
-
-		sub := s.hub.NewSubscriber(c.Ws, user.ID, diagramID)
-
-		_ = sub.Conn.Write(websocket.TextMessage, wshub.CreateSocketEvent("init", "", user.ID))
-
-		go sub.WritePump()
-		go sub.ReadPump(ctx, s.hub)
-
-		return nil
-	})
 }
 
 // Hub is the room hub, which closes the connections of users who may no longer be there

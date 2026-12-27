@@ -71,6 +71,18 @@ describe('FeedbackPortal', () => {
     await expect.element(page.getByTestId('feedback-missing')).toBeVisible();
   });
 
+  it("links a shipped idea to what shipped, and shows What's new once something is published", async () => {
+    const xfetch = fetcher([post('a', { status: 'shipped', releaseNotesId: 'r1' })], {
+      portal: portal({ hasReleaseNotes: true }),
+    });
+    render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });
+
+    await expect
+      .element(page.getByTestId('feedback-shipped-link'))
+      .toHaveAttribute('href', expect.stringContaining('/feedback/acme/whats-new/r1'));
+    await expect.element(page.getByRole('link', { name: "What's new" })).toBeVisible();
+  });
+
   it('votes, and takes the vote back', async () => {
     const xfetch = fetcher([post('a')]);
     render(FeedbackPortal, { xfetch: xfetch as any, notifications: notifications() as any, slug: 'acme' });

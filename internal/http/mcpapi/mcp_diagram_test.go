@@ -28,7 +28,7 @@ func (d *diagramRoutes) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func TestMCPDiagramTools(t *testing.T) {
 	routes := &diagramRoutes{}
-	session := mcpDirectSession(t, &Config{FeatureProject: true}, routes)
+	session := mcpDirectSession(t, &Config{FeatureProject: true, FeatureDiagram: true}, routes)
 	call := func(name string, args map[string]any) (*mcp.CallToolResult, string) {
 		result, err := session.CallTool(t.Context(), &mcp.CallToolParams{Name: name, Arguments: args})
 		require.NoError(t, err)

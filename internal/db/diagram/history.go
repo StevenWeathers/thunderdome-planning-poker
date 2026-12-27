@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -147,11 +146,14 @@ func record(ctx context.Context, tx *sql.Tx, diagramID string, userID string, ki
 	return nil
 }
 
-const historyColumns = `h.id, h.kind, COALESCE(u.name, ''), h.started_at, h.updated_at, h.changes, h.name
-	FROM thunderdome.diagram_history h
-	JOIN thunderdome.diagram d ON d.id = h.diagram_id
-	LEFT JOIN thunderdome.users u ON u.id = h.created_by
-	WHERE d.project_id = $1 AND d.id = $2`
+// historyColumns selects the history of the diagram of the second parameter, of the owner of the first
+func historyColumns(column string) string {
+	return `h.id, h.kind, COALESCE(u.name, ''), h.started_at, h.updated_at, h.changes, h.name
+		FROM thunderdome.diagram_history h
+		JOIN thunderdome.diagram d ON d.id = h.diagram_id
+		LEFT JOIN thunderdome.users u ON u.id = h.created_by
+		WHERE d.` + column + ` = $1 AND d.id = $2`
+}
 
 func scanEntry(row interface{ Scan(dest ...any) error }, extra ...any) (*thunderdome.DiagramHistoryEntry, error) {
 	e := &thunderdome.DiagramHistoryEntry{}
@@ -168,10 +170,14 @@ func scanEntry(row interface{ Scan(dest ...any) error }, extra ...any) (*thunder
 }
 
 // ListDiagramHistory gets who changed a diagram and when, newest first, without what was drawn
-func (s *Service) ListDiagramHistory(ctx context.Context, projectID string,
+func (s *Service) ListDiagramHistory(ctx context.Context, scope thunderdome.DiagramScope,
 	diagramID string) ([]*thunderdome.DiagramHistoryEntry, error) {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+historyColumns+` ORDER BY h.seq DESC`, projectID, diagramID)
+		`SELECT `+historyColumns(column)+` ORDER BY h.seq DESC`, ownerID, diagramID)
 	if err != nil {
 		return nil, fmt.Errorf("list diagram history error: %w", err)
 	}
@@ -193,11 +199,15 @@ func (s *Service) ListDiagramHistory(ctx context.Context, projectID string,
 }
 
 // GetDiagramHistoryEntry gets an entry with the diagram as it left it
-func (s *Service) GetDiagramHistoryEntry(ctx context.Context, projectID string, diagramID string,
+func (s *Service) GetDiagramHistoryEntry(ctx context.Context, scope thunderdome.DiagramScope, diagramID string,
 	entryID string) (*thunderdome.DiagramHistoryEntry, error) {
+	column, ownerID, err := owner(scope)
+	if err != nil {
+		return nil, err
+	}
 	var data []byte
 	e, err := scanEntry(s.DB.QueryRowContext(ctx,
-		`SELECT h.data, `+historyColumns+` AND h.id = $3`, projectID, diagramID, entryID), &data)
+		`SELECT h.data, `+historyColumns(column)+` AND h.id = $3`, ownerID, diagramID, entryID), &data)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrDiagramHistoryNotFound
 	}
@@ -213,7 +223,7 @@ func (s *Service) GetDiagramHistoryEntry(ctx context.Context, projectID string, 
 }
 
 // restore draws the diagram as the query's row has it, as a change of its own
-func (s *Service) restore(ctx context.Context, projectID string, diagramID string, userID string, missing error,
+func (s *Service) restore(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string, missing error,
 	query string, from any) error {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -221,7 +231,7 @@ func (s *Service) restore(ctx context.Context, projectID string, diagramID strin
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	before, err := lock(ctx, tx, projectID, diagramID)
+	before, err := lock(ctx, tx, scope, diagramID)
 	if err != nil {
 		return err
 	}
@@ -250,32 +260,32 @@ func (s *Service) restore(ctx context.Context, projectID string, diagramID strin
 }
 
 // RestoreDiagramHistory draws the diagram as an entry of its history left it
-func (s *Service) RestoreDiagramHistory(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) RestoreDiagramHistory(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	entryID string) error {
-	return s.restore(ctx, projectID, diagramID, userID, thunderdome.ErrDiagramHistoryNotFound,
+	return s.restore(ctx, scope, diagramID, userID, thunderdome.ErrDiagramHistoryNotFound,
 		`SELECT data FROM thunderdome.diagram_history WHERE diagram_id = $1 AND id = $2`, entryID)
 }
 
 // RestoreDiagramVersion draws the diagram as a published version has it
-func (s *Service) RestoreDiagramVersion(ctx context.Context, projectID string, diagramID string, userID string,
+func (s *Service) RestoreDiagramVersion(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	version int) error {
-	return s.restore(ctx, projectID, diagramID, userID, thunderdome.ErrDiagramVersionNotFound,
+	return s.restore(ctx, scope, diagramID, userID, thunderdome.ErrDiagramVersionNotFound,
 		`SELECT data FROM thunderdome.diagram_version WHERE diagram_id = $1 AND version = $2`, version)
 }
 
 // GetViewableDiagramVersion gets a published version by the diagram's ID alone, wherever the diagram now is, when the
-// viewer can open its project. An empty viewer is a global admin.
+// viewer can see its owner. An empty viewer is a global admin.
 func (s *Service) GetViewableDiagramVersion(ctx context.Context, viewerID string, diagramID string,
 	version int) (*thunderdome.DiagramVersion, error) {
 	v := &thunderdome.DiagramVersion{Data: &thunderdome.DiagramData{}}
 	var data []byte
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT project.id, v.data, v.version, v.name, v.note, v.created_at
+		`SELECT `+locationColumns+`, v.data, v.version, v.name, v.note, v.created_at
 		FROM thunderdome.diagram_version v
-		JOIN thunderdome.diagram d ON d.id = v.diagram_id
-		JOIN thunderdome.project ON project.id = d.project_id
-		WHERE d.id = $1 AND v.version = $2 AND `+project.VisibleTo("$3"), diagramID, version, viewerID,
-	).Scan(&v.ProjectID, &data, &v.Version, &v.Name, &v.Note, &v.CreatedAt)
+		JOIN thunderdome.diagram r ON r.id = v.diagram_id
+		`+locationJoins+`
+		WHERE r.id = $1 AND v.version = $2 AND `+viewable("$3"), diagramID, version, viewerID,
+	).Scan(&v.ProjectID, &v.TeamID, &v.DepartmentID, &v.OrganizationID, &data, &v.Version, &v.Name, &v.Note, &v.CreatedAt)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrDiagramVersionNotFound
 	}

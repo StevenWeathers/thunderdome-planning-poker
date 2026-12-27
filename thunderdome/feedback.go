@@ -300,6 +300,8 @@ type FeedbackPublicPortal struct {
 	// RequireLogin is whether posting and voting needs an account, from the portal or the instance
 	RequireLogin bool                `json:"requireLogin"`
 	Categories   []*FeedbackCategory `json:"categories"`
+	// HasReleaseNotes is whether any release notes are published, shown as What's new
+	HasReleaseNotes bool `json:"hasReleaseNotes"`
 }
 
 // FeedbackPublicPost is what anyone sees of a post. Nothing about the work it is linked to, but its status.
@@ -315,6 +317,8 @@ type FeedbackPublicPost struct {
 	VoteCount    int       `json:"voteCount"`
 	Voted        bool      `json:"voted"`
 	CreatedAt    time.Time `json:"createdAt"`
+	// ReleaseNotesID is the release whose published notes say what shipped, empty when there are none
+	ReleaseNotesID string `json:"releaseNotesId,omitempty"`
 }
 
 // FeedbackPublicPage is a page of posts
@@ -434,6 +438,8 @@ type QueuedFeedbackEmail struct {
 	ProjectName string
 	PortalSlug  string
 	PostID      string
+	// ReleaseNotesID is the release whose published notes say what shipped, set for shipped emails that have them
+	ReleaseNotesID string
 }
 
 // FeedbackStatusFor is the status of a post that follows work, given the category of its work item's status and

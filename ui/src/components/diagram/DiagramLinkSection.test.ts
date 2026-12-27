@@ -13,7 +13,7 @@ function show(props: Record<string, unknown> = {}) {
   const onOpenDiagram = vi.fn();
   render(DiagramLinkSection, {
     xfetch: vi.fn() as any,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     link: undefined,
     diagramId: 'here',
     diagrams,

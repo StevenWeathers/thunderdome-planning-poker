@@ -6,6 +6,7 @@
   import { provideViewOnly } from '../global/viewOnly';
   import { projectImageUploader } from '../workitem/uploadImage';
   import { shapeName } from './diagramNames';
+  import { diagramFilesPrefix, diagramProjectId } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -17,7 +18,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     diagramPath: string;
     data: DiagramData;
     comments: DiagramComment[];
@@ -37,7 +39,7 @@
   let {
     xfetch,
     notifications,
-    projectId,
+    apiPrefix,
     diagramPath,
     data,
     comments,
@@ -53,7 +55,7 @@
 
   const path = $derived(`${diagramPath}/comments`);
   const findLinks = $derived(linkFinder(xfetch));
-  const uploadImage = $derived(projectImageUploader(xfetch, notifications, `/api/projects/${projectId}`));
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, diagramFilesPrefix(apiPrefix)));
 
   let people = $state.raw<{ id: string; name: string }[]>([]);
   let hideResolved = $state(true);
@@ -107,7 +109,7 @@
   const quietly = (made: Promise<unknown>) => void made.catch(() => {});
 
   onMount(() => {
-    xfetch(`/api/projects/${projectId}/assignable-users`)
+    xfetch(diagramProjectId(apiPrefix) ? `${apiPrefix}/assignable-users` : `${diagramPath}/mentionable`)
       .then(res => res.json())
       .then(result => (people = (result.data ?? []).map((p: any) => ({ id: p.id, name: p.name }))))
       // without them there is no one to mention, and comments work as before

@@ -109,6 +109,7 @@ const appRoutes = {
   sharedSketchboard: `${PathPrefix}/shared/sketchboards`,
   /** a board by its ID alone, which leads on to wherever it now is */
   sketchboard: `${PathPrefix}/sketchboards`,
+  diagram: `${PathPrefix}/diagrams`,
   sharedStoryboard: `${PathPrefix}/shared/storyboards`,
   sharedWikiPage: `${PathPrefix}/shared/wiki`,
   feedbackPortal: `${PathPrefix}/feedback`,

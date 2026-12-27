@@ -42,7 +42,23 @@ const pruneFiles = `DELETE FROM thunderdome.wiki_file f
 			WHERE l.project_id = w.project_id AND strpos(l.description, f.id::text) > 0)
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_comment dc
 			JOIN thunderdome.diagram d ON d.id = dc.diagram_id
-			WHERE d.project_id = w.project_id AND strpos(dc.comment, f.id::text) > 0)
+			WHERE (d.project_id = w.project_id OR d.team_id = w.team_id OR d.department_id = w.department_id
+				OR d.organization_id = w.organization_id) AND strpos(dc.comment, f.id::text) > 0)
+		-- and the diagrams of whatever owns the wiki keep theirs, unless it is a project, which keeps them itself
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram d
+			WHERE (d.project_id = w.project_id OR d.team_id = w.team_id OR d.department_id = w.department_id
+				OR d.organization_id = w.organization_id) AND strpos(d.data::text, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_version dv
+			JOIN thunderdome.diagram d ON d.id = dv.diagram_id
+			WHERE (d.project_id = w.project_id OR d.team_id = w.team_id OR d.department_id = w.department_id
+				OR d.organization_id = w.organization_id) AND strpos(dv.data::text, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_history dh
+			JOIN thunderdome.diagram d ON d.id = dh.diagram_id
+			WHERE (d.project_id = w.project_id OR d.team_id = w.team_id OR d.department_id = w.department_id
+				OR d.organization_id = w.organization_id) AND strpos(dh.data::text, f.id::text) > 0)
+		AND NOT EXISTS (SELECT 1 FROM thunderdome.diagram_template dt
+			WHERE (dt.project_id = w.project_id OR dt.team_id = w.team_id OR dt.department_id = w.department_id
+				OR dt.organization_id = w.organization_id) AND strpos(dt.data::text, f.id::text) > 0)
 		-- the boards of whatever owns the wiki keep their pictures in it
 		AND NOT EXISTS (SELECT 1 FROM thunderdome.sketchboard_element se
 			JOIN thunderdome.sketchboard sb ON sb.id = se.sketchboard_id

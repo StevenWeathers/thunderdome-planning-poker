@@ -3,6 +3,7 @@ package http
 import (
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/feedbackapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
@@ -110,7 +111,7 @@ type built struct {
 	// projectLive tells those looking at a project when it changes, set by New
 	projectLive projectapi.Broadcaster
 	// diagramLive tells those with a diagram open when it is changed through the API, set by New
-	diagramLive projectapi.DiagramReloader
+	diagramLive diagramapi.DiagramReloader
 	// sketchboardLive lets those with a sketchboard open work on it together, set by New when there are sketchboards
 	sketchboardLive sketchboardapi.Live
 	// projectDrags holds the work items people are dragging, set by New
@@ -126,8 +127,9 @@ type built struct {
 	feedbackPostLimiter    *ratelimit.Limiter
 	feedbackVoteLimiter    *ratelimit.Limiter
 	feedbackReadLimiter    *ratelimit.Limiter
+	feedbackImageLimiter   *ratelimit.Limiter
 	storyboardShareLimiter *ratelimit.Limiter
-	diagramShareLimiters   *projectapi.SharedDiagramLimiters
+	diagramShareLimiters   *diagramapi.SharedDiagramLimiters
 	// feedbackVoterLimiter counts votes by who casts them, feedbackDuplicates remembers what clients posted
 	feedbackVoterLimiter *ratelimit.Limiter
 	feedbackDuplicates   *feedbackapi.DuplicateGuard

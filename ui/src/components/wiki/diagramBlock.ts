@@ -1,13 +1,14 @@
 import { get } from 'svelte/store';
-import { appRoutes } from '../../config';
 import { LL } from '../../i18n/i18n-svelte';
 import { diagramImage } from '../diagram/diagramImage';
 import { withImages } from '../diagram/diagramImages';
+import { diagramFilesPrefix, diagramsRoute } from '../diagram/diagramScope';
+import { roadmapOwner, type RoadmapOwnerIds } from '../roadmap/roadmapScope';
 import type { DiagramData } from '../../types/diagram';
 
-// A published version of a project's diagram, shown in a page. It is written as a paragraph of its own,
+// A published version of a diagram, shown in a page. It is written as a paragraph of its own,
 // {{diagram:diagram:version}}, and names the version so that the page doesn't change as the diagram does. It doesn't
-// name the project, so that a diagram moved to another is still found.
+// name what owns it, so that a diagram moved to another owner is still found.
 
 export type DiagramRef = { diagramId: string; version: number };
 
@@ -21,8 +22,8 @@ export function parseDiagramToken(text: string): DiagramRef | null {
   return found ? { diagramId: found[1], version: Number(found[2]) } : null;
 }
 
-/** the version, with the project the diagram is now in */
-export type ReadDiagram = (ref: DiagramRef) => Promise<{ projectId: string; name: string; data: DiagramData } | null>;
+/** the version, with what now owns the diagram */
+export type ReadDiagram = (ref: DiagramRef) => Promise<(RoadmapOwnerIds & { name: string; data: DiagramData }) | null>;
 
 /** the block that stands in for a token, filled once the version is read; one that can't be read says so */
 export function diagramBlock(
@@ -53,11 +54,12 @@ export function diagramBlock(
         note(text.wikiBlockUnavailable());
         return;
       }
+      const route = diagramsRoute(found);
       const link = document.createElement('a');
       // the id comes from the page's text, so it is encoded though the token allows only UUIDs
-      link.href = `${appRoutes.projects}/${encodeURIComponent(found.projectId)}/diagrams/${encodeURIComponent(ref.diagramId)}`;
+      link.href = `${route}/${encodeURIComponent(ref.diagramId)}`;
       link.className = 'block overflow-x-auto';
-      const drawing = await withImages(`/api/projects/${encodeURIComponent(found.projectId)}`, found.data);
+      const drawing = await withImages(diagramFilesPrefix(roadmapOwner(found).apiPrefix), found.data);
       if (stopped()) {
         return;
       }
@@ -88,7 +90,7 @@ export function diagramBlock(
         more.append(text.diagramDetailDiagrams());
         for (const [id, label] of details) {
           const to = document.createElement('a');
-          to.href = `${appRoutes.projects}/${encodeURIComponent(found.projectId)}/diagrams/${encodeURIComponent(id)}`;
+          to.href = `${route}/${encodeURIComponent(id)}`;
           to.textContent = label;
           more.append(to);
         }

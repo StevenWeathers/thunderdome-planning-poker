@@ -34,42 +34,42 @@ func TestCloneAndMoveAcrossProjects(t *testing.T) {
 	linked := thunderdome.DiagramData{Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "card", W: 10, H: 10,
 		Color: "default", Text: "a", Link: &thunderdome.DiagramLink{Type: "workItem",
 			ID: "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55", Label: "TEAM-1"}}}}
-	source, err := diagrams.CreateDiagram(ctx, f.teamProject, author, "Flow", linked)
+	source, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, author, "Flow", linked)
 	require.NoError(t, err)
-	label, err := diagrams.CreateDiagramLabel(ctx, f.teamProject, "Proposed", "blue")
+	label, err := diagrams.CreateDiagramLabel(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, "Proposed", "blue")
 	require.NoError(t, err)
-	require.NoError(t, diagrams.SetDiagramDetails(ctx, f.teamProject, source.ID, "About", []string{label.ID}))
-	_, err = diagrams.PublishDiagram(ctx, f.teamProject, source.ID, author, "", source.Revision)
+	require.NoError(t, diagrams.SetDiagramDetails(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, "About", []string{label.ID}))
+	_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, author, "", source.Revision)
 	require.NoError(t, err)
 
 	t.Run("a clone in the project keeps links and labels, one in another drops them", func(t *testing.T) {
-		same, err := diagrams.CloneDiagram(ctx, f.teamProject, source.ID, author, f.teamProject, "Copy", 0)
+		same, err := diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, author, thunderdome.DiagramScope{ProjectID: f.teamProject}, "Copy", 0, nil)
 		require.NoError(t, err)
 		assert.NotNil(t, same.Data.Nodes[0].Link)
 		assert.Len(t, same.Labels, 1)
 		assert.Equal(t, "About", same.Description)
 		assert.Zero(t, same.Version)
 
-		away, err := diagrams.CloneDiagram(ctx, f.teamProject, source.ID, author, other, "Copy", 1)
+		away, err := diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, author, thunderdome.DiagramScope{ProjectID: other}, "Copy", 1, nil)
 		require.NoError(t, err)
 		assert.Equal(t, other, away.ProjectID)
 		assert.Nil(t, away.Data.Nodes[0].Link)
 		assert.Empty(t, away.Labels)
 
-		_, err = diagrams.CloneDiagram(ctx, f.teamProject, source.ID, author, other, "Copy", 9)
+		_, err = diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, author, thunderdome.DiagramScope{ProjectID: other}, "Copy", 9, nil)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
-		_, err = diagrams.CloneDiagram(ctx, other, source.ID, author, other, "Copy", 0)
+		_, err = diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: other}, source.ID, author, thunderdome.DiagramScope{ProjectID: other}, "Copy", 0, nil)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 	})
 
 	t.Run("a target that is archived or has diagrams off is refused", func(t *testing.T) {
 		exec(`UPDATE thunderdome.project SET archived_at = NOW() WHERE id = $1`, other)
-		_, err := diagrams.CloneDiagram(ctx, f.teamProject, source.ID, author, other, "Copy", 0)
+		_, err := diagrams.CloneDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, author, thunderdome.DiagramScope{ProjectID: other}, "Copy", 0, nil)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramTargetInvalid)
 		exec(`UPDATE thunderdome.project SET archived_at = NULL WHERE id = $1`, other)
 		exec(`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, $2)`,
 			other, thunderdome.ProjectFeatureDiagrams)
-		assert.ErrorIs(t, diagrams.MoveDiagram(ctx, f.teamProject, source.ID, other), thunderdome.ErrDiagramTargetInvalid)
+		assert.ErrorIs(t, diagrams.MoveDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, thunderdome.DiagramScope{ProjectID: other}, nil), thunderdome.ErrDiagramTargetInvalid)
 		open, err := projects.ListOpenProjects(ctx, author, f.teamProject, thunderdome.ProjectFeatureDiagrams)
 		require.NoError(t, err)
 		assert.NotContains(t, open, &thunderdome.ProjectChoice{ID: other, Name: "other", ProjectKey: "OTH"})
@@ -80,28 +80,28 @@ func TestCloneAndMoveAcrossProjects(t *testing.T) {
 	})
 
 	t.Run("a move takes versions and history, without links anywhere, and labels by name", func(t *testing.T) {
-		require.NoError(t, diagrams.MoveDiagram(ctx, f.teamProject, source.ID, other))
+		require.NoError(t, diagrams.MoveDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.teamProject}, source.ID, thunderdome.DiagramScope{ProjectID: other}, nil))
 
-		moved, err := diagrams.GetDiagram(ctx, other, source.ID)
+		moved, err := diagrams.GetDiagram(ctx, thunderdome.DiagramScope{ProjectID: other}, source.ID)
 		require.NoError(t, err)
 		assert.Nil(t, moved.Data.Nodes[0].Link)
 		require.Len(t, moved.Labels, 1)
 		assert.Equal(t, "Proposed", moved.Labels[0].Name)
 		assert.NotEqual(t, label.ID, moved.Labels[0].ID)
-		version, err := diagrams.GetDiagramVersion(ctx, other, source.ID, 1)
+		version, err := diagrams.GetDiagramVersion(ctx, thunderdome.DiagramScope{ProjectID: other}, source.ID, 1)
 		require.NoError(t, err)
 		assert.Nil(t, version.Data.Nodes[0].Link)
-		history, err := diagrams.ListDiagramHistory(ctx, other, source.ID)
+		history, err := diagrams.ListDiagramHistory(ctx, thunderdome.DiagramScope{ProjectID: other}, source.ID)
 		require.NoError(t, err)
 		require.NotEmpty(t, history)
 		for _, e := range history {
-			entry, err := diagrams.GetDiagramHistoryEntry(ctx, other, source.ID, e.ID)
+			entry, err := diagrams.GetDiagramHistoryEntry(ctx, thunderdome.DiagramScope{ProjectID: other}, source.ID, e.ID)
 			require.NoError(t, err)
 			assert.Nil(t, entry.Data.Nodes[0].Link)
 		}
 		projectID, err := diagrams.FindDiagram(ctx, author, source.ID)
 		require.NoError(t, err)
-		assert.Equal(t, other, projectID)
+		assert.Equal(t, other, projectID.ProjectID)
 		_, err = diagrams.FindDiagram(ctx, insert(`INSERT INTO thunderdome.users (name, email, type)
 			VALUES ('outsider', 'outsider@example.com', 'REGISTERED') RETURNING id`), source.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
