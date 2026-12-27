@@ -166,13 +166,15 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Description	the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't
 //	@Tags			attachment
 //	@Produce		json
-//	@Param			retroId	path	string	true	"the retro ID"
-//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
-//	@Failure		400		object	http.standardJsonResponse{}
-//	@Failure		403		object	http.standardJsonResponse{}
-//	@Failure		404		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments [get]
+//	@Router			/storyboards/{storyboardId}/attachments [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -195,12 +197,14 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 //	@Description	for facilitators, what they can open and could attach, those of the session's team and projects first
 //	@Tags			attachment
 //	@Produce		json
-//	@Param			retroId	path	string	true	"the retro ID"
-//	@Param			search	query	string	false	"words of the title"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.AttachmentTarget}
-//	@Failure		403		object	http.standardJsonResponse{}
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			search			query	string	false	"words of the title"
+//	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.AttachmentTarget}
+//	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments/targets [get]
+//	@Router			/storyboards/{storyboardId}/attachments/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -226,15 +230,17 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Tags			attachment
 //	@Accept			json
 //	@Produce		json
-//	@Param			retroId		path	string		true	"the retro ID"
-//	@Param			attachment	body	attachBody	true	"what to attach"
-//	@Success		200			object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
-//	@Failure		400			object	http.standardJsonResponse{}
-//	@Failure		403			object	http.standardJsonResponse{}
-//	@Failure		404			object	http.standardJsonResponse{}
-//	@Failure		409			object	http.standardJsonResponse{}
+//	@Param			retroId			path	string		false	"the retro ID"
+//	@Param			storyboardId	path	string		false	"the storyboard ID"
+//	@Param			attachment		body	attachBody	true	"what to attach"
+//	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
+//	@Failure		400				object	http.standardJsonResponse{}
+//	@Failure		403				object	http.standardJsonResponse{}
+//	@Failure		404				object	http.standardJsonResponse{}
+//	@Failure		409				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments [post]
+//	@Router			/storyboards/{storyboardId}/attachments [post]
 func (s *Service) handleAttach(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -272,13 +278,15 @@ func (s *Service) handleAttach(session Session) http.HandlerFunc {
 //	@Description	for facilitators, takes an attachment off. What was attached stays as it is.
 //	@Tags			attachment
 //	@Produce		json
-//	@Param			retroId			path	string	true	"the retro ID"
+//	@Param			retroId			path	string	false	"the retro ID"
+//	@Param			storyboardId	path	string	false	"the storyboard ID"
 //	@Param			attachmentId	path	string	true	"the attachment ID"
 //	@Success		200				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Failure		404				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments/{attachmentId} [delete]
+//	@Router			/storyboards/{storyboardId}/attachments/{attachmentId} [delete]
 func (s *Service) handleDetach(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)

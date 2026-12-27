@@ -50,4 +50,29 @@ test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] 
     await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
     await expect(seen).toHaveCount(0);
   });
+
+  test("a facilitator attaches to a storyboard, which others see live", async ({
+    registeredPage,
+    verifiedPage,
+  }) => {
+    const storyboard = await registeredPage.createStoryboard({
+      storyboardName: "e2e storyboard attachments",
+    });
+    const facilitator = registeredPage.page;
+    const participant = verifiedPage.page;
+    await facilitator.goto(`/storyboard/${storyboard.id}`);
+    await participant.goto(`/storyboard/${storyboard.id}`);
+    await expect(
+      participant.getByRole("heading", { name: "e2e storyboard attachments" }),
+    ).toBeVisible();
+
+    await attach(facilitator, sketchboard);
+
+    const seen = participant.getByTestId("session-attachments");
+    await expect(seen).toContainText("1 attachment you can't open");
+    await expect(participant.getByTestId("session-attach")).toHaveCount(0);
+
+    await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
+    await expect(seen).toHaveCount(0);
+  });
 });
