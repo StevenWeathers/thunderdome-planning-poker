@@ -3299,6 +3299,21 @@ type RootTranslation = {
 	 */
 	retroUserNotDone: string
 	/**
+	 * P​a​r​t​i​c​i​p​a​n​t​s
+	 */
+	retroParticipants: string
+	/**
+	 * P​a​r​t​i​c​i​p​a​n​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	retroParticipantsCount: RequiredParams<'count'>
+	/**
+	 * {​r​e​a​d​y​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​r​e​a​d​y
+	 * @param {number} ready
+	 * @param {number} total
+	 */
+	retroReadyCount: RequiredParams<'ready' | 'total'>
+	/**
 	 * V​o​t​i​n​g​.​.​.
 	 */
 	retroVotingInProgress: string
@@ -38074,6 +38089,18 @@ export type TranslationFunctions = {
 	 * Still brainstorming
 	 */
 	retroUserNotDone: () => LocalizedString
+	/**
+	 * Participants
+	 */
+	retroParticipants: () => LocalizedString
+	/**
+	 * Participants ({count})
+	 */
+	retroParticipantsCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * {ready} of {total} ready
+	 */
+	retroReadyCount: (arg: { ready: number, total: number }) => LocalizedString
 	/**
 	 * Voting...
 	 */
