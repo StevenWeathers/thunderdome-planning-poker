@@ -5,9 +5,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/attachmentapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sessionlinkapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -192,11 +192,11 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	// retro(s)
 	if s.Config.FeatureRetro {
 		s.retroAPI().RegisterRoutes(router, prefix, live.retro)
-		s.attachmentAPI().RegisterRoutes(router, prefix+"/api/retros/{retroId}", s.attachmentGuards(s.retroUserOnly),
-			attachmentapi.Session{
+		s.linkAPI().RegisterRoutes(router, prefix+"/api/retros/{retroId}", s.linkGuards(s.retroUserOnly),
+			sessionlinkapi.Session{
 				Type: thunderdome.SessionTypeRetro, IDParam: "retroId",
-				ConfirmReader:      s.attachmentReader(thunderdome.SessionTypeRetro),
-				ConfirmFacilitator: s.RetroDataSvc.RetroConfirmFacilitator, Changed: live.retro.AttachmentsChanged,
+				ConfirmReader:      s.linkReader(thunderdome.SessionTypeRetro),
+				ConfirmFacilitator: s.RetroDataSvc.RetroConfirmFacilitator, Changed: live.retro.LinksChanged,
 			})
 		orgs.RegisterTeamRetroRoutes(router, prefix)
 		admins.RegisterCleanRetroRoute(router, prefix)
@@ -207,13 +207,13 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	// storyboard(s)
 	if s.Config.FeatureStoryboard {
 		s.storyboardAPI().RegisterRoutes(router, prefix, live.storyboard, live.poker)
-		s.attachmentAPI().RegisterRoutes(router, prefix+"/api/storyboards/{storyboardId}",
-			s.attachmentGuards(s.storyboardUserOnly),
-			attachmentapi.Session{
+		s.linkAPI().RegisterRoutes(router, prefix+"/api/storyboards/{storyboardId}",
+			s.linkGuards(s.storyboardUserOnly),
+			sessionlinkapi.Session{
 				Type: thunderdome.SessionTypeStoryboard, IDParam: "storyboardId",
-				ConfirmReader:      s.attachmentReader(thunderdome.SessionTypeStoryboard),
+				ConfirmReader:      s.linkReader(thunderdome.SessionTypeStoryboard),
 				ConfirmFacilitator: s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
-				Changed:            live.storyboard.AttachmentsChanged,
+				Changed:            live.storyboard.LinksChanged,
 			})
 		orgs.RegisterTeamStoryboardRoutes(router, prefix)
 		admins.RegisterCleanStoryboardRoute(router, prefix)
