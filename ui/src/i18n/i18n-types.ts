@@ -34406,11 +34406,11 @@ type RootTranslation = {
 		techDebtNoSprints: string
 	}
 	/**
-	 * A​t​t​a​c​h​m​e​n​t​s
+	 * L​i​n​k​s
 	 */
 	sessionAttachments: string
 	/**
-	 * A​t​t​a​c​h
+	 * L​i​n​k
 	 */
 	sessionAttach: string
 	/**
@@ -34418,7 +34418,7 @@ type RootTranslation = {
 	 */
 	sessionAttachSearch: string
 	/**
-	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​a​t​t​a​c​h​.
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​l​i​n​k​.
 	 */
 	sessionAttachNone: string
 	/**
@@ -34427,7 +34427,7 @@ type RootTranslation = {
 	 */
 	sessionAttachmentRemove: RequiredParams<'name'>
 	/**
-	 * {​c​o​u​n​t​}​ ​a​t​t​a​c​h​m​e​n​t​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
 	 * @param {number} count
 	 */
 	sessionAttachmentsRestricted: RequiredParams<'count'>
@@ -34444,19 +34444,19 @@ type RootTranslation = {
 	 */
 	sessionAttachmentSketchboard: string
 	/**
-	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​l​i​n​k​s​.
 	 */
 	sessionAttachmentLoadError: string
 	/**
-	 * C​o​u​l​d​n​'​t​ ​a​t​t​a​c​h​ ​i​t​.
+	 * C​o​u​l​d​n​'​t​ ​l​i​n​k​ ​i​t​.
 	 */
 	sessionAttachmentError: string
 	/**
-	 * A​t​ ​m​o​s​t​ ​2​0​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 * A​t​ ​m​o​s​t​ ​2​0​ ​l​i​n​k​s​.
 	 */
 	sessionAttachmentLimit: string
 	/**
-	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​a​t​t​a​c​h​m​e​n​t​.
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
 	 */
 	sessionAttachmentRemoveError: string
 	/**
@@ -67712,11 +67712,11 @@ What it does
 		techDebtNoSprints: () => LocalizedString
 	}
 	/**
-	 * Attachments
+	 * Links
 	 */
 	sessionAttachments: () => LocalizedString
 	/**
-	 * Attach
+	 * Link
 	 */
 	sessionAttach: () => LocalizedString
 	/**
@@ -67724,7 +67724,7 @@ What it does
 	 */
 	sessionAttachSearch: () => LocalizedString
 	/**
-	 * Nothing found to attach.
+	 * Nothing found to link.
 	 */
 	sessionAttachNone: () => LocalizedString
 	/**
@@ -67732,7 +67732,7 @@ What it does
 	 */
 	sessionAttachmentRemove: (arg: { name: string }) => LocalizedString
 	/**
-	 * {count} attachment{{s}} you can't open
+	 * {count} link{{s}} you can't open
 	 */
 	sessionAttachmentsRestricted: (arg: { count: number }) => LocalizedString
 	/**
@@ -67748,19 +67748,19 @@ What it does
 	 */
 	sessionAttachmentSketchboard: () => LocalizedString
 	/**
-	 * Failed to load attachments.
+	 * Failed to load links.
 	 */
 	sessionAttachmentLoadError: () => LocalizedString
 	/**
-	 * Couldn't attach it.
+	 * Couldn't link it.
 	 */
 	sessionAttachmentError: () => LocalizedString
 	/**
-	 * At most 20 attachments.
+	 * At most 20 links.
 	 */
 	sessionAttachmentLimit: () => LocalizedString
 	/**
-	 * Couldn't remove the attachment.
+	 * Couldn't remove the link.
 	 */
 	sessionAttachmentRemoveError: () => LocalizedString
 	/**
