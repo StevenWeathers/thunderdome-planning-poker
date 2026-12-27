@@ -101,7 +101,7 @@ func publishReleaseNotes(ctx context.Context, tx *sql.Tx, projectID string, rele
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.project_release_notes SET published_at = COALESCE(published_at, NOW()),
 			first_published_at = COALESCE(first_published_at, NOW())
-		WHERE release_id = $1`, releaseID,
+		WHERE project_id = $1 AND release_id = $2`, projectID, releaseID,
 	); err != nil {
 		return fmt.Errorf("publish release notes error: %w", err)
 	}

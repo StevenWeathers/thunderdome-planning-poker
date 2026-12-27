@@ -34,8 +34,8 @@
         <a
           href={tab.href}
           aria-current={tab.key === active ? 'page' : undefined}
-          class="-mb-px border-b-2 px-1 pb-2 font-semibold {tab.key === active
-            ? 'border-indigo-600 text-indigo-700 dark:border-yellow-400 dark:text-yellow-400'
+          class="-mb-px rounded-t border-b-4 px-1 pb-2 font-semibold {tab.key === active
+            ? 'border-indigo-600 text-indigo-700 dark:border-yellow-thunder dark:text-yellow-thunder'
             : 'border-transparent text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'}"
         >
           {tab.label}

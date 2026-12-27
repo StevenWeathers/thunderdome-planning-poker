@@ -8,6 +8,7 @@
   import { apiErrorCode } from '../workitem/itemLookups';
   import { appRoutes } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import { escapeHtml } from '../feedback/feedback';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -103,8 +104,6 @@
     load();
   }
 
-  const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
   function addWorkItems() {
     xfetch(`${path}/work-items`)
       .then(res => res.json())
@@ -116,9 +115,9 @@
         }
         body += groups
           .map(group => {
-            const entries = group.titles.map(entry => `<li>${escape(entry)}</li>`).join('');
+            const entries = group.titles.map(entry => `<li>${escapeHtml(entry)}</li>`).join('');
 
-            return `<h3>${escape(group.typeName)}</h3><ul>${entries}</ul>`;
+            return `<h3>${escapeHtml(group.typeName)}</h3><ul>${entries}</ul>`;
           })
           .join('');
         content = body;

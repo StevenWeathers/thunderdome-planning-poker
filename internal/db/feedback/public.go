@@ -43,7 +43,7 @@ func (s *Service) GetPublicFeedbackPortal(ctx context.Context, projectID string,
 	portal := &thunderdome.FeedbackPublicPortal{}
 	err := s.DB.QueryRowContext(ctx,
 		`SELECT f.slug, p.name, f.title, f.description, f.moderate, f.require_login,
-			EXISTS (`+publishedNotes+` AND n.project_id = f.project_id)
+			EXISTS (`+publishedNotes+` AND n.project_id = $1)
 		FROM thunderdome.feedback_portal f JOIN thunderdome.project p ON p.id = f.project_id
 		WHERE f.project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&portal.Slug, &portal.ProjectName, &portal.Title, &portal.Description, &portal.Moderated,
@@ -70,8 +70,7 @@ const publicSelect = `SELECT p.id, p.title, p.body, p.status, p.state = 'closed'
 		p.created_at,
 		COALESCE((SELECT n.release_id::text ` + publishedNotesFrom + `
 				WHERE p.status = 'shipped' AND n.project_id = p.project_id AND ` + publishedNotesWhere + `
-					AND n.release_id = COALESCE(p.release_id,
-						(SELECT i.release_id FROM thunderdome.project_item i WHERE i.id = p.item_id))), '')
+					AND n.release_id = ` + postReleaseID + `), '')
 		FROM thunderdome.feedback_post p
 	LEFT JOIN thunderdome.feedback_category c ON c.id = p.category_id`
 

@@ -14,6 +14,10 @@ import (
 const ReleaseNotesPortal = servedPortal + ` AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature od
 	WHERE od.project_id = f.project_id AND od.feature = '` + thunderdome.ProjectFeatureReleases + `')`
 
+// postReleaseID is the release a post p is in, by its own link or its work item's
+const postReleaseID = `COALESCE(p.release_id,
+	(SELECT i.release_id FROM thunderdome.project_item i WHERE i.id = p.item_id))`
+
 // publishedNotesFrom and publishedNotesWhere pick the release notes, queried as `n` with their release `r`, that the
 // public is shown
 const (
@@ -90,11 +94,10 @@ func (s *Service) addIdeas(ctx context.Context, projectID string, entries []*thu
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT COALESCE(p.release_id, i.release_id), p.id, p.title, p.status
+		`SELECT `+postReleaseID+`, p.id, p.title, p.status
 		FROM thunderdome.feedback_post p
-		LEFT JOIN thunderdome.project_item i ON i.id = p.item_id
 		WHERE p.project_id = $1 AND p.state IN ('open', 'closed') AND p.status <> 'declined'
-			AND COALESCE(p.release_id, i.release_id) = ANY($2::text[]::uuid[])
+			AND `+postReleaseID+` = ANY($2::text[]::uuid[])
 		ORDER BY p.vote_count DESC, p.created_at, p.id`, projectID, ids)
 	if err != nil {
 		return fmt.Errorf("list release notes ideas error: %w", err)

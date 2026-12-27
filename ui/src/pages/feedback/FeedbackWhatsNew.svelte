@@ -48,12 +48,18 @@
     data(`${prefix}/release-notes?limit=${pageSize}&offset=${entries.length}`)
       .then(page => {
         if (current === request) {
-          entries = [...entries, ...page.entries];
+          // notes published in the meantime shift the pages, which would repeat an entry
+          const shown = new Set(entries.map(entry => entry.releaseId));
+          entries = [...entries, ...page.entries.filter((entry: (typeof entries)[number]) => !shown.has(entry.releaseId))];
           total = page.total;
         }
       })
       .catch(() => notifications.danger($LL.releaseNotesLoadError()))
-      .finally(() => (loading = false));
+      .finally(() => {
+        if (current === request) {
+          loading = false;
+        }
+      });
   }
 
   function load() {

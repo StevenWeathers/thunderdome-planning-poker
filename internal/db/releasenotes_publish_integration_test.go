@@ -105,6 +105,12 @@ func TestPublishedReleaseNotes(t *testing.T) {
 		require.NoError(t, err)
 		assert.True(t, portal.HasReleaseNotes)
 
+		_, err = portals.SaveFeedbackPortal(ctx, f.orgProject, thunderdome.FeedbackPortalInput{Enabled: true})
+		require.NoError(t, err)
+		quiet, err := portals.GetPublicFeedbackPortal(ctx, f.orgProject)
+		require.NoError(t, err)
+		assert.False(t, quiet.HasReleaseNotes, "another project's notes aren't this portal's")
+
 		posts, err := portals.ListPublicFeedbackPosts(ctx, project, thunderdome.FeedbackPublicQuery{})
 		require.NoError(t, err)
 		linked := map[string]string{}

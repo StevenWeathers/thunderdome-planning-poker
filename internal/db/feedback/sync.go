@@ -149,8 +149,7 @@ func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retr
 			COALESCE((SELECT n.release_id::text `+publishedNotesFrom+`
 				WHERE c.status = '`+thunderdome.FeedbackStatusShipped+`' AND n.project_id = p.project_id
 					AND `+publishedNotesWhere+`
-					AND n.release_id = COALESCE(p.release_id,
-						(SELECT i.release_id FROM thunderdome.project_item i WHERE i.id = p.item_id))), '')
+					AND n.release_id = `+postReleaseID+`), '')
 		FROM claimed c
 		JOIN thunderdome.feedback_post p ON p.id = c.post_id
 		JOIN thunderdome.project ON project.id = p.project_id
