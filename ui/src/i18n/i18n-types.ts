@@ -13784,6 +13784,22 @@ type RootTranslation = {
 	 */
 	itemEmailSprintReviews: string
 	/**
+	 * I​m​p​o​r​t​ ​i​t​e​m​s
+	 */
+	sprintReviewImport: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​i​t​e​m​s​ ​c​o​m​e​ ​f​r​o​m​.
+	 */
+	sprintReviewImportIntro: string
+	/**
+	 * T​h​e​ ​i​t​e​m​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	sprintReviewImportError: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​o​r​i​g​i​n​a​l
+	 */
+	sprintReviewOpenSource: string
+	/**
 	 * W​h​e​n​ ​a​ ​r​e​t​r​o​ ​I​ ​j​o​i​n​e​d​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​w​i​t​h​ ​i​t​s​ ​i​t​e​m​s​ ​a​n​d​ ​a​c​t​i​o​n​s
 	 */
 	itemEmailRetros: string
@@ -48465,6 +48481,22 @@ export type TranslationFunctions = {
 	 * When a Sprint Review I joined is completed, with its summary
 	 */
 	itemEmailSprintReviews: () => LocalizedString
+	/**
+	 * Import items
+	 */
+	sprintReviewImport: () => LocalizedString
+	/**
+	 * Choose where the items come from.
+	 */
+	sprintReviewImportIntro: () => LocalizedString
+	/**
+	 * The items could not be imported.
+	 */
+	sprintReviewImportError: () => LocalizedString
+	/**
+	 * Open the original
+	 */
+	sprintReviewOpenSource: () => LocalizedString
 	/**
 	 * When a retro I joined is completed, with its items and actions
 	 */

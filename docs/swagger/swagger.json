@@ -160203,6 +160203,68 @@
                 ]
             }
         },
+        "/sprint-reviews/{reviewId}/imports": {
+            "post": {
+                "description": "add items from another tool's issues, which are fetched with the facilitator's own connection and\ncopied once with a link back. API keys can't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint-review"
+                ],
+                "summary": "Import Sprint Review Items",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Sprint Review ID",
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the connection and issue keys",
+                        "name": "import",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sprintReviewImportRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/sprint-reviews/{reviewId}/item-links": {
             "get": {
                 "description": "Get the work items of a Sprint Review's items that the user can open",
@@ -206482,6 +206544,26 @@
                 }
             }
         },
+        "http.sprintReviewImportRequestBody": {
+            "type": "object",
+            "required": [
+                "connectionId",
+                "issueKeys"
+            ],
+            "properties": {
+                "connectionId": {
+                    "type": "string"
+                },
+                "issueKeys": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
         "http.sprintStartRequestBody": {
             "type": "object",
             "required": [
@@ -224171,6 +224253,9 @@
                 "itemKey": {
                     "type": "string"
                 },
+                "link": {
+                    "type": "string"
+                },
                 "presenterId": {
                     "description": "PresenterID is someone who joined, PresenterName their name or one that was typed",
                     "type": "string"
@@ -224200,6 +224285,10 @@
                     "type": "string"
                 },
                 "itemKey": {
+                    "type": "string"
+                },
+                "link": {
+                    "description": "Link is the web address of where an imported item came from",
                     "type": "string"
                 },
                 "title": {

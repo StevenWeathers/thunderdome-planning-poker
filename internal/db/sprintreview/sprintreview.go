@@ -170,6 +170,9 @@ func (s *Service) Create(ctx context.Context, ownerID string, in thunderdome.Spr
 		if err := copyWorkItems(ctx, tx, reviewID, ownerID, in.WorkItemIDs); err != nil {
 			return err
 		}
+		if err := confirmImporter(ctx, tx, ownerID, in.Items); err != nil {
+			return err
+		}
 		for _, item := range in.Items {
 			if err := s.insertItem(ctx, tx, reviewID, item); err != nil {
 				return err

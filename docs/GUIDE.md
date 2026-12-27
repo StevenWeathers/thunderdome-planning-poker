@@ -1035,6 +1035,13 @@ becomes its facilitator. Items can be typed by hand, picked from work items of p
 sprint: the items done so far of an active sprint, or the done items in the report of a completed one. Dropped items are
 left out. Items are copied into the review, so it keeps a record of what was shown.
 
+### Import
+
+A facilitator who isn't a guest can import items into a running review from the same sources as Planning Poker: CSV and
+Jira XML files, where the instance allows them, and Jira, GitHub, GitLab, Linear and Forgejo or Gitea through your
+connections, which on the hosted service needs a subscription. Items are copied once with a link back to where they came
+from, and are not kept in sync. Everyone in the review sees the link; the other tool decides who can open it.
+
 ### Join
 
 Share the link. The optional join code, facilitator code and guest accounts work as they do for retros, and an instance

@@ -224,6 +224,22 @@ func (s *Service) retreatUser(roomID string, userID string) string {
 	return string(value)
 }
 
+// CanImport refuses those who may not import into the review, before another tool is called for them
+func (s *Service) CanImport(ctx context.Context, reviewID string, userID string) error {
+	if err := s.data.ConfirmFacilitator(ctx, reviewID, userID); err != nil {
+		return err
+	}
+	review, err := s.data.Get(ctx, reviewID, "")
+	if err != nil {
+		return err
+	}
+	if review.CompletedAt != nil {
+		return thunderdome.ErrSprintReviewCompleted
+	}
+
+	return nil
+}
+
 // Deleted tells those in a review that it is gone
 func (s *Service) Deleted(reviewID string) {
 	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("conceded", "", ""), Room: reviewID})

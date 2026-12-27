@@ -7,6 +7,8 @@ export type SprintReviewItem = {
   type: string;
   /** HTML the server has sanitized */
   description: string;
+  /** where an imported item came from, empty when it was not */
+  link: string;
   presenterId: string;
   presenterName: string;
   /** 0 when it isn't timed */

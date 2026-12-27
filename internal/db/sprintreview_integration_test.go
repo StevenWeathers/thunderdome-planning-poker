@@ -263,3 +263,26 @@ func TestSprintReviewRunning(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrSprintReviewNotFound)
 	})
 }
+
+func TestSprintReviewImportedItems(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	reviews := &sprintreview.Service{DB: d.DB, Logger: d.Logger, AESHashKey: "secret"}
+	ownerID := insertUser(t, d)
+	guestID := insertUser(t, d)
+	_, err := d.DB.Exec(`UPDATE thunderdome.users SET type = 'REGISTERED' WHERE id = $1`, ownerID)
+	require.NoError(t, err)
+	imported := thunderdome.SprintReviewAddItems{Items: []thunderdome.SprintReviewItemInput{
+		{ItemKey: "AB-1", Title: "Login", Link: "https://jira.test/browse/AB-1"},
+	}}
+	review, err := reviews.Create(ctx, ownerID, thunderdome.SprintReviewCreate{Name: "Review"})
+	require.NoError(t, err)
+
+	assert.ErrorIs(t, reviews.AddItems(ctx, review.ID, guestID, imported), thunderdome.ErrSprintReviewNotAllowed)
+	require.NoError(t, reviews.AddItems(ctx, review.ID, ownerID, imported))
+
+	got, err := reviews.Get(ctx, review.ID, ownerID)
+	require.NoError(t, err)
+	require.Len(t, got.Items, 1)
+	assert.Equal(t, "https://jira.test/browse/AB-1", got.Items[0].Link)
+}

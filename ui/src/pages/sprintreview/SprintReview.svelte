@@ -18,7 +18,9 @@
   import Feedback from '../../components/sprintreview/Feedback.svelte';
   import ItemTimer from '../../components/sprintreview/ItemTimer.svelte';
   import ItemSources from '../../components/sprintreview/ItemSources.svelte';
-  import { itemsToAdd } from '../../components/sprintreview/addItems';
+  import ImportModal from '../../components/poker/ImportModal.svelte';
+  import { itemsToAdd, planToItem, type ImportedPlan } from '../../components/sprintreview/addItems';
+  import type { ExternalIssue } from '../../types/integration';
   import { AppConfig, appRoutes } from '../../config';
   import { user } from '../../stores';
   import { getWebsocketAddress } from '../../websocketUtil';
@@ -56,6 +58,7 @@
   let showBecomeFacilitator = $state(false);
   let showAddItems = $state(false);
   let showEdit = $state(false);
+  let showImport = $state(false);
   let typed = $state('');
   let workItemIds = $state<string[]>([]);
   let notes = $state('');
@@ -240,6 +243,30 @@
     }
   }
 
+  // a file gives its rows one by one, which are added together once all are read
+  let rows: ReturnType<typeof planToItem>[] = [];
+  function importRow(plan: ImportedPlan) {
+    rows.push(planToItem(plan));
+    if (rows.length === 1) {
+      queueMicrotask(() => {
+        const items = rows;
+        rows = [];
+        xfetch(`/api/sprint-reviews/${reviewId}/items`, { body: { items } }).catch(() =>
+          notifications.danger($LL.sprintReviewImportError()),
+        );
+      });
+    }
+  }
+
+  // the server takes this many issues at a time
+  const importBatch = 100;
+  async function importIssues(connectionId: string, issues: ExternalIssue[]) {
+    for (let i = 0; i < issues.length; i += importBatch) {
+      const issueKeys = issues.slice(i, i + importBatch).map(issue => issue.key);
+      await xfetch(`/api/sprint-reviews/${reviewId}/imports`, { body: { connectionId, issueKeys } });
+    }
+  }
+
   function openEdit() {
     edited = {
       name: review?.name ?? '',
@@ -362,6 +389,9 @@
         {#if running}
           <div class="mt-3 flex flex-wrap gap-2">
             <HollowButton color="blue" onClick={() => (showAddItems = true)}>{$LL.sprintReviewAddItems()}</HollowButton>
+            {#if $user.rank !== 'GUEST'}
+              <HollowButton color="blue" onClick={() => (showImport = true)}>{$LL.sprintReviewImport()}</HollowButton>
+            {/if}
             {#if review.sprintId}
               <HollowButton color="blue" onClick={() => send('item_add', { sprint: true })}>
                 {$LL.sprintReviewAddSprintItems()}
@@ -395,6 +425,16 @@
                 href="{appRoutes.projects}/{link.projectId}/items/{link.projectItemId}"
               >
                 {$LL.sprintReviewOpenWorkItem()}
+              </a>
+            {/if}
+            {#if selected.link}
+              <a
+                class="block text-blue-600 hover:underline dark:text-sky-400"
+                href={selected.link}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {$LL.sprintReviewOpenSource()}
               </a>
             {/if}
             {#if selected.description}
@@ -549,6 +589,19 @@
       </div>
     </form>
   </Modal>
+{/if}
+
+{#if showImport}
+  <ImportModal
+    {notifications}
+    {xfetch}
+    toggleImport={() => (showImport = false)}
+    handlePlanAdd={importRow}
+    handleIssues={importIssues}
+    externalOnly
+    heading={$LL.sprintReviewImport()}
+    intro={$LL.sprintReviewImportIntro()}
+  />
 {/if}
 
 {#if showEdit}

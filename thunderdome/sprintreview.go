@@ -2,6 +2,7 @@ package thunderdome
 
 import (
 	"errors"
+	"net/url"
 	"slices"
 	"strings"
 	"time"
@@ -14,6 +15,7 @@ const (
 	SprintReviewTitleMaxLength     = 256
 	SprintReviewTypeMaxLength      = 100
 	SprintReviewKeyMaxLength       = 100
+	SprintReviewLinkMaxLength      = 2048
 	SprintReviewTextMaxLength      = 20000
 	SprintReviewFeedbackMaxLength  = 2000
 	SprintReviewPresenterMaxLength = 100
@@ -86,6 +88,7 @@ type SprintReviewItem struct {
 	Type    string `json:"type"`
 	// Description is sanitized HTML
 	Description string `json:"description"`
+	Link        string `json:"link"`
 	// PresenterID is someone who joined, PresenterName their name or one that was typed
 	PresenterID    string `json:"presenterId"`
 	PresenterName  string `json:"presenterName"`
@@ -100,6 +103,8 @@ type SprintReviewItemInput struct {
 	Title       string `json:"title"`
 	Type        string `json:"type"`
 	Description string `json:"description"`
+	// Link is the web address of where an imported item came from
+	Link string `json:"link"`
 }
 
 // Normalize trims the item and checks it has a title and nothing is too long
@@ -108,12 +113,24 @@ func (i *SprintReviewItemInput) Normalize() error {
 	i.Title = strings.TrimSpace(i.Title)
 	i.Type = strings.TrimSpace(i.Type)
 	i.Description = strings.TrimSpace(i.Description)
+	i.Link = strings.TrimSpace(i.Link)
+	if i.Link != "" && !IsSprintReviewItemLink(i.Link) {
+		return ErrSprintReviewItemInvalid
+	}
 	if i.Title == "" || tooLong(i.Title, SprintReviewTitleMaxLength) || tooLong(i.ItemKey, SprintReviewKeyMaxLength) ||
 		tooLong(i.Type, SprintReviewTypeMaxLength) || tooLong(i.Description, SprintReviewTextMaxLength) {
 		return ErrSprintReviewItemInvalid
 	}
 
 	return nil
+}
+
+// IsSprintReviewItemLink reports whether an item can link to the address: a web page, not too long
+func IsSprintReviewItemLink(link string) bool {
+	parsed, err := url.Parse(link)
+
+	return err == nil && (parsed.Scheme == "http" || parsed.Scheme == "https") && parsed.Host != "" &&
+		!tooLong(link, SprintReviewLinkMaxLength)
 }
 
 // SprintReviewItemDetails is who presents an item and how long they have

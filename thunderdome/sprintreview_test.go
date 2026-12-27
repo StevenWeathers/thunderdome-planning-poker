@@ -42,3 +42,25 @@ func TestParseSprintReviewFeedback(t *testing.T) {
 	_, err = ParseSprintReviewFeedback("  ")
 	assert.ErrorIs(t, err, ErrSprintReviewFeedbackInvalid)
 }
+
+func TestSprintReviewItemLink(t *testing.T) {
+	tests := []struct {
+		link string
+		ok   bool
+	}{
+		{"", true},
+		{"https://github.com/acme/app/issues/7", true},
+		{"http://jira.internal/browse/AB-1", true},
+		{"javascript:alert(1)", false},
+		{"data:text/html,hi", false},
+		{"/relative", false},
+		{"https://" + strings.Repeat("a", 2048), false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.link, func(t *testing.T) {
+			item := SprintReviewItemInput{Title: "Login", Link: tc.link}
+
+			assert.Equal(t, tc.ok, item.Normalize() == nil)
+		})
+	}
+}
