@@ -80,7 +80,8 @@ func copySprintItems(ctx context.Context, q querier, reviewID string, sprintID s
 				ELSE EXISTS (SELECT 1 FROM thunderdome.project_sprint_item r
 						WHERE r.sprint_id = sp.id AND r.item_id = i.id AND r.at_end AND r.end_category = $3
 							AND NOT r.end_not_delivered)
-				END)`), reviewID, sprintID, thunderdome.ItemCategoryDone); err != nil {
+				END) AND NOT EXISTS (SELECT 1 FROM thunderdome.sprint_review_removed_item x
+			WHERE x.sprint_review_id = $1 AND x.project_item_id = i.id)`), reviewID, sprintID, thunderdome.ItemCategoryDone); err != nil {
 		return fmt.Errorf("copy sprint review sprint items error: %w", err)
 	}
 
@@ -189,6 +190,14 @@ func (s *Service) RemoveItem(ctx context.Context, reviewID string, itemID string
 			`UPDATE thunderdome.sprint_review SET current_item_started_at = NULL
 			WHERE id = $1 AND current_item_id = $2`, reviewID, itemID); err != nil {
 			return fmt.Errorf("remove sprint review item error: %w", err)
+		}
+		// remembered, so that adding the sprint's newly finished items doesn't bring it back
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.sprint_review_removed_item (sprint_review_id, project_item_id)
+			SELECT sprint_review_id, project_item_id FROM thunderdome.sprint_review_item
+			WHERE sprint_review_id = $1 AND id = $2 AND project_item_id IS NOT NULL
+			ON CONFLICT DO NOTHING`, reviewID, itemID); err != nil {
+			return fmt.Errorf("remember removed sprint review item error: %w", err)
 		}
 		result, err := tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.sprint_review_item WHERE sprint_review_id = $1 AND id = $2`, reviewID, itemID)

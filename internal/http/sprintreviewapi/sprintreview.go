@@ -82,7 +82,8 @@ func (s *Service) fail(w http.ResponseWriter, r *http.Request, action string, er
 		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	case errors.Is(err, thunderdome.ErrSprintReviewInvalid), errors.Is(err, thunderdome.ErrSprintReviewItemInvalid),
 		errors.Is(err, thunderdome.ErrSprintReviewTooManyItems),
-		errors.Is(err, thunderdome.ErrSprintReviewSprintInvalid):
+		errors.Is(err, thunderdome.ErrSprintReviewSprintInvalid),
+		errors.Is(err, thunderdome.ErrSprintReviewFeedbackInvalid):
 		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),

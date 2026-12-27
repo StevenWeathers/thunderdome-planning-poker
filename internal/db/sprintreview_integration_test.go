@@ -82,6 +82,26 @@ func TestSprintReviewSprintItems(t *testing.T) {
 		assert.Equal(t, "REV-3", got.Items[1].ItemKey)
 	})
 
+	t.Run("doesn't bring back a removed item", func(t *testing.T) {
+		got, err := reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		require.NoError(t, reviews.RemoveItem(ctx, review.ID, got.Items[1].ID))
+		require.NoError(t, reviews.AddItems(ctx, review.ID, ownerID, thunderdome.SprintReviewAddItems{Sprint: true}))
+		got, err = reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		assert.Len(t, got.Items, 1)
+		require.NoError(t, reviews.AddItems(ctx, review.ID, ownerID,
+			thunderdome.SprintReviewAddItems{WorkItemIDs: []string{later}}), "it can still be picked")
+	})
+
+	t.Run("keeps notes as typed", func(t *testing.T) {
+		const notes = `We'll ship Q&A, latency <200ms "soon"`
+		require.NoError(t, reviews.SetNotes(ctx, review.ID, notes))
+		got, err := reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		assert.Equal(t, notes, got.Notes)
+	})
+
 	t.Run("only those who can open the project get a link", func(t *testing.T) {
 		links, err := reviews.ItemLinks(ctx, review.ID, ownerID)
 		require.NoError(t, err)
