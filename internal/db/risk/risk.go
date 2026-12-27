@@ -246,6 +246,9 @@ func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 			return nil, err
 		}
 	}
+	if err := recordRating(ctx, tx, id, actor.UserID); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("create risk commit error: %w", err)
 	}
@@ -330,6 +333,9 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 			}
 		}
 		rated = input.Likelihood != r.Likelihood || input.Impact != r.Impact
+		if rated {
+			return recordRating(ctx, tx, r.ID, actor.UserID)
+		}
 
 		return nil
 	})

@@ -9,6 +9,7 @@
   import LL, { locale } from '../../i18n/i18n-svelte';
   import RiskComments from './RiskComments.svelte';
   import RiskItems from './RiskItems.svelte';
+  import RiskHistory from './RiskHistory.svelte';
   import RiskLabelChip from './RiskLabelChip.svelte';
   import RiskMove from './RiskMove.svelte';
   import { AppConfig } from '../../config';
@@ -161,6 +162,8 @@
         readOnly={risk.rolledUp}
       />
     {/if}
+
+    <RiskHistory {xfetch} {notifications} prefix={`${registered}/risks/${risk.id}`} updatedAt={risk.updatedAt} />
 
     <div class="flex flex-wrap justify-end gap-2">
       <HollowButton color="blue" onClick={() => setWatching(!risk.watching)} testid="risk-watch">

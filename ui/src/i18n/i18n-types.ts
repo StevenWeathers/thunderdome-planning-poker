@@ -34946,6 +34946,24 @@ type RootTranslation = {
 	 */
 	riskImportSkipped: RequiredParams<'count'>
 	/**
+	 * S​c​o​r​e​ ​h​i​s​t​o​r​y
+	 */
+	riskHistory: string
+	/**
+	 * U​p​ ​f​r​o​m​ ​{​s​c​o​r​e​}
+	 * @param {number} score
+	 */
+	riskTrendUp: RequiredParams<'score'>
+	/**
+	 * D​o​w​n​ ​f​r​o​m​ ​{​s​c​o​r​e​}
+	 * @param {number} score
+	 */
+	riskTrendDown: RequiredParams<'score'>
+	/**
+	 * S​c​o​r​e​ ​u​n​c​h​a​n​g​e​d
+	 */
+	riskTrendSame: string
+	/**
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	riskImportError: string
@@ -68804,6 +68822,22 @@ What it does
 	 * Rows not imported: {count}
 	 */
 	riskImportSkipped: (arg: { count: number }) => LocalizedString
+	/**
+	 * Score history
+	 */
+	riskHistory: () => LocalizedString
+	/**
+	 * Up from {score}
+	 */
+	riskTrendUp: (arg: { score: number }) => LocalizedString
+	/**
+	 * Down from {score}
+	 */
+	riskTrendDown: (arg: { score: number }) => LocalizedString
+	/**
+	 * Score unchanged
+	 */
+	riskTrendSame: () => LocalizedString
 	/**
 	 * The file could not be imported.
 	 */

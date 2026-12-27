@@ -18,6 +18,16 @@ export type RiskSource = {
   labelsRemoved?: number;
 };
 
+export interface RiskRating {
+  likelihood: number;
+  impact: number;
+  score: number;
+  band: RiskBand;
+  /** empty for the rating a risk had when history began, and for those since deleted */
+  userName: string;
+  createdAt: string;
+}
+
 export type RiskLabel = {
   id: string;
   name: string;

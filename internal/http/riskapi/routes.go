@@ -23,6 +23,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("PUT "+path+"/risks/{riskId}/watch", read(s.handleWatch(pathName, true)))
 		router.Handle("DELETE "+path+"/risks/{riskId}/watch", read(s.handleWatch(pathName, false)))
 		router.Handle("GET "+path+"/risks/{riskId}/origin", read(s.handleOrigin(pathName)))
+		router.Handle("GET "+path+"/risks/{riskId}/history", read(s.handleHistory(pathName)))
 		router.Handle("GET "+path+"/risks/{riskId}", read(s.handleGet(pathName)))
 		router.Handle("PUT "+path+"/risks/{riskId}", write(s.handleUpdate(pathName)))
 		router.Handle("DELETE "+path+"/risks/{riskId}", write(s.handleDelete(pathName)))

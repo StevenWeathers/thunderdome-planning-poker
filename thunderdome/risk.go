@@ -282,6 +282,17 @@ type RiskList struct {
 	CanManageLabels bool `json:"canManageLabels"`
 } //	@name	thunderdome.RiskList
 
+// RiskRating is a likelihood and impact a risk has had
+type RiskRating struct {
+	Likelihood int    `json:"likelihood"`
+	Impact     int    `json:"impact"`
+	Score      int    `json:"score"`
+	Band       string `json:"band"`
+	// UserName is who set it, empty for the rating a risk had when history began and for those since deleted
+	UserName  string    `json:"userName"`
+	CreatedAt time.Time `json:"createdAt"`
+} //	@name	thunderdome.RiskRating
+
 // RiskOwner is someone who may own a risk
 type RiskOwner struct {
 	ID   string `json:"id"`

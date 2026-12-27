@@ -46,6 +46,7 @@ type RiskDataSvc interface {
 	CreateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
 	UpdateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
 	DeleteRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string) error
+	ListRiskRatings(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) ([]*thunderdome.RiskRating, error)
 	ImportRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, rows []thunderdome.RiskImportRow) (*thunderdome.RiskImportResult, error)
 }
 
