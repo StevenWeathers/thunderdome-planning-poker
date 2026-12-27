@@ -20,6 +20,13 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("POST "+path+"/risks/{riskId}/reopen", write(s.handleReopen(pathName)))
 		router.Handle("GET "+path+"/risks/{riskId}/move-targets", read(s.handleMoveTargets(pathName)))
 		router.Handle("POST "+path+"/risks/{riskId}/move", write(s.handleMove(pathName)))
+		// without Projects there are no work items to link
+		if projects {
+			router.Handle("GET "+path+"/risks/{riskId}/items", read(s.handleItems(pathName)))
+			router.Handle("GET "+path+"/risks/{riskId}/item-candidates", read(s.handleItemCandidates(pathName)))
+			router.Handle("POST "+path+"/risks/{riskId}/items", write(s.handleItemLink(pathName)))
+			router.Handle("DELETE "+path+"/risks/{riskId}/items/{itemId}", write(s.handleItemUnlink(pathName)))
+		}
 	}
 
 	member := func(check guard) guard {
@@ -40,5 +47,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 	if projects {
 		register(prefix+"/api/projects/{projectId}", "projectId",
 			member(s.Guard.ProjectReaderOnly), member(s.Guard.ProjectUserOnly))
+		router.Handle("GET "+prefix+"/api/projects/{projectId}/items/{itemId}/risks",
+			member(s.Guard.ProjectReaderOnly)(s.handleProjectItemRisks()))
 	}
 }

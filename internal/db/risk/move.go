@@ -86,6 +86,9 @@ func (s *Service) ListRiskMoveTargets(ctx context.Context, scope thunderdome.Ris
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list risk move targets error: %w", err)
 	}
+	if err := s.countRemovedLinks(ctx, riskID, targets); err != nil {
+		return nil, err
+	}
 
 	return targets, nil
 }
@@ -139,6 +142,9 @@ func (s *Service) MoveRisk(ctx context.Context, scope thunderdome.RiskScope, act
 			WHERE r.id = $1 AND r.owner_id IS NOT NULL AND NOT `+eligible("r.owner_id"), r.ID,
 		); err != nil {
 			return fmt.Errorf("clear risk owner error: %w", err)
+		}
+		if err := removeDisallowedLinks(ctx, tx, r.ID, column, targetID); err != nil {
+			return err
 		}
 
 		return nil

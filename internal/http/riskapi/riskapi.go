@@ -24,6 +24,11 @@ type RiskDataSvc interface {
 	DeleteRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) error
 	MoveRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, target thunderdome.RiskScope) error
 	ListRiskMoveTargets(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, projects bool) ([]*thunderdome.RiskSource, error)
+	ListRiskItems(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) (*thunderdome.RiskItems, error)
+	ListRiskItemCandidates(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, search string) ([]*thunderdome.RiskItem, error)
+	LinkRiskItem(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, itemID string) error
+	UnlinkRiskItem(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, itemID string) error
+	ListItemRisks(ctx context.Context, projectID string, itemID string, actor thunderdome.RiskActor) ([]*thunderdome.Risk, error)
 	ListRiskOwners(ctx context.Context, scope thunderdome.RiskScope) ([]*thunderdome.RiskOwner, error)
 }
 
@@ -48,6 +53,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrRiskOwnerInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
 		{thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrRiskItemInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskLimitReached, http.StatusConflict, web.ECONFLICT},
 	} {
 		if errors.Is(err, known.err) {

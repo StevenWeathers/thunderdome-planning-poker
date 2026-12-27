@@ -65,3 +65,16 @@ export function riskPath(risk: Risk): string {
 
   return `${owner}/risks/${risk.id}`;
 }
+
+/** the API path of what a risk is registered in */
+export function riskSourcePrefix(risk: Risk): string {
+  const { kind, id, organizationId } = risk.source;
+  const prefixes = {
+    organization: `/api/organizations/${id}`,
+    department: `/api/organizations/${organizationId}/departments/${id}`,
+    team: `/api/teams/${id}`,
+    project: `/api/projects/${id}`,
+  };
+
+  return prefixes[kind];
+}

@@ -34719,6 +34719,45 @@ type RootTranslation = {
 	 */
 	riskMoveError: string
 	/**
+	 * L​i​n​k​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	riskItems: string
+	/**
+	 * N​o​ ​w​o​r​k​ ​l​i​n​k​e​d​ ​y​e​t​.
+	 */
+	riskItemsNone: string
+	/**
+	 * {​c​o​u​n​t​}​ ​h​i​d​d​e​n​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
+	 * @param {number} count
+	 */
+	riskItemsHidden: RequiredParams<'count'>
+	/**
+	 * L​i​n​k​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	riskItemAdd: string
+	/**
+	 * U​n​l​i​n​k​ ​{​k​e​y​}
+	 * @param {string} key
+	 */
+	riskItemUnlink: RequiredParams<'key'>
+	/**
+	 * N​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​m​a​t​c​h​.
+	 */
+	riskItemCandidatesNone: string
+	/**
+	 * T​h​e​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​ ​o​r​ ​c​h​a​n​g​e​d​.
+	 */
+	riskItemError: string
+	/**
+	 * M​i​t​i​g​a​t​e​s​ ​r​i​s​k​s
+	 */
+	riskItemMitigates: string
+	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​w​i​l​l​ ​b​e​ ​r​e​m​o​v​e​d​.
+	 * @param {number} count
+	 */
+	riskMoveRemovesLinks: RequiredParams<'count'>
+	/**
 	 * L​i​n​k​s
 	 */
 	sessionLinks: string
@@ -68332,6 +68371,42 @@ What it does
 	 * The risk could not be moved.
 	 */
 	riskMoveError: () => LocalizedString
+	/**
+	 * Linked work items
+	 */
+	riskItems: () => LocalizedString
+	/**
+	 * No work linked yet.
+	 */
+	riskItemsNone: () => LocalizedString
+	/**
+	 * {count} hidden {{item|items}}
+	 */
+	riskItemsHidden: (arg: { count: number }) => LocalizedString
+	/**
+	 * Link work item
+	 */
+	riskItemAdd: () => LocalizedString
+	/**
+	 * Unlink {key}
+	 */
+	riskItemUnlink: (arg: { key: string }) => LocalizedString
+	/**
+	 * No work items match.
+	 */
+	riskItemCandidatesNone: () => LocalizedString
+	/**
+	 * The linked work could not be loaded or changed.
+	 */
+	riskItemError: () => LocalizedString
+	/**
+	 * Mitigates risks
+	 */
+	riskItemMitigates: () => LocalizedString
+	/**
+	 * {count} linked work {{item|items}} will be removed.
+	 */
+	riskMoveRemovesLinks: (arg: { count: number }) => LocalizedString
 	/**
 	 * Links
 	 */

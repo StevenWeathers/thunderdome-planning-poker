@@ -162,7 +162,7 @@ describe('RiskRegister', () => {
   it('moves a risk to one of the places offered', async () => {
     xfetch.mockImplementation((url: string) => {
       if (url.endsWith('/move-targets')) {
-        return response([{ kind: 'department', id: 'd1', name: 'Engineering' }]);
+        return response([{ kind: 'department', id: 'd1', name: 'Engineering', linksRemoved: 2 }]);
       }
 
       return response({ risks, canAdd });
@@ -171,6 +171,7 @@ describe('RiskRegister', () => {
     await page.getByRole('button', { name: 'Outage' }).click();
     await page.getByTestId('risk-move').click();
     await userEvent.selectOptions(page.getByLabelText('Move to'), 'department:d1');
+    await expect.element(page.getByText('2 linked work items will be removed.')).toBeInTheDocument();
     await page.getByTestId('risk-move-confirm').click();
 
     expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/risks/r1/move', {

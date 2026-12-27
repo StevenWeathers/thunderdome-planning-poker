@@ -27,6 +27,7 @@ type stubData struct {
 	state  string
 	input  thunderdome.RiskInput
 	target thunderdome.RiskScope
+	itemID string
 	err    error
 }
 
@@ -194,6 +195,45 @@ func TestHandleMove(t *testing.T) {
 
 			assert.Equal(t, tt.status, w.Code)
 			assert.Equal(t, tt.want, data.target)
+		})
+	}
+}
+
+func (s *stubData) LinkRiskItem(_ context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	_ string, itemID string) error {
+	s.scope, s.actor, s.itemID = scope, actor, itemID
+
+	return s.err
+}
+
+func TestHandleItemLink(t *testing.T) {
+	const item = "6f1f3d3e-0000-4000-8000-000000000004"
+	body := `{"itemId":"` + item + `"}`
+	tests := []struct {
+		name   string
+		body   string
+		err    error
+		status int
+		want   string
+	}{
+		{"linked", body, nil, http.StatusOK, item},
+		{"no item", `{}`, nil, http.StatusBadRequest, ""},
+		{"not linkable", body, thunderdome.ErrRiskItemInvalid, http.StatusBadRequest, item},
+		{"not allowed", body, thunderdome.ErrRiskForbidden, http.StatusForbidden, item},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &stubData{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), RiskDataSvc: data}
+			h := s.handleItemLink("teamId")
+
+			w := serve(t, func(w http.ResponseWriter, r *http.Request) {
+				r.SetPathValue("riskId", riskID)
+				h(w, r)
+			}, "/risks/x/items", tt.body, map[any]any{web.ContextKeyUserTeamRoles: &thunderdome.UserTeamRoleInfo{}})
+
+			assert.Equal(t, tt.status, w.Code)
+			assert.Equal(t, tt.want, data.itemID)
 		})
 	}
 }

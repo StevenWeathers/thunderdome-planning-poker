@@ -1658,6 +1658,14 @@ and **Owned here only** leaves the risks from below out.
 Open a risk and select **Move** to send it to another team, department, Project or the organization itself, within the
 same organization. You see the places you administer. An owner who has no access at the new place is removed.
 
+### Link the work that reduces a risk
+
+Where the instance has Projects, open a risk and select **Link work item** to add the work that reduces it. A Project's
+risk links that Project's items; a team's, department's or organization's links items of the Projects it holds or takes
+part in, that you can open. Linked items someone can't open are only counted for them. A work item lists the risks it
+mitigates under **Mitigates risks**. Those who can edit the risk can link and unlink. Moving a risk removes the links
+the new place doesn't allow, and you are warned first.
+
 ### Who can do what
 
 - **See** risks: the members of the team, department or organization, viewers included, and the admins above it. A
