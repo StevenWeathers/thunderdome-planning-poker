@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/google/uuid"
+
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -212,13 +214,22 @@ func (s *Service) StoryAdd(ctx context.Context, pokerID string, userID string, e
 		Description        string `json:"description"`
 		AcceptanceCriteria string `json:"acceptanceCriteria"`
 		Priority           int32  `json:"priority"`
+		// the story of a storyboard this one is imported from
+		StoryboardStoryID string `json:"storyboardStoryId"`
 	}
 	err := json.Unmarshal([]byte(eventValue), &p)
 	if err != nil {
 		return nil, nil, err, false
 	}
 
-	plans, err := s.PokerService.CreateStory(pokerID, p.Name, p.Type, p.ReferenceID, p.Link, p.Description, p.AcceptanceCriteria, p.Priority)
+	var plans []*thunderdome.Story
+	if uuid.Validate(p.StoryboardStoryID) == nil {
+		plans, err = s.PokerService.CreateStoryboardStory(ctx, pokerID, p.StoryboardStoryID, userID, p.Name, p.Type,
+			p.ReferenceID, p.Link, p.Description, p.AcceptanceCriteria, p.Priority)
+	} else {
+		plans, err = s.PokerService.CreateStory(pokerID, p.Name, p.Type, p.ReferenceID, p.Link, p.Description,
+			p.AcceptanceCriteria, p.Priority)
+	}
 	if err != nil {
 		return nil, nil, err, false
 	}

@@ -48,6 +48,8 @@ type PokerDataSvc interface {
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
 	// DeleteGame deletes a Planning Poker game
 	DeleteGame(pokerID string) error
+	// CreateStoryboardStory creates a story imported from a storyboard, linked to that one's work item
+	CreateStoryboardStory(ctx context.Context, pokerID string, storyboardStoryID string, userID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
 	// CreateStory creates a new story in a Planning Poker game
 	// AddImportedStories adds stories of issues the server fetched, recording where each came from
 	AddImportedStories(ctx context.Context, pokerID string, userID string, stories []thunderdome.ImportedStory) error

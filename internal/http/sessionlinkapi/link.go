@@ -168,6 +168,8 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
 //	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -175,6 +177,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [get]
 //	@Router			/storyboards/{storyboardId}/links [get]
+//	@Router			/battles/{battleId}/plans/{planId}/links [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -199,12 +202,15 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Param			search			query	string	false	"words of the title"
 //	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.SessionLinkTarget}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/targets [get]
 //	@Router			/storyboards/{storyboardId}/links/targets [get]
+//	@Router			/battles/{battleId}/plans/{planId}/links/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -232,6 +238,8 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string		false	"the retro ID"
 //	@Param			storyboardId	path	string		false	"the storyboard ID"
+//	@Param			battleId		path	string		false	"the Planning Poker game ID"
+//	@Param			planId			path	string		false	"the story ID"
 //	@Param			link			body	linkBody	true	"what to link"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
 //	@Failure		400				object	http.standardJsonResponse{}
@@ -241,6 +249,7 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links [post]
 //	@Router			/storyboards/{storyboardId}/links [post]
+//	@Router			/battles/{battleId}/plans/{planId}/links [post]
 func (s *Service) handleLink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -280,6 +289,8 @@ func (s *Service) handleLink(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Param			linkId			path	string	true	"the link ID"
 //	@Success		200				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -287,6 +298,7 @@ func (s *Service) handleLink(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/links/{linkId} [delete]
 //	@Router			/storyboards/{storyboardId}/links/{linkId} [delete]
+//	@Router			/battles/{battleId}/plans/{planId}/links/{linkId} [delete]
 func (s *Service) handleUnlink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)

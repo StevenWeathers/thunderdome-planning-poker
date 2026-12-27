@@ -44,6 +44,8 @@ type kind struct {
 	// they can see its owner
 	live string
 	open func(user string) string
+	// onItem is the condition that it is on the work item `i`, as the item's page has it, for a viewer it is open to
+	onItem func(openTo string) string
 }
 
 const ownerJoins = ` LEFT JOIN thunderdome.project ON project.id = r.project_id
@@ -63,6 +65,12 @@ var kinds = []kind{
 		feature: thunderdome.ScopeFeatureWiki, projectFeature: thunderdome.ProjectFeatureWiki,
 		live: "wp.deleted_at IS NULL",
 		open: func(user string) string { return access.Can("wp", false, user, "FALSE") },
+		// a page that only links to the item is found by searching it, so only when the viewer can read it
+		onItem: func(openTo string) string {
+			return `(EXISTS (SELECT 1 FROM thunderdome.wiki_page_item_link l WHERE l.page_id = wp.id AND l.item_id = i.id)
+				OR (` + openTo + ` AND wp.body_html ~ ('href="[^"]*/projects/' || i.project_id || '/items/' || i.id
+					|| '["#?/]')))`
+		},
 	},
 	{
 		name: thunderdome.SessionLinkDiagram, column: "diagram_id",
@@ -72,6 +80,12 @@ var kinds = []kind{
 
 		feature: thunderdome.ScopeFeatureDiagrams, projectFeature: thunderdome.ProjectFeatureDiagrams,
 		live: "TRUE",
+		onItem: func(string) string {
+			return `r.project_id = i.project_id AND (EXISTS (SELECT 1 FROM thunderdome.diagram_item_link l
+				WHERE l.diagram_id = r.id AND l.item_id = i.id)
+				OR r.data->'nodes' @> jsonb_build_array(jsonb_build_object('link',
+					jsonb_build_object('type', 'workItem', 'id', i.id::text))))`
+		},
 	},
 	{
 		name: thunderdome.SessionLinkSketchboard, column: "sketchboard_id",
@@ -79,6 +93,12 @@ var kinds = []kind{
 		id:   "r.id", title: "r.name", path: `'/sketchboards/' || r.id`,
 		feature: thunderdome.ScopeFeatureSketchboards, projectFeature: thunderdome.ProjectFeatureSketchboards,
 		live: "TRUE",
+		onItem: func(string) string {
+			return `r.project_id = i.project_id AND (EXISTS (SELECT 1 FROM thunderdome.sketchboard_item_link l
+				WHERE l.sketchboard_id = r.id AND l.item_id = i.id)
+				OR EXISTS (SELECT 1 FROM thunderdome.sketchboard_element e WHERE e.sketchboard_id = r.id
+					AND e.data->>'link' = '/projects/' || i.project_id || '/items/' || i.id))`
+		},
 	},
 }
 
@@ -227,7 +247,8 @@ func (s *Service) session(ctx context.Context, asked thunderdome.LinkSession, in
 	return found, nil
 }
 
-// List gets what is linked to a session, as the viewer may be told of it. Those in the trash, and kinds that are
+// List gets what is linked to a session, as the viewer may be told of it. A Planning Poker story also has what is on
+// its work item, without an ID as it can't be unlinked here. Those in the trash, and kinds that are
 // turned off, are left out.
 func (s *Service) List(ctx context.Context, asked thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
 ) (*thunderdome.SessionLinkList, error) {
@@ -242,12 +263,24 @@ func (s *Service) List(ctx context.Context, asked thunderdome.LinkSession, viewe
 
 	selects := make([]string, 0, len(on.kinds))
 	for _, k := range on.kinds {
-		selects = append(selects, `SELECT a.id, '`+k.name+`', `+k.id+`, `+k.title+`, `+ownerName+`, `+k.path+`,
-				`+k.openTo("$2")+`, a.created_at
+		selects = append(selects, `SELECT a.id::text, '`+k.name+`', `+k.id+`, `+k.title+` AS title, `+ownerName+`,
+				`+k.path+`, `+k.openTo("$2")+`, a.created_at AS added
 			FROM `+k.from+` JOIN thunderdome.session_link a ON a.`+k.column+` = `+k.id+`
 			WHERE a.`+on.column+` = $1 AND `+k.there())
+		if asked.Type != thunderdome.SessionTypePoker {
+			continue
+		}
+		selects = append(selects, `SELECT '', '`+k.name+`', `+k.id+`, `+k.title+`, `+ownerName+`, `+k.path+`,
+				`+k.openTo("$2")+`, NULL
+			FROM `+k.from+`
+			JOIN thunderdome.poker_story_item m ON m.story_id = $1
+			JOIN thunderdome.project_item i ON i.id = m.item_id
+			WHERE `+k.onItem(k.openTo("$2"))+` AND `+k.there()+`
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.session_link a
+					WHERE a.`+on.column+` = $1 AND a.`+k.column+` = `+k.id+`)`)
 	}
-	rows, err := s.DB.QueryContext(ctx, strings.Join(selects, " UNION ALL ")+" ORDER BY 8, 1",
+	rows, err := s.DB.QueryContext(ctx, // those of the work item follow the linked ones
+		`SELECT * FROM (`+strings.Join(selects, " UNION ALL ")+`) found ORDER BY added NULLS LAST, lower(title), 3`,
 		on.target, viewer.UserID)
 	if err != nil {
 		return nil, fmt.Errorf("list session links error: %w", err)

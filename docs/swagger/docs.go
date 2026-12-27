@@ -7433,6 +7433,284 @@ const docTemplate = `{
                 ]
             }
         },
+        "/battles/{battleId}/plans/{planId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Link To Session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "what to link",
+                        "name": "link",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sessionLinkBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/battles/{battleId}/plans/{planId}/links/targets": {
+            "get": {
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Search Session Link Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "words of the title",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/battles/{battleId}/plans/{planId}/links/{linkId}": {
+            "delete": {
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Remove Session Link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the story ID",
+                        "name": "planId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/competency-organizations": {
             "get": {
                 "description": "the organizations whose competencies the person can read",
