@@ -4,11 +4,14 @@ import (
 	"context"
 	"testing"
 
+	"github.com/microcosm-cc/bluemonday"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/poker"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sessionattachment"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/wiki"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -285,4 +288,121 @@ func TestStoryboardAttachments(t *testing.T) {
 	allowed, err := f.svc.CanRead(ctx, storyboard, f.outside)
 	require.NoError(t, err)
 	assert.True(t, allowed)
+}
+
+func TestStoryAttachments(t *testing.T) {
+	f := newAttachmentFixture(t)
+	ctx := context.Background()
+	games := &poker.Service{DB: f.d.DB, Logger: f.d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
+	boards := &storyboard.Service{DB: f.d.DB, Logger: f.d.Logger, HTMLSanitizerPolicy: bluemonday.UGCPolicy()}
+	newGame := func() string {
+		id := f.insert(`INSERT INTO thunderdome.poker (name, team_id, owner_id, estimation_scale_id)
+			VALUES ('Refine', $1, $2, (SELECT id FROM thunderdome.estimation_scale LIMIT 1)) RETURNING id`,
+			f.team, f.member)
+		f.exec(`INSERT INTO thunderdome.poker_facilitator (poker_id, user_id) VALUES ($1, $2)`, id, f.member)
+
+		return id
+	}
+	of := func(gameID string, storyID string) thunderdome.AttachmentSession {
+		return thunderdome.AttachmentSession{Type: thunderdome.SessionTypePoker, ID: gameID, StoryID: storyID}
+	}
+	newStory := func(gameID string) thunderdome.AttachmentSession {
+		stories, err := games.CreateStory(gameID, "story", "Story", "", "", "", "", 1)
+		require.NoError(t, err)
+
+		return of(gameID, stories[len(stories)-1].ID)
+	}
+	list := func(story thunderdome.AttachmentSession, userID string) *thunderdome.SessionAttachmentList {
+		found, err := f.svc.List(ctx, story, f.viewer(userID))
+		require.NoError(t, err)
+
+		return found
+	}
+	// a work item with a page, a diagram and a board of its project's on it
+	item := f.insert(`INSERT INTO thunderdome.project_item (project_id, item_key, title, type_id, status_id, rank)
+		VALUES ($1, 'INT-1', 'Sign in',
+			(SELECT id FROM thunderdome.item_type WHERE organization_id IS NULL LIMIT 1),
+			(SELECT id FROM thunderdome.item_status LIMIT 1), 'a0') RETURNING id`, f.teamProject)
+	spec := f.newPage("Spec")
+	f.exec(`INSERT INTO thunderdome.wiki_page_item_link (page_id, item_id) VALUES ($1, $2)`, spec, item)
+	linking := f.newPage("Notes")
+	f.exec(`UPDATE thunderdome.wiki_page SET body_html = $2 WHERE id = $1`, linking,
+		`<a href="/projects/`+f.teamProject+`/items/`+item+`">it</a>`)
+	wires := f.insert(`INSERT INTO thunderdome.diagram (project_id, name, data) VALUES ($1, 'Wires', '{}') RETURNING id`,
+		f.teamProject)
+	f.exec(`INSERT INTO thunderdome.diagram_item_link (diagram_id, item_id) VALUES ($1, $2)`, wires, item)
+	mockup := f.insert(`INSERT INTO thunderdome.sketchboard (project_id, name) VALUES ($1, 'Mockup') RETURNING id`,
+		f.teamProject)
+	f.exec(`INSERT INTO thunderdome.sketchboard_item_link (sketchboard_id, item_id) VALUES ($1, $2)`, mockup, item)
+
+	t.Run("they are on one story", func(t *testing.T) {
+		gameID := newGame()
+		story, other := newStory(gameID), newStory(gameID)
+		require.NoError(t, f.svc.Attach(ctx, story, f.member, f.viewer(f.member), thunderdome.AttachmentDiagram,
+			f.diagram))
+
+		assert.Equal(t, []string{"Flow"}, titles(list(story, f.member)))
+		assert.Equal(t, 1, list(story, f.outside).Restricted)
+		assert.Empty(t, list(other, f.member).Attachments)
+		_, err := f.svc.List(ctx, of(newGame(), story.StoryID), f.viewer(f.member))
+		assert.ErrorIs(t, err, thunderdome.ErrSessionAttachmentNotFound, "a story of another game")
+		targets, err := f.svc.Targets(ctx, story, f.viewer(f.member), "")
+		require.NoError(t, err)
+		assert.NotEmpty(t, targets)
+		allowed, err := f.svc.CanRead(ctx, story, f.outside)
+		require.NoError(t, err)
+		assert.True(t, allowed)
+
+		copied, err := games.CopyGame(ctx, gameID, f.member, "Again", true)
+		require.NoError(t, err)
+		assert.Equal(t, []string{"Flow"}, titles(list(of(copied.ID, copied.Stories[0].ID), f.member)))
+		assert.Empty(t, list(of(copied.ID, copied.Stories[1].ID), f.member).Attachments)
+	})
+
+	t.Run("a story shows what is on its work item, read only", func(t *testing.T) {
+		story := newStory(newGame())
+		f.exec(`INSERT INTO thunderdome.poker_story_item (story_id, item_id) VALUES ($1, $2)`, story.StoryID, item)
+
+		found := list(story, f.member)
+		assert.Equal(t, []string{"Mockup", "Notes", "Spec", "Wires"}, titles(found))
+		for _, attachment := range found.Attachments {
+			assert.Empty(t, attachment.ID, attachment.Title)
+		}
+		// the page that only links to the item is searched for those who can read it alone, so isn't counted
+		assert.Equal(t, 3, list(story, f.outside).Restricted)
+
+		// attached itself as well, it is listed once, and can be detached
+		require.NoError(t, f.svc.Attach(ctx, story, f.member, f.viewer(f.member), thunderdome.AttachmentDiagram, wires))
+		found = list(story, f.member)
+		assert.Equal(t, []string{"Wires", "Mockup", "Notes", "Spec"}, titles(found))
+		assert.NotEmpty(t, found.Attachments[0].ID)
+		assert.Equal(t, 3, list(story, f.outside).Restricted)
+	})
+
+	t.Run("a story taken from a storyboard is linked to the work item of that one", func(t *testing.T) {
+		board := f.insert(`INSERT INTO thunderdome.storyboard (owner_id, name) VALUES ($1, 'map') RETURNING id`, f.member)
+		goal := f.insert(`INSERT INTO thunderdome.storyboard_goal (storyboard_id, name, display_order)
+			VALUES ($1, 'g', 'a0') RETURNING id`, board)
+		column := f.insert(`INSERT INTO thunderdome.storyboard_column (storyboard_id, goal_id, name, display_order)
+			VALUES ($1, $2, 'c', 'a0') RETURNING id`, board, goal)
+		card := f.insert(`INSERT INTO thunderdome.storyboard_story (storyboard_id, goal_id, column_id, name,
+			display_order) VALUES ($1, $2, $3, 'Sign in', 'a0') RETURNING id`, board, goal, column)
+		f.exec(`INSERT INTO thunderdome.session_work_item (item_id, storyboard_story_id) VALUES ($1, $2)`, item, card)
+
+		sent := newGame()
+		_, err := boards.AddStoriesToGame(ctx, board, sent, []string{card}, "")
+		require.NoError(t, err)
+		assert.Len(t, list(of(sent, games.GetStories(sent, "")[0].ID), f.member).Attachments, 4)
+
+		imported := newGame()
+		stories, err := games.CreateStoryboardStory(ctx, imported, card, f.member, "Sign in", "Story", "", "", "", "", 0)
+		require.NoError(t, err)
+		assert.Len(t, list(of(imported, stories[0].ID), f.member).Attachments, 4)
+
+		// someone who can't open the project doesn't get the link
+		stories, err = games.CreateStoryboardStory(ctx, imported, card, f.outside, "Again", "Story", "", "", "", "", 0)
+		require.NoError(t, err)
+		require.Len(t, stories, 2)
+		assert.Empty(t, list(of(imported, stories[1].ID), f.member).Attachments)
+	})
 }

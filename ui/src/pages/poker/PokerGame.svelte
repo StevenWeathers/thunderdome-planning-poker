@@ -48,6 +48,8 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
   import ViewStory from '../../components/poker/ViewStory.svelte';
+  import SessionAttachments from '../../components/session/SessionAttachments.svelte';
+  import { provideStoryAttachments } from '../../components/session/storyAttachments';
   import VoteReasons from '../../components/poker/VoteReasons.svelte';
   import VoteReasonInput from '../../components/poker/VoteReasonInput.svelte';
   import StoryDiscussion from '../../components/poker/StoryDiscussion.svelte';
@@ -194,7 +196,12 @@
       case 'view_only':
         viewOnly = true;
         break;
+      case 'attachments_changed':
+        attachmentsVersion++;
+        break;
       case 'init': {
+        // they may have changed while the connection was down
+        attachmentsVersion++;
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -683,6 +690,28 @@
   let showVotingResults = $derived(pokerGame.activePlanId !== '' && pokerGame.votingLocked === true);
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
+
+  // goes up when the stories' attachments are to be read again
+  let attachmentsVersion = $state(0);
+  const storyAttachments =
+    AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard
+      ? {
+          basePath: (storyId: string) => `/api/battles/${battleId}/plans/${storyId}`,
+          get canManage() {
+            return isFacilitator;
+          },
+          get version() {
+            return attachmentsVersion;
+          },
+          get xfetch() {
+            return xfetch;
+          },
+          get notifications() {
+            return notifications;
+          },
+        }
+      : undefined;
+  provideStoryAttachments(storyAttachments);
   // everyone but spectators moves cards while sorting, only the facilitator in review
   let inTurns = $derived(pokerGame.affinityPhase === 'sorting' && pokerGame.affinityTurn?.style === 'turns');
   let canMoveCards = $derived(
@@ -1007,6 +1036,16 @@
             {/if}
           </span>
         </h1>
+        {#if storyAttachments && currentStory.id !== ''}
+          <SessionAttachments
+            basePath={storyAttachments.basePath(currentStory.id)}
+            canManage={isFacilitator}
+            version={attachmentsVersion}
+            {xfetch}
+            {notifications}
+            class="mt-2 justify-center md:justify-start"
+          />
+        {/if}
       {/if}
     </div>
 

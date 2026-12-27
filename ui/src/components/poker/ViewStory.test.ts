@@ -1,7 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 import ViewStory from './ViewStory.svelte';
+import Harness from './ViewStoryHarness.test.svelte';
 
 describe('ViewStory component', () => {
   it('opens links in the description and acceptance criteria in a new tab, also after they change', async () => {
@@ -35,5 +36,34 @@ describe('ViewStory component', () => {
     await expect.element(details).toHaveTextContent('Bug');
     await expect.element(details).toHaveTextContent('APP-7');
     await expect.element(details.getByRole('link', { name: 'https://example.com/APP-7' })).toBeVisible();
+  });
+});
+
+describe('ViewStory attachments', () => {
+  it("lists the story's attachments where the game provides them", async () => {
+    const xfetch = vi.fn().mockResolvedValue({
+      json: () =>
+        Promise.resolve({
+          data: {
+            attachments: [
+              { id: '', kind: 'diagram', targetId: 'd', title: 'Wires', ownerName: '', path: '/diagrams/d' },
+            ],
+            restricted: 0,
+          },
+        }),
+    });
+    render(Harness, {
+      attachments: {
+        basePath: (storyId: string) => `/api/battles/g/plans/${storyId}`,
+        canManage: false,
+        version: 0,
+        xfetch,
+        notifications: { danger: vi.fn() },
+      },
+      storyId: 'story-1',
+    });
+
+    await expect.element(page.getByRole('link', { name: 'Wires' })).toBeVisible();
+    expect(xfetch).toHaveBeenCalledWith('/api/battles/g/plans/story-1/attachments');
   });
 });

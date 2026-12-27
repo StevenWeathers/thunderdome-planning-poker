@@ -61,6 +61,7 @@
       type: 'Story',
       link: selectedStory.link,
       description: selectedStory.content,
+      storyboardStoryId: selectedStory.id,
     });
   };
 

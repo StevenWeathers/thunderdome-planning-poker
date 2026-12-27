@@ -168,6 +168,8 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
 //	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -175,6 +177,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments [get]
 //	@Router			/storyboards/{storyboardId}/attachments [get]
+//	@Router			/battles/{battleId}/plans/{planId}/attachments [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -199,12 +202,15 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Param			search			query	string	false	"words of the title"
 //	@Success		200				object	http.standardJsonResponse{data=[]thunderdome.AttachmentTarget}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments/targets [get]
 //	@Router			/storyboards/{storyboardId}/attachments/targets [get]
+//	@Router			/battles/{battleId}/plans/{planId}/attachments/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -232,6 +238,8 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string		false	"the retro ID"
 //	@Param			storyboardId	path	string		false	"the storyboard ID"
+//	@Param			battleId		path	string		false	"the Planning Poker game ID"
+//	@Param			planId			path	string		false	"the story ID"
 //	@Param			attachment		body	attachBody	true	"what to attach"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
 //	@Failure		400				object	http.standardJsonResponse{}
@@ -241,6 +249,7 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments [post]
 //	@Router			/storyboards/{storyboardId}/attachments [post]
+//	@Router			/battles/{battleId}/plans/{planId}/attachments [post]
 func (s *Service) handleAttach(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -280,6 +289,8 @@ func (s *Service) handleAttach(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
+//	@Param			battleId		path	string	false	"the Planning Poker game ID"
+//	@Param			planId			path	string	false	"the story ID"
 //	@Param			attachmentId	path	string	true	"the attachment ID"
 //	@Success		200				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -287,6 +298,7 @@ func (s *Service) handleAttach(session Session) http.HandlerFunc {
 //	@Security		ApiKeyAuth
 //	@Router			/retros/{retroId}/attachments/{attachmentId} [delete]
 //	@Router			/storyboards/{storyboardId}/attachments/{attachmentId} [delete]
+//	@Router			/battles/{battleId}/plans/{planId}/attachments/{attachmentId} [delete]
 func (s *Service) handleDetach(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)

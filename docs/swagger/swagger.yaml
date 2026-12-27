@@ -24544,6 +24544,180 @@ paths:
       summary: Update Planning Poker Story
       tags:
       - poker
+  /battles/{battleId}/plans/{planId}/attachments:
+    get:
+      description: the wiki pages, diagrams and sketchboards attached that the user
+        can open, and how many they can't
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Attachments
+      tags:
+      - attachment
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now attached.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: what to attach
+        in: body
+        name: attachment
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionAttachBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach To Session
+      tags:
+      - attachment
+  /battles/{battleId}/plans/{planId}/attachments/{attachmentId}:
+    delete:
+      description: for facilitators, takes an attachment off. What was attached stays
+        as it is.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Detach From Session
+      tags:
+      - attachment
+  /battles/{battleId}/plans/{planId}/attachments/targets:
+    get:
+      description: for facilitators, what they can open and could attach, those of
+        the session's team and projects first
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.AttachmentTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Attachment Targets
+      tags:
+      - attachment
   /competency-organizations:
     get:
       description: the organizations whose competencies the person can read

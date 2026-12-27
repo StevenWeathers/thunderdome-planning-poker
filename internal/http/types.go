@@ -444,6 +444,8 @@ type PokerDataSvc interface {
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
 	// GetStories retrieves a list of stories in a Planning Poker game
 	GetStories(pokerID string, userID string) []*thunderdome.Story
+	// CreateStoryboardStory creates a story imported from a storyboard, linked to that one's work item
+	CreateStoryboardStory(ctx context.Context, pokerID string, storyboardStoryID string, userID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
 	// CreateStory creates a new story in a Planning Poker game
 	AddImportedStories(ctx context.Context, pokerID string, userID string, stories []thunderdome.ImportedStory) error
 	CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)

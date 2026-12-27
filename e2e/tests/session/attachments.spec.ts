@@ -10,7 +10,7 @@ async function attach(page: Page, title: string) {
 
 test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] }, () => {
   let team = { id: "" };
-  const sketchboard = `e2e attachment ${Date.now()}`;
+  const sketchboard = `e2e attachment ${crypto.randomUUID()}`;
 
   test.beforeAll(async ({ registeredPage }) => {
     team = await registeredPage.createTeam("e2e attachments");
@@ -71,6 +71,37 @@ test.describe("Session attachments", { tag: ["@retro", "@storyboard", "@poker"] 
     const seen = participant.getByTestId("session-attachments");
     await expect(seen).toContainText("1 attachment you can't open");
     await expect(participant.getByTestId("session-attach")).toHaveCount(0);
+
+    await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
+    await expect(seen).toHaveCount(0);
+  });
+
+  test("a facilitator attaches to a poker story", async ({ registeredPage, verifiedPage }) => {
+    const game = await registeredPage.createPokerGame({
+      name: "e2e story attachments",
+      pointValuesAllowed: ["1", "2", "3"],
+      pointAverageRounding: "ceil",
+      autoFinishVoting: true,
+      plans: [{ name: "Sign in", type: "Story" }],
+    });
+    const facilitator = registeredPage.page;
+    const participant = verifiedPage.page;
+    await facilitator.goto(`/battle/${game.id}`);
+    await participant.goto(`/battle/${game.id}`);
+    for (const page of [facilitator, participant]) {
+      await page.getByTestId("plan-view").click();
+    }
+
+    await attach(facilitator, sketchboard);
+
+    const seen = participant.getByTestId("session-attachments");
+    await expect(seen).toContainText("1 attachment you can't open");
+    await expect(participant.getByTestId("session-attach")).toHaveCount(0);
+
+    // Escape closes the picker alone, leaving the story open
+    await facilitator.getByTestId("session-attach").click();
+    await facilitator.keyboard.press("Escape");
+    await expect(facilitator.getByRole("dialog", { name: "Attach" })).toHaveCount(0);
 
     await facilitator.getByRole("button", { name: `Remove ${sketchboard}` }).click();
     await expect(seen).toHaveCount(0);
