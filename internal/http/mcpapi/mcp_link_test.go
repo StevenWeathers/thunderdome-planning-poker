@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestMCPSessionAttachments(t *testing.T) {
-	routes := &diagramRoutes{answer: `{"data":{"attachments":[],"restricted":1}}`}
+func TestMCPSessionLinks(t *testing.T) {
+	routes := &diagramRoutes{answer: `{"data":{"links":[],"restricted":1}}`}
 	session := mcpDirectSession(t, &Config{FeatureWiki: true, FeatureRetro: true, FeatureStoryboard: true,
 		FeaturePoker: true}, routes)
 
@@ -18,11 +18,11 @@ func TestMCPSessionAttachments(t *testing.T) {
 		args map[string]any
 		want string
 	}{
-		{name: "of a retro", args: map[string]any{"retroId": "r"}, want: "GET /api/retros/r/attachments"},
-		{name: "of a storyboard", args: map[string]any{"storyboardId": "s"}, want: "GET /api/storyboards/s/attachments"},
-		{name: "of a game as a whole", args: map[string]any{"gameId": "g"}, want: "GET /api/battles/g/attachments"},
+		{name: "of a retro", args: map[string]any{"retroId": "r"}, want: "GET /api/retros/r/links"},
+		{name: "of a storyboard", args: map[string]any{"storyboardId": "s"}, want: "GET /api/storyboards/s/links"},
+		{name: "of a game as a whole", args: map[string]any{"gameId": "g"}, want: "GET /api/battles/g/links"},
 		{name: "of a story", args: map[string]any{"gameId": "g", "storyId": "p"},
-			want: "GET /api/battles/g/plans/p/attachments"},
+			want: "GET /api/battles/g/plans/p/links"},
 		{name: "of nothing", args: map[string]any{}},
 		{name: "of two sessions", args: map[string]any{"retroId": "r", "gameId": "g"}},
 		{name: "of a story without its game", args: map[string]any{"retroId": "r", "storyId": "p"}},
@@ -32,7 +32,7 @@ func TestMCPSessionAttachments(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			routes.path = ""
 			result, err := session.CallTool(t.Context(),
-				&mcp.CallToolParams{Name: "get_session_attachments", Arguments: tt.args})
+				&mcp.CallToolParams{Name: "get_session_links", Arguments: tt.args})
 			require.NoError(t, err)
 
 			assert.Equal(t, tt.want, routes.path)

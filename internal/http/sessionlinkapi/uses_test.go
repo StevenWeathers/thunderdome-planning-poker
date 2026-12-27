@@ -1,4 +1,4 @@
-package attachmentapi
+package sessionlinkapi
 
 import (
 	"context"
@@ -19,16 +19,16 @@ type usesStub struct {
 	err error
 }
 
-func (s *usesStub) Uses(context.Context, thunderdome.AttachmentViewer, string, string,
-) ([]*thunderdome.AttachmentUse, error) {
-	return []*thunderdome.AttachmentUse{
+func (s *usesStub) Uses(context.Context, thunderdome.SessionLinkViewer, string, string,
+) ([]*thunderdome.SessionLinkUse, error) {
+	return []*thunderdome.SessionLinkUse{
 		{Type: thunderdome.SessionTypeRetro, Name: "Sprint 1"},
 		{Type: thunderdome.SessionTypePoker, Name: "Refine"},
 	}, s.err
 }
 
 func TestHandleUses(t *testing.T) {
-	const url = "/api/attachables/diagram/1f0c3f2e-5a52-4b1a-9b1e-3c2f3c9b7a10/sessions"
+	const url = "/api/linkables/diagram/1f0c3f2e-5a52-4b1a-9b1e-3c2f3c9b7a10/sessions"
 	tests := []struct {
 		name       string
 		url        string
@@ -36,11 +36,11 @@ func TestHandleUses(t *testing.T) {
 		wantStatus int
 	}{
 		{name: "of the sessions turned on", url: url, wantStatus: http.StatusOK},
-		{name: "something they can't open", url: url, err: thunderdome.ErrSessionAttachmentNotFound,
+		{name: "something they can't open", url: url, err: thunderdome.ErrSessionLinkNotFound,
 			wantStatus: http.StatusNotFound},
-		{name: "an unknown kind", url: "/api/attachables/file/1f0c3f2e-5a52-4b1a-9b1e-3c2f3c9b7a10/sessions",
+		{name: "an unknown kind", url: "/api/linkables/file/1f0c3f2e-5a52-4b1a-9b1e-3c2f3c9b7a10/sessions",
 			wantStatus: http.StatusBadRequest},
-		{name: "not an ID", url: "/api/attachables/diagram/x/sessions", wantStatus: http.StatusBadRequest},
+		{name: "not an ID", url: "/api/linkables/diagram/x/sessions", wantStatus: http.StatusBadRequest},
 	}
 
 	for _, tt := range tests {

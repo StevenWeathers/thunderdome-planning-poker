@@ -1,24 +1,24 @@
-export type AttachmentKind = 'wiki_page' | 'diagram' | 'sketchboard';
+export type SessionLinkKind = 'wiki_page' | 'diagram' | 'sketchboard';
 
-export interface SessionAttachment {
-  /** empty for what is listed without having been attached, which can't be taken off */
+export interface SessionLink {
+  /** empty for what is listed without having been linked, which can't be taken off */
   id: string;
-  kind: AttachmentKind;
+  kind: SessionLinkKind;
   targetId: string;
   title: string;
   ownerName: string;
   path: string;
 }
 
-export interface AttachmentTarget {
-  kind: AttachmentKind;
+export interface SessionLinkTarget {
+  kind: SessionLinkKind;
   id: string;
   title: string;
   ownerName: string;
   near: boolean;
 }
 
-export interface AttachmentUse {
+export interface SessionLinkUse {
   type: 'retro' | 'storyboard' | 'poker';
   id: string;
   name: string;

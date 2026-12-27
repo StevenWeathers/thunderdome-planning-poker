@@ -9,15 +9,15 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
-type mcpSessionAttachmentsInput struct {
+type mcpSessionLinksInput struct {
 	RetroID      string `json:"retroId,omitempty" jsonschema:"the retro ID"`
 	StoryboardID string `json:"storyboardId,omitempty" jsonschema:"the storyboard ID"`
 	GameID       string `json:"gameId,omitempty" jsonschema:"the Planning Poker game ID"`
 	StoryID      string `json:"storyId,omitempty" jsonschema:"with gameId, the ID of the story, from get_poker_game"`
 }
 
-// path is the REST route of what one session, or one story of a game, has attached
-func (in mcpSessionAttachmentsInput) path(config *Config) (string, error) {
+// path is the REST route of what one session, or one story of a game, has linked
+func (in mcpSessionLinksInput) path(config *Config) (string, error) {
 	var paths []string
 	for _, session := range []struct {
 		base, id string
@@ -38,25 +38,25 @@ func (in mcpSessionAttachmentsInput) path(config *Config) (string, error) {
 		paths[0] += "/plans/" + url.PathEscape(in.StoryID)
 	}
 
-	return paths[0] + "/attachments", nil
+	return paths[0] + "/links", nil
 }
 
-// attachmentsOn reports whether there are sessions, and anything that can be attached to them
-func attachmentsOn(config *Config) bool {
+// linksOn reports whether there are sessions, and anything that can be linked to them
+func linksOn(config *Config) bool {
 	return (config.FeatureRetro || config.FeatureStoryboard || config.FeaturePoker) &&
 		(config.FeatureWiki || config.FeatureDiagram || config.FeatureSketchboard)
 }
 
-// addAttachmentTools adds the tool to read what is attached to sessions
-func (c *mcpCaller) addAttachmentTools(server *mcp.Server) {
+// addLinkTools adds the tool to read what is linked to sessions
+func (c *mcpCaller) addLinkTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
-		Name: "get_session_attachments",
+		Name: "get_session_links",
 		Description: "Get the wiki pages, diagrams and sketchboards of a retro, storyboard or Planning Poker story: " +
 			"those linked to it, wiki pages linking to it, and for a story those of its work item. A game without " +
 			"storyId gives only the wiki pages linking to the game. restricted counts those the person can't open. " +
 			"targetId is the ID of the page, diagram or sketchboard",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
-	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpSessionAttachmentsInput,
+	}, func(ctx context.Context, _ *mcp.CallToolRequest, in mcpSessionLinksInput,
 	) (*mcp.CallToolResult, any, error) {
 		path, err := in.path(c.config)
 		if err != nil {

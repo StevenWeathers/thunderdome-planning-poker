@@ -5083,79 +5083,6 @@ const docTemplate = `{
                 ]
             }
         },
-        "/attachables/{kind}/{targetId}/sessions": {
-            "get": {
-                "description": "the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user\ncan open is linked to, of those the user has joined, is on the team of, or administers above.\nOthers are left out without a count.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Get Sessions Linking An Item",
-                "parameters": [
-                    {
-                        "enum": [
-                            "wiki_page",
-                            "diagram",
-                            "sketchboard"
-                        ],
-                        "type": "string",
-                        "description": "what it is",
-                        "name": "kind",
-                        "in": "path",
-                        "required": true
-                    },
-                    {
-                        "type": "string",
-                        "description": "the wiki page, diagram or sketchboard ID",
-                        "name": "targetId",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/thunderdome.AttachmentUse"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
         "/auth": {
             "get": {
                 "description": "attempts to log the user in with provided credentials\n*Endpoint only available when Header auth is enabled",
@@ -6815,69 +6742,6 @@ const docTemplate = `{
                 ]
             }
         },
-        "/battles/{battleId}/attachments": {
-            "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Get Session Links",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the Planning Poker game ID",
-                        "name": "battleId",
-                        "in": "path"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
         "/battles/{battleId}/copy": {
             "post": {
                 "description": "Create a Planning Poker game for the user from a game they facilitate, with its settings and its stories without points or all of them",
@@ -7401,6 +7265,69 @@ const docTemplate = `{
                 }
             }
         },
+        "/battles/{battleId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/battles/{battleId}/plans": {
             "post": {
                 "description": "Creates a poker story",
@@ -7569,7 +7496,7 @@ const docTemplate = `{
                 ]
             }
         },
-        "/battles/{battleId}/plans/{planId}/attachments": {
+        "/battles/{battleId}/plans/{planId}/links": {
             "get": {
                 "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
@@ -7605,7 +7532,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
                                         }
                                     }
                                 }
@@ -7664,11 +7591,11 @@ const docTemplate = `{
                     },
                     {
                         "description": "what to link",
-                        "name": "attachment",
+                        "name": "link",
                         "in": "body",
                         "required": true,
                         "schema": {
-                            "$ref": "#/definitions/http.sessionAttachBody"
+                            "$ref": "#/definitions/http.sessionLinkBody"
                         }
                     }
                 ],
@@ -7684,7 +7611,7 @@ const docTemplate = `{
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
                                         }
                                     }
                                 }
@@ -7723,7 +7650,7 @@ const docTemplate = `{
                 ]
             }
         },
-        "/battles/{battleId}/plans/{planId}/attachments/targets": {
+        "/battles/{battleId}/plans/{planId}/links/targets": {
             "get": {
                 "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
                 "produces": [
@@ -7767,7 +7694,7 @@ const docTemplate = `{
                                         "data": {
                                             "type": "array",
                                             "items": {
-                                                "$ref": "#/definitions/thunderdome.AttachmentTarget"
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
                                             }
                                         }
                                     }
@@ -7789,7 +7716,7 @@ const docTemplate = `{
                 ]
             }
         },
-        "/battles/{battleId}/plans/{planId}/attachments/{attachmentId}": {
+        "/battles/{battleId}/plans/{planId}/links/{linkId}": {
             "delete": {
                 "description": "for facilitators, removes a link. What was linked stays as it is.",
                 "produces": [
@@ -7815,7 +7742,7 @@ const docTemplate = `{
                     {
                         "type": "string",
                         "description": "the link ID",
-                        "name": "attachmentId",
+                        "name": "linkId",
                         "in": "path",
                         "required": true
                     }
@@ -8391,6 +8318,79 @@ const docTemplate = `{
                     },
                     "500": {
                         "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/linkables/{kind}/{targetId}/sessions": {
+            "get": {
+                "description": "the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user\ncan open is linked to, of those the user has joined, is on the team of, or administers above.\nOthers are left out without a count.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Sessions Linking An Item",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "diagram",
+                            "sketchboard"
+                        ],
+                        "type": "string",
+                        "description": "what it is",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, diagram or sketchboard ID",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkUse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -149692,260 +149692,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/retros/{retroId}/attachments": {
-            "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Get Session Links",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the retro ID",
-                        "name": "retroId",
-                        "in": "path"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            },
-            "post": {
-                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Link To Session",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the retro ID",
-                        "name": "retroId",
-                        "in": "path"
-                    },
-                    {
-                        "description": "what to link",
-                        "name": "attachment",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/http.sessionAttachBody"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
-        "/retros/{retroId}/attachments/targets": {
-            "get": {
-                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Search Session Link Targets",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the retro ID",
-                        "name": "retroId",
-                        "in": "path"
-                    },
-                    {
-                        "type": "string",
-                        "description": "words of the title",
-                        "name": "search",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/thunderdome.AttachmentTarget"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
-        "/retros/{retroId}/attachments/{attachmentId}": {
-            "delete": {
-                "description": "for facilitators, removes a link. What was linked stays as it is.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Remove Session Link",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the retro ID",
-                        "name": "retroId",
-                        "in": "path"
-                    },
-                    {
-                        "type": "string",
-                        "description": "the link ID",
-                        "name": "attachmentId",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
         "/retros/{retroId}/issue-links": {
             "get": {
                 "description": "the issues made in other tools from a retro's action items or a storyboard's stories",
@@ -150036,6 +149782,260 @@ const docTemplate = `{
                         }
                     }
                 }
+            }
+        },
+        "/retros/{retroId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Link To Session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "what to link",
+                        "name": "link",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sessionLinkBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/retros/{retroId}/links/targets": {
+            "get": {
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Search Session Link Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "words of the title",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/retros/{retroId}/links/{linkId}": {
+            "delete": {
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Remove Session Link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/retros/{retroId}/mentionable": {
@@ -153238,260 +153238,6 @@ const docTemplate = `{
                 ]
             }
         },
-        "/storyboards/{storyboardId}/attachments": {
-            "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Get Session Links",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the storyboard ID",
-                        "name": "storyboardId",
-                        "in": "path"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            },
-            "post": {
-                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
-                "consumes": [
-                    "application/json"
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Link To Session",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the storyboard ID",
-                        "name": "storyboardId",
-                        "in": "path"
-                    },
-                    {
-                        "description": "what to link",
-                        "name": "attachment",
-                        "in": "body",
-                        "required": true,
-                        "schema": {
-                            "$ref": "#/definitions/http.sessionAttachBody"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/thunderdome.SessionAttachmentList"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "409": {
-                        "description": "Conflict",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
-        "/storyboards/{storyboardId}/attachments/targets": {
-            "get": {
-                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Search Session Link Targets",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the storyboard ID",
-                        "name": "storyboardId",
-                        "in": "path"
-                    },
-                    {
-                        "type": "string",
-                        "description": "words of the title",
-                        "name": "search",
-                        "in": "query"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/http.standardJsonResponse"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/definitions/thunderdome.AttachmentTarget"
-                                            }
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
-        "/storyboards/{storyboardId}/attachments/{attachmentId}": {
-            "delete": {
-                "description": "for facilitators, removes a link. What was linked stays as it is.",
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "session-link"
-                ],
-                "summary": "Remove Session Link",
-                "parameters": [
-                    {
-                        "type": "string",
-                        "description": "the storyboard ID",
-                        "name": "storyboardId",
-                        "in": "path"
-                    },
-                    {
-                        "type": "string",
-                        "description": "the link ID",
-                        "name": "attachmentId",
-                        "in": "path",
-                        "required": true
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "schema": {
-                            "$ref": "#/definitions/http.standardJsonResponse"
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "ApiKeyAuth": []
-                    }
-                ]
-            }
-        },
         "/storyboards/{storyboardId}/columns": {
             "post": {
                 "description": "Add a column to a storyboard goal",
@@ -154287,6 +154033,260 @@ const docTemplate = `{
                         }
                     }
                 }
+            }
+        },
+        "/storyboards/{storyboardId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Link To Session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "what to link",
+                        "name": "link",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sessionLinkBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/links/targets": {
+            "get": {
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Search Session Link Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "words of the title",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/links/{linkId}": {
+            "delete": {
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Remove Session Link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/storyboards/{storyboardId}/mentionable": {
@@ -196009,8 +196009,8 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100
                 },
-                "attachmentsLabel": {
-                    "description": "AttachmentsLabel is what the links to the retro's attachments are headed with",
+                "linksLabel": {
+                    "description": "LinksLabel is what the links to the retro's links are headed with",
                     "type": "string",
                     "maxLength": 100
                 },
@@ -196621,7 +196621,7 @@ const docTemplate = `{
                 }
             }
         },
-        "http.sessionAttachBody": {
+        "http.sessionLinkBody": {
             "type": "object",
             "required": [
                 "id",
@@ -200117,52 +200117,6 @@ const docTemplate = `{
                 },
                 "workingAgreementCount": {
                     "type": "integer"
-                }
-            }
-        },
-        "thunderdome.AttachmentTarget": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "kind": {
-                    "type": "string"
-                },
-                "near": {
-                    "description": "Near is set for those of the session's team or project, which are listed first",
-                    "type": "boolean"
-                },
-                "ownerName": {
-                    "type": "string"
-                },
-                "title": {
-                    "type": "string"
-                }
-            }
-        },
-        "thunderdome.AttachmentUse": {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "string"
-                },
-                "name": {
-                    "type": "string"
-                },
-                "path": {
-                    "description": "Path is where the session is, without the path prefix",
-                    "type": "string"
-                },
-                "storyId": {
-                    "description": "StoryID and StoryName are those of the Planning Poker story it is on",
-                    "type": "string"
-                },
-                "storyName": {
-                    "type": "string"
-                },
-                "type": {
-                    "$ref": "#/definitions/thunderdome.SessionType"
                 }
             }
         },
@@ -212566,11 +212520,11 @@ const docTemplate = `{
                 }
             }
         },
-        "thunderdome.SessionAttachment": {
+        "thunderdome.SessionLink": {
             "type": "object",
             "properties": {
                 "id": {
-                    "description": "ID is that of the attachment, to take it off with",
+                    "description": "ID is that of the link, to take it off with",
                     "type": "string"
                 },
                 "kind": {
@@ -212592,18 +212546,64 @@ const docTemplate = `{
                 }
             }
         },
-        "thunderdome.SessionAttachmentList": {
+        "thunderdome.SessionLinkList": {
             "type": "object",
             "properties": {
-                "attachments": {
+                "links": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/thunderdome.SessionAttachment"
+                        "$ref": "#/definitions/thunderdome.SessionLink"
                     }
                 },
                 "restricted": {
                     "description": "Restricted is how many the viewer can't open, of which nothing else is told",
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SessionLinkTarget": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "near": {
+                    "description": "Near is set for those of the session's team or project, which are listed first",
+                    "type": "boolean"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SessionLinkUse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "path": {
+                    "description": "Path is where the session is, without the path prefix",
+                    "type": "string"
+                },
+                "storyId": {
+                    "description": "StoryID and StoryName are those of the Planning Poker story it is on",
+                    "type": "string"
+                },
+                "storyName": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/thunderdome.SessionType"
                 }
             }
         },
