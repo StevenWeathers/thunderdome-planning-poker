@@ -94,6 +94,11 @@ func TestParse(t *testing.T) {
 			},
 		},
 		{
+			name:  "a subgraph named again inside itself stays where it was",
+			text:  "flowchart\nsubgraph a\nsubgraph b\nsubgraph a",
+			drawn: []string{"group a", "group b in a"},
+		},
+		{
 			name: "says what it left",
 			text: `flowchart LR
   A --> A
@@ -128,6 +133,114 @@ erDiagram
 				"ORDER > Delivery address none dashed oneOrMany/zeroOrOne : ships to",
 			},
 			skipped: []Skipped{{9, Comment}, {11, Unreadable}, {14, SelfLink}},
+		},
+		{
+			name: "classes, their members and relationships",
+			text: `classDiagram
+  direction LR
+  Animal <|-- Duck
+  Customer "1" --> "*" Ticket : buys
+  Car *-- Wheel
+  Team o-- Player
+  Order ..> Invoice
+  Shape <|.. Square
+  Left -- Right
+  class Animal {
+    <<abstract>>
+    +int age
+    +name: String
+    +mate(Animal other, int times) bool
+    -run()$
+  }
+  Duck : +swim()
+  <<interface>> Shape
+  class Box~T~["A box"]:::hot
+  Duck <|-- Duck
+  style Duck fill:#f00
+  what is this`,
+			drawn: []string{
+				"table Animal|«abstract»|+age int|+name String|+mate(other:Animal,times:int) bool|-run()",
+				"table Duck|+swim()", "table Customer", "table Ticket", "table Car", "table Wheel", "table Team",
+				"table Player", "table Order", "table Invoice", "table Shape|«interface»", "table Square", "table Left",
+				"table Right", "table A box",
+				"Animal > Duck none triangle/none",
+				"Customer > Ticket none none/open : 1 buys *",
+				"Car > Wheel none diamondFilled/none",
+				"Team > Player none diamond/none",
+				"Order > Invoice none dashed none/open",
+				"Shape > Square none dashed triangle/none",
+				"Left > Right none none/none",
+			},
+			skipped: []Skipped{{20, SelfLink}, {21, Styling}, {22, Unreadable}},
+		},
+		{
+			name: "namespaces and notes of a class diagram",
+			text: `classDiagram-v2
+  namespace Shop {
+    class Cart
+    class Item {
+    }
+  }
+  Cart --> Item
+  note for Cart "Kept a day<br>then emptied"
+  note "A sketch"`,
+			drawn: []string{
+				"group Shop", "table Cart in Shop", "table Item in Shop", "note Kept a day|then emptied", "note A sketch",
+				"Cart > Item none none/open", "Kept a day > Cart none dashed",
+			},
+		},
+		{
+			name: "states and their transitions",
+			text: `stateDiagram-v2
+  direction LR
+  [*] --> Still
+  Still --> Moving : push
+  Moving --> Crash:::bad
+  Crash --> [*]
+  state "Coming to rest" as Slowing
+  Moving --> Slowing
+  Slowing : brakes on
+  state check <<choice>>
+  state split <<fork>>
+  state merge <<join>>
+  Still --> check
+  Still --> Still : waits
+  classDef bad fill:red
+  class Crash bad
+  Still -> nowhere
+  merge : joins up`,
+			drawn: []string{
+				"ellipse ●", "rounded Still", "rounded Moving", "rounded Crash", "ellipse ◉",
+				"rounded Coming to rest|brakes on", "diamond check", "rectangle split", "rectangle joins up",
+				"● > Still end", "Still > Moving end : push", "Moving > Crash end", "Crash > ◉ end",
+				"Moving > Coming to rest end", "Still > check end",
+			},
+			skipped: []Skipped{{14, SelfLink}, {15, Styling}, {16, Styling}, {17, Unreadable}},
+		},
+		{
+			name: "composite states and notes of a state diagram",
+			text: `stateDiagram
+  [*] --> Active
+  state Active {
+    [*] --> Idle
+    --
+    Idle --> [*]
+    state "Busy now" as Busy {
+      Working
+    }
+  }
+  note right of Active : has parts
+  note left of Idle
+    Nothing to do
+    until asked
+  end note`,
+			drawn: []string{
+				"group Active", "group Busy now in Active", "ellipse ●", "ellipse ● in Active", "rounded Idle in Active",
+				"ellipse ◉ in Active", "rounded Working in Busy now", "note has parts", "note Nothing to do|until asked",
+				"● > Active end", "● > Idle end", "Idle > ◉ end", "has parts > Active none dashed",
+				"Nothing to do > Idle none dashed",
+			},
+			skipped: []Skipped{{5, Unreadable}},
 		},
 	}
 
@@ -173,6 +286,10 @@ func TestParseStaysQuick(t *testing.T) {
 		"flowchart LR\na" + strings.Repeat(" -- x", 30000),
 		"flowchart LR\n" + strings.Repeat("a[", 90000),
 		"erDiagram\nA {\n" + strings.Repeat("int id\n", 25000),
+		"classDiagram\nclass A {\n" + strings.Repeat("+int id\n", 24000),
+		"classDiagram\nA : " + strings.Repeat("~a", 90000),
+		"stateDiagram\nnote left of A\n" + strings.Repeat("x\n", 90000) + "end note",
+		"stateDiagram\n" + strings.Repeat("s : more\n", 20000),
 	} {
 		_, _, _ = Parse(text)
 	}
@@ -182,6 +299,8 @@ func TestParseStaysQuick(t *testing.T) {
 func FuzzParse(f *testing.F) {
 	f.Add("flowchart LR\n A[x] -->|y| B{z}\n subgraph s\n end")
 	f.Add("erDiagram\n A ||--o{ B : has\n A {\n int id PK\n }")
+	f.Add("classDiagram\n namespace n {\n class A~T~ {\n <<x>>\n +f(int a) b\n }\n }\n A \"1\" <|-- B : has\n note for A \"x\"")
+	f.Add("stateDiagram-v2\n [*] --> A\n state A {\n state B {\n state A {\n }\n }\n }\n note left of B\n x\n end note")
 	f.Fuzz(func(t *testing.T, text string) {
 		spec, _, err := Parse(text)
 		if err == nil {

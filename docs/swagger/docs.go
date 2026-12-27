@@ -98517,7 +98517,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-mermaid": {
             "post": {
-                "description": "makes a diagram of a Mermaid flowchart or entity relationship diagram, laid out by how its shapes are\njoined, and says which lines it left out. With preview it only says what would be drawn. Other types are\nrefused with MERMAID_UNSUPPORTED_TYPE. The text is neither stored nor logged, only the drawing is.",
+                "description": "makes a diagram of a Mermaid flowchart, entity relationship, class or state diagram, laid out by how its shapes are\njoined, and says which lines it left out. With preview it only says what would be drawn. Other types are\nrefused with MERMAID_UNSUPPORTED_TYPE. The text is neither stored nor logged, only the drawing is.",
                 "consumes": [
                     "application/json"
                 ],
@@ -100504,7 +100504,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagrams/{diagramId}/mermaid": {
             "post": {
-                "description": "gives the changes that add a Mermaid flowchart or entity relationship diagram to a diagram. Shapes\nalready drawn, known by their first line, are joined to and left as they are, and nothing is moved or\nremoved. Nothing is saved: the changes are made over the diagram's websocket. The text is neither stored\nnor logged.",
+                "description": "gives the changes that add a Mermaid flowchart, entity relationship, class or state diagram to a diagram. Shapes\nalready drawn, known by their first line, are joined to and left as they are, and nothing is moved or\nremoved. Nothing is saved: the changes are made over the diagram's websocket. The text is neither stored\nnor logged.",
                 "consumes": [
                     "application/json"
                 ],
@@ -170410,7 +170410,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "mermaid": {
-                    "description": "Mermaid is a flowchart or an entity relationship diagram. It is read and not kept.",
+                    "description": "Mermaid is a flowchart, entity relationship, class or state diagram. It is read and not kept.",
                     "type": "string"
                 }
             }
@@ -170419,7 +170419,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "mermaid": {
-                    "description": "Mermaid is a flowchart or an entity relationship diagram. It is read and not kept.",
+                    "description": "Mermaid is a flowchart, entity relationship, class or state diagram. It is read and not kept.",
                     "type": "string"
                 },
                 "name": {

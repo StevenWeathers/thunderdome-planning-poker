@@ -238,6 +238,10 @@ func size(n thunderdome.DiagramSpecNode) (float64, float64) {
 	if s, ok := sizes[n.Type]; ok {
 		w, h = s[0], s[1]
 	}
+	// the start and end of a state diagram are dots
+	if n.Type == "ellipse" && (n.Text == "●" || n.Text == "◉") {
+		return 60, 60
+	}
 	if n.Text == "" || thunderdome.IsDiagramContainer(n.Type) || n.Type == "user" {
 		return w, h
 	}

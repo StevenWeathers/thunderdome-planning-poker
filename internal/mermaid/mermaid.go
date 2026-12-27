@@ -1,5 +1,6 @@
-// Package mermaid reads Mermaid flowcharts and entity relationship diagrams, and describes them as diagrams. It reads
-// what has a shape or connector to stand for it, and says which lines it left. The text is never kept.
+// Package mermaid reads Mermaid flowcharts and entity relationship, class and state diagrams, and describes them as
+// diagrams. It reads what has a shape or connector to stand for it, and says which lines it left. The text is never
+// kept.
 package mermaid
 
 import (
@@ -35,7 +36,7 @@ type Skipped struct {
 const MaxBytes = 200_000
 
 var (
-	// ErrType is returned for text that is neither a flowchart nor an entity relationship diagram
+	// ErrType is returned for text that is none of the types of diagram read
 	ErrType = errors.New("MERMAID_UNSUPPORTED_TYPE")
 	// ErrTooLarge is returned for text of more shapes or connectors than a diagram holds, or of too many bytes
 	ErrTooLarge = errors.New("MERMAID_TOO_LARGE")
@@ -61,6 +62,14 @@ func (r *reader) skip(line int, reason string) {
 	}
 }
 
+// nextID is what the next shape added is called
+func (r *reader) nextID() string { return fmt.Sprintf("m%d", len(r.spec.Nodes)+1) }
+
+// full is whether there is more than a diagram holds, so that there is no point going on
+func (r *reader) full() bool {
+	return len(r.spec.Edges) > thunderdome.DiagramMaxEdges || len(r.spec.Nodes) > thunderdome.DiagramMaxNodes
+}
+
 // node gives the shape the text calls name, adding it as the type when there is none yet
 func (r *reader) node(name string, kind string, text string) *thunderdome.DiagramSpecNode {
 	at, ok := r.ids[name]
@@ -68,11 +77,31 @@ func (r *reader) node(name string, kind string, text string) *thunderdome.Diagra
 		at = len(r.spec.Nodes)
 		r.ids[name] = at
 		r.spec.Nodes = append(r.spec.Nodes, thunderdome.DiagramSpecNode{
-			ID: fmt.Sprintf("m%d", at+1), Type: kind, Text: text,
+			ID: r.nextID(), Type: kind, Text: text,
 		})
 	}
 
 	return &r.spec.Nodes[at]
+}
+
+// within puts a group or lane inside the parent, unless it is in one already or holds the parent
+func (r *reader) within(node *thunderdome.DiagramSpecNode, parent string) {
+	if node.Parent != "" {
+		return
+	}
+	for id := parent; id != ""; {
+		if id == node.ID {
+			return
+		}
+		above := ""
+		for _, n := range r.spec.Nodes {
+			if n.ID == id {
+				above = n.Parent
+			}
+		}
+		id = above
+	}
+	node.Parent = parent
 }
 
 // fit cuts text to what a shape or connector holds, saying that it did
@@ -136,7 +165,7 @@ func statements(text string, semicolons bool) []statement {
 	return out
 }
 
-// Parse reads a flowchart or an entity relationship diagram, saying what of it was left out
+// Parse reads a diagram, saying what of it was left out
 func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 	r := &reader{
 		spec:    thunderdome.DiagramSpec{Nodes: []thunderdome.DiagramSpecNode{}, Edges: []thunderdome.DiagramSpecEdge{}},
@@ -163,6 +192,10 @@ func Parse(text string) (thunderdome.DiagramSpec, []Skipped, error) {
 	switch kind := strings.Fields(head[0].text)[0]; kind {
 	case "flowchart", "graph":
 		r.flowchart(head[1:])
+	case "classDiagram", "classDiagram-v2":
+		r.classes(statements(text, false)[1:])
+	case "stateDiagram", "stateDiagram-v2":
+		r.states(statements(text, false)[1:])
 	case "erDiagram":
 		r.entities(statements(text, false)[1:])
 	default:

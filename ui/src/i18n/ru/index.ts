@@ -3929,10 +3929,11 @@ const ru: Translation = {
   diagramMermaidImport: 'Импорт Mermaid',
   diagramMermaidTitle: 'Диаграмма из Mermaid',
   diagramMermaidAdd: 'Добавить из Mermaid',
-  diagramMermaidHelp: 'Вставьте блок-схему или ER-диаграмму Mermaid. Сохраняется только рисунок, не текст.',
+  diagramMermaidHelp:
+    'Вставьте блок-схему, ER-диаграмму, диаграмму классов или состояний Mermaid. Сохраняется только рисунок, не текст.',
   diagramMermaidText: 'Текст Mermaid',
   diagramMermaidDefaultName: 'Диаграмма Mermaid',
-  diagramMermaidType: 'Можно импортировать только flowchart, graph и erDiagram.',
+  diagramMermaidType: 'Можно импортировать только flowchart, graph, erDiagram, classDiagram и stateDiagram.',
   diagramMermaidEmpty: 'В тексте не найдено фигур.',
   diagramMermaidTooLarge: 'Это больше, чем вмещает диаграмма.',
   diagramMermaidFull: 'Так на диаграмме окажется больше, чем она вмещает.',
