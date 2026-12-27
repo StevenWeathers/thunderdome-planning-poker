@@ -57,6 +57,16 @@ func storyboardAudience(users string, userID string, ref string) string {
 		AND NOT ` + db.SessionDisabled("storyboard", "sb", userID) + `)`
 }
 
+// sprintReviewAudience is everyone who can open the review: anyone when it has no join code, otherwise those who
+// joined it, its owner and admins
+func sprintReviewAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.sprint_review sr WHERE sr.id = ` + ref + ` AND (` + users + `.type = 'ADMIN'
+		OR sr.join_code = ''
+		OR sr.owner_id = ` + userID + `
+		OR EXISTS (SELECT 1 FROM thunderdome.sprint_review_user sru WHERE sru.sprint_review_id = sr.id AND sru.user_id = ` + userID + `))
+		AND NOT ` + db.SessionDisabled("sprint_review", "sr", userID) + `)`
+}
+
 // checkinAudience is the members of the team
 func checkinAudience(_ string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = ` + ref + ` AND tu.user_id = ` + userID + `)`
@@ -138,6 +148,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return retroAudience, nil
 	case slices.Contains(thunderdome.StoryboardNotificationTypes, notificationType):
 		return storyboardAudience, nil
+	case slices.Contains(thunderdome.SprintReviewNotificationTypes, notificationType):
+		return sprintReviewAudience, nil
 	case slices.Contains(thunderdome.TeamNotificationTypes, notificationType):
 		return checkinAudience, nil
 	case slices.Contains(thunderdome.ItemNotificationTypes, notificationType):

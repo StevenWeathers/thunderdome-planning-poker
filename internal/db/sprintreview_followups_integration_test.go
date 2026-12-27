@@ -31,7 +31,7 @@ func TestSprintReviewFollowUps(t *testing.T) {
 	newReview := func(teamID string) (*thunderdome.SprintReview, string) {
 		review, err := reviews.Create(ctx, ownerID, thunderdome.SprintReviewCreate{TeamID: teamID, Name: "Review"})
 		require.NoError(t, err)
-		require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", ownerID, "Export is slow"))
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", ownerID, "<p>Export is slow</p>", ""))
 		review, err = reviews.Get(ctx, review.ID, ownerID)
 		require.NoError(t, err)
 
@@ -143,7 +143,7 @@ func TestSprintReviewFeedbackRecords(t *testing.T) {
 	require.NoError(t, err)
 	review, err := reviews.Create(ctx, member, thunderdome.SprintReviewCreate{TeamID: f.team, Name: "Sprint 12"})
 	require.NoError(t, err)
-	require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", member, "Export is slow"))
+	require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", member, "<p>Export is <strong>slow</strong></p><p>Since Monday</p>", ""))
 	review, err = reviews.Get(ctx, review.ID, member)
 	require.NoError(t, err)
 	target := thunderdome.IssueTarget{
@@ -153,6 +153,7 @@ func TestSprintReviewFeedbackRecords(t *testing.T) {
 	made, err := items.CreateSessionWorkItem(ctx, f.teamProject, member, target, "")
 	require.NoError(t, err)
 	assert.Equal(t, "Export is slow", made.Item.Title)
+	assert.NotContains(t, made.Item.Title, "<", "the title is the text of the first paragraph")
 	item, err := items.GetItem(ctx, f.teamProject, made.Item.ID)
 	require.NoError(t, err)
 	assert.Contains(t, item.Description, `Sprint Review: <a href="/sprint-review/`+review.ID+`"`)

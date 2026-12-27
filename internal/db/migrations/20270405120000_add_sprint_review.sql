@@ -77,22 +77,26 @@ CREATE TABLE thunderdome.sprint_review_feedback (
     sprint_review_id UUID NOT NULL REFERENCES thunderdome.sprint_review(id) ON DELETE CASCADE,
     item_id UUID REFERENCES thunderdome.sprint_review_item(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES thunderdome.users(id) ON DELETE CASCADE,
-    content TEXT NOT NULL,
+    -- a reply names the comment that started the thread
+    parent_id UUID REFERENCES thunderdome.sprint_review_feedback(id) ON DELETE CASCADE,
+    -- sanitized HTML
+    comment TEXT NOT NULL,
     created_date TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_date TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX sprint_review_feedback_review_idx ON thunderdome.sprint_review_feedback (sprint_review_id);
 CREATE INDEX sprint_review_feedback_item_idx ON thunderdome.sprint_review_feedback (item_id);
 CREATE INDEX sprint_review_feedback_user_idx ON thunderdome.sprint_review_feedback (user_id);
+CREATE INDEX sprint_review_feedback_parent_idx ON thunderdome.sprint_review_feedback (parent_id);
 
 CREATE TABLE thunderdome.sprint_review_feedback_reaction (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    feedback_id UUID NOT NULL REFERENCES thunderdome.sprint_review_feedback(id) ON DELETE CASCADE,
+    comment_id UUID NOT NULL REFERENCES thunderdome.sprint_review_feedback(id) ON DELETE CASCADE,
     user_id UUID NOT NULL REFERENCES thunderdome.users(id) ON DELETE CASCADE,
     reaction VARCHAR(16) NOT NULL,
-    UNIQUE (feedback_id, user_id, reaction)
+    UNIQUE (user_id, comment_id, reaction)
 );
-CREATE INDEX sprint_review_feedback_reaction_user_idx ON thunderdome.sprint_review_feedback_reaction (user_id);
+CREATE INDEX sprint_review_feedback_reaction_comment_idx ON thunderdome.sprint_review_feedback_reaction (comment_id);
 
 ALTER TABLE thunderdome.user_item_email_preference ADD COLUMN sprint_reviews boolean NOT NULL DEFAULT true;
 -- +goose StatementEnd

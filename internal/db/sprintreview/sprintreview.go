@@ -6,11 +6,15 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/microcosm-cc/bluemonday"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -33,7 +37,7 @@ type querier interface {
 func (s *Service) sanitize(html string) string {
 	policy := s.HTMLSanitizerPolicy
 	if policy == nil {
-		policy = bluemonday.UGCPolicy()
+		policy = sanitize.RichTextPolicy()
 	}
 
 	return policy.Sanitize(html)
@@ -289,20 +293,33 @@ func (s *Service) Edit(ctx context.Context, reviewID string, name string, joinCo
 	})
 }
 
-// SetNotes keeps the facilitator's overall notes
-func (s *Service) SetNotes(ctx context.Context, reviewID string, notes string) error {
-	// notes are plain text and only ever shown as text, so they are kept as typed
-	if len([]rune(notes)) > thunderdome.SprintReviewTextMaxLength {
+// SetNotes keeps the facilitator's notes, telling those they newly mention
+func (s *Service) SetNotes(ctx context.Context, reviewID string, userID string, notes string) error {
+	notes = strings.TrimSpace(s.sanitize(notes))
+	if notes == "<p></p>" {
+		notes = ""
+	}
+	if utf8.RuneCountInString(notes) > thunderdome.SprintReviewTextMaxLength {
 		return thunderdome.ErrSprintReviewInvalid
 	}
 
 	return s.change(ctx, reviewID, "notes", func(tx *sql.Tx) error {
+		var before string
+		if err := tx.QueryRowContext(ctx,
+			`SELECT notes FROM thunderdome.sprint_review WHERE id = $1`, reviewID,
+		).Scan(&before); err != nil {
+			return fmt.Errorf("set sprint review notes error: %w", err)
+		}
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.sprint_review SET notes = $2 WHERE id = $1`, reviewID, notes); err != nil {
-			return fmt.Errorf("sprint review notes error: %w", err)
+			`UPDATE thunderdome.sprint_review SET notes = $2, updated_date = NOW() WHERE id = $1`, reviewID, notes,
+		); err != nil {
+			return fmt.Errorf("set sprint review notes error: %w", err)
 		}
 
-		return nil
+		return notification.Notify(ctx, tx, notification.Notice{
+			Type: thunderdome.NotificationTypeSprintReviewMentioned, ReferenceID: reviewID, ActorID: userID,
+			Data: map[string]string{"itemId": "notes"},
+		}, notification.NewlyMentioned(notes, before, thunderdome.CommentMaxMentions))
 	})
 }
 
