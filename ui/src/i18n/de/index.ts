@@ -8957,13 +8957,14 @@ const de: Translation = {
   riskMoveError: 'Das Risiko konnte nicht verschoben werden.',
   riskItems: 'Verknüpfte Arbeitselemente',
   riskItemsNone: 'Noch keine Arbeit verknüpft.',
-  riskItemsHidden: '{count:number} ausgeblendete Elemente',
+  riskItemsHidden: '{count:number} {{ausgeblendetes Element|ausgeblendete Elemente}}',
   riskItemAdd: 'Arbeit verknüpfen',
   riskItemUnlink: '{key:string} trennen',
   riskItemCandidatesNone: 'Keine passenden Arbeitselemente.',
   riskItemError: 'Die verknüpfte Arbeit konnte nicht geändert oder geladen werden.',
   riskItemMitigates: 'Mindert Risiken',
-  riskMoveRemovesLinks: '{count:number} verknüpfte Arbeitselemente werden entfernt.',
+  riskMoveRemovesLinks:
+    '{count:number} {{verknüpftes Arbeitselement wird|verknüpfte Arbeitselemente werden}} entfernt.',
 };
 
 export default de;

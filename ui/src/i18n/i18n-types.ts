@@ -34655,7 +34655,7 @@ type RootTranslation = {
 	 */
 	riskItemsNone: string
 	/**
-	 * {​c​o​u​n​t​}​ ​h​i​d​d​e​n​ ​i​t​e​m​s
+	 * {​c​o​u​n​t​}​ ​h​i​d​d​e​n​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}
 	 * @param {number} count
 	 */
 	riskItemsHidden: RequiredParams<'count'>
@@ -34681,7 +34681,7 @@ type RootTranslation = {
 	 */
 	riskItemMitigates: string
 	/**
-	 * {​c​o​u​n​t​}​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​w​i​l​l​ ​b​e​ ​r​e​m​o​v​e​d​.
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​{​{​i​t​e​m​|​i​t​e​m​s​}​}​ ​w​i​l​l​ ​b​e​ ​r​e​m​o​v​e​d​.
 	 * @param {number} count
 	 */
 	riskMoveRemovesLinks: RequiredParams<'count'>
@@ -68174,7 +68174,7 @@ What it does
 	 */
 	riskItemsNone: () => LocalizedString
 	/**
-	 * {count} hidden items
+	 * {count} hidden {{item|items}}
 	 */
 	riskItemsHidden: (arg: { count: number }) => LocalizedString
 	/**
@@ -68198,7 +68198,7 @@ What it does
 	 */
 	riskItemMitigates: () => LocalizedString
 	/**
-	 * {count} linked work items will be removed.
+	 * {count} linked work {{item|items}} will be removed.
 	 */
 	riskMoveRemovesLinks: (arg: { count: number }) => LocalizedString
 }

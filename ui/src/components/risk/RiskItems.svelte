@@ -16,9 +16,10 @@
     notifications: NotificationService;
     /** the API path of the risk */
     prefix: string;
+    readOnly?: boolean;
   }
 
-  let { xfetch, notifications, prefix }: Props = $props();
+  let { xfetch, notifications, prefix, readOnly = false }: Props = $props();
 
   let links = $state.raw<RiskItems | null>(null);
   let adding = $state(false);
@@ -26,14 +27,20 @@
   let candidates = $state.raw<RiskItem[] | null>(null);
   // only the answer to the latest search is used
   let searches = 0;
+  let loads = 0;
+  const canLink = $derived(!readOnly && !!links?.canLink);
 
   const failed = () => notifications.danger($LL.riskItemError());
 
   function load() {
+    const current = ++loads;
+
     xfetch(`${prefix}/items`)
       .then(res => res.json())
       .then(result => {
-        links = result.data;
+        if (current === loads) {
+          links = result.data;
+        }
       })
       .catch(failed);
   }
@@ -96,10 +103,10 @@
             {item.key}
             {item.title}
           </a>
-          {#if links.canLink}
+          {#if canLink}
             <button
               type="button"
-              class="text-gray-500 hover:text-red-600"
+              class="text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
               aria-label={$LL.riskItemUnlink({ key: item.key })}
               onclick={() => unlink(item)}
             >
@@ -113,9 +120,9 @@
       <p class="text-sm text-gray-500 dark:text-gray-400">{$LL.riskItemsHidden({ count: links.hiddenCount })}</p>
     {/if}
 
-    {#if links.canLink && !adding}
+    {#if canLink && !adding}
       <HollowButton onClick={openPicker} testid="risk-item-add">{$LL.riskItemAdd()}</HollowButton>
-    {:else if links.canLink}
+    {:else if canLink}
       <form class="mt-2 flex gap-2" onsubmit={onSearch}>
         <TextInput bind:value={search} id="riskItemSearch" name="riskItemSearch" aria-label={$LL.search()} />
         <HollowButton type="submit">{$LL.search()}</HollowButton>
@@ -133,7 +140,7 @@
               onclick={() => link(candidate)}
             >
               {candidate.key}
-              {candidate.title} <span class="text-sm text-gray-500">{candidate.project}</span>
+              {candidate.title} <span class="text-sm text-gray-500 dark:text-gray-400">{candidate.project}</span>
             </button>
           </li>
         {/each}

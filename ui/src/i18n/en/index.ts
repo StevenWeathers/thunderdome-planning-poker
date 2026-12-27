@@ -8784,13 +8784,13 @@ const en: BaseTranslation = {
   riskMoveError: 'The risk could not be moved.',
   riskItems: 'Linked work items',
   riskItemsNone: 'No work linked yet.',
-  riskItemsHidden: '{count:number} hidden items',
+  riskItemsHidden: '{count:number} hidden {{item|items}}',
   riskItemAdd: 'Link work item',
   riskItemUnlink: 'Unlink {key:string}',
   riskItemCandidatesNone: 'No work items match.',
   riskItemError: 'The linked work could not be loaded or changed.',
   riskItemMitigates: 'Mitigates risks',
-  riskMoveRemovesLinks: '{count:number} linked work items will be removed.',
+  riskMoveRemovesLinks: '{count:number} linked work {{item|items}} will be removed.',
 };
 
 export default en;

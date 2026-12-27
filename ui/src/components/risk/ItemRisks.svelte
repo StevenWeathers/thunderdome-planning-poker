@@ -63,7 +63,7 @@
             </a>
             <span class="ms-2 text-sm text-gray-500 dark:text-gray-400">{risk.source.name}</span>
             {#if risk.closedAt}
-              <span class="ms-2 text-xs uppercase text-gray-500">{$LL.riskStateClosed()}</span>
+              <span class="ms-2 text-xs uppercase text-gray-500 dark:text-gray-400">{$LL.riskStateClosed()}</span>
             {/if}
           </span>
           <span class="rounded px-2 py-1 text-sm font-semibold {bandClasses[risk.band]}">

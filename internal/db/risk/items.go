@@ -217,12 +217,16 @@ func (s *Service) ListItemRisks(ctx context.Context, projectID string, itemID st
 	return risks, nil
 }
 
+// disallowedLinks is the condition over the work items `i` that what owns the risk column, with the ID $2, may not link
+func disallowedLinks(column string) string {
+	return `i.project_id NOT IN (SELECT project.id FROM thunderdome.project WHERE ` + heldProjects(column, "$2") + `)`
+}
+
 // removeDisallowedLinks unlinks the work items that the risk may not link where it has moved to
 func removeDisallowedLinks(ctx context.Context, tx *sql.Tx, riskID string, column string, ownerID string) error {
 	if _, err := tx.ExecContext(ctx,
 		`DELETE FROM thunderdome.risk_item ri USING thunderdome.project_item i
-		WHERE ri.risk_id = $1 AND i.id = ri.item_id AND i.project_id NOT IN (
-			SELECT project.id FROM thunderdome.project WHERE `+heldProjects(column, "$2")+`)`,
+		WHERE ri.risk_id = $1 AND i.id = ri.item_id AND `+disallowedLinks(column),
 		riskID, ownerID,
 	); err != nil {
 		return fmt.Errorf("remove risk links error: %w", err)
@@ -245,8 +249,7 @@ func (s *Service) countRemovedLinks(ctx context.Context, riskID string, targets 
 	for _, t := range targets {
 		if err := s.DB.QueryRowContext(ctx,
 			`SELECT COUNT(*) FROM thunderdome.risk_item ri JOIN thunderdome.project_item i ON i.id = ri.item_id
-			WHERE ri.risk_id = $1 AND i.project_id NOT IN (
-				SELECT project.id FROM thunderdome.project WHERE `+heldProjects(t.Kind+"_id", "$2")+`)`,
+			WHERE ri.risk_id = $1 AND `+disallowedLinks(t.Kind+"_id"),
 			riskID, t.ID,
 		).Scan(&t.LinksRemoved); err != nil {
 			return fmt.Errorf("count removed risk links error: %w", err)

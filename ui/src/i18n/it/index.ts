@@ -8901,13 +8901,13 @@ const it: Translation = {
   riskMoveError: 'Impossibile spostare il rischio.',
   riskItems: 'Elementi di lavoro collegati',
   riskItemsNone: 'Nessun lavoro ancora collegato.',
-  riskItemsHidden: '{count:number} elementi nascosti',
+  riskItemsHidden: '{count:number} {{elemento nascosto|elementi nascosti}}',
   riskItemAdd: 'Collega elemento',
   riskItemUnlink: 'Scollega {key:string}',
   riskItemCandidatesNone: 'Nessun elemento corrisponde.',
   riskItemError: 'Impossibile caricare o modificare il lavoro collegato.',
   riskItemMitigates: 'Mitiga rischi',
-  riskMoveRemovesLinks: '{count:number} elementi collegati verranno rimossi.',
+  riskMoveRemovesLinks: '{count:number} {{elemento collegato verrà rimosso|elementi collegati verranno rimossi}}.',
 };
 
 export default it;

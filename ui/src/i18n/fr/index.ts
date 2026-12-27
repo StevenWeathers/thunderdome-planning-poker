@@ -8950,13 +8950,13 @@ const fr: Translation = {
   riskMoveError: 'Impossible de déplacer le risque.',
   riskItems: 'Éléments de travail liés',
   riskItemsNone: "Aucun travail lié pour l'instant.",
-  riskItemsHidden: '{count:number} éléments masqués',
+  riskItemsHidden: '{count:number} {{élément masqué|éléments masqués}}',
   riskItemAdd: 'Lier un élément',
   riskItemUnlink: 'Délier {key:string}',
   riskItemCandidatesNone: 'Aucun élément ne correspond.',
   riskItemError: 'Impossible de charger ou de modifier le travail lié.',
   riskItemMitigates: 'Atténue des risques',
-  riskMoveRemovesLinks: '{count:number} éléments liés seront retirés.',
+  riskMoveRemovesLinks: '{count:number} {{élément lié sera retiré|éléments liés seront retirés}}.',
 };
 
 export default fr;

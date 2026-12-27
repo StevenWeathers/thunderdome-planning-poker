@@ -7,7 +7,7 @@
   import RiskItems from './RiskItems.svelte';
   import RiskMove from './RiskMove.svelte';
   import { AppConfig } from '../../config';
-  import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel, riskPath } from './riskLabels';
+  import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel, riskPath, riskSourcePrefix } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -112,9 +112,14 @@
       </div>
     {/if}
 
-    <!-- without Projects there are no work items, and what rolled up is linked where it is registered -->
-    {#if AppConfig.FeatureProject && !risk.rolledUp}
-      <RiskItems {xfetch} {notifications} prefix={`${apiPrefix}/risks/${risk.id}`} />
+    <!-- without Projects there are no work items. What rolled up is read where it is registered, and linked there. -->
+    {#if AppConfig.FeatureProject}
+      <RiskItems
+        {xfetch}
+        {notifications}
+        prefix={`${risk.rolledUp ? riskSourcePrefix(risk) : apiPrefix}/risks/${risk.id}`}
+        readOnly={risk.rolledUp}
+      />
     {/if}
 
     <div class="flex flex-wrap justify-end gap-2">

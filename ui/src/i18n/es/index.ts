@@ -8897,13 +8897,13 @@ const es: Translation = {
   riskMoveError: 'No se pudo mover el riesgo.',
   riskItems: 'Elementos de trabajo vinculados',
   riskItemsNone: 'Aún no hay trabajo vinculado.',
-  riskItemsHidden: '{count:number} elementos ocultos',
+  riskItemsHidden: '{count:number} {{elemento oculto|elementos ocultos}}',
   riskItemAdd: 'Vincular trabajo',
   riskItemUnlink: 'Desvincular {key:string}',
   riskItemCandidatesNone: 'Ningún elemento coincide.',
   riskItemError: 'No se pudo cargar o cambiar el trabajo vinculado.',
   riskItemMitigates: 'Mitiga riesgos',
-  riskMoveRemovesLinks: 'Se quitarán {count:number} elementos vinculados.',
+  riskMoveRemovesLinks: '{count:number} {{elemento vinculado se quitará|elementos vinculados se quitarán}}.',
 };
 
 export default es;
