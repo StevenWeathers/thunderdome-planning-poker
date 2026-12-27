@@ -8823,6 +8823,8 @@ const en: BaseTranslation = {
   storyboardStoryLinkCount: '{count:number} link{{s}}',
   sessionLinks: 'Links',
   sessionLink: 'Link',
+  sessionLinkAdd: 'Add link',
+  sessionLinksCount: 'Links ({count:number})',
   sessionLinkSearch: 'Search by title',
   sessionLinkNone: 'Nothing found to link.',
   sessionLinkRemove: 'Remove {name:string}',

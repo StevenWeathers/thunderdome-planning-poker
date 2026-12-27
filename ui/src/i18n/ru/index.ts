@@ -8872,6 +8872,8 @@ const ru: Translation = {
   storyboardStoryLinkCount: 'Ссылок: {count:number}',
   sessionLinks: 'Ссылки',
   sessionLink: 'Добавить ссылку',
+  sessionLinkAdd: 'Добавить ссылку',
+  sessionLinksCount: 'Ссылки ({count:number})',
   sessionLinkSearch: 'Поиск по названию',
   sessionLinkNone: 'Нечего добавить.',
   sessionLinkRemove: 'Убрать {name:string}',

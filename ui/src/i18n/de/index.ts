@@ -8997,6 +8997,8 @@ const de: Translation = {
   storyboardStoryLinkCount: '{count:number} {{Verknüpfung|Verknüpfungen}}',
   sessionLinks: 'Verknüpfungen',
   sessionLink: 'Verknüpfen',
+  sessionLinkAdd: 'Verknüpfung hinzufügen',
+  sessionLinksCount: 'Verknüpfungen ({count:number})',
   sessionLinkSearch: 'Nach Titel suchen',
   sessionLinkNone: 'Nichts zum Verknüpfen gefunden.',
   sessionLinkRemove: '{name:string} entfernen',

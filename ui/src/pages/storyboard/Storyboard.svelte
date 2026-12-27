@@ -47,6 +47,7 @@
     Trash,
     Route,
     Users,
+    Link2,
   } from '@lucide/svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
@@ -165,6 +166,15 @@
         });
     });
   });
+
+  let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
+
+  function addLink(toggleSubmenu: () => void) {
+    return () => {
+      toggleSubmenu();
+      sessionLinks?.add();
+    };
+  }
   let watchers: Watcher[] = $state([]);
   // the workshop the facilitator runs: the timer, brainstorm, dot voting and who is editing what
   const workshop = new WorkshopState();
@@ -1396,6 +1406,14 @@
                 icon={Route}
                 label={$LL.storyboardBoardSetup()}
               />
+              {#if linksEnabled}
+                <SubMenuItem
+                  onClickHandler={addLink(toggleSubmenu)}
+                  testId="session-link-add"
+                  icon={Link2}
+                  label={$LL.sessionLinkAdd()}
+                />
+              {/if}
             {/if}
             {#if isFacilitator}
               <SubMenuItem
@@ -1480,6 +1498,17 @@
           {/snippet}
         </SubMenu>
       {/if}
+      {#if linksEnabled && storyboard.id}
+        <SessionLinks
+          bind:this={sessionLinks}
+          menu
+          basePath="/api/storyboards/{storyboardId}"
+          canManage={isFacilitator}
+          version={linksVersion}
+          {xfetch}
+          {notifications}
+        />
+      {/if}
       <ParticipantsMenu
         users={storyboard.users}
         {watchers}
@@ -1500,16 +1529,6 @@
     </div>
   {/if}
   <WorkshopBanner {sendSocketEvent} {notifications} />
-  {#if linksEnabled && storyboard.id}
-    <SessionLinks
-      basePath="/api/storyboards/{storyboardId}"
-      canManage={isFacilitator}
-      version={linksVersion}
-      {xfetch}
-      {notifications}
-      class="px-6 py-2 border-b border-gray-200 dark:border-gray-700 print:hidden"
-    />
-  {/if}
   {#if !showGoalOrder && !columnOrderEditMode}
     <FilterBar
       bind:this={filterBar}

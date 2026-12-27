@@ -8936,6 +8936,8 @@ const es: Translation = {
   storyboardStoryLinkCount: '{count:number} {{enlace|enlaces}}',
   sessionLinks: 'Enlaces',
   sessionLink: 'Enlazar',
+  sessionLinkAdd: 'Añadir enlace',
+  sessionLinksCount: 'Enlaces ({count:number})',
   sessionLinkSearch: 'Buscar por título',
   sessionLinkNone: 'No se encontró nada que enlazar.',
   sessionLinkRemove: 'Quitar {name:string}',

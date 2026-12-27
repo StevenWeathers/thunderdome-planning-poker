@@ -8799,6 +8799,8 @@ const fa: Translation = {
   storyboardStoryLinkCount: '{count:number} پیوند',
   sessionLinks: 'پیوندها',
   sessionLink: 'پیوند دادن',
+  sessionLinkAdd: 'افزودن پیوند',
+  sessionLinksCount: 'پیوندها ({count:number})',
   sessionLinkSearch: 'جستجو بر اساس عنوان',
   sessionLinkNone: 'چیزی برای پیوند پیدا نشد.',
   sessionLinkRemove: 'حذف {name:string}',

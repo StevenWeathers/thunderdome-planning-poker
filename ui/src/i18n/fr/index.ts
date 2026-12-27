@@ -8989,6 +8989,8 @@ const fr: Translation = {
   storyboardStoryLinkCount: '{count:number} {{lien|liens}}',
   sessionLinks: 'Liens',
   sessionLink: 'Lier',
+  sessionLinkAdd: 'Ajouter un lien',
+  sessionLinksCount: 'Liens ({count:number})',
   sessionLinkSearch: 'Rechercher par titre',
   sessionLinkNone: 'Rien à lier.',
   sessionLinkRemove: 'Retirer {name:string}',

@@ -12,6 +12,7 @@
     Settings,
     Trash,
     Users,
+    Link2,
   } from '@lucide/svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
@@ -126,6 +127,14 @@
   const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
   // goes up when the links are to be read again
   let linksVersion = $state(0);
+  let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
+
+  function addLink(toggleSubmenu: () => void) {
+    return () => {
+      toggleSubmenu();
+      sessionLinks?.add();
+    };
+  }
   // viewers watch without taking part
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
@@ -1103,6 +1112,17 @@
             </SolidButton>
           {/if}
         {/if}
+        {#if linksEnabled && retro.id}
+          <SessionLinks
+            bind:this={sessionLinks}
+            menu
+            basePath="/api/retros/{retroId}"
+            canManage={isFacilitator}
+            version={linksVersion}
+            {xfetch}
+            {notifications}
+          />
+        {/if}
         {#if !viewOnly}
         <SubMenu label={$LL.retroSettings()} icon={Settings} testId="retro-settings">
           {#snippet children({ toggleSubmenu })}
@@ -1119,6 +1139,14 @@
                 icon={Pencil}
                 label={$LL.editRetro()}
               />
+              {#if linksEnabled}
+                <SubMenuItem
+                  onClickHandler={addLink(toggleSubmenu)}
+                  testId="session-link-add"
+                  icon={Link2}
+                  label={$LL.sessionLinkAdd()}
+                />
+              {/if}
               <SubMenuItem
                 onClickHandler={toggleDeleteRetro(toggleSubmenu)}
                 testId="retro-delete"
@@ -1201,16 +1229,6 @@
         <span class="ms-1" role="status" data-testid="retro-phase-guidance">{$LL.retroFacilitatorMovesOn()}</span>
       {/if}
     </p>
-  {/if}
-  {#if linksEnabled && retro.id}
-    <SessionLinks
-      basePath="/api/retros/{retroId}"
-      canManage={isFacilitator}
-      version={linksVersion}
-      {xfetch}
-      {notifications}
-      class="px-6 py-2 border-b border-gray-300 dark:border-gray-700 print:hidden"
-    />
   {/if}
   {#if retro.phase === 'completed'}
     <RotiPrompt roti={retro.roti} onScore={submitRoti} />
