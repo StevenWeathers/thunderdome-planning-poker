@@ -8996,6 +8996,8 @@ const de: Translation = {
   systemOffRisks: 'Das Risikoregister ist deaktiviert',
   sessionLinks: 'Verknüpfungen',
   sessionLink: 'Verknüpfen',
+  sessionLinkAdd: 'Verknüpfung hinzufügen',
+  sessionLinksCount: 'Verknüpfungen ({count:number})',
   sessionLinkSearch: 'Nach Titel suchen',
   sessionLinkNone: 'Nichts zum Verknüpfen gefunden.',
   sessionLinkRemove: '{name:string} entfernen',

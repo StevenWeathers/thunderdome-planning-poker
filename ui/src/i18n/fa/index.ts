@@ -8798,6 +8798,8 @@ const fa: Translation = {
   systemOffRisks: 'فهرست ریسک‌ها غیرفعال است',
   sessionLinks: 'پیوندها',
   sessionLink: 'پیوند دادن',
+  sessionLinkAdd: 'افزودن پیوند',
+  sessionLinksCount: 'پیوندها ({count:number})',
   sessionLinkSearch: 'جستجو بر اساس عنوان',
   sessionLinkNone: 'چیزی برای پیوند پیدا نشد.',
   sessionLinkRemove: 'حذف {name:string}',

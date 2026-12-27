@@ -8935,6 +8935,8 @@ const es: Translation = {
   systemOffRisks: 'El registro de riesgos está desactivado',
   sessionLinks: 'Enlaces',
   sessionLink: 'Enlazar',
+  sessionLinkAdd: 'Añadir enlace',
+  sessionLinksCount: 'Enlaces ({count:number})',
   sessionLinkSearch: 'Buscar por título',
   sessionLinkNone: 'No se encontró nada que enlazar.',
   sessionLinkRemove: 'Quitar {name:string}',

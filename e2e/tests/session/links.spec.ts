@@ -3,6 +3,17 @@ import { Page } from "@playwright/test";
 
 async function addLink(page: Page, title: string) {
   await page.getByTestId("session-link").click();
+  await pick(page, title);
+}
+
+// retros and storyboards keep the first link's action in their settings
+async function addFirstLink(page: Page, settings: string, title: string) {
+  await page.getByTestId(settings).click();
+  await page.getByTestId("session-link-add").click();
+  await pick(page, title);
+}
+
+async function pick(page: Page, title: string) {
   const picker = page.getByRole("dialog", { name: "Link" });
   await picker.getByRole("searchbox").fill(title);
   await picker.getByRole("button", { name: new RegExp(title) }).click();
@@ -35,12 +46,15 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
     await participant.goto(`/retro/${retro.id}`);
     await expect(participant.getByRole("heading", { name: "e2e retro links" })).toBeVisible();
 
-    await addLink(facilitator, sketchboard);
+    await expect(facilitator.getByTestId("session-links")).toHaveCount(0);
+    await addFirstLink(facilitator, "retro-settings", sketchboard);
+    await facilitator.getByTestId("session-links-toggle").click();
 
     const link = facilitator.getByTestId("session-links").getByRole("link", { name: sketchboard });
     await expect(link).toHaveAttribute("target", "_blank");
     // someone outside the team is told only how many, and can't link
     const seen = participant.getByTestId("session-links");
+    await participant.getByTestId("session-links-toggle").click();
     await expect(seen).toContainText("1 link you can't open");
     await expect(seen).not.toContainText(sketchboard);
     await expect(participant.getByTestId("session-link")).toHaveCount(0);
@@ -62,9 +76,12 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
     await participant.goto(`/storyboard/${storyboard.id}`);
     await expect(participant.getByRole("heading", { name: "e2e storyboard links" })).toBeVisible();
 
-    await addLink(facilitator, sketchboard);
+    await expect(facilitator.getByTestId("session-links")).toHaveCount(0);
+    await addFirstLink(facilitator, "storyboard-settings", sketchboard);
+    await facilitator.getByTestId("session-links-toggle").click();
 
     const seen = participant.getByTestId("session-links");
+    await participant.getByTestId("session-links-toggle").click();
     await expect(seen).toContainText("1 link you can't open");
     await expect(participant.getByTestId("session-link")).toHaveCount(0);
 
