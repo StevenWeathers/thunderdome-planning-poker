@@ -17,6 +17,8 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// ProjectsOff is whether the instance has Projects turned off
+	ProjectsOff bool
 }
 
 // querier is what a query is run on, the database or a transaction
@@ -277,8 +279,9 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 			`UPDATE thunderdome.risk SET title = $2, description = $3, likelihood = $4, impact = $5, response = $6,
 				mitigation_plan = $7, owner_id = NULLIF($8, '')::uuid, review_date = NULLIF($9, '')::date,
 				-- another review date is reminded of again
+				-- as is the same one for another owner
 				review_reminded_for = CASE WHEN review_date IS NOT DISTINCT FROM NULLIF($9, '')::date
-					THEN review_reminded_for END,
+					AND owner_id IS NOT DISTINCT FROM NULLIF($8, '')::uuid THEN review_reminded_for END,
 				updated_at = NOW()
 			WHERE id = $1`,
 			r.ID, input.Title, input.Description, input.Likelihood, input.Impact, input.Response, input.MitigationPlan,

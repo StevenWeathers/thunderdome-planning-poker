@@ -42,7 +42,9 @@ func (s *Service) NotifyDueRiskReviews(ctx context.Context) (int, error) {
 			AND r.review_reminded_for IS DISTINCT FROM r.review_date
 			-- an archived project's wait until it is restored
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.project p WHERE p.id = r.project_id AND p.archived_at IS NOT NULL)
-		ORDER BY r.review_date, r.id LIMIT $1`, reviewBatch)
+			-- and those of projects while the instance has Projects turned off
+			AND (NOT $2::boolean OR r.project_id IS NULL)
+		ORDER BY r.review_date, r.id LIMIT $1`, reviewBatch, s.ProjectsOff)
 	if err != nil {
 		return 0, fmt.Errorf("list risks due for review error: %w", err)
 	}

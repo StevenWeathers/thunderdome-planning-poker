@@ -183,6 +183,34 @@ func TestRiskNotices(t *testing.T) {
 		assert.Empty(t, f.told(t, due, abandoned))
 	})
 
+	t.Run("another owner is reminded of a date already reminded of", func(t *testing.T) {
+		id := create(t, "", "2020-01-01")
+		remind(t)
+		input := riskInput("Watched", 3, 3)
+		input.OwnerID, input.ReviewDate = owner, "2020-01-01"
+		_, err := f.risks.UpdateRisk(ctx, scope, riskWriter(creator), id, input)
+		require.NoError(t, err)
+		forget()
+		remind(t)
+		assert.Equal(t, []string{owner}, f.told(t, due, id))
+	})
+
+	t.Run("project risks wait while Projects is off", func(t *testing.T) {
+		input := riskInput("Watched", 3, 3)
+		input.ReviewDate = "2020-01-01"
+		admin := f.person("project_user", "project_id", f.teamProject, "ADMIN")
+		r, err := f.risks.CreateRisk(ctx, thunderdome.RiskScope{ProjectID: f.teamProject}, riskAdmin(admin), input)
+		require.NoError(t, err)
+		forget()
+		off := *f.risks
+		off.ProjectsOff = true
+		_, err = off.NotifyDueRiskReviews(ctx)
+		require.NoError(t, err)
+		assert.Empty(t, f.told(t, due, r.ID))
+		remind(t)
+		assert.Equal(t, []string{admin}, f.told(t, due, r.ID))
+	})
+
 	t.Run("notices are listed with where the risk is now, while it can be read", func(t *testing.T) {
 		forget()
 		id := create(t, owner, "")

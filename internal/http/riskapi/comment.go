@@ -2,6 +2,7 @@ package riskapi
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -19,11 +20,20 @@ type riskCommentReactionBody struct {
 	Reaction string `json:"reaction" validate:"required"`
 } //	@name	riskapi.riskCommentReactionBody
 
+func (b *riskCommentBody) trim() {
+	b.Comment, b.ParentID = strings.TrimSpace(b.Comment), strings.TrimSpace(b.ParentID)
+}
+
+func (b *riskCommentReactionBody) trim() { b.Reaction = strings.TrimSpace(b.Reaction) }
+
 // body reads a request body and checks it
 func body[T any](w http.ResponseWriter, r *http.Request) (T, bool) {
 	var b T
 	if !web.DecodeBody(w, r, &b) {
 		return b, false
+	}
+	if t, ok := any(&b).(interface{ trim() }); ok {
+		t.trim()
 	}
 	if err := validate.Struct(b); err != nil {
 		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
@@ -103,7 +113,7 @@ func (s *Service) handleComments(pathName string) http.HandlerFunc {
 //	@Router			/projects/{projectId}/risks/{riskId}/comments [post]
 func (s *Service) handleCommentCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		owner, id, _, ok := commentPath(w, r, pathName)
+		owner, id, ok := riskPath(w, r, pathName)
 		if !ok {
 			return
 		}

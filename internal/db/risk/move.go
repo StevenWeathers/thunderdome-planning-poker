@@ -138,7 +138,7 @@ func (s *Service) MoveRisk(ctx context.Context, scope thunderdome.RiskScope, act
 			return thunderdome.ErrRiskLimitReached
 		}
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.risk r SET owner_id = NULL
+			`UPDATE thunderdome.risk r SET owner_id = NULL, review_reminded_for = NULL
 			WHERE r.id = $1 AND r.owner_id IS NOT NULL AND NOT `+eligible("r.owner_id"), r.ID,
 		); err != nil {
 			return fmt.Errorf("clear risk owner error: %w", err)
