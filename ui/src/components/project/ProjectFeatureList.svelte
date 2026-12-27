@@ -32,6 +32,7 @@
     dependencies: () => $LL.dependencies(),
     diagrams: () => $LL.diagrams(),
     sketchboards: () => $LL.sketchboards(),
+    risks: () => $LL.risks(),
     cycles: () => $LL.projectFeatureCyclesUnderSprints(),
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),

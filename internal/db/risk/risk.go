@@ -1,0 +1,285 @@
+// Package risk stores the risk registers of projects, teams, departments and organizations.
+package risk
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+
+	"github.com/google/uuid"
+	"github.com/uptrace/opentelemetry-go-extra/otelzap"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+// Service is the PostgreSQL implementation of the risk data service
+type Service struct {
+	DB     *sql.DB
+	Logger *otelzap.Logger
+}
+
+// querier is what a query is run on, the database or a transaction
+type querier interface {
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
+
+// scopeColumn is the risk column holding what registers it, and its ID
+func scopeColumn(scope thunderdome.RiskScope) (string, string, error) {
+	switch {
+	case scope.ProjectID != "":
+		return "project_id", scope.ProjectID, nil
+	case scope.TeamID != "":
+		return "team_id", scope.TeamID, nil
+	case scope.DepartmentID != "":
+		return "department_id", scope.DepartmentID, nil
+	case scope.OrganizationID != "":
+		return "organization_id", scope.OrganizationID, nil
+	}
+
+	return "", "", thunderdome.ErrRiskNotFound
+}
+
+// selectRisks selects risks, to be narrowed by conditions on `r`
+func selectRisks() string {
+	return `SELECT r.id, COALESCE(r.organization_id::text, ''), COALESCE(r.department_id::text, ''),
+		COALESCE(r.team_id::text, ''), COALESCE(r.project_id::text, ''), r.title, r.description, r.likelihood,
+		r.impact, r.response, r.mitigation_plan, COALESCE(r.owner_id::text, ''), COALESCE(ow.name, ''),
+		r.owner_id IS NOT NULL AND ` + eligible("r.owner_id") + `,
+		COALESCE(to_char(r.review_date, 'YYYY-MM-DD'), ''), r.closed_at, COALESCE(cb.name, ''),
+		COALESCE(r.created_by::text, ''), r.created_at, r.updated_at
+	FROM thunderdome.risk r
+	LEFT JOIN thunderdome.users ow ON ow.id = r.owner_id
+	LEFT JOIN thunderdome.users cb ON cb.id = r.closed_by`
+}
+
+// scanRisk reads a row of selectRisks, saying what the actor may do with it in the scope
+func scanRisk(row interface{ Scan(dest ...any) error }, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+) (*thunderdome.Risk, error) {
+	r := &thunderdome.Risk{}
+	var closedAt sql.NullTime
+	if err := row.Scan(&r.ID, &r.OrganizationID, &r.DepartmentID, &r.TeamID, &r.ProjectID, &r.Title,
+		&r.Description, &r.Likelihood, &r.Impact, &r.Response, &r.MitigationPlan, &r.OwnerID, &r.OwnerName,
+		&r.OwnerHasAccess, &r.ReviewDate, &closedAt, &r.ClosedByName, &r.CreatedBy, &r.CreatedAt, &r.UpdatedAt,
+	); err != nil {
+		return nil, err
+	}
+	if closedAt.Valid {
+		r.ClosedAt = &closedAt.Time
+	}
+	r.Score = r.Likelihood * r.Impact
+	r.Band = thunderdome.RiskBand(r.Likelihood, r.Impact)
+	r.CanReopen = actor.MayAdd(scope)
+	r.CanEdit = r.CanReopen || (actor.Writer && r.OwnerID == actor.UserID)
+	r.CanDelete = actor.Writer && (actor.Admin || r.CreatedBy == actor.UserID)
+
+	return r, nil
+}
+
+// ListRisks gets the risks a scope registers, highest score first. The state picks the open ones, the closed ones or
+// all of them.
+func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	state string) (*thunderdome.RiskList, error) {
+	column, scopeID, err := scopeColumn(scope)
+	if err != nil {
+		return nil, err
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		selectRisks()+` WHERE r.`+column+` = $1
+			AND ($2 = 'all' OR (r.closed_at IS NOT NULL) = ($2 = 'closed'))
+		ORDER BY r.likelihood * r.impact DESC, r.impact DESC, r.created_at, r.id`,
+		scopeID, state)
+	if err != nil {
+		return nil, fmt.Errorf("list risks error: %w", err)
+	}
+	defer rows.Close()
+
+	list := &thunderdome.RiskList{Risks: make([]*thunderdome.Risk, 0), CanAdd: actor.MayAdd(scope)}
+	for rows.Next() {
+		r, err := scanRisk(rows, scope, actor)
+		if err != nil {
+			return nil, fmt.Errorf("scan risk error: %w", err)
+		}
+		list.Risks = append(list.Risks, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("list risks error: %w", err)
+	}
+
+	return list, nil
+}
+
+// GetRisk gets one of a scope's risks
+func (s *Service) GetRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	riskID string) (*thunderdome.Risk, error) {
+	column, scopeID, err := scopeColumn(scope)
+	if err != nil {
+		return nil, err
+	}
+	r, err := scanRisk(s.DB.QueryRowContext(ctx,
+		selectRisks()+` WHERE r.`+column+` = $1 AND r.id = $2`, scopeID, riskID), scope, actor)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrRiskNotFound
+	}
+	if err != nil {
+		return nil, fmt.Errorf("get risk error: %w", err)
+	}
+
+	return r, nil
+}
+
+// CreateRisk registers a risk, for an actor who may add to the scope
+func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	input thunderdome.RiskInput) (*thunderdome.Risk, error) {
+	column, scopeID, err := scopeColumn(scope)
+	if err != nil {
+		return nil, err
+	}
+	if !actor.MayAdd(scope) {
+		return nil, thunderdome.ErrRiskForbidden
+	}
+	if err := input.Normalize(); err != nil {
+		return nil, err
+	}
+	if input.OwnerID != "" {
+		if _, err := uuid.Parse(input.OwnerID); err != nil {
+			return nil, thunderdome.ErrRiskOwnerInvalid
+		}
+		if err := requireOwner(ctx, s.DB, scope, input.OwnerID); err != nil {
+			return nil, err
+		}
+	}
+
+	var id string
+	err = s.DB.QueryRowContext(ctx,
+		`INSERT INTO thunderdome.risk (`+column+`, title, description, likelihood, impact, response,
+			mitigation_plan, owner_id, review_date, created_by)
+		SELECT $1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::date, $10
+		WHERE (SELECT COUNT(*) FROM thunderdome.risk WHERE `+column+` = $1) < $11
+		RETURNING id`,
+		scopeID, input.Title, input.Description, input.Likelihood, input.Impact, input.Response, input.MitigationPlan,
+		input.OwnerID, input.ReviewDate, actor.UserID, thunderdome.RisksMax,
+	).Scan(&id)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrRiskLimitReached
+	}
+	if err != nil {
+		return nil, fmt.Errorf("create risk error: %w", err)
+	}
+
+	return s.GetRisk(ctx, scope, actor, id)
+}
+
+// change runs a change to a risk of the scope in a transaction, holding the risk as it is found
+func (s *Service) change(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+	apply func(tx *sql.Tx, r *thunderdome.Risk) error) error {
+	column, scopeID, err := scopeColumn(scope)
+	if err != nil {
+		return err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("change risk begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	r, err := scanRisk(tx.QueryRowContext(ctx,
+		selectRisks()+` WHERE r.`+column+` = $1 AND r.id = $2 FOR UPDATE OF r`, scopeID, riskID), scope, actor)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrRiskNotFound
+	}
+	if err != nil {
+		return fmt.Errorf("change risk error: %w", err)
+	}
+	if err := apply(tx, r); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("change risk commit error: %w", err)
+	}
+
+	return nil
+}
+
+// UpdateRisk saves what is written about a risk. Its owner is only checked when it changes, so that a risk whose owner
+// has left can still be edited.
+func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	riskID string, input thunderdome.RiskInput) (*thunderdome.Risk, error) {
+	if err := input.Normalize(); err != nil {
+		return nil, err
+	}
+	err := s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
+		if !r.CanEdit {
+			return thunderdome.ErrRiskForbidden
+		}
+		if input.OwnerID != "" && input.OwnerID != r.OwnerID {
+			if _, err := uuid.Parse(input.OwnerID); err != nil {
+				return thunderdome.ErrRiskOwnerInvalid
+			}
+			if err := requireOwner(ctx, tx, scope, input.OwnerID); err != nil {
+				return err
+			}
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.risk SET title = $2, description = $3, likelihood = $4, impact = $5, response = $6,
+				mitigation_plan = $7, owner_id = NULLIF($8, '')::uuid, review_date = NULLIF($9, '')::date,
+				updated_at = NOW()
+			WHERE id = $1`,
+			r.ID, input.Title, input.Description, input.Likelihood, input.Impact, input.Response, input.MitigationPlan,
+			input.OwnerID, input.ReviewDate,
+		); err != nil {
+			return fmt.Errorf("update risk error: %w", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetRisk(ctx, scope, actor, riskID)
+}
+
+// SetRiskClosed closes a risk, recording when and by whom, or reopens it
+func (s *Service) SetRiskClosed(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	riskID string, closed bool) (*thunderdome.Risk, error) {
+	err := s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
+		if (closed && !r.CanEdit) || (!closed && !r.CanReopen) {
+			return thunderdome.ErrRiskForbidden
+		}
+		// closing what is closed keeps who first did
+		if closed == (r.ClosedAt != nil) {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.risk SET closed_at = CASE WHEN $2 THEN NOW() END,
+				closed_by = CASE WHEN $2 THEN $3::uuid END, updated_at = NOW()
+			WHERE id = $1`, r.ID, closed, actor.UserID,
+		); err != nil {
+			return fmt.Errorf("close risk error: %w", err)
+		}
+
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return s.GetRisk(ctx, scope, actor, riskID)
+}
+
+// DeleteRisk removes a risk, for an admin of the scope or who registered it
+func (s *Service) DeleteRisk(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	riskID string) error {
+	return s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
+		if !r.CanDelete {
+			return thunderdome.ErrRiskForbidden
+		}
+		if _, err := tx.ExecContext(ctx, `DELETE FROM thunderdome.risk WHERE id = $1`, r.ID); err != nil {
+			return fmt.Errorf("delete risk error: %w", err)
+		}
+
+		return nil
+	})
+}

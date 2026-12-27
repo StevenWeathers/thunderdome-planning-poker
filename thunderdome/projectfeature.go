@@ -26,6 +26,7 @@ const (
 	ProjectFeatureDependencies = "dependencies"
 	ProjectFeatureDiagrams     = "diagrams"
 	ProjectFeatureSketchboards = "sketchboards"
+	ProjectFeatureRisks        = "risks"
 	// ProjectFeatureCycles calls sprints cycles, and is off unless a project asks for it
 	ProjectFeatureCycles = "cycles"
 	// ProjectFeatureCooldown leaves a gap after each sprint, and is off unless a project asks for it
@@ -41,7 +42,7 @@ var projectFeatures = []string{
 	ProjectFeatureRoadmaps, ProjectFeatureReports, ProjectFeatureTimeTracking, ProjectFeaturePoker,
 	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
 	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
-	ProjectFeatureDependencies, ProjectFeatureDiagrams, ProjectFeatureSketchboards, ProjectFeatureCycles, ProjectFeatureCooldown,
+	ProjectFeatureDependencies, ProjectFeatureDiagrams, ProjectFeatureSketchboards, ProjectFeatureRisks, ProjectFeatureCycles, ProjectFeatureCooldown,
 	ProjectFeaturePitches, ProjectFeatureHillCharts,
 }
 

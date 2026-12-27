@@ -56,6 +56,7 @@
     competencies: $LL.competencies(),
     growth: $LL.growth(),
     sketchboards: $LL.sketchboards(),
+    risks: $LL.risks(),
     diagrams: $LL.diagrams(),
   });
 

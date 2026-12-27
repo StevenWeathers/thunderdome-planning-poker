@@ -48,6 +48,7 @@ func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) 
 			setting("feature.wiki", f.Wiki),
 			setting("feature.diagram", f.Diagram),
 			setting("feature.sketchboard", f.Sketchboard),
+			setting("feature.risks", f.Risks),
 			dependent("feature.wiki_public_links", f.WikiPublicLinks, f.Wiki),
 			dependent("feature.wiki_embeds", f.WikiEmbeds, f.Wiki),
 			setting("feature.wiki_embed_services", embedServices),

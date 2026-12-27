@@ -55,6 +55,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/retrotemplate"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/reviewcycle"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/reviewtemplate"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/risk"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/roadmap"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/scopefeature"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/shoutout"
@@ -294,6 +295,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			RoadmapDataSvc:     roadmapDataSvc,
 			DiagramDataSvc:     &diagram.Service{DB: d.DB, Logger: logger},
 			SketchboardDataSvc: &sketchboard.Service{DB: d.DB, Logger: logger},
+			RiskDataSvc:        &risk.Service{DB: d.DB, Logger: logger},
 			CatalogDataSvc:     catalogDataSvc,
 			ObjectiveDataSvc:   objectiveDataSvc,
 			GoalDataSvc:        objectiveDataSvc,

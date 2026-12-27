@@ -48,6 +48,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Who can use them](#who-can-use-them)
   - [Draw](#draw)
   - [Work together](#work-together)
+- [Risk register](#risk-register)
 - [Teams, Organizations, and Departments](#teams-organizations-and-departments)
   - [Organizations](#organizations)
   - [Create Organization](#create-organization)
@@ -1603,6 +1604,48 @@ Changes are saved as you draw, and everyone with the sketchboard open sees them.
 - Viewers of a project see all of this, without being able to change anything.
 
 An organization, department, team or project holds up to 200 sketchboards, and a sketchboard up to 5,000 elements.
+
+## Risk register
+
+Each Project, team, department and organization has a list of the things that might go wrong, under **Risks** in its
+sidebar. Risks are not work items, so they don't show up in backlogs, sprints or progress counts, and the register works
+without Projects. It is free, and on unless the `feature.risks` setting is turned off, see
+[Configuration](CONFIGURATION.md). You can also [hide it](#hide-features-you-dont-use) where it isn't used.
+
+A risk needs a title, a likelihood and an impact, each from 1 to 5:
+
+| Rating | Likelihood     | Impact   |
+|--------|----------------|----------|
+| 1      | Rare           | Minimal  |
+| 2      | Unlikely       | Minor    |
+| 3      | Possible       | Moderate |
+| 4      | Likely         | Major    |
+| 5      | Almost certain | Severe   |
+
+Its score is the likelihood times the impact: **Low** from 1 to 4, **Medium** from 5 to 12 and **High** from 15 to 25.
+It can also have a description, an owner, a response (avoid, mitigate, transfer or accept), a mitigation plan and a
+review date.
+
+The list is sorted by score, under a 5x5 heat map counting the risks in each cell. Select a cell to see only its risks,
+and again to see them all. Open risks are shown, and **Show** also lists the closed ones. **Needs an owner** shows the
+risks with no owner, or whose owner no longer has access.
+
+### Who can do what
+
+- **See** risks: the members of the team, department or organization, viewers included, and the admins above it. A
+  Project's risks are seen by everyone who can open the Project. Being in a team or department below doesn't add access.
+- **Add, edit, close and reopen**: any member of a team or Project who isn't a viewer. In departments and organizations,
+  only admins.
+- The **owner** of a risk can edit and close it, wherever it is.
+- **Delete**: admins of where it is, and whoever added it.
+
+An owner is an active member of the team, department, organization or Project, or an admin above it. Viewers can't own
+risks. An owner who leaves or is disabled stays on the risk, marked as no longer having access, until someone changes
+it. Deleting their account leaves the risk without an owner.
+
+Closing a risk records when and by whom, and can be undone. Deleting a Project, team, department or organization
+deletes its risks. Project templates don't copy risks.
+
 
 ## Teams, Organizations, and Departments
 

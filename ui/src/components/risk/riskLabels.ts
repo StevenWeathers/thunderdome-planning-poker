@@ -1,0 +1,50 @@
+import type { TranslationFunctions } from '../../i18n/i18n-types';
+import type { Risk, RiskBand, RiskResponse } from '../../types/risk';
+
+export const ratings = [1, 2, 3, 4, 5];
+
+export const riskResponses: RiskResponse[] = ['avoid', 'mitigate', 'transfer', 'accept'];
+
+export function likelihoodLabel(LL: TranslationFunctions, rating: number): string {
+  return [LL.riskLikelihood1, LL.riskLikelihood2, LL.riskLikelihood3, LL.riskLikelihood4, LL.riskLikelihood5][
+    rating - 1
+  ]?.();
+}
+
+export function impactLabel(LL: TranslationFunctions, rating: number): string {
+  return [LL.riskImpact1, LL.riskImpact2, LL.riskImpact3, LL.riskImpact4, LL.riskImpact5][rating - 1]?.();
+}
+
+export function responseLabel(LL: TranslationFunctions, response: RiskResponse): string {
+  const labels = {
+    '': LL.riskResponseNone,
+    avoid: LL.riskResponseAvoid,
+    mitigate: LL.riskResponseMitigate,
+    transfer: LL.riskResponseTransfer,
+    accept: LL.riskResponseAccept,
+  };
+
+  return labels[response]();
+}
+
+export function bandLabel(LL: TranslationFunctions, band: RiskBand): string {
+  return { low: LL.riskBandLow, medium: LL.riskBandMedium, high: LL.riskBandHigh }[band]();
+}
+
+/** the band of a score, as the server works it out */
+export function scoreBand(score: number): RiskBand {
+  if (score >= 15) {
+    return 'high';
+  }
+
+  return score >= 5 ? 'medium' : 'low';
+}
+
+export const bandClasses: Record<RiskBand, string> = {
+  low: 'bg-green-100 text-green-900 dark:bg-green-900 dark:text-green-100',
+  medium: 'bg-amber-100 text-amber-900 dark:bg-amber-800 dark:text-amber-100',
+  high: 'bg-red-200 text-red-900 dark:bg-red-900 dark:text-red-100',
+};
+
+/** whether no one with access owns the risk */
+export const needsOwner = (risk: Risk): boolean => !risk.ownerId || !risk.ownerHasAccess;

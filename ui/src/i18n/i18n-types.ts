@@ -34409,6 +34409,211 @@ type RootTranslation = {
 		 */
 		techDebtNoSprints: string
 	}
+	/**
+	 * R​i​s​k​s
+	 */
+	risks: string
+	/**
+	 * A​d​d​ ​r​i​s​k
+	 */
+	riskAdd: string
+	/**
+	 * E​d​i​t​ ​r​i​s​k
+	 */
+	riskEdit: string
+	/**
+	 * T​i​t​l​e
+	 */
+	riskTitle: string
+	/**
+	 * L​i​k​e​l​i​h​o​o​d
+	 */
+	riskLikelihood: string
+	/**
+	 * I​m​p​a​c​t
+	 */
+	riskImpact: string
+	/**
+	 * S​c​o​r​e
+	 */
+	riskScore: string
+	/**
+	 * R​e​s​p​o​n​s​e
+	 */
+	riskResponse: string
+	/**
+	 * N​o​t​ ​d​e​c​i​d​e​d
+	 */
+	riskResponseNone: string
+	/**
+	 * A​v​o​i​d
+	 */
+	riskResponseAvoid: string
+	/**
+	 * M​i​t​i​g​a​t​e
+	 */
+	riskResponseMitigate: string
+	/**
+	 * T​r​a​n​s​f​e​r
+	 */
+	riskResponseTransfer: string
+	/**
+	 * A​c​c​e​p​t
+	 */
+	riskResponseAccept: string
+	/**
+	 * M​i​t​i​g​a​t​i​o​n​ ​p​l​a​n
+	 */
+	riskMitigationPlan: string
+	/**
+	 * R​e​v​i​e​w​ ​d​a​t​e
+	 */
+	riskReviewDate: string
+	/**
+	 * N​o​ ​o​w​n​e​r
+	 */
+	riskOwnerNone: string
+	/**
+	 * N​o​ ​l​o​n​g​e​r​ ​h​a​s​ ​a​c​c​e​s​s
+	 */
+	riskOwnerNoAccess: string
+	/**
+	 * P​o​s​s​i​b​l​e​ ​o​w​n​e​r​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	riskOwnersError: string
+	/**
+	 * R​a​r​e
+	 */
+	riskLikelihood1: string
+	/**
+	 * U​n​l​i​k​e​l​y
+	 */
+	riskLikelihood2: string
+	/**
+	 * P​o​s​s​i​b​l​e
+	 */
+	riskLikelihood3: string
+	/**
+	 * L​i​k​e​l​y
+	 */
+	riskLikelihood4: string
+	/**
+	 * A​l​m​o​s​t​ ​c​e​r​t​a​i​n
+	 */
+	riskLikelihood5: string
+	/**
+	 * M​i​n​i​m​a​l
+	 */
+	riskImpact1: string
+	/**
+	 * M​i​n​o​r
+	 */
+	riskImpact2: string
+	/**
+	 * M​o​d​e​r​a​t​e
+	 */
+	riskImpact3: string
+	/**
+	 * M​a​j​o​r
+	 */
+	riskImpact4: string
+	/**
+	 * S​e​v​e​r​e
+	 */
+	riskImpact5: string
+	/**
+	 * L​o​w
+	 */
+	riskBandLow: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	riskBandMedium: string
+	/**
+	 * H​i​g​h
+	 */
+	riskBandHigh: string
+	/**
+	 * S​h​o​w
+	 */
+	riskStateFilter: string
+	/**
+	 * O​p​e​n
+	 */
+	riskStateOpen: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	riskStateClosed: string
+	/**
+	 * A​l​l
+	 */
+	riskStateAll: string
+	/**
+	 * N​e​e​d​s​ ​a​n​ ​o​w​n​e​r
+	 */
+	riskNeedsOwner: string
+	/**
+	 * H​e​a​t​ ​m​a​p
+	 */
+	riskHeatMap: string
+	/**
+	 * L​i​k​e​l​i​h​o​o​d​ ​{​l​i​k​e​l​i​h​o​o​d​}​,​ ​i​m​p​a​c​t​ ​{​i​m​p​a​c​t​}​:​ ​{​c​o​u​n​t​}​ ​r​i​s​k​s
+	 * @param {number} count
+	 * @param {unknown} impact
+	 * @param {unknown} likelihood
+	 */
+	riskHeatMapCell: RequiredParams<'count' | 'impact' | 'likelihood'>
+	/**
+	 * C​l​e​a​r​ ​h​e​a​t​ ​m​a​p​ ​f​i​l​t​e​r
+	 */
+	riskHeatMapClear: string
+	/**
+	 * N​o​ ​r​i​s​k​s​ ​h​e​r​e​.
+	 */
+	risksNone: string
+	/**
+	 * N​o​ ​r​i​s​k​s​ ​m​a​t​c​h​ ​t​h​e​ ​f​i​l​t​e​r​s​.
+	 */
+	risksNoMatch: string
+	/**
+	 * R​i​s​k​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	risksError: string
+	/**
+	 * R​i​s​k​ ​s​a​v​e​d​.
+	 */
+	riskSaved: string
+	/**
+	 * T​h​e​ ​r​i​s​k​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​s​a​v​e​d​.
+	 */
+	riskSaveError: string
+	/**
+	 * R​i​s​k​ ​d​e​l​e​t​e​d​.
+	 */
+	riskDeleted: string
+	/**
+	 * T​h​e​ ​r​i​s​k​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​d​e​l​e​t​e​d​.
+	 */
+	riskDeleteError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​i​s​k​?
+	 */
+	riskDeleteConfirm: string
+	/**
+	 * C​l​o​s​e​ ​r​i​s​k
+	 */
+	riskClose: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	riskReopen: string
+	/**
+	 * C​l​o​s​e​d​ ​b​y​ ​{​n​a​m​e​}​ ​o​n​ ​{​d​a​t​e​}
+	 * @param {unknown} date
+	 * @param {unknown} name
+	 */
+	riskClosedBy: RequiredParams<'date' | 'name'>
 }
 
 export type TranslationFunctions = {
@@ -67657,6 +67862,206 @@ What it does
 		 */
 		techDebtNoSprints: () => LocalizedString
 	}
+	/**
+	 * Risks
+	 */
+	risks: () => LocalizedString
+	/**
+	 * Add risk
+	 */
+	riskAdd: () => LocalizedString
+	/**
+	 * Edit risk
+	 */
+	riskEdit: () => LocalizedString
+	/**
+	 * Title
+	 */
+	riskTitle: () => LocalizedString
+	/**
+	 * Likelihood
+	 */
+	riskLikelihood: () => LocalizedString
+	/**
+	 * Impact
+	 */
+	riskImpact: () => LocalizedString
+	/**
+	 * Score
+	 */
+	riskScore: () => LocalizedString
+	/**
+	 * Response
+	 */
+	riskResponse: () => LocalizedString
+	/**
+	 * Not decided
+	 */
+	riskResponseNone: () => LocalizedString
+	/**
+	 * Avoid
+	 */
+	riskResponseAvoid: () => LocalizedString
+	/**
+	 * Mitigate
+	 */
+	riskResponseMitigate: () => LocalizedString
+	/**
+	 * Transfer
+	 */
+	riskResponseTransfer: () => LocalizedString
+	/**
+	 * Accept
+	 */
+	riskResponseAccept: () => LocalizedString
+	/**
+	 * Mitigation plan
+	 */
+	riskMitigationPlan: () => LocalizedString
+	/**
+	 * Review date
+	 */
+	riskReviewDate: () => LocalizedString
+	/**
+	 * No owner
+	 */
+	riskOwnerNone: () => LocalizedString
+	/**
+	 * No longer has access
+	 */
+	riskOwnerNoAccess: () => LocalizedString
+	/**
+	 * Possible owners could not be loaded.
+	 */
+	riskOwnersError: () => LocalizedString
+	/**
+	 * Rare
+	 */
+	riskLikelihood1: () => LocalizedString
+	/**
+	 * Unlikely
+	 */
+	riskLikelihood2: () => LocalizedString
+	/**
+	 * Possible
+	 */
+	riskLikelihood3: () => LocalizedString
+	/**
+	 * Likely
+	 */
+	riskLikelihood4: () => LocalizedString
+	/**
+	 * Almost certain
+	 */
+	riskLikelihood5: () => LocalizedString
+	/**
+	 * Minimal
+	 */
+	riskImpact1: () => LocalizedString
+	/**
+	 * Minor
+	 */
+	riskImpact2: () => LocalizedString
+	/**
+	 * Moderate
+	 */
+	riskImpact3: () => LocalizedString
+	/**
+	 * Major
+	 */
+	riskImpact4: () => LocalizedString
+	/**
+	 * Severe
+	 */
+	riskImpact5: () => LocalizedString
+	/**
+	 * Low
+	 */
+	riskBandLow: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	riskBandMedium: () => LocalizedString
+	/**
+	 * High
+	 */
+	riskBandHigh: () => LocalizedString
+	/**
+	 * Show
+	 */
+	riskStateFilter: () => LocalizedString
+	/**
+	 * Open
+	 */
+	riskStateOpen: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	riskStateClosed: () => LocalizedString
+	/**
+	 * All
+	 */
+	riskStateAll: () => LocalizedString
+	/**
+	 * Needs an owner
+	 */
+	riskNeedsOwner: () => LocalizedString
+	/**
+	 * Heat map
+	 */
+	riskHeatMap: () => LocalizedString
+	/**
+	 * Likelihood {likelihood}, impact {impact}: {count} risks
+	 */
+	riskHeatMapCell: (arg: { count: number, impact: unknown, likelihood: unknown }) => LocalizedString
+	/**
+	 * Clear heat map filter
+	 */
+	riskHeatMapClear: () => LocalizedString
+	/**
+	 * No risks here.
+	 */
+	risksNone: () => LocalizedString
+	/**
+	 * No risks match the filters.
+	 */
+	risksNoMatch: () => LocalizedString
+	/**
+	 * Risks could not be loaded.
+	 */
+	risksError: () => LocalizedString
+	/**
+	 * Risk saved.
+	 */
+	riskSaved: () => LocalizedString
+	/**
+	 * The risk could not be saved.
+	 */
+	riskSaveError: () => LocalizedString
+	/**
+	 * Risk deleted.
+	 */
+	riskDeleted: () => LocalizedString
+	/**
+	 * The risk could not be deleted.
+	 */
+	riskDeleteError: () => LocalizedString
+	/**
+	 * Delete this risk?
+	 */
+	riskDeleteConfirm: () => LocalizedString
+	/**
+	 * Close risk
+	 */
+	riskClose: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	riskReopen: () => LocalizedString
+	/**
+	 * Closed by {name} on {date}
+	 */
+	riskClosedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
 }
 
 export type Formatters = {}

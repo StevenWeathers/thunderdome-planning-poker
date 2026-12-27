@@ -936,6 +936,24 @@
         });
       }
     }
+    // the risk registers of a project, a team (on each of its paths), a department and an organization
+    if (AppConfig.FeatureRisks) {
+      for (const owner of [
+        ...(FeatureProject ? [`${appRoutes.projects}/:projectId`] : []),
+        `${appRoutes.team}/:teamId`,
+        `${appRoutes.organization}/:organizationId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId`,
+        `${appRoutes.organization}/:organizationId`,
+      ]) {
+        router.on(`${owner}/risks`, params => {
+          showPage(() => import('./pages/risk/Risks.svelte'), params, 'risks');
+        });
+        router.on(`${owner}/risks/:riskId`, params => {
+          showPage(() => import('./pages/risk/Risks.svelte'), params, 'risk');
+        });
+      }
+    }
     // the service catalog of a team (on each of its paths), a department and an organization, and the services of a project
     for (const owner of [
       `${appRoutes.team}/:teamId`,
