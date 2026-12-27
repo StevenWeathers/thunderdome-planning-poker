@@ -6036,6 +6036,7 @@ const en: BaseTranslation = {
   adminStatsGroupPlanning: 'Planning',
   adminStatsGroupFeedbackIncidents: 'Feedback & Incidents',
   adminStatsGroupIntegrations: 'Integrations',
+  adminStatsGroupGameTypes: 'Games by Type',
   adminStatsGroupLast30Days: 'Last 30 Days',
   adminStatWorkItems: 'Work Items',
   adminStatCustomTypes: 'Custom Types',

@@ -33,6 +33,7 @@ const areas: Record<string, unknown> = {
     breakdowns: { integrationConnectionsByProvider: { jira_cloud: 2 } },
   },
   retros: { counts: { retroCount: 42 }, breakdowns: {} },
+  poker: { counts: { liveBattleCount: 12, asyncBattleCount: 3 }, breakdowns: {} },
 };
 
 const respond = (data: unknown) => Promise.resolve({ json: () => ({ data }) });
@@ -87,6 +88,16 @@ describe('Admin statistics page', () => {
 
     await section('Integrations').click();
     await expect.element(stat('integrationConnectionsByProvider-jira_cloud')).toHaveTextContent(/Jira Cloud\s*2/);
+  });
+
+  it('shows how many Planning Poker games there are of each type', async () => {
+    setup();
+
+    await section('Planning Poker').click();
+    await expect.element(page.getByRole('heading', { name: 'Games by Type' })).toBeVisible();
+    await expect.element(stat('liveBattleCount')).toHaveTextContent(/Live\s*12/);
+    await expect.element(stat('asyncBattleCount')).toHaveTextContent(/Asynchronous\s*3/);
+    await expect.element(stat('affinityBattleCount')).toHaveTextContent(/Affinity Estimation\s*0/);
   });
 
   it('says when a section fails, which can be tried again, without holding up the others', async () => {

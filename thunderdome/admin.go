@@ -8,6 +8,9 @@ type ApplicationStats struct {
 	RegisteredCount                      int `json:"registeredUserCount"`
 	APIKeyCount                          int `json:"apikeyCount"`
 	PokerCount                           int `json:"battleCount"`
+	LivePokerCount                       int `json:"liveBattleCount"`
+	AsyncPokerCount                      int `json:"asyncBattleCount"`
+	AffinityPokerCount                   int `json:"affinityBattleCount"`
 	ActivePokerCount                     int `json:"activeBattleCount"`
 	ActivePokerUserCount                 int `json:"activeBattleUserCount"`
 	PokerStoryCount                      int `json:"planCount"`

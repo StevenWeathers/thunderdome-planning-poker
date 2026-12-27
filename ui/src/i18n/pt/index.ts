@@ -6087,6 +6087,7 @@ const pt: Translation = {
   adminStatsGroupPlanning: 'Planejamento',
   adminStatsGroupFeedbackIncidents: 'Feedback e incidentes',
   adminStatsGroupIntegrations: 'Integrações',
+  adminStatsGroupGameTypes: 'Jogos por tipo',
   adminStatsGroupLast30Days: 'Últimos 30 dias',
   adminStatWorkItems: 'Itens de trabalho',
   adminStatCustomTypes: 'Tipos personalizados',

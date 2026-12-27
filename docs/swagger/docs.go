@@ -198862,10 +198862,16 @@ const docTemplate = `{
                 "activeStoryboardUserCount": {
                     "type": "integer"
                 },
+                "affinityBattleCount": {
+                    "type": "integer"
+                },
                 "apikeyCount": {
                     "type": "integer"
                 },
                 "assignedOrganizationRoleCount": {
+                    "type": "integer"
+                },
+                "asyncBattleCount": {
                     "type": "integer"
                 },
                 "attachmentCount": {
@@ -198940,6 +198946,9 @@ const docTemplate = `{
                     "additionalProperties": {
                         "type": "integer"
                     }
+                },
+                "liveBattleCount": {
+                    "type": "integer"
                 },
                 "memberSkillCount": {
                     "type": "integer"
