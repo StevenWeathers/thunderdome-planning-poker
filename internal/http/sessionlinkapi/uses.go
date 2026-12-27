@@ -1,4 +1,4 @@
-package attachmentapi
+package sessionlinkapi
 
 import (
 	"net/http"
@@ -8,14 +8,14 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// RegisterUsesRoute adds the route of the sessions something is attached to, of the types the instance has turned on
+// RegisterUsesRoute adds the route of the sessions something is linked to, of the types the instance has turned on
 func (s *Service) RegisterUsesRoute(router *http.ServeMux, prefix string,
 	signedIn func(http.HandlerFunc) http.HandlerFunc, sessions []thunderdome.SessionType,
 ) {
-	router.Handle("GET "+prefix+"/api/attachables/{kind}/{targetId}/sessions", signedIn(s.handleUses(sessions)))
+	router.Handle("GET "+prefix+"/api/linkables/{kind}/{targetId}/sessions", signedIn(s.handleUses(sessions)))
 }
 
-// handleUses lists the sessions something is attached to
+// handleUses lists the sessions something is linked to
 //
 //	@Summary		Get Sessions Linking An Item
 //	@Description	the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user
@@ -25,11 +25,11 @@ func (s *Service) RegisterUsesRoute(router *http.ServeMux, prefix string,
 //	@Produce		json
 //	@Param			kind		path	string	true	"what it is"	Enums(wiki_page, diagram, sketchboard)
 //	@Param			targetId	path	string	true	"the wiki page, diagram or sketchboard ID"
-//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.AttachmentUse}
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.SessionLinkUse}
 //	@Failure		400			object	http.standardJsonResponse{}
 //	@Failure		404			object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/attachables/{kind}/{targetId}/sessions [get]
+//	@Router			/linkables/{kind}/{targetId}/sessions [get]
 func (s *Service) handleUses(sessions []thunderdome.SessionType) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		kind := r.PathValue("kind")
@@ -43,10 +43,10 @@ func (s *Service) handleUses(sessions []thunderdome.SessionType) http.HandlerFun
 		}
 		uses, err := s.Data.Uses(r.Context(), s.viewer(r), kind, ids[0])
 		if err != nil {
-			s.failure(w, r, "get attachment uses", err)
+			s.failure(w, r, "get link uses", err)
 			return
 		}
-		uses = slices.DeleteFunc(uses, func(use *thunderdome.AttachmentUse) bool {
+		uses = slices.DeleteFunc(uses, func(use *thunderdome.SessionLinkUse) bool {
 			return !slices.Contains(sessions, use.Type)
 		})
 

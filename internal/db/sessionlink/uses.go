@@ -1,4 +1,4 @@
-package sessionattachment
+package sessionlink
 
 import (
 	"context"
@@ -23,13 +23,13 @@ func takingPart(kind string) string {
 		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))))`
 }
 
-// Uses gets the sessions that something the viewer can open is attached to, of those the viewer takes part in. The
+// Uses gets the sessions that something the viewer can open is linked to, of those the viewer takes part in. The
 // others are left out without a count.
-func (s *Service) Uses(ctx context.Context, viewer thunderdome.AttachmentViewer, kindName string, targetID string,
-) ([]*thunderdome.AttachmentUse, error) {
+func (s *Service) Uses(ctx context.Context, viewer thunderdome.SessionLinkViewer, kindName string, targetID string,
+) ([]*thunderdome.SessionLinkUse, error) {
 	index := slices.IndexFunc(kinds, func(k kind) bool { return k.name == kindName })
 	if index < 0 || !slices.Contains(viewer.Kinds, kindName) {
-		return nil, thunderdome.ErrSessionAttachmentNotFound
+		return nil, thunderdome.ErrSessionLinkNotFound
 	}
 	k := kinds[index]
 
@@ -38,46 +38,46 @@ func (s *Service) Uses(ctx context.Context, viewer thunderdome.AttachmentViewer,
 		`SELECT EXISTS (SELECT 1 FROM `+k.from+` WHERE `+k.id+` = $1 AND `+k.there()+` AND `+k.openTo("$2")+`)`,
 		targetID, viewer.UserID,
 	).Scan(&open); err != nil {
-		return nil, fmt.Errorf("check attachment uses target error: %w", err)
+		return nil, fmt.Errorf("check link uses target error: %w", err)
 	}
 	if !open {
-		return nil, thunderdome.ErrSessionAttachmentNotFound
+		return nil, thunderdome.ErrSessionLinkNotFound
 	}
 
 	selects := []string{
 		`SELECT '` + string(thunderdome.SessionTypeRetro) + `', e.id, e.name, '' AS story, '' AS story_name,
 			'/retro/' || e.id
-		FROM thunderdome.session_attachment a JOIN thunderdome.retro e ON e.id = a.retro_id
+		FROM thunderdome.session_link a JOIN thunderdome.retro e ON e.id = a.retro_id
 		WHERE a.` + k.column + ` = $1 AND ` + takingPart("retro"),
 		`SELECT '` + string(thunderdome.SessionTypeStoryboard) + `', e.id, e.name, '', '', '/storyboard/' || e.id
-		FROM thunderdome.session_attachment a JOIN thunderdome.storyboard e ON e.id = a.storyboard_id
+		FROM thunderdome.session_link a JOIN thunderdome.storyboard e ON e.id = a.storyboard_id
 		WHERE a.` + k.column + ` = $1 AND ` + takingPart("storyboard"),
 		`SELECT '` + string(thunderdome.SessionTypePoker) + `', e.id, e.name, ps.id::text,
 			COALESCE(ps.name, ''), '/battle/' || e.id
-		FROM thunderdome.session_attachment a
+		FROM thunderdome.session_link a
 		JOIN thunderdome.poker_story ps ON ps.id = a.poker_story_id
 		JOIN thunderdome.poker e ON e.id = ps.poker_id
 		WHERE a.` + k.column + ` = $1 AND ` + takingPart("poker"),
 	}
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT * FROM (`+strings.Join(selects, " UNION ALL ")+`) used(type, id, name, story, story_name, path)
-		ORDER BY lower(name), id, lower(story_name), story LIMIT `+fmt.Sprint(thunderdome.AttachmentUsesMax),
+		ORDER BY lower(name), id, lower(story_name), story LIMIT `+fmt.Sprint(thunderdome.SessionLinkUsesMax),
 		targetID, viewer.UserID)
 	if err != nil {
-		return nil, fmt.Errorf("list attachment uses error: %w", err)
+		return nil, fmt.Errorf("list link uses error: %w", err)
 	}
 	defer rows.Close()
 
-	uses := make([]*thunderdome.AttachmentUse, 0)
+	uses := make([]*thunderdome.SessionLinkUse, 0)
 	for rows.Next() {
-		use := &thunderdome.AttachmentUse{}
+		use := &thunderdome.SessionLinkUse{}
 		if err := rows.Scan(&use.Type, &use.ID, &use.Name, &use.StoryID, &use.StoryName, &use.Path); err != nil {
-			return nil, fmt.Errorf("scan attachment use error: %w", err)
+			return nil, fmt.Errorf("scan link use error: %w", err)
 		}
 		uses = append(uses, use)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list attachment uses error: %w", err)
+		return nil, fmt.Errorf("list link uses error: %w", err)
 	}
 
 	return uses, nil

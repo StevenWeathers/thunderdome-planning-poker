@@ -16,7 +16,7 @@ describe('UsedIn', () => {
 
     await expect.element(page.getByRole('link', { name: 'Sprint 1' })).toHaveAttribute('href', '/retro/r');
     await expect.element(page.getByRole('link', { name: 'Refine · Sign in' })).toBeVisible();
-    expect(xfetch).toHaveBeenCalledWith('/api/attachables/diagram/d1/sessions');
+    expect(xfetch).toHaveBeenCalledWith('/api/linkables/diagram/d1/sessions');
   });
 
   it('shows nothing when no session uses it', async () => {

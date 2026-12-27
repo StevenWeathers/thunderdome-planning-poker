@@ -17,8 +17,8 @@ type publishRetroWikiPageBody struct {
 	Title string `json:"title" validate:"required,max=255"`
 	// ActionItemsLabel is what the action items are headed with, in the language the person reads
 	ActionItemsLabel string `json:"actionItemsLabel" validate:"required,max=100"`
-	// AttachmentsLabel is what the links to the retro's attachments are headed with
-	AttachmentsLabel string `json:"attachmentsLabel" validate:"max=100"`
+	// LinksLabel is what the links to the retro's links are headed with
+	LinksLabel string `json:"linksLabel" validate:"max=100"`
 } //	@name	http.publishRetroWikiPageBody
 
 // handlePublishRetroWikiPage adds the results of a completed retro to its team's wiki
@@ -77,9 +77,9 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 			}
 		}
 
-		links, err := s.retroAttachmentsHTML(r, retro.ID, body.AttachmentsLabel)
+		links, err := s.retroLinksHTML(r, retro.ID, body.LinksLabel)
 		if err != nil {
-			s.wikiFailure(w, r, "get retro wiki page attachments", err)
+			s.wikiFailure(w, r, "get retro wiki page links", err)
 			return
 		}
 		input := thunderdome.WikiPageInput{
@@ -112,26 +112,26 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 	}
 }
 
-// retroAttachmentsHTML renders links to the retro's attachments, leaving out those the publisher can't open
-func (s *Service) retroAttachmentsHTML(r *http.Request, retroID string, label string) (string, error) {
-	if s.Attachments == nil {
+// retroLinksHTML renders links to the retro's links, leaving out those the publisher can't open
+func (s *Service) retroLinksHTML(r *http.Request, retroID string, label string) (string, error) {
+	if s.Links == nil {
 		return "", nil
 	}
-	list, err := s.Attachments.List(r.Context(),
-		thunderdome.AttachmentSession{Type: thunderdome.SessionTypeRetro, ID: retroID},
-		thunderdome.AttachmentViewer{UserID: web.ViewerID(r), Kinds: s.AttachmentKinds})
+	list, err := s.Links.List(r.Context(),
+		thunderdome.LinkSession{Type: thunderdome.SessionTypeRetro, ID: retroID},
+		thunderdome.SessionLinkViewer{UserID: web.ViewerID(r), Kinds: s.SessionLinkKinds})
 	if err != nil {
 		return "", err
 	}
 
 	var links strings.Builder
-	for _, attachment := range list.Attachments {
-		// a page that only links to the retro isn't attached to it
-		if attachment.ID == "" {
+	for _, link := range list.Links {
+		// a page that only links to the retro isn't linked to it
+		if link.ID == "" {
 			continue
 		}
-		links.WriteString(`<li><a href="` + html.EscapeString(s.Config.PathPrefix+attachment.Path) + `">` +
-			html.EscapeString(attachment.Title) + `</a></li>`)
+		links.WriteString(`<li><a href="` + html.EscapeString(s.Config.PathPrefix+link.Path) + `">` +
+			html.EscapeString(link.Title) + `</a></li>`)
 	}
 	if links.Len() == 0 {
 		return "", nil

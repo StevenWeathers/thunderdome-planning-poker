@@ -5,10 +5,10 @@
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { AttachmentKind, AttachmentUse } from '../../types/attachment';
+  import type { SessionLinkKind, SessionLinkUse } from '../../types/link';
 
   interface Props {
-    kind: AttachmentKind;
+    kind: SessionLinkKind;
     targetId: string;
     xfetch: ApiClient;
     notifications: NotificationService;
@@ -17,12 +17,12 @@
 
   let { kind, targetId, xfetch, notifications, class: classes = '' }: Props = $props();
 
-  let uses = $state<AttachmentUse[]>([]);
+  let uses = $state<SessionLinkUse[]>([]);
   // only the answer to the latest request is used
   let latest = 0;
 
   $effect(() => {
-    const url = `/api/attachables/${kind}/${targetId}/sessions`;
+    const url = `/api/linkables/${kind}/${targetId}/sessions`;
     untrack(() => {
       const request = ++latest;
       uses = [];
