@@ -1648,6 +1648,10 @@ type RootTranslation = {
 	 */
 	getStoryboardsErrorMessage: string
 	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​g​e​t​ ​d​e​f​a​u​l​t​ ​s​e​t​t​i​n​g​s
+	 */
+	defaultSettingsError: string
+	/**
 	 * E​r​r​o​r​ ​g​e​t​t​i​n​g​ ​t​e​a​m​s
 	 */
 	getTeamsError: string
@@ -36008,6 +36012,10 @@ export type TranslationFunctions = {
 	 * error getting storyboards
 	 */
 	getStoryboardsErrorMessage: () => LocalizedString
+	/**
+	 * Failed to get default settings
+	 */
+	defaultSettingsError: () => LocalizedString
 	/**
 	 * Error getting teams
 	 */

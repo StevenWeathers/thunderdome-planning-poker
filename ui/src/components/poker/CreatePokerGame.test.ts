@@ -157,4 +157,21 @@ describe('CreatePokerGame default settings', () => {
     expect(field<HTMLInputElement>(container, 'input[name="battleName"]').value).toBe('Sizing');
     expect(field<HTMLInputElement>(container, 'input[name="joinCode"]').value).toBe('SECRET');
   });
+
+  it('keeps a choice the user made over a default, even one matching the built-in value', async () => {
+    const { container } = render(CreatePokerGame, { xfetch, notifications, router });
+    await vi.waitFor(() => expect(teamSelect(container).options).toHaveLength(3));
+    const hidden = () => field<HTMLInputElement>(container, 'input[name="hideVoterIdentity"]');
+    const pick = async (team: string, mode: string) => {
+      await userEvent.selectOptions(teamSelect(container), team);
+      await vi.waitFor(() => expect(votingMode(container).value).toBe(mode));
+    };
+
+    await pick('alpha', 'affinity');
+    await page.getByText('Hide Voter Identity').click();
+    await pick('beta', 'sync');
+    await pick('alpha', 'affinity');
+
+    expect(hidden().checked).toBe(false);
+  });
 });

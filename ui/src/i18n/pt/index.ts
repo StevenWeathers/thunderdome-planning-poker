@@ -422,6 +422,7 @@ const pt: Translation = {
   getRetrosErrorMessage: 'Erro ao obter retros',
   getStoryboardErrorMessage: 'Erro ao obter storyboard',
   getStoryboardsErrorMessage: 'Erro ao obter storyboards',
+  defaultSettingsError: 'Falha ao obter as configurações padrão',
   getTeamsError: 'Erro ao obter equipes',
   getUserError: 'Erro ao obter usuário',
   getUsersError: 'Erro ao obter usuários',

@@ -422,6 +422,7 @@ const ru: Translation = {
   getRetrosErrorMessage: 'error getting retros',
   getStoryboardErrorMessage: 'error getting storyboard',
   getStoryboardsErrorMessage: 'error getting storyboards',
+  defaultSettingsError: 'Не удалось получить настройки по умолчанию',
   getTeamsError: 'Error getting teams',
   getUserError: 'Error getting user',
   getUsersError: 'Error getting users',

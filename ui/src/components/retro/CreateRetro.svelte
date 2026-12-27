@@ -9,8 +9,8 @@
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
-  import { applyDefaults, fetchTeam, fetchTeamDefaults, mayHaveDefaults } from '../global/teamDefaults';
-  import type { DefaultsTeam } from '../global/teamDefaults';
+  import { teamDefaults, withOpenedTeam } from '../global/teamDefaults';
+  import type { DefaultsTeam } from '../../types/team';
   import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
@@ -78,9 +78,17 @@
   let retroSettings = $state({ ...defaultRetroSettings });
   // the form's settings that a team, its department or organization can set defaults for
   const { retroName: _, selectedTeam: __, ...builtInSettings } = defaultRetroSettings;
-  let appliedSettings: Partial<typeof builtInSettings> = {};
-  // counts the teams asked for, so a late answer for an earlier one is dropped
-  let settingsRequest = 0;
+  const loadDefaultSettings = teamDefaults({
+    xfetch: untrack(() => xfetch),
+    kind: 'retro-settings',
+    builtIn: builtInSettings,
+    isAdmin: () => validateUserIsAdmin($user),
+    onError: () => notifications.danger($LL.defaultSettingsError()),
+    apply: (update, settings) => {
+      retroSettings = update(retroSettings);
+      settingsTemplateId = (settings.templateId as string | undefined) ?? '';
+    },
+  });
 
   // the template is the one picked, else the settings' default, else the one marked as default, of those offered
   let pickedTemplateId = $state('');
@@ -177,14 +185,9 @@
       });
   }
 
-  // picks the team whose page the form was opened on, including for an admin who isn't a member of it
+  // picks the team whose page the form was opened on
   async function selectOpenedTeam(memberships: DefaultsTeam[]) {
-    if (!memberships.some(t => t.id === teamId)) {
-      const team = await fetchTeam(xfetch, teamId).catch(() => undefined);
-      if (team) {
-        teams = [...teams, team];
-      }
-    }
+    teams = await withOpenedTeam(xfetch, teams, memberships, teamId);
     if (retroSettings.selectedTeam === '' && teams.some(t => t.id === teamId)) {
       retroSettings.selectedTeam = teamId;
       teamSelected();
@@ -217,36 +220,6 @@
       .catch(function () {
         notifications.danger($LL.projectTemplatesError());
       });
-  }
-
-  function useSettings(next: Partial<typeof builtInSettings> & { templateId?: string }) {
-    retroSettings = applyDefaults(retroSettings, builtInSettings, appliedSettings, next);
-    appliedSettings = next;
-    settingsTemplateId = next.templateId ?? '';
-  }
-
-  async function loadDefaultSettings(team: DefaultsTeam | string | undefined) {
-    const request = ++settingsRequest;
-    useSettings({});
-    if (!team) {
-      return;
-    }
-
-    const known = typeof team === 'string' ? await fetchTeam(xfetch, team).catch(() => undefined) : team;
-    if (!known || !mayHaveDefaults(known, validateUserIsAdmin($user))) {
-      return;
-    }
-    const messages = {
-      team: 'Failed to get team retro settings',
-      organization: 'Failed to get organization retro settings',
-      department: 'Failed to get department retro settings',
-    };
-    const settings = await fetchTeamDefaults(xfetch, known, 'retro-settings', level =>
-      notifications.danger(messages[level]),
-    );
-    if (request === settingsRequest) {
-      useSettings(settings);
-    }
   }
 
   function getPrivateRetroTemplates() {

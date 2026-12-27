@@ -187,7 +187,13 @@ describe('CreateRetro component', () => {
 describe('CreateRetro default settings', () => {
   const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
   const router = { route: vi.fn() };
-  const teamDefaults = { maxVotes: 7, facilitatorCode: 'LEADME', joinCode: '', templateId: 'team-template' };
+  const teamDefaults = {
+    maxVotes: 7,
+    facilitatorCode: 'LEADME',
+    joinCode: '',
+    templateId: 'team-template',
+    phaseTimeLimits: { brainstorm: 5, group: 5, vote: 0, discuss: 0, action: 0 },
+  };
   const templates = [
     { id: 'public-template', name: 'Public', defaultTemplate: true },
     { id: 'team-template', name: 'Ours' },
@@ -269,5 +275,19 @@ describe('CreateRetro default settings', () => {
     expect(xfetch).toHaveBeenCalledWith('/api/teams/beta/users/user-1/retros', {
       body: expect.objectContaining({ joinCode: 'SECRET', facilitatorCode: '', templateId: 'public-template' }),
     });
+  });
+
+  it('keeps the one time limit typed, and lets the others go with the team that set them', async () => {
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    await vi.waitFor(() => expect(teamSelect(container).options).toHaveLength(3));
+    const limit = (id: string) => field<HTMLInputElement>(container, `input[name="${id}"]`);
+
+    await userEvent.selectOptions(teamSelect(container), 'alpha');
+    await vi.waitFor(() => expect(limit('groupTimeLimitMin').value).toBe('5'));
+    await userEvent.fill(limit('phaseTimeLimitMin'), '9');
+    await userEvent.selectOptions(teamSelect(container), 'beta');
+
+    await vi.waitFor(() => expect(limit('groupTimeLimitMin').value).toBe('0'));
+    expect(limit('phaseTimeLimitMin').value).toBe('9');
   });
 });

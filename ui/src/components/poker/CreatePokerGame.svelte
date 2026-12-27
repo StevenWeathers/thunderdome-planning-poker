@@ -21,8 +21,8 @@
   import { validateUserIsAdmin } from '../../validationUtils';
   import { Crown, Lock } from '@lucide/svelte';
   import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
-  import { applyDefaults, fetchTeam, fetchTeamDefaults, mayHaveDefaults } from '../global/teamDefaults';
-  import type { DefaultsTeam } from '../global/teamDefaults';
+  import { teamDefaults, withOpenedTeam } from '../global/teamDefaults';
+  import type { DefaultsTeam } from '../../types/team';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -85,9 +85,16 @@
   let pokerSettings = $state({ ...defaultSettings, battleName: untrack(() => name) });
   // the form's settings that a team, its department or organization can set defaults for
   const { battleName: _, selectedTeam: __, ...builtInSettings } = defaultSettings;
-  let appliedSettings: Partial<typeof builtInSettings> = {};
-  // counts the teams asked for, so a late answer for an earlier one is dropped
-  let settingsRequest = 0;
+  const loadDefaultSettings = teamDefaults({
+    xfetch: untrack(() => xfetch),
+    kind: 'poker-settings',
+    builtIn: builtInSettings,
+    isAdmin: () => validateUserIsAdmin($user),
+    onError: () => notifications.danger($LL.defaultSettingsError()),
+    // the form calls the facilitator code by its older name
+    fromSettings: settings => ({ ...settings, leaderCode: settings.facilitatorCode }),
+    apply: update => (pokerSettings = update(pokerSettings)),
+  });
 
   let battleNameTextInput: TextInput | null = $state(null);
 
@@ -233,14 +240,9 @@
       });
   }
 
-  // picks the team whose page the form was opened on, including for an admin who isn't a member of it
+  // picks the team whose page the form was opened on
   async function selectOpenedTeam(memberships: DefaultsTeam[]) {
-    if (!memberships.some(t => t.id === teamId)) {
-      const team = await fetchTeam(xfetch, teamId).catch(() => undefined);
-      if (team) {
-        teams = [...teams, team];
-      }
-    }
+    teams = await withOpenedTeam(xfetch, teams, memberships, teamId);
     if (pokerSettings.selectedTeam === '' && teams.some(t => t.id === teamId)) {
       pokerSettings.selectedTeam = teamId;
       handleTeamChange();
@@ -336,36 +338,6 @@
       }
     });
   };
-
-  function useSettings(next: Partial<typeof builtInSettings>) {
-    pokerSettings = applyDefaults(pokerSettings, builtInSettings, appliedSettings, next);
-    appliedSettings = next;
-  }
-
-  async function loadDefaultSettings(team: DefaultsTeam | string | undefined) {
-    const request = ++settingsRequest;
-    useSettings({});
-    if (!team) {
-      return;
-    }
-
-    const known = typeof team === 'string' ? await fetchTeam(xfetch, team).catch(() => undefined) : team;
-    if (!known || !mayHaveDefaults(known, validateUserIsAdmin($user))) {
-      return;
-    }
-    const messages = {
-      team: 'Failed to get team poker settings',
-      organization: 'Failed to get organization poker settings',
-      department: 'Failed to get department poker settings',
-    };
-    const settings = await fetchTeamDefaults(xfetch, known, 'poker-settings', level =>
-      notifications.danger(messages[level]),
-    );
-    if (request === settingsRequest) {
-      // the form calls the facilitator code by its older name
-      useSettings({ ...settings, leaderCode: settings.facilitatorCode } as Partial<typeof builtInSettings>);
-    }
-  }
 
   const updatePointValues = (event: CustomEvent) => {
     const scale = event.detail;

@@ -424,6 +424,7 @@ const es: Translation = {
   getRetrosErrorMessage: 'error al obtener las retro',
   getStoryboardErrorMessage: 'error al obtener el storyboard',
   getStoryboardsErrorMessage: 'error al obtener los storyboards',
+  defaultSettingsError: 'No se pudo obtener la configuración predeterminada',
   getTeamsError: 'Error al obtener equipos',
   getUserError: 'Error al obtener el usuario',
   getUsersError: 'Error al obtener los usuarios',

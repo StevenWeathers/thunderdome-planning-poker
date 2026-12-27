@@ -425,6 +425,7 @@ const fr: Translation = {
   getRetrosErrorMessage: 'erreur lors de la récupération des rétros',
   getStoryboardErrorMessage: 'erreur lors de la récupération du storyboard',
   getStoryboardsErrorMessage: 'erreur lors de la récupération des storyboards',
+  defaultSettingsError: 'Impossible de récupérer les paramètres par défaut',
   getTeamsError: 'Erreur lors de la récupération des équipes',
   getUserError: "Erreur lors de la récupération de l'utilisateur",
   getUsersError: 'Erreur lors de la récupération des utilisateurs',
