@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/google/uuid"
+	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wshub"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -16,8 +17,9 @@ import (
 const claimCard = "card"
 
 type affinityPhaseValue struct {
-	AffinityPhase *string              `json:"affinityPhase"`
-	Plans         []*thunderdome.Story `json:"plans"`
+	AffinityPhase     *string              `json:"affinityPhase"`
+	AffinityConfirmed bool                 `json:"affinityConfirmed"`
+	Plans             []*thunderdome.Story `json:"plans"`
 }
 
 // affinityEvent tells everyone the phase of an affinity game and its stories
@@ -27,12 +29,32 @@ func (s *Service) affinityEvent(pokerID string) ([]byte, error) {
 		return nil, err
 	}
 
-	value, err := json.Marshal(affinityPhaseValue{AffinityPhase: game.AffinityPhase, Plans: game.Stories})
+	value, err := json.Marshal(affinityPhaseValue{
+		AffinityPhase: game.AffinityPhase, AffinityConfirmed: game.AffinityConfirmed, Plans: game.Stories,
+	})
 	if err != nil {
 		return nil, err
 	}
 
 	return wshub.CreateSocketEvent("affinity_updated", string(value), ""), nil
+}
+
+// confirmedCards is the board of an affinity game that has been confirmed, or nil for any other game
+func (s *Service) confirmedCards(ctx context.Context, pokerID string) []byte {
+	game, err := s.PokerService.GetGameByID(pokerID, "")
+	if err == nil && !game.AffinityConfirmed {
+		return nil
+	}
+	var msg []byte
+	if err == nil {
+		msg, err = s.affinityEvent(pokerID)
+	}
+	if err != nil {
+		s.logger.Ctx(ctx).Error("ended affinity board error", zap.Error(err), zap.String("poker_id", pokerID))
+		return nil
+	}
+
+	return msg
 }
 
 // AffinityPhase handles the facilitator moving an affinity game on to sorting or review

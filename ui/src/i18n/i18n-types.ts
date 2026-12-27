@@ -8976,6 +8976,18 @@ type RootTranslation = {
 	 */
 	affinityErrorUnknown: string
 	/**
+	 * C​o​n​t​e​s​t​e​d
+	 */
+	affinityContested: string
+	/**
+	 * C​o​l​u​m​n
+	 */
+	affinityColumn: string
+	/**
+	 * R​e​o​p​e​n​ ​r​e​v​i​e​w
+	 */
+	affinityReopen: string
+	/**
 	 * S​e​t​t​i​n​g​ ​u​p
 	 */
 	asyncPhaseSetup: string
@@ -43007,6 +43019,18 @@ export type TranslationFunctions = {
 	 * That could not be done, try again.
 	 */
 	affinityErrorUnknown: () => LocalizedString
+	/**
+	 * Contested
+	 */
+	affinityContested: () => LocalizedString
+	/**
+	 * Column
+	 */
+	affinityColumn: () => LocalizedString
+	/**
+	 * Reopen review
+	 */
+	affinityReopen: () => LocalizedString
 	/**
 	 * Setting up
 	 */

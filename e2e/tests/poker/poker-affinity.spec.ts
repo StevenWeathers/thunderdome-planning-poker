@@ -54,5 +54,24 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
     // the board survives a reload
     await verifiedPage.page.reload();
     await expect(player.affinityColumn("2").getByText("Defeat Thanos")).toBeVisible();
+
+    // a confirmed game can be reopened and confirmed again
+    await facilitator.page.getByTestId("affinity-reopen").click();
+    await facilitator.moveAffinityCard("Defeat Loki", "5");
+    await facilitator.confirmEstimatesBtn.click();
+    await player.page.getByTestId("plans-all").click();
+    await expect(player.page.getByTestId("plan-points")).toHaveText(["5", "2"]);
+
+    // ending a reopened game puts its cards back where they were last confirmed
+    await facilitator.page.getByTestId("affinity-reopen").click();
+    await facilitator.moveAffinityCard("Defeat Loki", "1");
+    await expect(player.affinityColumn("1").getByText("Defeat Loki")).toBeVisible();
+    await facilitator.page.getByRole("button", { name: "Game Settings" }).click();
+    await facilitator.page.getByTestId("end-game").click();
+    await facilitator.page.locator("#endGameReason").selectOption("Completed");
+    await facilitator.page.getByRole("button", { name: "End Game" }).last().click();
+    await expect(
+      player.page.getByTestId("summary-sorted").getByRole("row", { name: "Defeat Loki 5" }),
+    ).toBeVisible();
   });
 });

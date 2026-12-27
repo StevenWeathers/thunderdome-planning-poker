@@ -208057,6 +208057,10 @@ const docTemplate = `{
                 "activePlanId": {
                     "type": "string"
                 },
+                "affinityConfirmed": {
+                    "description": "AffinityConfirmed is set once an affinity game's estimates have been confirmed, even when reopened since",
+                    "type": "boolean"
+                },
                 "affinityPhase": {
                     "type": "string"
                 },

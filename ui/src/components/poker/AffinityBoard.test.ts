@@ -31,6 +31,12 @@ describe('AffinityBoard', () => {
     ]);
   });
 
+  it('marks contested cards', async () => {
+    render(AffinityBoard, { ...base, plans: [{ ...plans[0], contested: true }, plans[1]] });
+
+    await expect.element(page.getByTestId('affinity-card-contested')).toHaveTextContent('Contested');
+  });
+
   it('moves a card without dragging it', async () => {
     const onMove = vi.fn();
     render(AffinityBoard, { ...base, canMove: true, onMove });
@@ -65,6 +71,7 @@ describe('AffinityControls', () => {
     ['setup', 'affinity-start-sorting', 'affinity_phase', '{"phase":"sorting"}'],
     ['sorting', 'affinity-start-review', 'affinity_phase', '{"phase":"review"}'],
     ['review', 'affinity-confirm', 'affinity_confirm', ''],
+    ['confirmed', 'affinity-reopen', 'affinity_phase', '{"phase":"review"}'],
   ])('moves a game on from %s', async (phase, button, event, value) => {
     const sendSocketEvent = vi.fn();
     render(AffinityControls, { phase, plans, points: ['1', '2'], sendSocketEvent });

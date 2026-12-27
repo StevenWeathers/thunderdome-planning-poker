@@ -8,13 +8,15 @@
     summary: GameSummary;
     onDownloadCsv: () => void;
     onCopyMarkdown: () => void;
+    /** the stories of an Affinity Estimation game, to list where each was sorted */
+    sorted?: Array<StoryResult>;
   }
 
-  let { summary, onDownloadCsv, onCopyMarkdown }: Props = $props();
+  let { summary, onDownloadCsv, onCopyMarkdown, sorted }: Props = $props();
 
   const counts = $derived([
     { key: 'pointed', label: $LL.pokerSummaryPointed(), value: summary.pointed },
-    { key: 'skipped', label: $LL.skipped(), value: summary.skipped },
+    ...(sorted ? [] : [{ key: 'skipped', label: $LL.skipped(), value: summary.skipped }]),
     { key: 'unpointed', label: $LL.pokerSummaryUnpointed(), value: summary.unpointed },
     { key: 'points', label: $LL.pokerSummaryTotalPoints(), value: summary.totalPoints },
   ]);
@@ -54,6 +56,27 @@
       </div>
     {/each}
   </dl>
+
+  {#if sorted && sorted.length > 0}
+    <table class="mb-4 w-full text-start dark:text-gray-300" data-testid="summary-sorted">
+      <thead>
+        <tr class="border-b border-gray-300 dark:border-gray-600">
+          <th class="py-1 text-start">{$LL.pokerExportStory()}</th>
+          <th class="px-2 py-1 text-start">{$LL.affinityColumn()}</th>
+          <th class="py-1 text-start">{$LL.affinityContested()}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each sorted as r (r.id)}
+          <tr class="border-b border-gray-200 dark:border-gray-700">
+            <td class="break-words py-1">{r.name}</td>
+            <td class="px-2 py-1 font-bold">{r.column || $LL.affinityUnsized()}</td>
+            <td class="py-1">{r.contested ? $LL.yes() : ''}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  {/if}
 
   <div class="grid gap-4 md:grid-cols-2">
     {@render storyList(

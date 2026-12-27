@@ -368,7 +368,8 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 			)::jsonb,
 			'{}'::jsonb
 		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline,
-		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase
+		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase,
+		b.affinity_confirmed_date IS NOT NULL
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -400,6 +401,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&b.VoteTimeLimitSec,
 		&b.VoteTimeAutoEnd,
 		&b.AffinityPhase,
+		&b.AffinityConfirmed,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)
@@ -746,10 +748,18 @@ func (d *Service) GetActiveGames(limit int, offset int) ([]*thunderdome.Poker, i
 
 func (d *Service) EndGame(ctx context.Context, pokerID string, endReason string) (string, time.Time, error) {
 	row := d.DB.QueryRowContext(ctx, `
+		-- a reopened affinity game keeps what was last confirmed, so put its cards back where they were then
+		WITH restored AS (
+			UPDATE thunderdome.poker_story s SET affinity_column = s.affinity_confirmed_column
+			FROM thunderdome.poker p
+			WHERE p.id = $1 AND s.poker_id = p.id AND p.affinity_confirmed_date IS NOT NULL
+				AND p.affinity_phase <> $3
+		)
 		UPDATE thunderdome.poker
-		SET end_time = NOW(), end_reason = $2, updated_date = NOW()
+		SET end_time = NOW(), end_reason = $2, updated_date = NOW(),
+			affinity_phase = CASE WHEN affinity_confirmed_date IS NULL THEN affinity_phase ELSE $3 END
 		WHERE id = $1 RETURNING end_reason, end_time`,
-		pokerID, endReason,
+		pokerID, endReason, thunderdome.PokerAffinityPhaseConfirmed,
 	)
 
 	var reason string
