@@ -268,6 +268,40 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.ErrorIs(t, move(gameID, facilitator, ids[0], "1"), thunderdome.ErrPokerPhaseInvalid)
 	})
 
+	t.Run("a confirmed game reopens to review and re-sends only changed estimates", func(t *testing.T) {
+		gameID, ids := newGame(t, false, "same", "changed", "unsized later")
+		confirmed := func(t *testing.T) bool {
+			t.Helper()
+			game, err := games.GetGameByID(gameID, facilitator)
+			require.NoError(t, err)
+
+			return game.AffinityConfirmed
+		}
+		sorting(t, gameID)
+		for _, id := range ids {
+			require.NoError(t, move(gameID, alice, id, "1"))
+		}
+		review(t, gameID)
+		assert.False(t, confirmed(t))
+		estimates, err := games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		assert.Len(t, estimates, 3)
+		assert.True(t, confirmed(t))
+
+		review(t, gameID)
+		assert.Equal(t, thunderdome.PokerAffinityPhaseReview, phase(t, gameID))
+		assert.True(t, confirmed(t), "reopening keeps the last confirmed points")
+		assert.Equal(t, "1", story(t, gameID, ids[1]).Points)
+		require.NoError(t, move(gameID, facilitator, ids[1], "3"))
+		require.NoError(t, move(gameID, facilitator, ids[2], ""))
+
+		estimates, err = games.ConfirmAffinityEstimates(ctx, gameID)
+		require.NoError(t, err)
+		assert.Equal(t, []thunderdome.AffinityEstimate{{StoryID: ids[1], Points: "3"}}, estimates)
+		assert.Equal(t, "3", story(t, gameID, ids[1]).Points)
+		assert.Equal(t, "", story(t, gameID, ids[2]).Points)
+	})
+
 	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {
 		gameID, ids := newGame(t, false, "first")
 		sorting(t, gameID)

@@ -106,31 +106,33 @@ type PokerUser struct {
 
 // Poker aka arena
 type Poker struct {
-	ID                   string           `json:"id"`
-	Name                 string           `json:"name"`
-	Users                []*PokerUser     `json:"users"`
-	Stories              []*Story         `json:"plans"`
-	VotingLocked         bool             `json:"votingLocked"`
-	ActiveStoryID        string           `json:"activePlanId"`
-	PointValuesAllowed   []string         `json:"pointValuesAllowed"`
-	AutoFinishVoting     bool             `json:"autoFinishVoting"`
-	Facilitators         []string         `json:"leaders"`
-	PointAverageRounding string           `json:"pointAverageRounding"`
-	HideVoterIdentity    bool             `json:"hideVoterIdentity"`
-	VotingMode           string           `json:"votingMode"`
-	AsyncPhase           *string          `json:"asyncPhase,omitempty"`
-	AffinityPhase        *string          `json:"affinityPhase,omitempty"`
-	VotingDeadline       *time.Time       `json:"votingDeadline,omitempty"`
-	JoinCode             string           `json:"joinCode"`
-	FacilitatorCode      string           `json:"leaderCode,omitempty"`
-	TeamID               string           `json:"teamId"`
-	TeamName             string           `json:"teamName"`
-	EstimationScaleID    string           `json:"estimationScaleId"`
-	EstimationScale      *EstimationScale `json:"estimationScale,omitempty"`
-	EndTime              *time.Time       `json:"endTime"`
-	EndReason            *string          `json:"endReason,omitempty"`
-	CreatedDate          time.Time        `json:"createdDate"`
-	UpdatedDate          time.Time        `json:"updatedDate"`
+	ID                   string       `json:"id"`
+	Name                 string       `json:"name"`
+	Users                []*PokerUser `json:"users"`
+	Stories              []*Story     `json:"plans"`
+	VotingLocked         bool         `json:"votingLocked"`
+	ActiveStoryID        string       `json:"activePlanId"`
+	PointValuesAllowed   []string     `json:"pointValuesAllowed"`
+	AutoFinishVoting     bool         `json:"autoFinishVoting"`
+	Facilitators         []string     `json:"leaders"`
+	PointAverageRounding string       `json:"pointAverageRounding"`
+	HideVoterIdentity    bool         `json:"hideVoterIdentity"`
+	VotingMode           string       `json:"votingMode"`
+	AsyncPhase           *string      `json:"asyncPhase,omitempty"`
+	AffinityPhase        *string      `json:"affinityPhase,omitempty"`
+	// AffinityConfirmed is set once an affinity game's estimates have been confirmed, even when reopened since
+	AffinityConfirmed bool             `json:"affinityConfirmed,omitempty"`
+	VotingDeadline    *time.Time       `json:"votingDeadline,omitempty"`
+	JoinCode          string           `json:"joinCode"`
+	FacilitatorCode   string           `json:"leaderCode,omitempty"`
+	TeamID            string           `json:"teamId"`
+	TeamName          string           `json:"teamName"`
+	EstimationScaleID string           `json:"estimationScaleId"`
+	EstimationScale   *EstimationScale `json:"estimationScale,omitempty"`
+	EndTime           *time.Time       `json:"endTime"`
+	EndReason         *string          `json:"endReason,omitempty"`
+	CreatedDate       time.Time        `json:"createdDate"`
+	UpdatedDate       time.Time        `json:"updatedDate"`
 	PokerVoteTimer
 }
 

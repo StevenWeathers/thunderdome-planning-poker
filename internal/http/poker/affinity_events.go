@@ -16,8 +16,9 @@ import (
 const claimCard = "card"
 
 type affinityPhaseValue struct {
-	AffinityPhase *string              `json:"affinityPhase"`
-	Plans         []*thunderdome.Story `json:"plans"`
+	AffinityPhase     *string              `json:"affinityPhase"`
+	AffinityConfirmed bool                 `json:"affinityConfirmed"`
+	Plans             []*thunderdome.Story `json:"plans"`
 }
 
 // affinityEvent tells everyone the phase of an affinity game and its stories
@@ -27,7 +28,9 @@ func (s *Service) affinityEvent(pokerID string) ([]byte, error) {
 		return nil, err
 	}
 
-	value, err := json.Marshal(affinityPhaseValue{AffinityPhase: game.AffinityPhase, Plans: game.Stories})
+	value, err := json.Marshal(affinityPhaseValue{
+		AffinityPhase: game.AffinityPhase, AffinityConfirmed: game.AffinityConfirmed, Plans: game.Stories,
+	})
 	if err != nil {
 		return nil, err
 	}

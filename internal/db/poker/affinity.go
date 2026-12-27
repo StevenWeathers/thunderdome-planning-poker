@@ -12,13 +12,16 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// affinityPhaseFrom is the phase each phase is moved to from, the facilitator only moves a game forward
-var affinityPhaseFrom = map[string]string{
-	thunderdome.PokerAffinityPhaseSorting: thunderdome.PokerAffinityPhaseSetup,
-	thunderdome.PokerAffinityPhaseReview:  thunderdome.PokerAffinityPhaseSorting,
+// affinityPhaseFrom is the phases each phase is moved to from. The facilitator moves a game forward, and can reopen a
+// confirmed one to review.
+var affinityPhaseFrom = map[string][]string{
+	thunderdome.PokerAffinityPhaseSorting: {thunderdome.PokerAffinityPhaseSetup},
+	thunderdome.PokerAffinityPhaseReview: {
+		thunderdome.PokerAffinityPhaseSorting, thunderdome.PokerAffinityPhaseConfirmed,
+	},
 }
 
-// SetAffinityPhase moves an affinity game on to sorting or review. Sorting starts with the already pointed stories
+// SetAffinityPhase moves an affinity game on to sorting or review, or back to review once confirmed. Sorting starts with the already pointed stories
 // in their columns, the others unsized.
 func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase string) error {
 	from, ok := affinityPhaseFrom[phase]
@@ -35,7 +38,7 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 	result, err := tx.ExecContext(ctx, `
 		UPDATE thunderdome.poker p
 		SET affinity_phase = $2, updated_date = NOW(), last_active = NOW()
-		WHERE p.id = $1 AND p.affinity_phase = $3 AND p.end_time IS NULL
+		WHERE p.id = $1 AND p.affinity_phase = ANY($3) AND p.end_time IS NULL
 			AND EXISTS (SELECT 1 FROM thunderdome.poker_story s WHERE s.poker_id = p.id);`,
 		pokerID, phase, from,
 	)
@@ -206,7 +209,7 @@ func (d *Service) MoveAffinityCard(ctx context.Context, pokerID string, userID s
 }
 
 // ConfirmAffinityEstimates points every story from its column, clearing the points of unsized and "?" stories, and
-// returns the estimates to send on
+// returns the estimates to send on: all of them the first time, then those that changed
 func (d *Service) ConfirmAffinityEstimates(ctx context.Context, pokerID string) ([]thunderdome.AffinityEstimate, error) {
 	tx, err := d.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -214,34 +217,45 @@ func (d *Service) ConfirmAffinityEstimates(ctx context.Context, pokerID string) 
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	result, err := tx.ExecContext(ctx, `
-		UPDATE thunderdome.poker
-		SET affinity_phase = $2, updated_date = NOW(), last_active = NOW()
-		WHERE id = $1 AND affinity_phase = $3 AND end_time IS NULL;`,
-		pokerID, thunderdome.PokerAffinityPhaseConfirmed, thunderdome.PokerAffinityPhaseReview,
-	)
-	if err != nil {
-		return nil, fmt.Errorf("confirm affinity phase query error: %w", err)
+	var first bool
+	err = tx.QueryRowContext(ctx, `
+		SELECT affinity_confirmed_date IS NULL FROM thunderdome.poker
+		WHERE id = $1 AND affinity_phase = $2 AND end_time IS NULL FOR NO KEY UPDATE;`,
+		pokerID, thunderdome.PokerAffinityPhaseReview,
+	).Scan(&first)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, thunderdome.ErrPokerPhaseInvalid
 	}
-	if err := requirePhaseChanged(result); err != nil {
-		return nil, err
+	if err != nil {
+		return nil, fmt.Errorf("confirm affinity game query error: %w", err)
 	}
 
 	if _, err := tx.ExecContext(ctx, `
-		UPDATE thunderdome.poker_story s
-		SET points = CASE WHEN s.affinity_column = ANY(p.point_values_allowed) AND NOT s.affinity_column = ANY($2)
-				THEN s.affinity_column ELSE '' END,
-			updated_date = NOW()
-		FROM thunderdome.poker p
-		WHERE p.id = s.poker_id AND p.id = $1;`,
-		pokerID, thunderdome.NonEstimates,
+		UPDATE thunderdome.poker
+		SET affinity_phase = $2, affinity_confirmed_date = COALESCE(affinity_confirmed_date, NOW()),
+			updated_date = NOW(), last_active = NOW()
+		WHERE id = $1;`,
+		pokerID, thunderdome.PokerAffinityPhaseConfirmed,
 	); err != nil {
-		return nil, fmt.Errorf("confirm affinity points query error: %w", err)
+		return nil, fmt.Errorf("confirm affinity phase query error: %w", err)
 	}
 
-	rows, err := tx.QueryContext(ctx,
-		`SELECT id, points FROM thunderdome.poker_story WHERE poker_id = $1 AND points <> '' ORDER BY position;`,
-		pokerID,
+	rows, err := tx.QueryContext(ctx, `
+		WITH sized AS (
+			SELECT s.id, s.position, COALESCE(s.points, '') AS old_points,
+				CASE WHEN s.affinity_column = ANY(p.point_values_allowed) AND NOT s.affinity_column = ANY($2)
+					THEN s.affinity_column ELSE '' END AS points
+			FROM thunderdome.poker_story s
+			JOIN thunderdome.poker p ON p.id = s.poker_id
+			WHERE s.poker_id = $1
+		), pointed AS (
+			UPDATE thunderdome.poker_story s SET points = sized.points, updated_date = NOW()
+			FROM sized WHERE s.id = sized.id
+		)
+		SELECT id, points FROM sized
+		WHERE points <> '' AND ($3 OR points <> old_points)
+		ORDER BY position;`,
+		pokerID, thunderdome.NonEstimates, first,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("confirm affinity estimates query error: %w", err)
@@ -257,6 +271,9 @@ func (d *Service) ConfirmAffinityEstimates(ctx context.Context, pokerID string) 
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("confirm affinity estimates rows error: %w", err)
+	}
+	if err := rows.Close(); err != nil {
+		return nil, fmt.Errorf("confirm affinity estimates close error: %w", err)
 	}
 
 	if err := tx.Commit(); err != nil {

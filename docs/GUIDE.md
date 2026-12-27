@@ -551,7 +551,10 @@ its own.
    Unsized stories and those in **?** have their points cleared in the game, while estimates already sent elsewhere are
    left alone.
 
-If you end a game before confirming, no points are saved.
+A card is marked **Contested** after it has moved between columns twice while sorting, each time by someone other than
+whoever moved it before. You can reopen a confirmed game to review and confirm again, which updates the points and sends
+only the estimates that changed. If you end a game before its first confirm, no points are saved. The summary of an ended
+game, and the CSV or markdown export, show each story's column and whether it was contested.
 
 ### Stories
 

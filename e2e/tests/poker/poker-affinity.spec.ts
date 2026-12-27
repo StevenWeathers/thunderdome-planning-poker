@@ -54,5 +54,12 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
     // the board survives a reload
     await verifiedPage.page.reload();
     await expect(player.affinityColumn("2").getByText("Defeat Thanos")).toBeVisible();
+
+    // a confirmed game can be reopened and confirmed again
+    await facilitator.page.getByTestId("affinity-reopen").click();
+    await facilitator.moveAffinityCard("Defeat Loki", "5");
+    await facilitator.confirmEstimatesBtn.click();
+    await player.page.getByTestId("plans-all").click();
+    await expect(player.page.getByTestId("plan-points")).toHaveText(["5", "2"]);
   });
 });

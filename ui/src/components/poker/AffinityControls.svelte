@@ -54,5 +54,9 @@
     >
       {$LL.affinityConfirm()}
     </SolidButton>
+  {:else if phase === 'confirmed'}
+    <SolidButton additionalClasses="w-full" onClick={() => moveTo('review')} testid="affinity-reopen">
+      {$LL.affinityReopen()}
+    </SolidButton>
   {/if}
 </div>

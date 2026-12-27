@@ -24,6 +24,7 @@ export type PokerGame = {
   asyncPhase?: 'setup' | 'voting' | 'review';
   votingDeadline?: string | null;
   affinityPhase?: 'setup' | 'sorting' | 'review' | 'confirmed';
+  affinityConfirmed?: boolean;
 };
 
 export type PokerStory = {

@@ -368,7 +368,8 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 			)::jsonb,
 			'{}'::jsonb
 		) AS estimation_scale, end_time, end_reason, b.voting_mode, b.async_phase, b.voting_deadline,
-		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase
+		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase,
+		b.affinity_confirmed_date IS NOT NULL
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -400,6 +401,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&b.VoteTimeLimitSec,
 		&b.VoteTimeAutoEnd,
 		&b.AffinityPhase,
+		&b.AffinityConfirmed,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)

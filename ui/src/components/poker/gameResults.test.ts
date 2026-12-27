@@ -16,6 +16,10 @@ const labels: ExportLabels = {
   timeSpentSeconds: 'Time (s)',
   rationale: 'Why',
   needsInfo: 'Needs info',
+  column: 'Column',
+  contested: 'Contested',
+  unsized: 'Unsized',
+  yes: 'Yes',
   statuses: { pointed: 'Pointed', skipped: 'Skipped', unpointed: 'Not pointed' },
   summary: 'Summary',
   pointed: 'Pointed',
@@ -242,5 +246,38 @@ describe('toMarkdown', () => {
     const plain = buildResults([story('1', { points: '3', votes: [vote('a', '3')] })], users, pointValues);
 
     expect(toMarkdown('G', plain, summarize(plain), labels)).not.toContain('Why');
+  });
+});
+
+describe('affinity estimation export', () => {
+  const results = () =>
+    buildResults(
+      [
+        story('1', { points: '5', affinityColumn: '5', contested: true }),
+        story('2', { affinityColumn: '' }),
+        story('3', { affinityColumn: '?' }),
+      ],
+      users,
+      pointValues,
+      true,
+    );
+
+  it('gives each story its column and whether it was contested, without vote statistics', () => {
+    expect(toCsv(results(), labels, true).split('\r\n')).toEqual([
+      'Story,Type,Reference,Link,Status,Points,Column,Contested,Why,Needs info',
+      'Story 1,Story,,,Pointed,5,5,Yes,,',
+      'Story 2,Story,,,Not pointed,,Unsized,,,',
+      'Story 3,Story,,,Not pointed,,?,,,',
+      '',
+    ]);
+  });
+
+  it('does the same in markdown', () => {
+    const markdown = toMarkdown('Backlog', results(), summarize(results()), labels, true);
+
+    expect(markdown).toContain('| Story | Reference | Points | Column | Contested |');
+    expect(markdown).toContain('| Story 1 |  | 5 | 5 | Yes |');
+    expect(markdown).not.toContain('Agreement');
+    expect(markdown).not.toContain('Skipped');
   });
 });

@@ -1,4 +1,5 @@
 import { countedVotes, getConsensus, sumPoints } from './consensus';
+import { affinityColumns, columnOf } from './affinity';
 import type { PokerStory, PokerUser } from '../../types/poker';
 
 export type StoryStatus = 'pointed' | 'skipped' | 'unpointed';
@@ -22,6 +23,9 @@ export type StoryResult = {
   rationale: string;
   /** what the story is missing to be pointed, a check mark when no note was given, empty when nothing is */
   needsInfo: string;
+  /** the Affinity Estimation column the story is in, empty while unsized */
+  column: string;
+  contested: boolean;
 };
 
 export type GameSummary = {
@@ -49,6 +53,10 @@ export type ExportLabels = {
   timeSpentSeconds: string;
   rationale: string;
   needsInfo: string;
+  column: string;
+  contested: string;
+  unsized: string;
+  yes: string;
   statuses: Record<StoryStatus, string>;
   summary: string;
   pointed: string;
@@ -97,6 +105,8 @@ export function buildResults(
   pointValues: Array<string>,
   isAsync = false,
 ): Array<StoryResult> {
+  const columns = affinityColumns(pointValues);
+
   return plans.map(plan => {
     const votes = plan.votes.filter(v => v.vote !== '');
     const voted = votes.length > 0;
@@ -120,6 +130,8 @@ export function buildResults(
       timeSpentSec: isAsync || seconds === 0 ? null : seconds,
       rationale: plan.finalRationale ?? '',
       needsInfo: plan.needsInfo ? plan.needsInfoNote || '✓' : '',
+      column: columnOf(plan, columns),
+      contested: plan.contested ?? false,
     };
   });
 }
@@ -168,7 +180,15 @@ const csvCell = (value: string | number | null) => {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
-export function toCsv(results: Array<StoryResult>, labels: ExportLabels): string {
+export function toCsv(results: Array<StoryResult>, labels: ExportLabels, affinity = false): string {
+  // affinity games have no votes to report, so say where each story was sorted instead
+  const roundHeader = affinity
+    ? [labels.column, labels.contested]
+    : [labels.distribution, `${labels.agreement} %`, labels.rounds, labels.timeSpentSeconds];
+  const roundCells = (r: StoryResult) =>
+    affinity
+      ? [r.column || labels.unsized, r.contested ? labels.yes : '']
+      : [r.distribution, r.agreement, r.rounds, r.timeSpentSec];
   const header = [
     labels.story,
     labels.type,
@@ -176,10 +196,7 @@ export function toCsv(results: Array<StoryResult>, labels: ExportLabels): string
     labels.link,
     labels.status,
     labels.points,
-    labels.distribution,
-    `${labels.agreement} %`,
-    labels.rounds,
-    labels.timeSpentSeconds,
+    ...roundHeader,
     labels.rationale,
     labels.needsInfo,
   ];
@@ -190,10 +207,7 @@ export function toCsv(results: Array<StoryResult>, labels: ExportLabels): string
     r.link,
     labels.statuses[r.status],
     r.points,
-    r.distribution,
-    r.agreement,
-    r.rounds,
-    r.timeSpentSec,
+    ...roundCells(r),
     r.rationale,
     r.needsInfo,
   ]);
@@ -212,10 +226,13 @@ export function toMarkdown(
   results: Array<StoryResult>,
   summary: GameSummary,
   labels: ExportLabels,
+  affinity = false,
 ): string {
   const lines = [`# ${mdCell(gameName)}`, '', `## ${labels.summary}`, ''];
   lines.push(`- ${labels.pointed}: ${summary.pointed}`);
-  lines.push(`- ${labels.skipped}: ${summary.skipped}`);
+  if (!affinity) {
+    lines.push(`- ${labels.skipped}: ${summary.skipped}`);
+  }
   lines.push(`- ${labels.unpointed}: ${summary.unpointed}`);
   lines.push(`- ${labels.totalPoints}: ${summary.totalPoints}`);
   if (summary.lowestAgreement.length > 0) {
@@ -235,10 +252,9 @@ export function toMarkdown(
     labels.story,
     labels.referenceId,
     labels.points,
-    labels.distribution,
-    labels.agreement,
-    labels.rounds,
-    labels.timeSpent,
+    ...(affinity
+      ? [labels.column, labels.contested]
+      : [labels.distribution, labels.agreement, labels.rounds, labels.timeSpent]),
     ...(withRationale ? [labels.rationale] : []),
     ...(withNeedsInfo ? [labels.needsInfo] : []),
   ];
@@ -249,10 +265,14 @@ export function toMarkdown(
       name,
       mdCell(r.referenceId),
       r.status === 'pointed' ? mdCell(r.points) : labels.statuses[r.status],
-      mdCell(r.distribution),
-      r.agreement === null ? '' : `${r.agreement}%`,
-      String(r.rounds),
-      formatDuration(r.timeSpentSec),
+      ...(affinity
+        ? [mdCell(r.column || labels.unsized), r.contested ? labels.yes : '']
+        : [
+            mdCell(r.distribution),
+            r.agreement === null ? '' : `${r.agreement}%`,
+            String(r.rounds),
+            formatDuration(r.timeSpentSec),
+          ]),
       ...(withRationale ? [mdCell(r.rationale)] : []),
       ...(withNeedsInfo ? [mdCell(r.needsInfo)] : []),
     ];

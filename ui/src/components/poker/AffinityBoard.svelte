@@ -1,7 +1,7 @@
 <script lang="ts">
   import { dndzone, SHADOW_ITEM_MARKER_PROPERTY_NAME, SOURCES, TRIGGERS } from 'svelte-dnd-action';
   import { onDestroy, onMount, tick } from 'svelte';
-  import { ExternalLink } from '@lucide/svelte';
+  import { ExternalLink, Swords } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import Badge from '../global/Badge.svelte';
   import ViewStory from './ViewStory.svelte';
@@ -136,6 +136,15 @@
     >
       {story.name}
     </button>
+    {#if story.contested}
+      <p
+        class="mt-1 flex items-center gap-1 text-xs font-semibold text-purple-700 dark:text-purple-300"
+        data-testid="affinity-card-contested"
+      >
+        <Swords class="h-3 w-3" aria-hidden="true" />
+        {$LL.affinityContested()}
+      </p>
+    {/if}
     {#if held}
       <p class="mt-1 text-xs text-amber-700 dark:text-amber-400" data-testid="affinity-card-held">
         {holderName(story.id) ? $LL.affinityHeldBy({ name: holderName(story.id)! }) : $LL.affinityHeld()}

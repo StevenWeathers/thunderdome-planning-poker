@@ -340,6 +340,7 @@
       case 'affinity_updated': {
         const updated = JSON.parse(parsedEvent.value);
         pokerGame.affinityPhase = updated.affinityPhase;
+        pokerGame.affinityConfirmed = updated.affinityConfirmed;
         pendingMoves = {};
         heldCards.clear();
         updatePlans(updated.plans);
@@ -546,6 +547,10 @@
     timeSpentSeconds: $LL.pokerExportTimeSeconds(),
     rationale: $LL.pokerFinalRationaleShown(),
     needsInfo: $LL.pokerNeedsInfo(),
+    column: $LL.affinityColumn(),
+    contested: $LL.affinityContested(),
+    unsized: $LL.affinityUnsized(),
+    yes: $LL.yes(),
     statuses: {
       pointed: $LL.pokerSummaryPointed(),
       skipped: $LL.skipped(),
@@ -564,10 +569,10 @@
   let gameSummary = $derived(summarize(storyResults));
 
   const downloadCsv = () =>
-    downloadText(exportFileName(pokerGame.name, 'csv'), toCsv(storyResults, exportLabels), 'text/csv');
+    downloadText(exportFileName(pokerGame.name, 'csv'), toCsv(storyResults, exportLabels, isAffinity), 'text/csv');
   const copyMarkdown = () => {
     navigator.clipboard
-      .writeText(toMarkdown(pokerGame.name, storyResults, gameSummary, exportLabels))
+      .writeText(toMarkdown(pokerGame.name, storyResults, gameSummary, exportLabels, isAffinity))
       .then(() => notifications.success($LL.pokerMarkdownCopied()))
       .catch(() => notifications.danger($LL.pokerCopyFailed()));
   };
@@ -1015,7 +1020,12 @@
   <div class="flex flex-wrap mb-4 -mx-4">
     <div class="w-full lg:w-3/4 px-4">
       {#if gameOver}
-        <GameSummary summary={gameSummary} onDownloadCsv={downloadCsv} onCopyMarkdown={copyMarkdown} />
+        <GameSummary
+          summary={gameSummary}
+          sorted={isAffinity ? storyResults : undefined}
+          onDownloadCsv={downloadCsv}
+          onCopyMarkdown={copyMarkdown}
+        />
       {/if}
       {#if isAffinity}
         {#if pokerGame.affinityPhase === 'setup'}
@@ -1353,7 +1363,7 @@
 
   {#if showEndGameModal}
     <EndGameModal
-      warning={isAffinity && pokerGame.affinityPhase !== 'confirmed' ? $LL.affinityEndGameWarning() : ''}
+      warning={isAffinity && !pokerGame.affinityConfirmed ? $LL.affinityEndGameWarning() : ''}
       toggleModal={toggleEndGame}
       handleSubmit={handleEndGame}
       votesHidden={collectingVotes}
