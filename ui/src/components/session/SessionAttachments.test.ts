@@ -47,7 +47,7 @@ describe('session attachments', () => {
   it("only counts what can't be opened", async () => {
     setup({ attachments: [], restricted: 1 });
 
-    await expect.element(page.getByText("1 attachment you can't open")).toBeVisible();
+    await expect.element(page.getByText("1 link you can't open")).toBeVisible();
   });
 
   it('shows nothing to those who only read when there is nothing', async () => {
@@ -61,7 +61,7 @@ describe('session attachments', () => {
     setup();
 
     await expect.element(page.getByRole('link', { name: 'Sign in flow' })).toBeVisible();
-    await expect.element(page.getByRole('button', { name: 'Attach' })).not.toBeInTheDocument();
+    await expect.element(page.getByRole('button', { name: 'Link', exact: true })).not.toBeInTheDocument();
     await expect.element(page.getByRole('button', { name: 'Remove Sign in flow' })).not.toBeInTheDocument();
   });
 
@@ -72,7 +72,7 @@ describe('session attachments', () => {
       targets: [{ kind: 'wiki_page', id: 'p1', title: 'Runbook', ownerName: 'Core', near: true }],
     });
 
-    await page.getByRole('button', { name: 'Attach' }).click();
+    await page.getByRole('button', { name: 'Link', exact: true }).click();
     await page.getByRole('button', { name: /Runbook/ }).click();
 
     expect(xfetch).toHaveBeenCalledWith('/api/retros/r1/attachments', { body: { kind: 'wiki_page', id: 'p1' } });
@@ -81,7 +81,7 @@ describe('session attachments', () => {
   it('searches by title', async () => {
     const { xfetch } = setup({ canManage: true });
 
-    await page.getByRole('button', { name: 'Attach' }).click();
+    await page.getByRole('button', { name: 'Link', exact: true }).click();
     await page.getByRole('searchbox').fill('run book');
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/retros/r1/attachments/targets?search=run%20book'));
@@ -94,10 +94,10 @@ describe('session attachments', () => {
       targets: [{ kind: 'diagram', id: 'd2', title: 'Another', ownerName: 'Core', near: false }],
     });
 
-    await page.getByRole('button', { name: 'Attach' }).click();
+    await page.getByRole('button', { name: 'Link', exact: true }).click();
     await page.getByRole('button', { name: /Another/ }).click();
 
-    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('At most 20 attachments.'));
+    await vi.waitFor(() => expect(notifications.danger).toHaveBeenCalledWith('At most 20 links.'));
   });
 
   it('detaches', async () => {

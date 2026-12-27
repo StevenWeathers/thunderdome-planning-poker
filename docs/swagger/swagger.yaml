@@ -23056,7 +23056,7 @@ paths:
     get:
       description: |-
         the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user
-        can open is attached to, of those the user has joined, is on the team of, or administers above.
+        can open is linked to, of those the user has joined, is on the team of, or administers above.
         Others are left out without a count.
       parameters:
       - description: what it is
@@ -23097,9 +23097,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Sessions Using An Attachment
+      summary: Get Sessions Linking An Item
       tags:
-      - attachment
+      - session-link
   /auth:
     get:
       description: |-
@@ -24171,8 +24171,8 @@ paths:
   /battles/{battleId}/attachments:
     get:
       description: |-
-        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
-        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
         its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the Planning Poker game ID
@@ -24205,9 +24205,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Session Attachments
+      summary: Get Session Links
       tags:
-      - attachment
+      - session-link
   /battles/{battleId}/copy:
     post:
       description: Create a Planning Poker game for the user from a game they facilitate,
@@ -24663,8 +24663,8 @@ paths:
   /battles/{battleId}/plans/{planId}/attachments:
     get:
       description: |-
-        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
-        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
         its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the Planning Poker game ID
@@ -24701,15 +24701,15 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Session Attachments
+      summary: Get Session Links
       tags:
-      - attachment
+      - session-link
     post:
       consumes:
       - application/json
       description: |-
-        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
-        Returns what is now attached.
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
       parameters:
       - description: the Planning Poker game ID
         in: path
@@ -24719,7 +24719,7 @@ paths:
         in: path
         name: planId
         type: string
-      - description: what to attach
+      - description: what to link
         in: body
         name: attachment
         required: true
@@ -24755,13 +24755,12 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Attach To Session
+      summary: Link To Session
       tags:
-      - attachment
+      - session-link
   /battles/{battleId}/plans/{planId}/attachments/{attachmentId}:
     delete:
-      description: for facilitators, takes an attachment off. What was attached stays
-        as it is.
+      description: for facilitators, removes a link. What was linked stays as it is.
       parameters:
       - description: the Planning Poker game ID
         in: path
@@ -24771,7 +24770,7 @@ paths:
         in: path
         name: planId
         type: string
-      - description: the attachment ID
+      - description: the link ID
         in: path
         name: attachmentId
         required: true
@@ -24793,13 +24792,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Detach From Session
+      summary: Remove Session Link
       tags:
-      - attachment
+      - session-link
   /battles/{battleId}/plans/{planId}/attachments/targets:
     get:
-      description: for facilitators, what they can open and could attach, those of
-        the session's team and projects first
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
       parameters:
       - description: the Planning Poker game ID
         in: path
@@ -24833,9 +24832,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Search Session Attachment Targets
+      summary: Search Session Link Targets
       tags:
-      - attachment
+      - session-link
   /competency-organizations:
     get:
       description: the organizations whose competencies the person can read
@@ -115715,8 +115714,8 @@ paths:
   /retros/{retroId}/attachments:
     get:
       description: |-
-        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
-        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
         its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the retro ID
@@ -115749,21 +115748,21 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Session Attachments
+      summary: Get Session Links
       tags:
-      - attachment
+      - session-link
     post:
       consumes:
       - application/json
       description: |-
-        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
-        Returns what is now attached.
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
       parameters:
       - description: the retro ID
         in: path
         name: retroId
         type: string
-      - description: what to attach
+      - description: what to link
         in: body
         name: attachment
         required: true
@@ -115799,19 +115798,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Attach To Session
+      summary: Link To Session
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/attachments/{attachmentId}:
     delete:
-      description: for facilitators, takes an attachment off. What was attached stays
-        as it is.
+      description: for facilitators, removes a link. What was linked stays as it is.
       parameters:
       - description: the retro ID
         in: path
         name: retroId
         type: string
-      - description: the attachment ID
+      - description: the link ID
         in: path
         name: attachmentId
         required: true
@@ -115833,13 +115831,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Detach From Session
+      summary: Remove Session Link
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/attachments/targets:
     get:
-      description: for facilitators, what they can open and could attach, those of
-        the session's team and projects first
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
       parameters:
       - description: the retro ID
         in: path
@@ -115869,9 +115867,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Search Session Attachment Targets
+      summary: Search Session Link Targets
       tags:
-      - attachment
+      - session-link
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -116065,7 +116063,7 @@ paths:
     post:
       description: |-
         for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-        action items, with links to the attachments the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+        action items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
       parameters:
       - description: the retro ID
         in: path
@@ -117999,8 +117997,8 @@ paths:
   /storyboards/{storyboardId}/attachments:
     get:
       description: |-
-        the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
-        Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
         its work item. A game as a whole lists only the wiki pages that link to it.
       parameters:
       - description: the storyboard ID
@@ -118033,21 +118031,21 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Get Session Attachments
+      summary: Get Session Links
       tags:
-      - attachment
+      - session-link
     post:
       consumes:
       - application/json
       description: |-
-        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
-        Returns what is now attached.
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
       parameters:
       - description: the storyboard ID
         in: path
         name: storyboardId
         type: string
-      - description: what to attach
+      - description: what to link
         in: body
         name: attachment
         required: true
@@ -118083,19 +118081,18 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Attach To Session
+      summary: Link To Session
       tags:
-      - attachment
+      - session-link
   /storyboards/{storyboardId}/attachments/{attachmentId}:
     delete:
-      description: for facilitators, takes an attachment off. What was attached stays
-        as it is.
+      description: for facilitators, removes a link. What was linked stays as it is.
       parameters:
       - description: the storyboard ID
         in: path
         name: storyboardId
         type: string
-      - description: the attachment ID
+      - description: the link ID
         in: path
         name: attachmentId
         required: true
@@ -118117,13 +118114,13 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Detach From Session
+      summary: Remove Session Link
       tags:
-      - attachment
+      - session-link
   /storyboards/{storyboardId}/attachments/targets:
     get:
-      description: for facilitators, what they can open and could attach, those of
-        the session's team and projects first
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
       parameters:
       - description: the storyboard ID
         in: path
@@ -118153,9 +118150,9 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
       security:
       - ApiKeyAuth: []
-      summary: Search Session Attachment Targets
+      summary: Search Session Link Targets
       tags:
-      - attachment
+      - session-link
   /storyboards/{storyboardId}/columns:
     post:
       description: Add a column to a storyboard goal

@@ -41,7 +41,7 @@ describe('publishing a retro to the team wiki', () => {
 
     await expect.element(page.getByRole('link', { name: 'Sprint 4' })).toHaveAttribute('href', '/team/t1/wiki/g1');
     expect(xfetch).toHaveBeenCalledWith('/api/retros/r1/wiki-page', {
-      body: { title: 'Sprint 4', actionItemsLabel: 'Action Items', attachmentsLabel: 'Attachments' },
+      body: { title: 'Sprint 4', actionItemsLabel: 'Action Items', attachmentsLabel: 'Links' },
     });
     expect(notifications.success).toHaveBeenCalled();
   });
