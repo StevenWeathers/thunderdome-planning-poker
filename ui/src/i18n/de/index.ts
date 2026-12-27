@@ -8947,6 +8947,14 @@ const de: Translation = {
   riskClose: 'Risiko schließen',
   riskReopen: 'Wieder öffnen',
   riskClosedBy: 'Geschlossen von {name} am {date}',
+  riskOwnedHere: 'Nur hier erfasste',
+  riskFrom: 'Aus',
+  riskMove: 'Verschieben',
+  riskMoveTo: 'Verschieben nach',
+  riskMoveNone: 'Es gibt keinen anderen Ort, den Sie verwalten.',
+  riskMoveHint: 'Ein Verantwortlicher ohne Zugriff dort wird entfernt.',
+  riskMoved: 'Risiko verschoben.',
+  riskMoveError: 'Das Risiko konnte nicht verschoben werden.',
 };
 
 export default de;

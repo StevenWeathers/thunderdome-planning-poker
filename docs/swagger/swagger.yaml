@@ -5366,6 +5366,22 @@ definitions:
       key:
         type: string
     type: object
+  riskapi.riskMove:
+    properties:
+      id:
+        type: string
+      kind:
+        description: Kind is organization, department, team or project
+        enum:
+        - organization
+        - department
+        - team
+        - project
+        type: string
+    required:
+    - id
+    - kind
+    type: object
   scim.Email:
     properties:
       primary:
@@ -14836,6 +14852,8 @@ definitions:
         description: CanEdit is whether the person asking may edit and close it, CanReopen
           and CanDelete the rest
         type: boolean
+      canMove:
+        type: boolean
       canReopen:
         type: boolean
       closedAt:
@@ -14874,9 +14892,16 @@ definitions:
         type: string
       reviewDate:
         type: string
+      rolledUp:
+        type: boolean
       score:
         description: Score is the likelihood times the impact
         type: integer
+      source:
+        allOf:
+        - $ref: '#/definitions/thunderdome.RiskSource'
+        description: Source is where it is registered. A risk rolled up from below
+          the scope listing it is changed there.
       teamId:
         type: string
       title:
@@ -14920,6 +14945,22 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  thunderdome.RiskSource:
+    properties:
+      departmentId:
+        type: string
+      id:
+        type: string
+      kind:
+        description: Kind is organization, department, team or project
+        type: string
+      name:
+        type: string
+      organizationId:
+        description: OrganizationID and DepartmentID are what a department or team
+          is in
         type: string
     type: object
   thunderdome.Roadmap:
@@ -33940,7 +33981,8 @@ paths:
       - risk
   /organizations/{orgId}/departments/{departmentId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -34193,6 +34235,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/reopen:
@@ -43336,7 +43468,8 @@ paths:
       - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -43589,6 +43722,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/reopen:
@@ -66441,7 +66664,8 @@ paths:
       - risk
   /organizations/{orgId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -66694,6 +66918,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /organizations/{orgId}/risks/{riskId}/reopen:
@@ -77628,7 +77942,8 @@ paths:
       - risk
   /organizations/{orgId}/teams/{teamId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -77881,6 +78196,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /organizations/{orgId}/teams/{teamId}/risks/{riskId}/reopen:
@@ -106260,7 +106665,8 @@ paths:
       - risk
   /projects/{projectId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -106513,6 +106919,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /projects/{projectId}/risks/{riskId}/reopen:
@@ -130104,7 +130600,8 @@ paths:
       - risk
   /teams/{teamId}/risks:
     get:
-      description: list the risks a scope registers, highest score first
+      description: list the risks of a scope and of the departments, teams and projects
+        below it that the caller can read, highest score first
       parameters:
       - description: open (the default), closed or all
         enum:
@@ -130357,6 +130854,96 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/move:
+    post:
+      consumes:
+      - application/json
+      description: move a risk to another organization scope, department, team or
+        project of its organization. An owner who may not own it there is cleared.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: where to move it
+        in: body
+        name: move
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskMove'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Move Risk
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/move-targets:
+    get:
+      description: list where in the organization the caller may move a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskSource'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: List Risk Move Targets
       tags:
       - risk
   /teams/{teamId}/risks/{riskId}/reopen:

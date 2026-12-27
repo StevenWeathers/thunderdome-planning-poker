@@ -54,6 +54,8 @@ var (
 	ErrRiskForbidden = errors.New("RISK_FORBIDDEN")
 	// ErrRiskLimitReached is a risk more than an owner registers
 	ErrRiskLimitReached = errors.New("RISK_LIMIT_REACHED")
+	// ErrRiskMoveInvalid is a move to where the risk already is, outside its organization or to what takes no changes
+	ErrRiskMoveInvalid = errors.New("RISK_MOVE_INVALID")
 )
 
 // RiskBand is the band of a likelihood and impact
@@ -67,6 +69,33 @@ func RiskBand(likelihood int, impact int) string {
 		return RiskBandLow
 	}
 }
+
+// The kinds of thing that register risks
+const (
+	RiskScopeOrganization = "organization"
+	RiskScopeDepartment   = "department"
+	RiskScopeTeam         = "team"
+	RiskScopeProject      = "project"
+)
+
+// RiskFilter picks the risks of a list
+type RiskFilter struct {
+	// State is open, closed or all
+	State string
+	// Projects is whether the instance has Projects, whose risks then roll up
+	Projects bool
+}
+
+// RiskSource is where a risk is registered, or where one may be moved to
+type RiskSource struct {
+	// Kind is organization, department, team or project
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// OrganizationID and DepartmentID are what a department or team is in
+	OrganizationID string `json:"organizationId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+} //	@name	thunderdome.RiskSource
 
 // RiskScope is what registers a risk: one of a project, team, department or organization
 type RiskScope struct {
@@ -83,6 +112,8 @@ type RiskActor struct {
 	Admin bool
 	// Writer is anyone there who is not only a viewer
 	Writer bool
+	// Global is an application admin, who can read everything that rolls up
+	Global bool
 }
 
 // MayManage reports whether the actor may register risks in the scope, and edit, close and reopen any of them: any writer
@@ -164,6 +195,10 @@ type Risk struct {
 	CanEdit   bool `json:"canEdit"`
 	CanReopen bool `json:"canReopen"`
 	CanDelete bool `json:"canDelete"`
+	CanMove   bool `json:"canMove"`
+	// Source is where it is registered. A risk rolled up from below the scope listing it is changed there.
+	Source   RiskSource `json:"source"`
+	RolledUp bool       `json:"rolledUp"`
 } //	@name	thunderdome.Risk
 
 // RiskList is the risks of a scope, highest score first

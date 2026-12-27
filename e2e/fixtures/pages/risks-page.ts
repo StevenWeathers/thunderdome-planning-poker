@@ -15,6 +15,14 @@ export class RisksPage {
     await this.page.goto(`/team/${teamId}/risks`);
   }
 
+  async gotoOrganization(organizationId: string) {
+    await this.page.goto(`/organization/${organizationId}/risks`);
+  }
+
+  async ownedHereOnly() {
+    await this.page.getByText("Owned here only").click();
+  }
+
   async add(risk: {
     title: string;
     likelihood: number;
@@ -53,6 +61,12 @@ export class RisksPage {
 
   async reopen() {
     await this.page.getByTestId("risk-reopen").click();
+  }
+
+  async move(target: { kind: "organization" | "department" | "team" | "project"; id: string }) {
+    await this.page.getByTestId("risk-move").click();
+    await this.page.locator("#riskMoveTo").selectOption(`${target.kind}:${target.id}`);
+    await this.page.getByTestId("risk-move-confirm").click();
   }
 
   async delete() {

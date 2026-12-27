@@ -1,3 +1,4 @@
+import { appRoutes } from '../../config';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
 import type { Risk, RiskBand, RiskResponse } from '../../types/risk';
 
@@ -48,3 +49,19 @@ export const bandClasses: Record<RiskBand, string> = {
 
 /** whether no one with access owns the risk */
 export const needsOwner = (risk: Risk): boolean => !risk.ownerId || !risk.ownerHasAccess;
+
+/** the page of a risk in the register it belongs to */
+export function riskPath(risk: Risk): string {
+  const { kind, id, organizationId, departmentId } = risk.source;
+  const organization = organizationId ? `${appRoutes.organization}/${organizationId}` : '';
+  const owner = {
+    organization: `${appRoutes.organization}/${id}`,
+    department: `${organization}/department/${id}`,
+    team: organizationId
+      ? `${organization}${departmentId ? `/department/${departmentId}` : ''}/team/${id}`
+      : `${appRoutes.team}/${id}`,
+    project: `${appRoutes.projects}/${id}`,
+  }[kind];
+
+  return `${owner}/risks/${risk.id}`;
+}

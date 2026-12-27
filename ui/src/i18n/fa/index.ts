@@ -8750,6 +8750,14 @@ const fa: Translation = {
   riskClose: 'بستن ریسک',
   riskReopen: 'بازگشایی',
   riskClosedBy: '{name} در {date} آن را بست',
+  riskOwnedHere: 'فقط متعلق به اینجا',
+  riskFrom: 'از',
+  riskMove: 'انتقال',
+  riskMoveTo: 'انتقال به',
+  riskMoveNone: 'جای دیگری که مدیر آن باشید وجود ندارد.',
+  riskMoveHint: 'مسئولی که در آنجا دسترسی ندارد حذف می‌شود.',
+  riskMoved: 'ریسک منتقل شد.',
+  riskMoveError: 'انتقال ریسک ممکن نشد.',
 };
 
 export default fa;

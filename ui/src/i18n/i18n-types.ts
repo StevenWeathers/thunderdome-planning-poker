@@ -34614,6 +34614,38 @@ type RootTranslation = {
 	 * @param {unknown} name
 	 */
 	riskClosedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * O​w​n​e​d​ ​h​e​r​e​ ​o​n​l​y
+	 */
+	riskOwnedHere: string
+	/**
+	 * F​r​o​m
+	 */
+	riskFrom: string
+	/**
+	 * M​o​v​e
+	 */
+	riskMove: string
+	/**
+	 * M​o​v​e​ ​t​o
+	 */
+	riskMoveTo: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​w​h​e​r​e​ ​e​l​s​e​ ​y​o​u​ ​a​d​m​i​n​i​s​t​e​r​ ​t​o​ ​m​o​v​e​ ​i​t​ ​t​o​.
+	 */
+	riskMoveNone: string
+	/**
+	 * A​n​ ​o​w​n​e​r​ ​w​i​t​h​o​u​t​ ​a​c​c​e​s​s​ ​t​h​e​r​e​ ​i​s​ ​c​l​e​a​r​e​d​.
+	 */
+	riskMoveHint: string
+	/**
+	 * R​i​s​k​ ​m​o​v​e​d​.
+	 */
+	riskMoved: string
+	/**
+	 * T​h​e​ ​r​i​s​k​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​m​o​v​e​d​.
+	 */
+	riskMoveError: string
 }
 
 export type TranslationFunctions = {
@@ -68062,6 +68094,38 @@ What it does
 	 * Closed by {name} on {date}
 	 */
 	riskClosedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Owned here only
+	 */
+	riskOwnedHere: () => LocalizedString
+	/**
+	 * From
+	 */
+	riskFrom: () => LocalizedString
+	/**
+	 * Move
+	 */
+	riskMove: () => LocalizedString
+	/**
+	 * Move to
+	 */
+	riskMoveTo: () => LocalizedString
+	/**
+	 * There is nowhere else you administer to move it to.
+	 */
+	riskMoveNone: () => LocalizedString
+	/**
+	 * An owner without access there is cleared.
+	 */
+	riskMoveHint: () => LocalizedString
+	/**
+	 * Risk moved.
+	 */
+	riskMoved: () => LocalizedString
+	/**
+	 * The risk could not be moved.
+	 */
+	riskMoveError: () => LocalizedString
 }
 
 export type Formatters = {}

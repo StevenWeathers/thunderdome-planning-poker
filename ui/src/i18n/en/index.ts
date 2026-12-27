@@ -8774,6 +8774,14 @@ const en: BaseTranslation = {
   riskClose: 'Close risk',
   riskReopen: 'Reopen',
   riskClosedBy: 'Closed by {name} on {date}',
+  riskOwnedHere: 'Owned here only',
+  riskFrom: 'From',
+  riskMove: 'Move',
+  riskMoveTo: 'Move to',
+  riskMoveNone: 'There is nowhere else you administer to move it to.',
+  riskMoveHint: 'An owner without access there is cleared.',
+  riskMoved: 'Risk moved.',
+  riskMoveError: 'The risk could not be moved.',
 };
 
 export default en;

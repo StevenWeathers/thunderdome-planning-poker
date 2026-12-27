@@ -4,6 +4,16 @@ export type RiskResponse = '' | 'avoid' | 'mitigate' | 'transfer' | 'accept';
 
 export type RiskState = 'open' | 'closed' | 'all';
 
+/** where a risk is registered, or may be moved to */
+export type RiskSource = {
+  kind: 'organization' | 'department' | 'team' | 'project';
+  id: string;
+  name: string;
+  /** what a department or team is in */
+  organizationId?: string;
+  departmentId?: string;
+};
+
 export type RiskInput = {
   title: string;
   description: string;
@@ -29,6 +39,10 @@ export type Risk = RiskInput & {
   canEdit: boolean;
   canReopen: boolean;
   canDelete: boolean;
+  canMove: boolean;
+  source: RiskSource;
+  /** registered below what lists it, and changed there */
+  rolledUp: boolean;
 };
 
 export type RiskList = {

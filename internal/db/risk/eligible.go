@@ -24,11 +24,6 @@ func member(table string, column string, id string) string {
 // projectWriter is the condition that the user works in the project of `r`, not only views it, by the rules of
 // project.Service.IsUserProjectMember
 func projectWriter() string {
-	departmentAdmin := func(department string) string {
-		return `EXISTS (SELECT 1 FROM thunderdome.active_department_user x
-			WHERE x.department_id = ` + department + ` AND x.user_id = {user} AND x.role = 'ADMIN')`
-	}
-
 	return `EXISTS (SELECT 1 FROM thunderdome.project p
 		LEFT JOIN thunderdome.team t ON t.id = p.team_id
 		LEFT JOIN thunderdome.organization_department od ON od.id = COALESCE(p.department_id, t.department_id)
@@ -51,6 +46,12 @@ func projectWriter() string {
 						JOIN thunderdome.active_team_user x ON x.team_id = pt.team_id AND x.user_id = {user}
 							AND x.role <> 'VIEWER'
 						WHERE pt.project_id = p.id AND ` + project.TeamEligible("p", "at") + `)))))`
+}
+
+// departmentAdmin is the condition that the user administers the department the SQL expression names
+func departmentAdmin(department string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.active_department_user x
+		WHERE x.department_id = ` + department + ` AND x.user_id = {user} AND x.role = 'ADMIN')`
 }
 
 // eligible is the condition over `r`, anything with the owner columns of a risk, that the user named by the SQL

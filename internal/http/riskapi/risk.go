@@ -24,7 +24,7 @@ func riskPath(w http.ResponseWriter, r *http.Request, pathName string) (thunderd
 // handleList lists the risks of a scope
 //
 //	@Summary		List Risks
-//	@Description	list the risks a scope registers, highest score first
+//	@Description	list the risks of a scope and of the departments, teams and projects below it that the caller can read, highest score first
 //	@Tags			risk
 //	@Produce		json
 //	@Param			state	query		string	false	"open (the default), closed or all"	Enums(open, closed, all)
@@ -56,7 +56,8 @@ func (s *Service) handleList(pathName string) http.HandlerFunc {
 			return
 		}
 
-		list, err := s.RiskDataSvc.ListRisks(r.Context(), owner, actor(r, pathName), state)
+		list, err := s.RiskDataSvc.ListRisks(r.Context(), owner, actor(r, pathName),
+			thunderdome.RiskFilter{State: state, Projects: s.projects})
 		if err != nil {
 			s.failure(w, r, "list risks", err)
 			return
@@ -325,5 +326,104 @@ func (s *Service) handleOwners(pathName string) http.HandlerFunc {
 		}
 
 		web.Success(w, http.StatusOK, owners, nil)
+	}
+}
+
+// riskMove is where a risk is moved to
+type riskMove struct {
+	// Kind is organization, department, team or project
+	Kind string `json:"kind" validate:"required,oneof=organization department team project"`
+	ID   string `json:"id" validate:"required,uuid"`
+} //	@name	riskapi.riskMove
+
+// handleMoveTargets lists where a risk may be moved
+//
+//	@Summary		List Risk Move Targets
+//	@Description	list where in the organization the caller may move a risk
+//	@Tags			risk
+//	@Produce		json
+//	@Param			riskId	path		string	true	"the risk ID"
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.RiskSource}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/risks/{riskId}/move-targets [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/move-targets [get]
+//	@Router			/teams/{teamId}/risks/{riskId}/move-targets [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/move-targets [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/move-targets [get]
+//	@Router			/projects/{projectId}/risks/{riskId}/move-targets [get]
+func (s *Service) handleMoveTargets(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := riskPath(w, r, pathName)
+		if !ok {
+			return
+		}
+
+		targets, err := s.RiskDataSvc.ListRiskMoveTargets(r.Context(), owner, actor(r, pathName), id, s.projects)
+		if err != nil {
+			s.failure(w, r, "list risk move targets", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, targets, nil)
+	}
+}
+
+// handleMove moves a risk within its organization
+//
+//	@Summary		Move Risk
+//	@Description	move a risk to another organization scope, department, team or project of its organization. An owner who may not own it there is cleared.
+//	@Tags			risk
+//	@Accept			json
+//	@Produce		json
+//	@Param			riskId	path		string		true	"the risk ID"
+//	@Param			move	body		riskMove	true	"where to move it"
+//	@Success		200		{object}	http.standardJsonResponse{}
+//	@Failure		400		{object}	http.standardJsonResponse{}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		409		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/risks/{riskId}/move [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/move [post]
+//	@Router			/teams/{teamId}/risks/{riskId}/move [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/move [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/move [post]
+//	@Router			/projects/{projectId}/risks/{riskId}/move [post]
+func (s *Service) handleMove(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := riskPath(w, r, pathName)
+		if !ok {
+			return
+		}
+		var move riskMove
+		if !web.DecodeValid(w, r, &move) {
+			return
+		}
+
+		var target thunderdome.RiskScope
+		switch move.Kind {
+		case thunderdome.RiskScopeProject:
+			if !s.projects {
+				s.failure(w, r, "move risk", thunderdome.ErrRiskMoveInvalid)
+				return
+			}
+			target.ProjectID = move.ID
+		case thunderdome.RiskScopeTeam:
+			target.TeamID = move.ID
+		case thunderdome.RiskScopeDepartment:
+			target.DepartmentID = move.ID
+		default:
+			target.OrganizationID = move.ID
+		}
+		if err := s.RiskDataSvc.MoveRisk(r.Context(), owner, actor(r, pathName), id, target); err != nil {
+			s.failure(w, r, "move risk", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, nil, nil)
 	}
 }

@@ -8823,6 +8823,14 @@ const ru: Translation = {
   riskClose: 'Закрыть риск',
   riskReopen: 'Открыть снова',
   riskClosedBy: 'Закрыл(а) {name} {date}',
+  riskOwnedHere: 'Только зарегистрированные здесь',
+  riskFrom: 'Откуда',
+  riskMove: 'Переместить',
+  riskMoveTo: 'Переместить в',
+  riskMoveNone: 'Нет другого места под вашим управлением, куда его переместить.',
+  riskMoveHint: 'Ответственный без доступа там будет снят.',
+  riskMoved: 'Риск перемещён.',
+  riskMoveError: 'Не удалось переместить риск.',
 };
 
 export default ru;

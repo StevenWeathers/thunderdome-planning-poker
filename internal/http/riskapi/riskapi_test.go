@@ -22,16 +22,17 @@ const (
 
 type stubData struct {
 	RiskDataSvc
-	scope thunderdome.RiskScope
-	actor thunderdome.RiskActor
-	state string
-	input thunderdome.RiskInput
-	err   error
+	scope  thunderdome.RiskScope
+	actor  thunderdome.RiskActor
+	state  string
+	input  thunderdome.RiskInput
+	target thunderdome.RiskScope
+	err    error
 }
 
 func (s *stubData) ListRisks(_ context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
-	state string) (*thunderdome.RiskList, error) {
-	s.scope, s.actor, s.state = scope, actor, state
+	filter thunderdome.RiskFilter) (*thunderdome.RiskList, error) {
+	s.scope, s.actor, s.state = scope, actor, filter.State
 
 	return &thunderdome.RiskList{Risks: []*thunderdome.Risk{}}, s.err
 }
@@ -94,7 +95,7 @@ func TestActorComesFromTheRoleInTheScope(t *testing.T) {
 			thunderdome.RiskActor{Writer: true}},
 		{"project viewer", "projectId", map[any]any{web.ContextKeyUserProjectRole: viewer}, thunderdome.RiskActor{}},
 		{"application admin", "orgId", map[any]any{web.ContextKeyUserType: admin},
-			thunderdome.RiskActor{Writer: true, Admin: true}},
+			thunderdome.RiskActor{Writer: true, Admin: true, Global: true}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -149,6 +150,50 @@ func TestHandleCreate(t *testing.T) {
 				assert.Equal(t, "Outage", data.input.Title)
 				assert.Equal(t, thunderdome.RiskScope{TeamID: ownerID}, data.scope)
 			}
+		})
+	}
+}
+
+func (s *stubData) MoveRisk(_ context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+	_ string, target thunderdome.RiskScope) error {
+	s.scope, s.actor, s.target = scope, actor, target
+
+	return s.err
+}
+
+func TestHandleMove(t *testing.T) {
+	const to = "6f1f3d3e-0000-4000-8000-000000000003"
+	body := func(kind string) string { return `{"kind":"` + kind + `","id":"` + to + `"}` }
+	tests := []struct {
+		name     string
+		projects bool
+		body     string
+		err      error
+		status   int
+		want     thunderdome.RiskScope
+	}{
+		{"to a department", true, body("department"), nil, http.StatusOK, thunderdome.RiskScope{DepartmentID: to}},
+		{"to a project", true, body("project"), nil, http.StatusOK, thunderdome.RiskScope{ProjectID: to}},
+		{"to a project without Projects", false, body("project"), nil, http.StatusBadRequest, thunderdome.RiskScope{}},
+		{"to nothing known", true, body("galaxy"), nil, http.StatusBadRequest, thunderdome.RiskScope{}},
+		{"out of the organization", true, body("team"), thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest,
+			thunderdome.RiskScope{TeamID: to}},
+		{"without rights there", true, body("organization"), thunderdome.ErrRiskForbidden, http.StatusForbidden,
+			thunderdome.RiskScope{OrganizationID: to}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := &stubData{err: tt.err}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), RiskDataSvc: data, projects: tt.projects}
+			h := s.handleMove("teamId")
+
+			w := serve(t, func(w http.ResponseWriter, r *http.Request) {
+				r.SetPathValue("riskId", riskID)
+				h(w, r)
+			}, "/risks/x/move", tt.body, map[any]any{web.ContextKeyUserTeamRoles: &thunderdome.UserTeamRoleInfo{}})
+
+			assert.Equal(t, tt.status, w.Code)
+			assert.Equal(t, tt.want, data.target)
 		})
 	}
 }

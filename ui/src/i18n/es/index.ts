@@ -8887,6 +8887,14 @@ const es: Translation = {
   riskClose: 'Cerrar riesgo',
   riskReopen: 'Reabrir',
   riskClosedBy: 'Cerrado por {name} el {date}',
+  riskOwnedHere: 'Solo los de aquí',
+  riskFrom: 'De',
+  riskMove: 'Mover',
+  riskMoveTo: 'Mover a',
+  riskMoveNone: 'No hay otro lugar que administres al que moverlo.',
+  riskMoveHint: 'Se quitará al responsable que no tenga acceso allí.',
+  riskMoved: 'Riesgo movido.',
+  riskMoveError: 'No se pudo mover el riesgo.',
 };
 
 export default es;

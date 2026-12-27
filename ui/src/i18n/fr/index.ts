@@ -8940,6 +8940,14 @@ const fr: Translation = {
   riskClose: 'Fermer le risque',
   riskReopen: 'Rouvrir',
   riskClosedBy: 'Fermé par {name} le {date}',
+  riskOwnedHere: "Ceux d'ici seulement",
+  riskFrom: 'Provenance',
+  riskMove: 'Déplacer',
+  riskMoveTo: 'Déplacer vers',
+  riskMoveNone: "Il n'y a aucun autre endroit que vous administrez où le déplacer.",
+  riskMoveHint: 'Un responsable sans accès à cet endroit est retiré.',
+  riskMoved: 'Risque déplacé.',
+  riskMoveError: 'Impossible de déplacer le risque.',
 };
 
 export default fr;

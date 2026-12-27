@@ -1,5 +1,55 @@
 import { expect, test } from "@fixtures/user-sessions";
+import { setupDB } from "@fixtures/db/setup";
 import { RisksPage } from "@fixtures/pages/risks-page";
+
+test.describe(
+  "Risk register across an organization",
+  { tag: ["@organization", "@registered"] },
+  () => {
+    test("a team's risk rolls up to the organization, and is moved there", async ({
+      registeredPage,
+    }) => {
+      const pool = setupDB();
+      const orgId = (
+        await pool.query(`INSERT INTO thunderdome.organization (name) VALUES ($1) RETURNING id`, [
+          `E2E RISK ORG ${Date.now()}`,
+        ])
+      ).rows[0].id as string;
+      const teamId = (
+        await pool.query(
+          `INSERT INTO thunderdome.team (name, organization_id) VALUES ($1, $2) RETURNING id`,
+          ["E2E RISK ORG TEAM", orgId],
+        )
+      ).rows[0].id as string;
+      await pool.query(
+        `INSERT INTO thunderdome.organization_user (organization_id, user_id, role) VALUES ($1, $2, 'ADMIN')`,
+        [orgId, registeredPage.user.id],
+      );
+      await pool.end();
+
+      const risks = new RisksPage(registeredPage.page);
+      await risks.gotoTeam(teamId);
+      await risks.add({ title: "Licence lapses", likelihood: 3, impact: 3 });
+      await risks.closeDialog();
+
+      await risks.gotoOrganization(orgId);
+      await expect(
+        risks.row("Licence lapses").getByRole("link", { name: "E2E RISK ORG TEAM" }),
+      ).toBeVisible();
+      await risks.ownedHereOnly();
+      await expect(risks.rows).toHaveCount(0);
+
+      await risks.gotoTeam(teamId);
+      await risks.openRisk("Licence lapses");
+      await risks.move({ kind: "organization", id: orgId });
+      await expect(risks.rows).toHaveCount(0);
+
+      await risks.gotoOrganization(orgId);
+      await expect(risks.row("Licence lapses")).toBeVisible();
+      await expect(risks.row("Licence lapses").getByRole("link")).toHaveCount(0);
+    });
+  },
+);
 
 test.describe("Risk register", { tag: ["@team", "@registered"] }, () => {
   test("a risk is scored, found through the heat map, closed and reopened, and deleted", async ({
