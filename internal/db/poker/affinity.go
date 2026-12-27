@@ -60,6 +60,10 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 		); err != nil {
 			return fmt.Errorf("set affinity phase seed columns query error: %w", err)
 		}
+		// a game set to sort in turns starts them now
+		if _, err := syncAffinityTurn(ctx, tx, pokerID, false); err != nil {
+			return err
+		}
 	}
 
 	if err := tx.Commit(); err != nil {

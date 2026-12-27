@@ -20,13 +20,13 @@ func (d *Service) GetSettingsByOrganization(ctx context.Context, orgID string) (
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, organization_id, auto_finish_voting, point_average_rounding, hide_voter_identity, 
 		       estimation_scale_id, join_code, facilitator_code, created_at, updated_at, voting_mode,
-		       vote_time_limit_sec, vote_time_auto_end
+		       vote_time_limit_sec, vote_time_auto_end, affinity_style
 		FROM thunderdome.poker_settings
 		WHERE organization_id = $1`, orgID).Scan(
 		&settings.ID, &settings.OrganizationID, &settings.AutoFinishVoting, &settings.PointAverageRounding,
 		&settings.HideVoterIdentity, &settings.EstimationScaleID, &joinCode, &facilitatorCode,
 		&settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
-		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd)
+		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd, &settings.AffinitySortStyle)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -63,13 +63,13 @@ func (d *Service) GetSettingsByDepartment(ctx context.Context, deptID string) (*
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, department_id, auto_finish_voting, point_average_rounding, hide_voter_identity, 
 		       estimation_scale_id, join_code, facilitator_code, created_at, updated_at, voting_mode,
-		       vote_time_limit_sec, vote_time_auto_end
+		       vote_time_limit_sec, vote_time_auto_end, affinity_style
 		FROM thunderdome.poker_settings
 		WHERE department_id = $1`, deptID).Scan(
 		&settings.ID, &settings.DepartmentID, &settings.AutoFinishVoting, &settings.PointAverageRounding,
 		&settings.HideVoterIdentity, &settings.EstimationScaleID, &joinCode, &facilitatorCode,
 		&settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
-		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd)
+		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd, &settings.AffinitySortStyle)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -106,13 +106,13 @@ func (d *Service) GetSettingsByTeam(ctx context.Context, teamID string) (*thunde
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, team_id, auto_finish_voting, point_average_rounding, hide_voter_identity, 
 		       estimation_scale_id, join_code, facilitator_code, created_at, updated_at, voting_mode,
-		       vote_time_limit_sec, vote_time_auto_end
+		       vote_time_limit_sec, vote_time_auto_end, affinity_style
 		FROM thunderdome.poker_settings
 		WHERE team_id = $1`, teamID).Scan(
 		&settings.ID, &settings.TeamID, &settings.AutoFinishVoting, &settings.PointAverageRounding,
 		&settings.HideVoterIdentity, &settings.EstimationScaleID, &joinCode, &facilitatorCode,
 		&settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
-		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd)
+		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd, &settings.AffinitySortStyle)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil
@@ -165,14 +165,15 @@ func (d *Service) CreateSettings(ctx context.Context, settings *thunderdome.Poke
 		INSERT INTO thunderdome.poker_settings (
 			organization_id, department_id, team_id, auto_finish_voting, point_average_rounding,
 			hide_voter_identity, estimation_scale_id, join_code, facilitator_code, voting_mode,
-			vote_time_limit_sec, vote_time_auto_end
-		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE(NULLIF($10, ''), 'sync'), $11, $12)
-		RETURNING id, created_at, updated_at, voting_mode`,
+			vote_time_limit_sec, vote_time_auto_end, affinity_style
+		) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, COALESCE(NULLIF($10, ''), 'sync'), $11, $12,
+			COALESCE(NULLIF($13, ''), 'free'))
+		RETURNING id, created_at, updated_at, voting_mode, affinity_style`,
 		settings.OrganizationID, settings.DepartmentID, settings.TeamID, settings.AutoFinishVoting,
 		settings.PointAverageRounding, settings.HideVoterIdentity, settings.EstimationScaleID,
 		encryptedJoinCode, encryptedFacilitatorCode, settings.VotingMode,
-		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd).Scan(
-		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
+		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd, settings.AffinitySortStyle).Scan(
+		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode, &settings.AffinitySortStyle,
 	)
 	if err != nil {
 		return nil, err
@@ -205,12 +206,13 @@ func (d *Service) UpdateSettings(ctx context.Context, settings *thunderdome.Poke
 		UPDATE thunderdome.poker_settings
 		SET auto_finish_voting = $1, point_average_rounding = $2, hide_voter_identity = $3,
 		    estimation_scale_id = $4, join_code = $5, facilitator_code = $6, updated_at = CURRENT_TIMESTAMP,
-		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10
-		WHERE id = $7 RETURNING created_at, updated_at, organization_id, department_id, team_id, voting_mode`,
+		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10,
+		    affinity_style = COALESCE(NULLIF($11, ''), 'free')
+		WHERE id = $7 RETURNING created_at, updated_at, organization_id, department_id, team_id, voting_mode, affinity_style`,
 		settings.AutoFinishVoting, settings.PointAverageRounding, settings.HideVoterIdentity,
 		settings.EstimationScaleID, encryptedJoinCode, encryptedFacilitatorCode, settings.ID, settings.VotingMode,
-		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd).Scan(
-		&settings.CreatedAt, &settings.UpdatedAt, &settings.OrganizationID, &settings.DepartmentID, &settings.TeamID, &settings.VotingMode,
+		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd, settings.AffinitySortStyle).Scan(
+		&settings.CreatedAt, &settings.UpdatedAt, &settings.OrganizationID, &settings.DepartmentID, &settings.TeamID, &settings.VotingMode, &settings.AffinitySortStyle,
 	)
 	if err != nil {
 		return nil, err
@@ -243,12 +245,13 @@ func (d *Service) UpdateOrganizationSettings(ctx context.Context, settings *thun
 		UPDATE thunderdome.poker_settings
 		SET auto_finish_voting = $1, point_average_rounding = $2, hide_voter_identity = $3,
 		    estimation_scale_id = $4, join_code = $5, facilitator_code = $6, updated_at = CURRENT_TIMESTAMP,
-		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10
-		WHERE organization_id = $7 RETURNING id, created_at, updated_at, voting_mode`,
+		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10,
+		    affinity_style = COALESCE(NULLIF($11, ''), 'free')
+		WHERE organization_id = $7 RETURNING id, created_at, updated_at, voting_mode, affinity_style`,
 		settings.AutoFinishVoting, settings.PointAverageRounding, settings.HideVoterIdentity,
 		settings.EstimationScaleID, encryptedJoinCode, encryptedFacilitatorCode, settings.OrganizationID, settings.VotingMode,
-		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd).Scan(
-		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
+		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd, settings.AffinitySortStyle).Scan(
+		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode, &settings.AffinitySortStyle,
 	)
 	if err != nil {
 		return nil, err
@@ -281,12 +284,13 @@ func (d *Service) UpdateDepartmentSettings(ctx context.Context, settings *thunde
 		UPDATE thunderdome.poker_settings
 		SET auto_finish_voting = $1, point_average_rounding = $2, hide_voter_identity = $3,
 		    estimation_scale_id = $4, join_code = $5, facilitator_code = $6, updated_at = CURRENT_TIMESTAMP,
-		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10
-		WHERE department_id = $7 RETURNING id, created_at, updated_at, voting_mode`,
+		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10,
+		    affinity_style = COALESCE(NULLIF($11, ''), 'free')
+		WHERE department_id = $7 RETURNING id, created_at, updated_at, voting_mode, affinity_style`,
 		settings.AutoFinishVoting, settings.PointAverageRounding, settings.HideVoterIdentity,
 		settings.EstimationScaleID, encryptedJoinCode, encryptedFacilitatorCode, settings.DepartmentID, settings.VotingMode,
-		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd).Scan(
-		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
+		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd, settings.AffinitySortStyle).Scan(
+		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode, &settings.AffinitySortStyle,
 	)
 	if err != nil {
 		return nil, err
@@ -319,12 +323,13 @@ func (d *Service) UpdateTeamSettings(ctx context.Context, settings *thunderdome.
 		UPDATE thunderdome.poker_settings
 		SET auto_finish_voting = $1, point_average_rounding = $2, hide_voter_identity = $3,
 		    estimation_scale_id = $4, join_code = $5, facilitator_code = $6, updated_at = CURRENT_TIMESTAMP,
-		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10
-		WHERE team_id = $7 RETURNING id, created_at, updated_at, voting_mode`,
+		    voting_mode = COALESCE(NULLIF($8, ''), 'sync'), vote_time_limit_sec = $9, vote_time_auto_end = $10,
+		    affinity_style = COALESCE(NULLIF($11, ''), 'free')
+		WHERE team_id = $7 RETURNING id, created_at, updated_at, voting_mode, affinity_style`,
 		settings.AutoFinishVoting, settings.PointAverageRounding, settings.HideVoterIdentity,
 		settings.EstimationScaleID, encryptedJoinCode, encryptedFacilitatorCode, settings.TeamID, settings.VotingMode,
-		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd).Scan(
-		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
+		settings.VoteTimeLimitSec, settings.VoteTimeAutoEnd, settings.AffinitySortStyle).Scan(
+		&settings.ID, &settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode, &settings.AffinitySortStyle,
 	)
 	if err != nil {
 		return nil, err
@@ -347,14 +352,14 @@ func (d *Service) GetSettingsByID(ctx context.Context, id string) (*thunderdome.
 	err := d.DB.QueryRowContext(ctx, `
 		SELECT id, organization_id, department_id, team_id, auto_finish_voting, point_average_rounding,
 		       hide_voter_identity, estimation_scale_id, join_code, facilitator_code, created_at, updated_at, voting_mode,
-		       vote_time_limit_sec, vote_time_auto_end
+		       vote_time_limit_sec, vote_time_auto_end, affinity_style
 		FROM thunderdome.poker_settings
 		WHERE id = $1`, id).Scan(
 		&settings.ID, &settings.OrganizationID, &settings.DepartmentID, &settings.TeamID,
 		&settings.AutoFinishVoting, &settings.PointAverageRounding, &settings.HideVoterIdentity,
 		&settings.EstimationScaleID, &joinCode, &facilitatorCode,
 		&settings.CreatedAt, &settings.UpdatedAt, &settings.VotingMode,
-		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd)
+		&settings.VoteTimeLimitSec, &settings.VoteTimeAutoEnd, &settings.AffinitySortStyle)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, nil

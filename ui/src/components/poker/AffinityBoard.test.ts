@@ -120,3 +120,15 @@ describe('AffinityControls while sorting', () => {
     await expect.element(page.getByTestId('affinity-all-sized')).toBeVisible();
   });
 });
+
+it('shows the sorting style a game will start with while in setup', async () => {
+  render(AffinityControls, {
+    phase: 'setup',
+    plans: [story('a', 'Login page', '')],
+    points: ['1', '2'],
+    turn: { style: 'turns', userId: '', allPassed: false },
+    sendSocketEvent: vi.fn(),
+  });
+
+  await expect.element(page.getByRole('radio', { name: 'Turn taking' })).toBeChecked();
+});

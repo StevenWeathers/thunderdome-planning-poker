@@ -47,6 +47,7 @@
       joinCode: '',
       facilitatorCode: '',
       votingMode: 'sync',
+      affinitySortStyle: 'free',
     }),
   }: Props = $props();
 
@@ -103,8 +104,21 @@
       <SelectInput bind:value={pokerSettings.votingMode} id="votingMode" name="votingMode">
         <option value="sync">{$LL.votingModeSync()}</option>
         <option value="async">{$LL.votingModeAsync()}</option>
+        <option value="affinity">{$LL.votingModeAffinity()}</option>
       </SelectInput>
     </div>
+
+    {#if pokerSettings.votingMode === 'affinity'}
+      <div>
+        <label for="affinitySortStyle" class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2">
+          {$LL.affinityStyle()}
+        </label>
+        <SelectInput bind:value={pokerSettings.affinitySortStyle} id="affinitySortStyle" name="affinitySortStyle">
+          <option value="free">{$LL.affinityStyleFree()}</option>
+          <option value="turns">{$LL.affinityStyleTurns()}</option>
+        </SelectInput>
+      </div>
+    {/if}
 
     <div>
       <label for="pointAverageRounding" class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2">

@@ -159,6 +159,14 @@ func (s *Service) handleCreateProjectPokerGame() http.HandlerFunc {
 			return
 		}
 
+		if b.VotingMode == thunderdome.PokerVotingModeAffinity && b.AffinitySortStyle == thunderdome.PokerAffinityStyleTurns {
+			// the game is made by now, so a failure leaves it sorting freely, which its facilitator can change
+			if _, err := s.PokerDataSvc.SetAffinityStyle(ctx, newGame.ID, b.AffinitySortStyle); err != nil {
+				s.Logger.Ctx(ctx).Error("handlePokerCreate set sorting style error", zap.Error(err),
+					zap.String("poker_id", newGame.ID), zap.String("session_user_id", sessionUserID))
+			}
+		}
+
 		err = s.ProjectDataSvc.AssociatePoker(ctx, projectID, newGame.ID)
 		if err != nil {
 			s.Logger.Ctx(ctx).Error("handlePokerCreate associate poker with project error", zap.Error(err),

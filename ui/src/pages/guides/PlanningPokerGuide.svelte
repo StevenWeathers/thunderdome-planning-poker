@@ -210,6 +210,10 @@
       auto-finish and vote timer settings apply.
     </p>
     <p>
+      Organization, department and team settings can make Affinity Estimation the default voting mode, with a default
+      sorting style.
+    </p>
+    <p>
       Games, live and asynchronous voting, Affinity Estimation and the built-in scales are free. Your team's or organization's own estimation
       scales{planNote} and default game settings{planNote}, importing from Jira, GitHub, GitLab, Linear or
       Forgejo{paidNote} and sending points back to the tools that accept them{paidNote} are extras.

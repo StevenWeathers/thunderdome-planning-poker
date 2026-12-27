@@ -15,7 +15,8 @@ type pokerSettingsRequestBody struct {
 	AutoFinishVoting     bool    `json:"autoFinishVoting"`
 	PointAverageRounding string  `json:"pointAverageRounding" validate:"oneof=ceil floor round"`
 	HideVoterIdentity    bool    `json:"hideVoterIdentity"`
-	VotingMode           string  `json:"votingMode" validate:"omitempty,oneof=sync async"`
+	VotingMode           string  `json:"votingMode" validate:"omitempty,oneof=sync async affinity"`
+	AffinitySortStyle    string  `json:"affinitySortStyle" validate:"omitempty,oneof=free turns"`
 	EstimationScaleID    *string `json:"estimationScaleId" validate:"omitempty,uuid"`
 	JoinCode             string  `json:"joinCode"`
 	FacilitatorCode      string  `json:"facilitatorCode"`
@@ -76,6 +77,7 @@ func (s *Service) handleCreateOrganizationPokerSettings() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
@@ -150,6 +152,7 @@ func (s *Service) handleCreateTeamPokerSettings() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
@@ -224,6 +227,7 @@ func (s *Service) handleCreateDepartmentPokerSettings() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
@@ -334,6 +338,7 @@ func (s *Service) handleOrganizationPokerSettingsUpdate() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
@@ -444,6 +449,7 @@ func (s *Service) handleTeamPokerSettingsUpdate() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,
@@ -556,6 +562,7 @@ func (s *Service) handleDepartmentPokerSettingsUpdate() http.HandlerFunc {
 			PointAverageRounding: settingsReq.PointAverageRounding,
 			HideVoterIdentity:    settingsReq.HideVoterIdentity,
 			VotingMode:           settingsReq.VotingMode,
+			AffinitySortStyle:    settingsReq.AffinitySortStyle,
 			EstimationScaleID:    settingsReq.EstimationScaleID,
 			JoinCode:             settingsReq.JoinCode,
 			FacilitatorCode:      settingsReq.FacilitatorCode,

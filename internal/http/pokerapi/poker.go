@@ -67,12 +67,14 @@ type BattleRequestBody struct {
 	PointAverageRounding string               `json:"pointAverageRounding" validate:"required,oneof=ceil round floor"`
 	HideVoterIdentity    bool                 `json:"hideVoterIdentity"`
 	VotingMode           string               `json:"votingMode" validate:"omitempty,oneof=sync async affinity"`
-	Facilitators         []string             `json:"battleLeaders"`
-	JoinCode             string               `json:"joinCode"`
-	FacilitatorCode      string               `json:"leaderCode"`
-	VoteTimeLimitSec     int                  `json:"voteTimeLimitSec" validate:"min=0,max=3600"`
-	VoteTimeAutoEnd      bool                 `json:"voteTimeAutoEnd"`
-	ProjectIds           []string             `json:"projectIds"`
+	// AffinitySortStyle is how an Affinity Estimation game starts sorting, free unless said otherwise
+	AffinitySortStyle string   `json:"affinitySortStyle" validate:"omitempty,oneof=free turns"`
+	Facilitators      []string `json:"battleLeaders"`
+	JoinCode          string   `json:"joinCode"`
+	FacilitatorCode   string   `json:"leaderCode"`
+	VoteTimeLimitSec  int      `json:"voteTimeLimitSec" validate:"min=0,max=3600"`
+	VoteTimeAutoEnd   bool     `json:"voteTimeAutoEnd"`
+	ProjectIds        []string `json:"projectIds"`
 	// WorkItemIds are the project's work items to make stories from, only for a project's games
 	WorkItemIds []string `json:"workItemIds" validate:"max=100,dive,uuid"`
 } //	@name	http.battleRequestBody
@@ -199,6 +201,14 @@ func (s *Service) handlePokerCreate() http.HandlerFunc {
 					zap.String("session_user_id", sessionUserID))
 				web.Failure(w, http.StatusInternalServerError, err)
 				return
+			}
+		}
+
+		if b.VotingMode == thunderdome.PokerVotingModeAffinity && b.AffinitySortStyle == thunderdome.PokerAffinityStyleTurns {
+			// the game is made by now, so a failure leaves it sorting freely, which its facilitator can change
+			if _, err := s.PokerDataSvc.SetAffinityStyle(ctx, newGame.ID, b.AffinitySortStyle); err != nil {
+				s.Logger.Ctx(ctx).Error("handlePokerCreate set sorting style error", zap.Error(err),
+					zap.String("poker_id", newGame.ID), zap.String("session_user_id", sessionUserID))
 			}
 		}
 

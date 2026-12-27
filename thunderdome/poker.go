@@ -237,6 +237,7 @@ type PokerSettings struct {
 	PointAverageRounding string    `json:"pointAverageRounding"`
 	HideVoterIdentity    bool      `json:"hideVoterIdentity"`
 	VotingMode           string    `json:"votingMode"`
+	AffinitySortStyle    string    `json:"affinitySortStyle"`
 	EstimationScaleID    *string   `json:"estimationScaleId"`
 	JoinCode             string    `json:"joinCode"`
 	FacilitatorCode      string    `json:"facilitatorCode"`
