@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
+  import CreateRiskFromItem from '../risk/CreateRiskFromItem.svelte';
   import { Archive, Link, Trash2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import { sanitizeStoryboardPoints, storyboardPointsMaxLength } from './storyPoints';
@@ -396,6 +397,9 @@
               <ActionsMenu ariaLabel={$LL.actions()} testId="story-actions" actions={menuActions} minWidthClass="min-w-48" iconSize="large" />
             </div>
           {/if}
+          <div class="flex justify-end empty:hidden">
+            <CreateRiskFromItem itemId={story.id} title={story.name?.trim() || htmlToText(story.content ?? '')} />
+          </div>
           <fieldset class="flex min-w-0 flex-col gap-5" disabled={viewOnly()}>
           <div>
             <label for="storyStatus" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">

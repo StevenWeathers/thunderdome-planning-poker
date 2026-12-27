@@ -5,6 +5,7 @@
   import ItemComments from './ItemComments.svelte';
   import ItemTags from './ItemTags.svelte';
   import MoveToGroup from './MoveToGroup.svelte';
+  import CreateRiskFromItem from '../risk/CreateRiskFromItem.svelte';
   import { useViewOnly } from '../global/viewOnly';
   import { useShowAuthors } from './showAuthors';
   import { user } from '../../stores';
@@ -301,6 +302,12 @@
       toggleTestId="reaction-picker-toggle"
       popoverTestId="reaction-picker-popover"
     />
+    <!-- not for feedback still hidden from this person -->
+    {#if !interactionsDisabled}
+      <span class="ms-auto">
+        <CreateRiskFromItem itemId={item.id} title={item.content} />
+      </span>
+    {/if}
   </div>
   {#if onMove && !viewOnly()}
     <div class="mt-3">

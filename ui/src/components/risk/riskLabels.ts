@@ -1,6 +1,6 @@
 import { appRoutes } from '../../config';
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { Risk, RiskBand, RiskResponse } from '../../types/risk';
+import type { Risk, RiskBand, RiskResponse, RiskSource } from '../../types/risk';
 
 export const ratings = [1, 2, 3, 4, 5];
 
@@ -68,7 +68,11 @@ export function riskPath(risk: Risk): string {
 
 /** the API path of what a risk is registered in */
 export function riskSourcePrefix(risk: Risk): string {
-  const { kind, id, organizationId } = risk.source;
+  return sourcePrefix(risk.source);
+}
+
+/** the API path of an organization, department, team or project */
+export function sourcePrefix({ kind, id, organizationId }: RiskSource): string {
   const prefixes = {
     organization: `/api/organizations/${id}`,
     department: `/api/organizations/${organizationId}/departments/${id}`,

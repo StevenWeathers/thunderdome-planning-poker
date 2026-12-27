@@ -168,6 +168,14 @@ func (s *Service) sendRiskNotification(n thunderdome.QueuedItemEmail) error {
 		intro = fmt.Sprintf("%s mentioned you in a comment on the risk %s.", actor, n.RiskTitle)
 	case thunderdome.NotificationTypeRiskCommentReply:
 		intro = fmt.Sprintf("%s replied to your comment on the risk %s.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskWatchedCommented:
+		intro = fmt.Sprintf("%s commented on the risk %s, which you watch.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskRated:
+		intro = fmt.Sprintf("%s changed the rating of the risk %s, which you watch.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskClosed:
+		intro = fmt.Sprintf("%s closed the risk %s, which you watch.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskReopened:
+		intro = fmt.Sprintf("%s reopened the risk %s, which you watch.", actor, n.RiskTitle)
 	}
 	emailBody, err := s.generateBody(
 		hermes.Body{

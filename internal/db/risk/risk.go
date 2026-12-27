@@ -137,7 +137,9 @@ func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, ac
 	}
 	defer rows.Close()
 
-	list := &thunderdome.RiskList{Risks: make([]*thunderdome.Risk, 0), CanAdd: actor.MayManage(scope)}
+	list := &thunderdome.RiskList{
+		Risks: make([]*thunderdome.Risk, 0), CanAdd: actor.MayManage(scope), CanManageLabels: actor.Writer && actor.Admin,
+	}
 	for rows.Next() {
 		r, err := scanRisk(rows, scope, actor)
 		if err != nil {
@@ -147,6 +149,13 @@ func (s *Service) ListRisks(ctx context.Context, scope thunderdome.RiskScope, ac
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list risks error: %w", err)
+	}
+	rows.Close()
+	if err := s.addLabels(ctx, list.Risks...); err != nil {
+		return nil, err
+	}
+	if err := s.markWatched(ctx, actor.UserID, list.Risks...); err != nil {
+		return nil, err
 	}
 
 	return list, nil
@@ -169,6 +178,12 @@ func (s *Service) GetRisk(ctx context.Context, scope thunderdome.RiskScope, acto
 	}
 	if err != nil {
 		return nil, fmt.Errorf("get risk error: %w", err)
+	}
+	if err := s.addLabels(ctx, r); err != nil {
+		return nil, err
+	}
+	if err := s.markWatched(ctx, actor.UserID, r); err != nil {
+		return nil, err
 	}
 
 	return r, nil
@@ -199,21 +214,40 @@ func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 		}
 	}
 
+	retroID, storyboardID, itemID, err := s.createOrigin(ctx, actor.UserID, input.Origin)
+	if err != nil {
+		return nil, err
+	}
+	tx, err := s.DB.BeginTx(ctx, nil)
+	if err != nil {
+		return nil, fmt.Errorf("create risk begin error: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+
 	var id string
-	err = s.DB.QueryRowContext(ctx,
+	err = tx.QueryRowContext(ctx,
 		`INSERT INTO thunderdome.risk (`+column+`, title, description, likelihood, impact, response,
-			mitigation_plan, owner_id, review_date, created_by)
-		SELECT $1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::date, $10
+			mitigation_plan, owner_id, review_date, created_by, origin_retro_id, origin_storyboard_id, origin_item_id)
+		SELECT $1, $2, $3, $4, $5, $6, $7, NULLIF($8, '')::uuid, NULLIF($9, '')::date, $10,
+			NULLIF($12, '')::uuid, NULLIF($13, '')::uuid, NULLIF($14, '')::uuid
 		WHERE (SELECT COUNT(*) FROM thunderdome.risk WHERE `+column+` = $1) < $11
 		RETURNING id`,
 		scopeID, input.Title, input.Description, input.Likelihood, input.Impact, input.Response, input.MitigationPlan,
-		input.OwnerID, input.ReviewDate, actor.UserID, thunderdome.RisksMax,
+		input.OwnerID, input.ReviewDate, actor.UserID, thunderdome.RisksMax, retroID, storyboardID, itemID,
 	).Scan(&id)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrRiskLimitReached
 	}
 	if err != nil {
 		return nil, fmt.Errorf("create risk error: %w", err)
+	}
+	if len(input.LabelIDs) > 0 {
+		if err := setLabels(ctx, tx, scope, id, input.LabelIDs); err != nil {
+			return nil, err
+		}
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("create risk commit error: %w", err)
 	}
 	s.tellOwner(ctx, id, actor.UserID, input.OwnerID)
 
@@ -262,6 +296,7 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 		return nil, err
 	}
 	var newOwner string
+	var rated bool
 	err := s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
 		if !r.CanEdit {
 			return thunderdome.ErrRiskForbidden
@@ -289,6 +324,12 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 		); err != nil {
 			return fmt.Errorf("update risk error: %w", err)
 		}
+		if input.LabelIDs != nil {
+			if err := setLabels(ctx, tx, scope, r.ID, input.LabelIDs); err != nil {
+				return err
+			}
+		}
+		rated = input.Likelihood != r.Likelihood || input.Impact != r.Impact
 
 		return nil
 	})
@@ -296,6 +337,9 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 		return nil, err
 	}
 	s.tellOwner(ctx, riskID, actor.UserID, newOwner)
+	if rated {
+		s.tellWatchers(ctx, thunderdome.NotificationTypeRiskRated, riskID, actor.UserID)
+	}
 
 	return s.GetRisk(ctx, scope, actor, riskID)
 }
@@ -303,6 +347,7 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 // SetRiskClosed closes a risk, recording when and by whom, or reopens it
 func (s *Service) SetRiskClosed(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
 	riskID string, closed bool) (*thunderdome.Risk, error) {
+	var changed bool
 	err := s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
 		if (closed && !r.CanEdit) || (!closed && !r.CanReopen) {
 			return thunderdome.ErrRiskForbidden
@@ -318,11 +363,19 @@ func (s *Service) SetRiskClosed(ctx context.Context, scope thunderdome.RiskScope
 		); err != nil {
 			return fmt.Errorf("close risk error: %w", err)
 		}
+		changed = true
 
 		return nil
 	})
 	if err != nil {
 		return nil, err
+	}
+	if changed {
+		kind := thunderdome.NotificationTypeRiskReopened
+		if closed {
+			kind = thunderdome.NotificationTypeRiskClosed
+		}
+		s.tellWatchers(ctx, kind, riskID, actor.UserID)
 	}
 
 	return s.GetRisk(ctx, scope, actor, riskID)

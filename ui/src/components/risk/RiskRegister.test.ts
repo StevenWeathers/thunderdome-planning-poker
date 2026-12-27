@@ -30,6 +30,8 @@ const risk = (over: Partial<Risk>): Risk => ({
   canMove: true,
   source: { kind: 'team', id: 't1', name: 'Platform' },
   rolledUp: false,
+  watching: false,
+  labels: [],
   ...over,
 });
 

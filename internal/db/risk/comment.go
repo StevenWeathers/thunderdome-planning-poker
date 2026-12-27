@@ -134,8 +134,8 @@ func (s *Service) ListRiskComments(ctx context.Context, scope thunderdome.RiskSc
 	return list, nil
 }
 
-// AddRiskComment comments on a risk, or replies to the comment parentID names. Those mentioned, replied to and the
-// risk's owner are told.
+// AddRiskComment comments on a risk, or replies to the comment parentID names. Those mentioned, replied to, the risk's
+// owner and its watchers are told.
 func (s *Service) AddRiskComment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
 	riskID string, html string, parentID string) error {
 	r, err := s.writable(ctx, scope, actor, riskID)
@@ -144,9 +144,6 @@ func (s *Service) AddRiskComment(ctx context.Context, scope thunderdome.RiskScop
 	}
 	if err := s.comments().Add(ctx, riskID, riskID, actor.UserID, html, parentID); err != nil {
 		return err
-	}
-	if r.OwnerID == "" {
-		return nil
 	}
 
 	// those mentioned or replied to have been told already
@@ -160,8 +157,13 @@ func (s *Service) AddRiskComment(ctx context.Context, scope thunderdome.RiskScop
 		}
 		told = append(told, strings.ToLower(author))
 	}
-	s.tell(ctx, thunderdome.NotificationTypeRiskCommented, riskID, actor.UserID,
-		notification.Without([]string{r.OwnerID}, told))
+	if r.OwnerID != "" {
+		s.tell(ctx, thunderdome.NotificationTypeRiskCommented, riskID, actor.UserID,
+			notification.Without([]string{r.OwnerID}, told))
+		// an owner who watches too is told once
+		told = append(told, r.OwnerID)
+	}
+	s.tellWatchers(ctx, thunderdome.NotificationTypeRiskWatchedCommented, riskID, actor.UserID, told...)
 
 	return nil
 }

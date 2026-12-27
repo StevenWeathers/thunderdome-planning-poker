@@ -48,6 +48,7 @@
   import { provideMentionable, type Mentionable } from '../../components/retro/mentionable';
   import { provideCommentModerator } from '../../components/retro/commentModerator';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
+  import { provideRiskCapture } from '../../components/risk/riskCapture';
   import SessionWorkItemBadge from '../../components/integration/SessionWorkItemBadge.svelte';
   import UserCard from '../../components/retro/UserCard.svelte';
   import InviteUser from '../../components/retro/InviteUser.svelte';
@@ -160,6 +161,12 @@
     () => `/api/retros/${retroId}`,
     untrack(() => xfetch),
     untrack(() => notifications),
+  );
+  provideRiskCapture(
+    'retro',
+    () => retroId,
+    untrack(() => xfetch),
+    () => notifications,
   );
   let showDeleteRetro = $state(false);
   // a completed retro shows its results to export, the board it was run on is one toggle away
