@@ -1,6 +1,7 @@
 package poker
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"net/http"
@@ -24,10 +25,13 @@ func (s *Service) ServeBattleWs() http.HandlerFunc {
 			return battle, battle.JoinCode, nil
 		},
 		ActiveStatus: s.PokerService.GetUserActiveStatus,
-		Enter: func(_ context.Context, battle *thunderdome.Poker, roomID string, user *thunderdome.User, watching bool) (string, string) {
+		Enter: func(ctx context.Context, battle *thunderdome.Poker, roomID string, user *thunderdome.User, watching bool) (string, string) {
 			var users []*thunderdome.PokerUser
 			if !watching {
 				users, _ = s.PokerService.AddUser(roomID, user.ID)
+				if battle.VotingMode == thunderdome.PokerVotingModeAffinity {
+					battle.AffinityTurn = cmp.Or(s.broadcastTurn(ctx, roomID), battle.AffinityTurn)
+				}
 			}
 			updatedUsers, _ := json.Marshal(users)
 			init, _ := json.Marshal(battle)
@@ -39,6 +43,7 @@ func (s *Service) ServeBattleWs() http.HandlerFunc {
 
 func (s *Service) RetreatUser(roomID string, userID string) string {
 	users := s.PokerService.RetreatUser(roomID, userID)
+	s.broadcastTurn(context.Background(), roomID)
 	updatedUsers, _ := json.Marshal(users)
 
 	return string(updatedUsers)

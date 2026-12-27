@@ -17,13 +17,15 @@
     users?: Array<PokerUser>;
     /** whether the person may move cards in this phase */
     canMove?: boolean;
+    /** false while sorting in turns, which can't take a card back */
+    canUnsize?: boolean;
     /** who else is moving which card */
     holders?: Record<string, ClaimHolder>;
     onMove: (storyId: string, column: string) => void;
     onHold: (storyId: string, holding: boolean) => void;
   }
 
-  let { plans, points, users = [], canMove = false, holders = {}, onMove, onHold }: Props = $props();
+  let { plans, points, users = [], canMove = false, canUnsize = true, holders = {}, onMove, onHold }: Props = $props();
 
   let columns = $derived(affinityColumns(points));
   // what the drag and drop library has arranged during a drag, which moves by others must not rebuild under it
@@ -48,7 +50,7 @@
   /** sends where a card was dropped, unless it is where it started or someone else took hold of it */
   function drop(storyId: string, column: string) {
     const story = plans.find(p => p.id === storyId);
-    if (story && !holders[storyId] && columnOf(story, columns) !== column) {
+    if (story && !holders[storyId] && columnOf(story, columns) !== column && (canUnsize || column !== UNSIZED)) {
       onMove(storyId, column);
     }
   }
@@ -164,7 +166,7 @@
         onchange={e => moveFromList(story, e.currentTarget.value)}
       >
         {#each [UNSIZED, ...columns] as target (target)}
-          <option value={target}>{columnLabel(target)}</option>
+          <option value={target} disabled={!canUnsize && target === UNSIZED}>{columnLabel(target)}</option>
         {/each}
       </select>
     {/if}

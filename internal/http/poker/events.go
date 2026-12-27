@@ -89,6 +89,7 @@ func (s *Service) UserSpectatorToggle(ctx context.Context, pokerID string, userI
 	usersJson, _ := json.Marshal(users)
 
 	msg := wshub.CreateSocketEvent("users_updated", string(usersJson), "")
+	s.broadcastTurn(ctx, pokerID)
 
 	return nil, msg, nil, false
 }

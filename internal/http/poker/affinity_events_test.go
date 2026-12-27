@@ -70,6 +70,21 @@ func (s *boardStoryboardStub) ApplyPokerEstimate(_ context.Context, storyID stri
 	return "storyboard", nil
 }
 
+func (s *affinityPokerStub) PassAffinityTurn(_ context.Context, _ string, userID string) (*thunderdome.AffinityTurn, error) {
+	if userID != "alice" {
+		return nil, thunderdome.ErrPokerNotYourTurn
+	}
+	return &thunderdome.AffinityTurn{Style: "turns", UserID: "bob"}, nil
+}
+
+func (s *affinityPokerStub) SetAffinityStyle(_ context.Context, _ string, style string) (*thunderdome.AffinityTurn, error) {
+	return &thunderdome.AffinityTurn{Style: style}, nil
+}
+
+func (s *affinityPokerStub) SkipAffinityTurn(_ context.Context, _ string) (*thunderdome.AffinityTurn, error) {
+	return &thunderdome.AffinityTurn{Style: "turns", UserID: "carol"}, nil
+}
+
 const affinityStoryID = "6dc12b35-5a4d-4b1e-8b0a-6e0c4a0f0a11"
 
 func affinityService(stub *affinityPokerStub) *Service {
@@ -200,4 +215,34 @@ func TestAffinityConfirm(t *testing.T) {
 	assert.Equal(t, []string{"a", "b"}, queue.queued)
 	assert.Equal(t, map[string]string{"a": "3", "b": "5"}, boards.applied)
 	assert.Equal(t, 1, changed, "a storyboard is refreshed once however many of its stories changed")
+}
+
+func TestAffinityTurns(t *testing.T) {
+	ctx := context.Background()
+	s := affinityService(&affinityPokerStub{hidden: true})
+	turn := func(t *testing.T, msg []byte) thunderdome.AffinityTurn {
+		t.Helper()
+		event := decodeEvent(t, msg)
+		assert.Equal(t, "affinity_turn", event.Type)
+		var value thunderdome.AffinityTurn
+		require.NoError(t, json.Unmarshal([]byte(event.Value), &value))
+
+		return value
+	}
+
+	_, msg, err, _ := s.AffinityStyle(ctx, "game", "facilitator", `{"style":"turns"}`)
+	require.NoError(t, err)
+	assert.Equal(t, "turns", turn(t, msg).Style)
+
+	// whose turn it is is told even when voter identities are hidden
+	_, msg, err, _ = s.AffinityPass(ctx, "game", "alice", "")
+	require.NoError(t, err)
+	assert.Equal(t, "bob", turn(t, msg).UserID)
+
+	_, msg, err, _ = s.AffinitySkip(ctx, "game", "facilitator", "")
+	require.NoError(t, err)
+	assert.Equal(t, "carol", turn(t, msg).UserID)
+
+	_, _, err, _ = s.AffinityPass(ctx, "game", "bob", "")
+	assert.ErrorIs(t, err, thunderdome.ErrPokerNotYourTurn)
 }

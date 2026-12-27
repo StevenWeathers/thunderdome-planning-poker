@@ -8976,6 +8976,43 @@ type RootTranslation = {
 	 */
 	affinityErrorUnknown: string
 	/**
+	 * S​o​r​t​i​n​g​ ​s​t​y​l​e
+	 */
+	affinityStyle: string
+	/**
+	 * F​r​e​e​ ​s​o​r​t​i​n​g
+	 */
+	affinityStyleFree: string
+	/**
+	 * T​u​r​n​ ​t​a​k​i​n​g
+	 */
+	affinityStyleTurns: string
+	/**
+	 * Y​o​u​r​ ​t​u​r​n
+	 */
+	affinityYourTurn: string
+	/**
+	 * {​n​a​m​e​}​'​s​ ​t​u​r​n
+	 * @param {string} name
+	 */
+	affinityTurnOf: RequiredParams<'name'>
+	/**
+	 * N​o​b​o​d​y​ ​c​a​n​ ​t​a​k​e​ ​a​ ​t​u​r​n
+	 */
+	affinityNobodysTurn: string
+	/**
+	 * P​a​s​s
+	 */
+	affinityPass: string
+	/**
+	 * S​k​i​p​ ​t​u​r​n
+	 */
+	affinitySkip: string
+	/**
+	 * I​t​ ​i​s​n​'​t​ ​y​o​u​r​ ​t​u​r​n​.
+	 */
+	affinityErrorNotYourTurn: string
+	/**
 	 * C​o​n​t​e​s​t​e​d
 	 */
 	affinityContested: string
@@ -42903,6 +42940,42 @@ export type TranslationFunctions = {
 	 * That could not be done, try again.
 	 */
 	affinityErrorUnknown: () => LocalizedString
+	/**
+	 * Sorting style
+	 */
+	affinityStyle: () => LocalizedString
+	/**
+	 * Free sorting
+	 */
+	affinityStyleFree: () => LocalizedString
+	/**
+	 * Turn taking
+	 */
+	affinityStyleTurns: () => LocalizedString
+	/**
+	 * Your turn
+	 */
+	affinityYourTurn: () => LocalizedString
+	/**
+	 * {name}'s turn
+	 */
+	affinityTurnOf: (arg: { name: string }) => LocalizedString
+	/**
+	 * Nobody can take a turn
+	 */
+	affinityNobodysTurn: () => LocalizedString
+	/**
+	 * Pass
+	 */
+	affinityPass: () => LocalizedString
+	/**
+	 * Skip turn
+	 */
+	affinitySkip: () => LocalizedString
+	/**
+	 * It isn't your turn.
+	 */
+	affinityErrorNotYourTurn: () => LocalizedString
 	/**
 	 * Contested
 	 */

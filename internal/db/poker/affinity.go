@@ -72,6 +72,7 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 // lockedCard is a card as it stands, locked for a move by a user who may make one
 type lockedCard struct {
 	phase        string
+	inTurns      bool
 	hideIdentity bool
 	columns      []string
 	column       string
@@ -86,16 +87,19 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 		card                             lockedCard
 		ended, facilitator, participates bool
 		values                           pgtype.Array[string]
+		style, turn                      string
 	)
 	// locking the game's row keeps its phase from changing under the move, and takes the moves of a game in turn: a move
 	// may go on to update the row's last_active, which would deadlock two moves that only shared it
 	err := tx.QueryRowContext(ctx, `
 		SELECT COALESCE(p.affinity_phase, ''), p.end_time IS NOT NULL, p.hide_voter_identity, p.point_values_allowed,
 			EXISTS (SELECT 1 FROM thunderdome.poker_facilitator f WHERE f.poker_id = p.id AND f.user_id = $2),
-			EXISTS (SELECT 1 FROM thunderdome.poker_user u WHERE u.poker_id = p.id AND u.user_id = $2 AND NOT u.spectator)
+			EXISTS (SELECT 1 FROM thunderdome.poker_user u WHERE u.poker_id = p.id AND u.user_id = $2 AND NOT u.spectator),
+			p.affinity_style, COALESCE(p.affinity_turn_user::text, '')
 		FROM thunderdome.poker p WHERE p.id = $1 FOR NO KEY UPDATE;`,
 		pokerID, userID,
-	).Scan(&card.phase, &ended, &card.hideIdentity, pgtype.NewMap().SQLScanner(&values), &facilitator, &participates)
+	).Scan(&card.phase, &ended, &card.hideIdentity, pgtype.NewMap().SQLScanner(&values), &facilitator, &participates,
+		&style, &turn)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrPokerPhaseInvalid
 	}
@@ -109,6 +113,10 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 	case card.phase == thunderdome.PokerAffinityPhaseSorting:
 		if !participates {
 			return nil, thunderdome.ErrPokerSpectatorMove
+		}
+		card.inTurns = style == thunderdome.PokerAffinityStyleTurns
+		if card.inTurns && turn != userID {
+			return nil, thunderdome.ErrPokerNotYourTurn
 		}
 	case card.phase == thunderdome.PokerAffinityPhaseReview:
 		if !facilitator {
@@ -168,7 +176,8 @@ func (d *Service) MoveAffinityCard(ctx context.Context, pokerID string, userID s
 	if err != nil {
 		return nil, err
 	}
-	if column != "" && !slices.Contains(card.columns, column) {
+	// a turn places an unsized card or moves a placed one, it can't take one back
+	if (column != "" && !slices.Contains(card.columns, column)) || (column == "" && card.inTurns && card.column != "") {
 		return nil, thunderdome.ErrPokerColumnInvalid
 	}
 
@@ -192,11 +201,22 @@ func (d *Service) MoveAffinityCard(ctx context.Context, pokerID string, userID s
 		}
 	}
 
+	var turn *thunderdome.AffinityTurn
+	if card.inTurns && column != card.column {
+		if _, err := tx.ExecContext(ctx, `UPDATE thunderdome.poker SET affinity_passed = '{}' WHERE id = $1;`, pokerID); err != nil {
+			return nil, fmt.Errorf("move affinity card passes query error: %w", err)
+		}
+		if turn, err = syncAffinityTurn(ctx, tx, pokerID, true); err != nil {
+			return nil, err
+		}
+	}
+
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("move affinity card commit error: %w", err)
 	}
 
 	moved := &thunderdome.AffinityCard{
+		Turn:      turn,
 		StoryID:   storyID,
 		Column:    column,
 		Contested: card.contestMoves >= thunderdome.PokerAffinityContestMoves,

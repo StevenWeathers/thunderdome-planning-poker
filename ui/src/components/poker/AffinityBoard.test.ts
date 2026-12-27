@@ -31,6 +31,13 @@ describe('AffinityBoard', () => {
     ]);
   });
 
+  it("won't take a placed card back while sorting in turns", async () => {
+    render(AffinityBoard, { ...base, canMove: true, canUnsize: false });
+
+    const card = page.getByRole('combobox', { name: 'Move Login page to a column' });
+    await expect.element(card.getByRole('option', { name: 'Unsized' })).toBeDisabled();
+  });
+
   it('marks contested cards', async () => {
     render(AffinityBoard, { ...base, plans: [{ ...plans[0], contested: true }, plans[1]] });
 
@@ -89,6 +96,27 @@ describe('AffinityControls', () => {
       sendSocketEvent: () => {},
     });
 
+    await expect.element(page.getByTestId('affinity-all-sized')).toBeVisible();
+  });
+});
+
+describe('AffinityControls while sorting', () => {
+  const sized = [story('a', 'Login page', '2')];
+
+  it('switches the sorting style', async () => {
+    const sendSocketEvent = vi.fn();
+    render(AffinityControls, { phase: 'sorting', plans: sized, points: ['1', '2'], sendSocketEvent });
+
+    await page.getByRole('radio', { name: 'Turn taking' }).click();
+    expect(sendSocketEvent).toHaveBeenCalledWith('affinity_style', '{"style":"turns"}');
+  });
+
+  it('waits for everyone to pass before prompting in turns', async () => {
+    const props = { phase: 'sorting' as const, plans: sized, points: ['1', '2'], sendSocketEvent: vi.fn() };
+    const screen = render(AffinityControls, { ...props, turn: { style: 'turns', userId: 'a', allPassed: false } });
+    await expect.element(page.getByTestId('affinity-all-sized')).not.toBeInTheDocument();
+
+    await screen.rerender({ ...props, turn: { style: 'turns', userId: 'a', allPassed: true } });
     await expect.element(page.getByTestId('affinity-all-sized')).toBeVisible();
   });
 });

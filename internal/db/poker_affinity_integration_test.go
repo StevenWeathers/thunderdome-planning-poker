@@ -324,6 +324,143 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.Equal(t, "", story(t, gameID, ids[2]).AffinityColumn)
 	})
 
+	// turns starts turn taking on a game in sorting, with alice, bob and the facilitator able to take one
+	turns := func(t *testing.T, names ...string) (string, []string) {
+		t.Helper()
+		gameID, ids := newGame(t, false, names...)
+		_, err := games.AddUser(gameID, facilitator)
+		require.NoError(t, err)
+		sorting(t, gameID)
+		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
+		require.NoError(t, err)
+
+		return gameID, ids
+	}
+	turn := func(t *testing.T, gameID string) thunderdome.AffinityTurn {
+		t.Helper()
+		game, err := games.GetGameByID(gameID, facilitator)
+		require.NoError(t, err)
+		require.NotNil(t, game.AffinityTurn)
+
+		return *game.AffinityTurn
+	}
+	holder := func(t *testing.T, gameID string) string {
+		t.Helper()
+
+		return turn(t, gameID).UserID
+	}
+	others := func(userID string) string {
+		if userID == alice {
+			return bob
+		}
+
+		return alice
+	}
+
+	t.Run("sorting is free until the facilitator switches to turns", func(t *testing.T) {
+		gameID, _ := newGame(t, false, "first")
+		assert.Equal(t, thunderdome.AffinityTurn{Style: thunderdome.PokerAffinityStyleFree}, turn(t, gameID))
+		_, err := games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+
+		sorting(t, gameID)
+		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleTurns)
+		require.NoError(t, err)
+		assert.Contains(t, []string{alice, bob}, holder(t, gameID), "spectators take no turns")
+		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleFree)
+		require.NoError(t, err)
+		assert.Equal(t, thunderdome.AffinityTurn{Style: thunderdome.PokerAffinityStyleFree}, turn(t, gameID))
+		_, err = games.SetAffinityStyle(ctx, gameID, "random")
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
+	})
+
+	t.Run("only the user on turn moves, once, and everyone gets a turn", func(t *testing.T) {
+		gameID, ids := turns(t, "a", "b", "c", "d")
+		seen := map[string]bool{}
+		for i := range 3 {
+			current := holder(t, gameID)
+			seen[current] = true
+			assert.ErrorIs(t, move(gameID, others(current), ids[i], "1"), thunderdome.ErrPokerNotYourTurn)
+			card, err := games.MoveAffinityCard(ctx, gameID, current, ids[i], "1")
+			require.NoError(t, err)
+			require.NotNil(t, card.Turn)
+			assert.Equal(t, holder(t, gameID), card.Turn.UserID)
+			assert.NotEqual(t, current, card.Turn.UserID)
+		}
+		assert.Len(t, seen, 3, "facilitators take turns unless spectating")
+		assert.True(t, seen[holder(t, gameID)], "turns go round")
+	})
+
+	t.Run("a turn can't unsize a card, and putting one back where it was doesn't use it", func(t *testing.T) {
+		gameID, ids := turns(t, "a")
+		require.NoError(t, move(gameID, holder(t, gameID), ids[0], "1"))
+		current := holder(t, gameID)
+
+		assert.ErrorIs(t, move(gameID, current, ids[0], ""), thunderdome.ErrPokerColumnInvalid)
+		require.NoError(t, move(gameID, current, ids[0], "1"))
+		assert.Equal(t, current, holder(t, gameID))
+	})
+
+	t.Run("everyone passing in a row is noticed, and a move starts the count again", func(t *testing.T) {
+		gameID, ids := turns(t, "a")
+		_, err := games.PassAffinityTurn(ctx, gameID, others(holder(t, gameID)))
+		assert.ErrorIs(t, err, thunderdome.ErrPokerNotYourTurn)
+		pass := func() *thunderdome.AffinityTurn {
+			state, err := games.PassAffinityTurn(ctx, gameID, holder(t, gameID))
+			require.NoError(t, err)
+
+			return state
+		}
+		assert.False(t, pass().AllPassed)
+		require.NoError(t, move(gameID, holder(t, gameID), ids[0], "1"))
+		assert.False(t, pass().AllPassed)
+		assert.False(t, pass().AllPassed)
+		assert.True(t, pass().AllPassed)
+		assert.True(t, turn(t, gameID).AllPassed)
+	})
+
+	t.Run("the facilitator skips, and people who leave or spectate are passed over", func(t *testing.T) {
+		gameID, _ := turns(t, "a")
+		first := holder(t, gameID)
+		state, err := games.SkipAffinityTurn(ctx, gameID)
+		require.NoError(t, err)
+		second := state.UserID
+		assert.NotEqual(t, first, second)
+		assert.False(t, state.AllPassed)
+
+		games.RetreatUser(gameID, second)
+		state, err = games.SyncAffinityTurn(ctx, gameID)
+		require.NoError(t, err)
+		require.NotNil(t, state, "leaving on your turn moves it on")
+		third := state.UserID
+		assert.NotContains(t, []string{first, second, ""}, third)
+
+		state, err = games.SyncAffinityTurn(ctx, gameID)
+		require.NoError(t, err)
+		assert.Equal(t, third, state.UserID, "nothing changed")
+
+		_, err = games.ToggleSpectator(gameID, third, true)
+		require.NoError(t, err)
+		state, err = games.SyncAffinityTurn(ctx, gameID)
+		require.NoError(t, err)
+		assert.Equal(t, first, state.UserID)
+	})
+
+	t.Run("late joiners go to the end", func(t *testing.T) {
+		gameID, _ := turns(t, "a")
+		late := insertUser(t, d)
+		_, err := games.AddUser(gameID, late)
+		require.NoError(t, err)
+
+		order := []string{holder(t, gameID)}
+		for range 3 {
+			state, err := games.SkipAffinityTurn(ctx, gameID)
+			require.NoError(t, err)
+			order = append(order, state.UserID)
+		}
+		assert.Equal(t, late, order[3])
+	})
+
 	t.Run("a column the game no longer allows points nothing", func(t *testing.T) {
 		gameID, ids := newGame(t, false, "first")
 		sorting(t, gameID)

@@ -40,6 +40,7 @@
   import { syncOwnVotes, type OwnVotes } from '../../components/poker/asyncVoting';
   import AffinityBoard from '../../components/poker/AffinityBoard.svelte';
   import AffinityControls from '../../components/poker/AffinityControls.svelte';
+  import AffinityTurn from '../../components/poker/AffinityTurn.svelte';
   import { affinityErrorMessage } from '../../components/poker/affinityErrors';
   import { ClaimStore } from '../../claims.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
@@ -337,10 +338,14 @@
         }
         break;
       }
+      case 'affinity_turn':
+        pokerGame.affinityTurn = JSON.parse(parsedEvent.value);
+        break;
       case 'affinity_updated': {
         const updated = JSON.parse(parsedEvent.value);
         pokerGame.affinityPhase = updated.affinityPhase;
         pokerGame.affinityConfirmed = updated.affinityConfirmed;
+        pokerGame.affinityTurn = updated.affinityTurn;
         pendingMoves = {};
         heldCards.clear();
         updatePlans(updated.plans);
@@ -349,6 +354,7 @@
       case 'card_moved': {
         const card = JSON.parse(parsedEvent.value);
         delete pendingMoves[card.planId];
+        pokerGame.affinityTurn = card.turn ?? pokerGame.affinityTurn;
         heldCards.forget(card.planId);
         updatePlans(
           pokerGame.plans.map(p =>
@@ -659,10 +665,11 @@
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
   // everyone but spectators moves cards while sorting, only the facilitator in review
+  let inTurns = $derived(pokerGame.affinityPhase === 'sorting' && pokerGame.affinityTurn?.style === 'turns');
   let canMoveCards = $derived(
     !gameOver &&
       !viewOnly &&
-      ((pokerGame.affinityPhase === 'sorting' && !isSpectator) ||
+      ((pokerGame.affinityPhase === 'sorting' && !isSpectator && (!inTurns || pokerGame.affinityTurn?.userId === $user.id)) ||
         (pokerGame.affinityPhase === 'review' && isFacilitator)),
   );
 
@@ -1033,11 +1040,21 @@
             <p class="mb-4 dark:text-gray-300" data-testid="affinity-setup">{$LL.affinitySetupWaiting()}</p>
           {/if}
         {:else}
+          {#if inTurns && !gameOver && pokerGame.affinityTurn}
+            <AffinityTurn
+              turn={pokerGame.affinityTurn}
+              users={pokerGame.users}
+              userId={$user.id}
+              {isFacilitator}
+              {sendSocketEvent}
+            />
+          {/if}
           <AffinityBoard
             plans={pokerGame.plans}
             {points}
             users={pokerGame.users}
             canMove={canMoveCards}
+            canUnsize={!inTurns}
             holders={heldCards.holders}
             onMove={moveCard}
             onHold={holdCard}
@@ -1197,6 +1214,7 @@
         {#if isFacilitator && !gameOver && isAffinity}
           <AffinityControls
             phase={pokerGame.affinityPhase}
+            turn={pokerGame.affinityTurn}
             plans={pokerGame.plans}
             {points}
             {sendSocketEvent}

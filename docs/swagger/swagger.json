@@ -177188,6 +177188,22 @@
                 }
             }
         },
+        "thunderdome.AffinityTurn": {
+            "type": "object",
+            "properties": {
+                "allPassed": {
+                    "description": "AllPassed is set once everyone able to take a turn has passed since a card last moved",
+                    "type": "boolean"
+                },
+                "style": {
+                    "type": "string"
+                },
+                "userId": {
+                    "description": "UserID is whose turn it is, empty when sorting is free or nobody can take one",
+                    "type": "string"
+                }
+            }
+        },
         "thunderdome.AgreementChange": {
             "type": "object",
             "properties": {
@@ -186521,6 +186537,14 @@
                 },
                 "affinityPhase": {
                     "type": "string"
+                },
+                "affinityTurn": {
+                    "description": "AffinityTurn is set for affinity games",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.AffinityTurn"
+                        }
+                    ]
                 },
                 "asyncPhase": {
                     "type": "string"

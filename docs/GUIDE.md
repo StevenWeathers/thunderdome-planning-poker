@@ -551,6 +551,12 @@ its own.
    Unsized stories and those in **?** have their points cleared in the game, while estimates already sent elsewhere are
    left alone.
 
+While sorting, the facilitator can switch between **free sorting**, where everyone moves cards at once, and **turn
+taking**. On your turn you place an unsized card, move one that is already placed, or pass. The order is random, late
+joiners go to the end, people who have left are passed over, and the facilitator can skip anyone. There is no timer. The
+facilitator is prompted to move to review once nothing is unsized and everyone has passed in a row. Hiding voter
+identities hides who moved a card, not whose turn it is.
+
 A card is marked **Contested** after it has moved between columns twice while sorting, each time by someone other than
 whoever moved it before. You can reopen a confirmed game to review and confirm again, which updates the points and sends
 only the estimates that changed. If you end a game before its first confirm, no points are saved. The summary of an ended
