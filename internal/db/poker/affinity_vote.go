@@ -110,7 +110,7 @@ func (d *Service) requireEndableVoting(pokerID string, storyID string) error {
 	var affinity, voting bool
 	err := d.DB.QueryRow(`
 		SELECT affinity_phase IS NOT NULL,
-			COALESCE(affinity_phase = $3 AND active_story_id::text = $2 AND end_time IS NULL, false)
+			COALESCE(affinity_phase = $3 AND active_story_id::text = $2 AND NOT voting_locked AND end_time IS NULL, false)
 		FROM thunderdome.poker WHERE id = $1;`,
 		pokerID, storyID, thunderdome.PokerAffinityPhaseReview,
 	).Scan(&affinity, &voting)

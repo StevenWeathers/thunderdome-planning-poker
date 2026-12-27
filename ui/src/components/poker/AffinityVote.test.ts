@@ -38,6 +38,13 @@ describe('AffinityVote', () => {
     expect(sendSocketEvent).toHaveBeenCalledWith('affinity_vote_column', '{"planId":"s1","column":"5"}');
   });
 
+  it('preselects the higher of tied votes, as the results do', async () => {
+    const votes = [vote('a', '3'), vote('b', '5')] as any;
+    render(AffinityVote, props({ story: story(votes), votingLocked: true }));
+
+    await expect.element(page.getByRole('combobox', { name: 'Column for this card' })).toHaveValue('5');
+  });
+
   it('keeps the card where it is when nobody voted, and can vote again', async () => {
     const sendSocketEvent = vi.fn();
     render(AffinityVote, props({ votingLocked: true, sendSocketEvent }));
@@ -50,6 +57,6 @@ describe('AffinityVote', () => {
   it('leaves the controls to the facilitator', async () => {
     render(AffinityVote, props({ isFacilitator: false }));
 
-    await expect.element(page.getByTestId('affinity-vote-end')).not.toBeInTheDocument();
+    expect(page.getByTestId('affinity-vote-end').query()).toBeNull();
   });
 });

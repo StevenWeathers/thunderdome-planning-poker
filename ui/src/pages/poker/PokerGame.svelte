@@ -583,7 +583,7 @@
     longest: $LL.pokerSummaryLongest(),
   });
   // only totals leave the page, so hidden voter identities stay hidden
-  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync || isAffinity));
+  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync, isAffinity));
   let gameSummary = $derived(summarize(storyResults));
 
   const downloadCsv = () =>
@@ -688,9 +688,11 @@
   let canMoveCards = $derived(
     // the board is frozen while a card is voted on
     pokerGame.activePlanId === '' &&
-    !gameOver &&
+      !gameOver &&
       !viewOnly &&
-      ((pokerGame.affinityPhase === 'sorting' && !isSpectator && (!inTurns || pokerGame.affinityTurn?.userId === $user.id)) ||
+      ((pokerGame.affinityPhase === 'sorting' &&
+        !isSpectator &&
+        (!inTurns || pokerGame.affinityTurn?.userId === $user.id)) ||
         (pokerGame.affinityPhase === 'review' && isFacilitator)),
   );
 
@@ -1431,7 +1433,7 @@
   {/if}
 
   {#if showShortcuts}
-    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} />
+    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} {isAffinity} />
   {/if}
 
   {#if showEndGameModal}

@@ -7,9 +7,10 @@
     closeModal: () => void;
     isFacilitator?: boolean;
     isAsync?: boolean;
+    isAffinity?: boolean;
   }
 
-  let { closeModal, isFacilitator = false, isAsync = false }: Props = $props();
+  let { closeModal, isFacilitator = false, isAsync = false, isAffinity = false }: Props = $props();
 
   const shortcuts = $derived([
     { keys: ['c'], description: $LL.pokerShortcutFocusCards() },
@@ -24,9 +25,13 @@
     ...(isFacilitator && !isAsync
       ? [
           { keys: ['r'], description: $LL.pokerShortcutReveal() },
-          { keys: ['v'], description: $LL.pokerShortcutRestart() },
-          { keys: ['f'], description: $LL.pokerShortcutFinalPoints() },
-          { keys: ['s'], description: $LL.pokerShortcutSkip() },
+          ...(isAffinity
+            ? []
+            : [
+                { keys: ['v'], description: $LL.pokerShortcutRestart() },
+                { keys: ['f'], description: $LL.pokerShortcutFinalPoints() },
+                { keys: ['s'], description: $LL.pokerShortcutSkip() },
+              ]),
         ]
       : []),
     ...(isFacilitator ? [{ keys: ['n'], description: $LL.pokerShortcutAddStory() }] : []),

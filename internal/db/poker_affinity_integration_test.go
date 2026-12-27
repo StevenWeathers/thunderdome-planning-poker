@@ -503,6 +503,8 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		_, err = games.EndStoryVoting(gameID, ids[0])
 		require.NoError(t, err)
 		assert.Equal(t, "2", games.GetStories(gameID, bob)[0].Votes[0].VoteValue)
+		_, err = games.EndStoryVoting(gameID, ids[0])
+		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid, "a vote is only revealed once")
 
 		// voting again records the first round
 		_, err = games.StartAffinityVote(ctx, gameID, ids[0])

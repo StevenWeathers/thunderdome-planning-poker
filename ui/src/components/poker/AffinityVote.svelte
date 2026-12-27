@@ -23,14 +23,15 @@
 
   let columns = $derived(affinityColumns(points));
 
-  // the most common vote, the lowest of those tied, or where the card is when no vote names a column
+  // the most common vote, the highest of those tied as the results have it, or where the card is when no vote names a
+  // column
   let suggested = $derived.by(() => {
     const votes = countedVotes(story.votes, users);
     let best = columnOf(story, columns);
     let most = 0;
     for (const column of columns) {
       const count = votes.filter(v => v.vote === column).length;
-      if (count > most) {
+      if (count > 0 && count >= most) {
         best = column;
         most = count;
       }
