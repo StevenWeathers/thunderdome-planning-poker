@@ -8,7 +8,7 @@ import GroupNameForm from './GroupNameForm.svelte';
 import ItemForm from './ItemForm.svelte';
 import MoveToGroup from './MoveToGroup.svelte';
 import RetroFeedbackItem from './RetroFeedbackItem.svelte';
-import UserCard from './UserCard.svelte';
+import RetroParticipants from './RetroParticipants.svelte';
 
 const signIn = () => user.create({ id: 'user-1', name: 'Alex Doe', rank: 'warrior', locale: 'en' } as any);
 
@@ -47,13 +47,10 @@ describe('retro form labels', () => {
 
   it('names the ready toggle and says whether it is on', async () => {
     signIn();
-    const handleUserReady = vi.fn(() => () => {});
-    render(UserCard, {
-      user: { id: 'user-1', name: 'Alex Doe' },
+    render(RetroParticipants, {
+      users: [{ id: 'user-1', name: 'Alex Doe', active: true }],
       phase: 'brainstorm',
       readyUsers: ['user-1'],
-      handleUserReady,
-      handleUserUnReady: handleUserReady,
     });
 
     const toggle = page.getByRole('button', { name: 'Done brainstorming?' });
@@ -62,8 +59,9 @@ describe('retro form labels', () => {
 
   it('describes how another user is getting on', async () => {
     signIn();
-    render(UserCard, { user: { id: 'user-2', name: 'Sam Roe' }, phase: 'brainstorm', readyUsers: [] });
+    render(RetroParticipants, { users: [{ id: 'user-2', name: 'Sam Roe', active: true }], phase: 'brainstorm' });
 
+    await page.getByRole('button', { name: 'Participants (1)' }).click();
     await expect.element(page.getByRole('img', { name: 'Still brainstorming' })).toBeVisible();
   });
 
