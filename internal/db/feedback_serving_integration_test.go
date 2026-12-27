@@ -121,28 +121,31 @@ func TestFeedbackEmailsOfAPortalNotServed(t *testing.T) {
 	setStatus(thunderdome.FeedbackStatusPlanned)
 	assert.Equal(t, []string{thunderdome.FeedbackStatusPlanned}, claimed(), "a served portal writes")
 
-	for name, closing := range map[string]struct{ close, reopen string }{
+	for name, closing := range map[string]struct{ close, reopen, id string }{
 		"the portal is off": {
 			`UPDATE thunderdome.feedback_portal SET enabled = FALSE WHERE project_id = $1`,
 			`UPDATE thunderdome.feedback_portal SET enabled = TRUE WHERE project_id = $1`,
+			project,
 		},
 		"the project is archived": {
 			`UPDATE thunderdome.project SET archived_at = NOW() WHERE id = $1`,
 			`UPDATE thunderdome.project SET archived_at = NULL WHERE id = $1`,
+			project,
 		},
 		"the subscription lapsed": {
-			`UPDATE thunderdome.subscription SET active = FALSE WHERE team_id = (SELECT team_id FROM thunderdome.project WHERE id = $1)`,
-			`UPDATE thunderdome.subscription SET active = TRUE WHERE team_id = (SELECT team_id FROM thunderdome.project WHERE id = $1)`,
+			`UPDATE thunderdome.subscription SET active = FALSE WHERE team_id = $1`,
+			`UPDATE thunderdome.subscription SET active = TRUE WHERE team_id = $1`,
+			f.team,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
 			// one email waits from before, and one change happens while the portal isn't served
 			setStatus(thunderdome.FeedbackStatusUnderReview)
-			exec(closing.close, project)
+			exec(closing.close, closing.id)
 			assert.Empty(t, claimed())
 			setStatus(thunderdome.FeedbackStatusInProgress)
 
-			exec(closing.reopen, project)
+			exec(closing.reopen, closing.id)
 			assert.Empty(t, claimed(), "neither is sent once it is served again")
 		})
 	}

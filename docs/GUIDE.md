@@ -3398,8 +3398,8 @@ Choose **Rich text** or **Markdown** above the body while writing a page.
 A project can have a public page where anyone, signed in or not, suggests ideas and votes for the ones they want most.
 It is off until the project's admins turn it on. When subscriptions are enabled the project needs a subscription, and
 without one its portal is not found. It is not found either while the project is archived or has **Feedback** turned
-off under its features. Posts, votes and followers are kept. The instance needs `feature.project_feedback_portal`, which is on to begin with, see
-[Configuration](CONFIGURATION.md).
+off under its features. Posts, votes and followers are kept. The instance needs `feature.project_feedback_portal`,
+which is on to begin with, see [Configuration](CONFIGURATION.md).
 
 ![The public feedback portal](img/feedback-portal.png)
 

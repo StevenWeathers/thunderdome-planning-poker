@@ -6,13 +6,14 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
 // openPortal is the condition of a portal, queried as `f`, that is on, and whose project is neither archived nor has
 // Feedback turned off
 const openPortal = `f.enabled
-	AND EXISTS (SELECT 1 FROM thunderdome.project op WHERE op.id = f.project_id AND op.archived_at IS NULL)
+	AND EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = f.project_id AND ` + project.Active + `)
 	AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature od
 		WHERE od.project_id = f.project_id AND od.feature = '` + thunderdome.ProjectFeatureFeedback + `')`
 
