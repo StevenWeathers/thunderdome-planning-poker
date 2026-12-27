@@ -17,8 +17,9 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// the diagrams of an owner are all answered at once, which is read here and not handed to the agent
-const mcpMaxDiagramBytes = 32 << 20
+// mcpMaxDrawingBytes is the most read of diagrams or a sketchboard, which are narrowed down here before the agent gets
+// them
+const mcpMaxDrawingBytes = 32 << 20
 
 type mcpDiagramInput struct {
 	mcpProjectOrOwnerInput
@@ -131,7 +132,7 @@ func (c *mcpCaller) createDiagram(ctx context.Context, arguments json.RawMessage
 	if err != nil {
 		return nil, err
 	}
-	response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost,
+	response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodPost,
 		path, nil, struct {
 			Name string `json:"name"`
 			thunderdome.DiagramSpec
@@ -165,7 +166,7 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		if err != nil {
 			return nil, nil, err
 		}
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodGet, path, nil, nil)
+		response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodGet, path, nil, nil)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -225,7 +226,7 @@ func (c *mcpCaller) addDiagramTools(server *mcp.Server) {
 		if err != nil {
 			return nil, nil, err
 		}
-		response, err := c.callUpTo(ctx, mcpMaxDiagramBytes, http.MethodPost, path, nil,
+		response, err := c.callUpTo(ctx, mcpMaxDrawingBytes, http.MethodPost, path, nil,
 			map[string]any{"name": in.Name, "sql": in.SQL, "tables": in.Tables, "keysOnly": in.KeysOnly})
 		if err != nil {
 			return nil, nil, err

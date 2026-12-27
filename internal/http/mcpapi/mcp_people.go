@@ -19,8 +19,8 @@ import (
 // profile sections and disabled members follow the app, and they pass on only the fields named here, which leaves out
 // contact details and anything derived from an email address.
 
-// mcpMaxPeopleSourceBytes is the most read from a route whose response is narrowed down before the agent gets it
-const mcpMaxPeopleSourceBytes = 16 << 20
+// mcpMaxSourceBytes is the most read from a route whose response is narrowed down before the agent gets it
+const mcpMaxSourceBytes = 16 << 20
 
 type mcpFindPeopleInput struct {
 	OrganizationID string `json:"organizationId" jsonschema:"the organization ID, from list_organizations"`
@@ -86,7 +86,14 @@ type mcpPersonDetail struct {
 
 // getData reads a route into the data of its response
 func (c *mcpCaller) getData(ctx context.Context, path string, query url.Values, data any) (*web.Pagination, error) {
-	response, err := c.callUpTo(ctx, mcpMaxPeopleSourceBytes, http.MethodGet, path, query, nil)
+	return c.getDataUpTo(ctx, mcpMaxSourceBytes, path, query, data)
+}
+
+// getDataUpTo is getData for a route that may answer with more
+func (c *mcpCaller) getDataUpTo(
+	ctx context.Context, limit int, path string, query url.Values, data any,
+) (*web.Pagination, error) {
+	response, err := c.callUpTo(ctx, limit, http.MethodGet, path, query, nil)
 	if err != nil {
 		return nil, err
 	}
