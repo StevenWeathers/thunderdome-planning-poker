@@ -133,10 +133,11 @@ func mcpTestHandlerSubscribed(
 			StoryboardDataSvc: routeStoryboardStub{},
 		},
 		ProjectServices: ProjectServices{
-			ProjectDataSvc:    routeProjectStub{member: member},
-			WorkItemDataSvc:   items,
-			ObjectiveDataSvc:  mcpObjectiveStub{},
-			InitiativeDataSvc: mcpInitiativeStub{},
+			ProjectDataSvc:     routeProjectStub{member: member},
+			WorkItemDataSvc:    items,
+			ObjectiveDataSvc:   mcpObjectiveStub{},
+			InitiativeDataSvc:  mcpInitiativeStub{},
+			SketchboardDataSvc: mcpSketchboardStub{},
 		},
 	}, fstest.MapFS{"index.html": &fstest.MapFile{}}, http.FS(fstest.MapFS{})).Handler
 }
@@ -280,6 +281,38 @@ func TestMCPProjectAccess(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, result.IsError)
 	assert.Contains(t, mcpText0(t, result), "PROJECT_MEMBERSHIP_REQUIRED")
+}
+
+type mcpSketchboardStub struct{ SketchboardDataSvc }
+
+func (mcpSketchboardStub) GetSketchboard(
+	_ context.Context, scope thunderdome.SketchboardScope, id string, _ int,
+) (*thunderdome.Sketchboard, error) {
+	return &thunderdome.Sketchboard{ID: id, ProjectID: scope.ProjectID, Name: "Wireframe"}, nil
+}
+
+func TestMCPSketchboardAccess(t *testing.T) {
+	for name, tt := range map[string]struct {
+		member bool
+		want   string
+	}{
+		"a member reads":         {true, "Wireframe"},
+		"others are turned away": {false, "PROJECT_MEMBERSHIP_REQUIRED"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			handler := mcpTestHandler(Config{
+				FeatureProject: true, FeatureSketchboard: true, FeatureMCP: true, ExternalAPIEnabled: true,
+			}, tt.member, mcpRegistered, &mcpItemStub{})
+			result, err := mcpConnect(t, handler, mcpTestKey).CallTool(t.Context(), &mcp.CallToolParams{
+				Name:      "get_sketchboard",
+				Arguments: map[string]any{"projectId": scopeProjectID, "sketchboardId": scopeItemID},
+			})
+
+			require.NoError(t, err)
+			assert.Equal(t, !tt.member, result.IsError)
+			assert.Contains(t, mcpText0(t, result), tt.want)
+		})
+	}
 }
 
 // a reverse proxy on the same machine reaches the app over loopback with the public host name

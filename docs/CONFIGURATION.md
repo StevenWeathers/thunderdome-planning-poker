@@ -861,7 +861,7 @@ there is a subscription again or dropped after 30 days.
 
 Unless `feature.mcp` is turned off, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io)
 endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing, work
-on their project work items, draw diagrams and write wiki pages. It needs `config.allow_external_api`. When
+on their project work items, draw diagrams, read sketchboards and write wiki pages. It needs `config.allow_external_api`. When
 `config.subscriptions_enabled` is on it is a paid feature: only people with an active subscription can use it, and
 others get `REQUIRES_SUBSCRIBED_USER`.
 
@@ -895,6 +895,7 @@ Which tools there are follows the features that are on:
 | `list_projects`, `get_project` (with its members, assignable users, labels), `list_project_updates`, `get_project_options`, `list_work_items` (or only the blocked), `get_work_item` (by ID or key, with its comments, links, acceptance criteria, objectives and initiatives), `get_work_item_history`, `find_work_items` (search, or the person's own), `get_sprints`, `get_releases`, `create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion` | `feature.project` |
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown, forecast, tech debt, incidents, traceability, dependencies) | `feature.project` |
 | `get_objectives` (with key results), `get_initiatives`, `get_services` (the service catalog), `get_incident` (with its timeline and actions) | `feature.project` |
+| `list_sketchboards` (with a search), `get_sketchboard` (what is on the board now, without pen points or styling), both read only | `feature.sketchboard` |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |

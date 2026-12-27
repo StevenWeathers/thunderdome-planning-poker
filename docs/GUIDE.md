@@ -349,6 +349,9 @@ An agent can draw diagrams: ask it to diagram a system or a flow, or give it a S
 names the shapes and how they connect, and Thunderdome lays them out. It can list and read the diagrams of a project,
 team, department or organization, but not change one that exists, and it asks you before making one.
 
+It can also find and read their [sketchboards](#sketchboards), with the shapes, notes, text and arrows on each, but not
+change them.
+
 An agent can also answer questions about the people of your organizations, such as who knows Kubernetes, who could
 mentor in it, or who reports to someone. It can find people by skill or role and show a person's title, roles, leads,
 reports and skills. It sees what you see in the app: what people hid stays hidden, disabled members are left out, and

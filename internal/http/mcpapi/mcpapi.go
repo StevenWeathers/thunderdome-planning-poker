@@ -15,6 +15,7 @@ type Config struct {
 	PathPrefix           string
 	FeatureProject       bool
 	FeatureDiagram       bool
+	FeatureSketchboard   bool
 	FeatureWiki          bool
 	FeaturePoker         bool
 	FeatureRetro         bool

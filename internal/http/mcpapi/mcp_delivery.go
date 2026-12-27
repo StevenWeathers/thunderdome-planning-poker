@@ -56,6 +56,27 @@ func (in mcpOwnerInput) path(collection string) (string, error) {
 	}
 }
 
+// mcpProjectOrOwnerInput names whose something is, a project being one that may: the most specific ID given is used
+type mcpProjectOrOwnerInput struct {
+	ProjectID string `json:"projectId,omitempty" jsonschema:"the project whose it is"`
+	mcpOwnerInput
+}
+
+// path is the REST path of the owner, followed by the rest
+func (in mcpProjectOrOwnerInput) path(projects bool, rest string) (string, error) {
+	if in.ProjectID != "" {
+		if !projects {
+			return "", errors.New("projects are not available")
+		}
+		return "/projects/" + url.PathEscape(in.ProjectID) + rest, nil
+	}
+	if in.TeamID == "" && in.DepartmentID == "" && in.OrganizationID == "" {
+		return "", errors.New("give projectId, teamId, departmentId or organizationId")
+	}
+
+	return in.mcpOwnerInput.path(rest)
+}
+
 // owned gets the owner's collection, or one of it when an ID is given
 func (c *mcpCaller) owned(
 	ctx context.Context, owner mcpOwnerInput, collection string, id string,

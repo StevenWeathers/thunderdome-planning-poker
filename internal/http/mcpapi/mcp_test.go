@@ -29,6 +29,7 @@ func TestMCPInstructionsFollowFeatures(t *testing.T) {
 				"objectives", "incidents", "get_services"}},
 		{"wikis", func(c *Config) { c.FeatureWiki = true }, []string{"wikis", "search_wiki"}},
 		{"diagrams", func(c *Config) { c.FeatureDiagram = true }, []string{"diagrams", "create_diagram"}},
+		{"sketchboards", func(c *Config) { c.FeatureSketchboard = true }, []string{"sketchboards", "get_sketchboard"}},
 		{"health checks", func(c *Config) { c.FeatureHealthCheck = true }, []string{"health checks"}},
 		{"poker", func(c *Config) { c.FeaturePoker = true }, []string{"Planning Poker"}},
 		{"retros", func(c *Config) { c.FeatureRetro = true }, []string{"retrospectives"}},
@@ -64,7 +65,7 @@ func TestMCPInstructionsFollowFeatures(t *testing.T) {
 // an agent mustn't be sent to a tool its instance doesn't have
 func TestMCPTextNamesOnlyToolsThatExist(t *testing.T) {
 	all := Config{FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, FeatureHealthCheck: true,
-		FeatureProject: true, FeatureWiki: true, FeatureDiagram: true}
+		FeatureProject: true, FeatureWiki: true, FeatureDiagram: true, FeatureSketchboard: true}
 	configs := map[string]Config{"everything": all, "nothing": {}}
 	for name, off := range map[string]func(*Config){
 		"no projects": func(c *Config) { c.FeatureProject = false },

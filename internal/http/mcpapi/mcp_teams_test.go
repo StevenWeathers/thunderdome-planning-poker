@@ -145,6 +145,8 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_diagrams", "get_diagram", "create_diagram",
 		"create_diagram_from_sql"), names(&Config{FeatureDiagram: true}))
+	assert.ElementsMatch(t, append(slices.Clone(always), "list_sketchboards", "get_sketchboard"),
+		names(&Config{FeatureSketchboard: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_poker_games", "get_poker_game"),
 		names(&Config{FeaturePoker: true}))
 	assert.ElementsMatch(t, append(slices.Clone(always), "list_retros", "get_retro"),
