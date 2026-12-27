@@ -8982,10 +8982,11 @@ const it: Translation = {
   linkedRiskClosed: 'Chiuso',
   riskInitiatives: 'Iniziative',
   riskInitiativesNone: 'Nessuna iniziativa collegata',
-  riskInitiativeAdd: 'Collega un\'iniziativa',
+  riskInitiativeAdd: "Collega un'iniziativa",
   riskInitiativeCandidatesNone: 'Nessuna iniziativa da collegare',
   riskInitiativesHidden: '{count:number} {{iniziativa nascosta|iniziative nascoste}}',
-  riskMoveRemovesInitiatives: '{count:number} {{collegamento a iniziative verrà rimosso|collegamenti a iniziative verranno rimossi}}.',
+  riskMoveRemovesInitiatives:
+    '{count:number} {{collegamento a iniziative verrà rimosso|collegamenti a iniziative verranno rimossi}}.',
   riskPicker: 'Rischi alla base',
   riskPickerNone: 'Nessun rischio aperto',
   riskPicker: 'Rischi alla base',

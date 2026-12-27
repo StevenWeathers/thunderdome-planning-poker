@@ -9041,7 +9041,8 @@ const de: Translation = {
   riskInitiativeAdd: 'Initiative verknüpfen',
   riskInitiativeCandidatesNone: 'Keine Initiativen zum Verknüpfen',
   riskInitiativesHidden: '{count:number} {{ausgeblendete Initiative|ausgeblendete Initiativen}}',
-  riskMoveRemovesInitiatives: '{count:number} {{Initiativenverknüpfung wird|Initiativenverknüpfungen werden}} entfernt.',
+  riskMoveRemovesInitiatives:
+    '{count:number} {{Initiativenverknüpfung wird|Initiativenverknüpfungen werden}} entfernt.',
   riskPicker: 'Risiken dahinter',
   riskPickerNone: 'Keine offenen Risiken',
   riskPicker: 'Risiken dahinter',

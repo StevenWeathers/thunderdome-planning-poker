@@ -8860,7 +8860,7 @@ const en: BaseTranslation = {
   linkedRiskAdd: 'Link a risk',
   linkedRiskRemove: 'Unlink {title:string}',
   linkedRiskCandidatesNone: 'No open risks to link',
-  linkedRiskError: 'Couldn\'t update the linked risks',
+  linkedRiskError: "Couldn't update the linked risks",
   linkedRiskClosed: 'Closed',
   riskInitiatives: 'Initiatives',
   riskInitiativesNone: 'No initiatives linked',

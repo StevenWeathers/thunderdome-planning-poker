@@ -9034,7 +9034,8 @@ const fr: Translation = {
   riskInitiativeAdd: 'Lier une initiative',
   riskInitiativeCandidatesNone: 'Aucune initiative à lier',
   riskInitiativesHidden: '{count:number} {{initiative masquée|initiatives masquées}}',
-  riskMoveRemovesInitiatives: '{count:number} {{lien vers une initiative sera retiré|liens vers des initiatives seront retirés}}.',
+  riskMoveRemovesInitiatives:
+    '{count:number} {{lien vers une initiative sera retiré|liens vers des initiatives seront retirés}}.',
   riskPicker: 'Risques en cause',
   riskPickerNone: 'Aucun risque ouvert',
   riskPicker: 'Risques en cause',

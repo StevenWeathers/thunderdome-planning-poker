@@ -8981,7 +8981,8 @@ const es: Translation = {
   riskInitiativeAdd: 'Vincular una iniciativa',
   riskInitiativeCandidatesNone: 'No hay iniciativas que vincular',
   riskInitiativesHidden: '{count:number} {{iniciativa oculta|iniciativas ocultas}}',
-  riskMoveRemovesInitiatives: '{count:number} {{vínculo con iniciativas se quitará|vínculos con iniciativas se quitarán}}.',
+  riskMoveRemovesInitiatives:
+    '{count:number} {{vínculo con iniciativas se quitará|vínculos con iniciativas se quitarán}}.',
   riskPicker: 'Riesgos detrás',
   riskPickerNone: 'No hay riesgos abiertos',
   riskPicker: 'Riesgos detrás',
