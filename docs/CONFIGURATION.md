@@ -801,11 +801,12 @@ needs.
 | `feature.project_attachments`           | FEATURE_PROJECT_ATTACHMENTS           | Allow files to be attached to work items and added to wiki pages. For work items it needs `feature.project`. Needs a `filesystem` or `s3` [file storage](#file-storage), see [Attachments](#attachments) | false |
 | `feature.storyboard_attachments`      | FEATURE_STORYBOARD_ATTACHMENTS      | Allow files to be attached to storyboard stories. Needs a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the user, the storyboard's owner or its team when subscriptions are on, see [Storyboard attachments](#storyboard-attachments) | false |
 | `feature.project_outbound_webhooks`     | FEATURE_PROJECT_OUTBOUND_WEBHOOKS     | Allow outbound webhooks: projects, which need `feature.project`, wikis and organizations tell addresses of what happens in them. A paid feature when subscriptions are on. See [Outbound webhooks](#outbound-webhooks) | true |
+| `feature.diagram`                       | FEATURE_DIAGRAM                       | Give organizations, departments, teams and projects diagrams. A project's also needs `feature.project`        | true    |
 | `feature.sketchboard`                   | FEATURE_SKETCHBOARD                   | Give organizations, departments, teams and projects sketchboards. A project's also needs `feature.project`      | true    |
 | `feature.wiki`                          | FEATURE_WIKI                          | Give organizations, departments, teams and projects a wiki. A project's also needs `feature.project` | true |
 | `feature.storyboard_public_links`       | FEATURE_STORYBOARD_PUBLIC_LINKS       | Let facilitators give a storyboard a view only link that anyone who has it reads without signing in. Needs `feature.storyboard`. Turning it off stops every link | true |
 | `feature.sketchboard_public_links`      | FEATURE_SKETCHBOARD_PUBLIC_LINKS      | Let admins give a sketchboard a view only link that anyone who has it reads without signing in. Needs `feature.sketchboard`. Turning it off stops every link | true |
-| `feature.diagram_public_links`          | FEATURE_DIAGRAM_PUBLIC_LINKS          | Let project admins give a diagram a view only link that anyone who has it reads without signing in. Needs `feature.project`. Turning it off stops every link | true |
+| `feature.diagram_public_links`          | FEATURE_DIAGRAM_PUBLIC_LINKS          | Let admins give a diagram a view only link that anyone who has it reads without signing in. Needs `feature.diagram`. Turning it off stops every link | true |
 | `feature.wiki_public_links`             | FEATURE_WIKI_PUBLIC_LINKS             | Let admins of a wiki give a page a link that anyone who has it reads without signing in. Needs `feature.wiki`. Turning it off stops every link | true |
 | `feature.wiki_embeds`                   | FEATURE_WIKI_EMBEDS                   | Let wiki pages embed videos, designs and boards of the services below, see [Wiki embeds](#wiki-embeds). Needs `feature.wiki`. Turning it off shows every embed as a link and stops the app allowing any other origin to be framed | true |
 | `feature.wiki_embed_services`           | FEATURE_WIKI_EMBED_SERVICES           | The services pages may embed, comma separated in the environment variable: `youtube`, `vimeo`, `loom`, `figma`, `miro`, `google`, `lucid`, `codepen`, `spotify`. Empty allows all of them | all |
@@ -860,7 +861,7 @@ there is a subscription again or dropped after 30 days.
 
 Unless `feature.mcp` is turned off, Thunderdome serves a [Model Context Protocol](https://modelcontextprotocol.io)
 endpoint at `/api/mcp` (Streamable HTTP, stateless), so an AI agent can look at what a person's teams are doing, work
-on their project work items, draw project diagrams and write wiki pages. It needs `config.allow_external_api`. When
+on their project work items, draw diagrams and write wiki pages. It needs `config.allow_external_api`. When
 `config.subscriptions_enabled` is on it is a paid feature: only people with an active subscription can use it, and
 others get `REQUIRES_SUBSCRIBED_USER`.
 

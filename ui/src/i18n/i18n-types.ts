@@ -1936,7 +1936,7 @@ type RootTranslation = {
 	 */
 	landingDiagramsTitle: string
 	/**
-	 * D​r​a​w​ ​h​o​w​ ​y​o​u​r​ ​s​y​s​t​e​m​ ​f​i​t​s​ ​t​o​g​e​t​h​e​r​,​ ​a​n​d​ ​k​e​e​p​ ​i​t​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​.
+	 * D​r​a​w​ ​h​o​w​ ​y​o​u​r​ ​s​y​s​t​e​m​ ​f​i​t​s​ ​t​o​g​e​t​h​e​r​,​ ​a​n​d​ ​k​e​e​p​ ​i​t​ ​w​i​t​h​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​.
 	 */
 	landingDiagramsDescription: string
 	/**
@@ -13711,6 +13711,122 @@ type RootTranslation = {
 	 */
 	releaseDeleteConfirm: string
 	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotes: string
+	/**
+	 * P​u​b​l​i​s​h​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​n​o​w
+	 */
+	releaseNotesPublishNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	projectWebhookEventReleaseNotesPublished: string
+	/**
+	 * P​u​b​l​i​s​h
+	 */
+	releaseNotesPublish: string
+	/**
+	 * U​n​p​u​b​l​i​s​h
+	 */
+	releaseNotesUnpublish: string
+	/**
+	 * P​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublished: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishedNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​u​n​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesUnpublished: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​i​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	releaseNotesPublishError: string
+	/**
+	 * T​h​e​s​e​ ​n​o​t​e​s​ ​c​a​n​ ​b​e​ ​p​u​b​l​i​s​h​e​d​ ​o​n​c​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​i​s​ ​r​e​l​e​a​s​e​d​.
+	 */
+	releaseNotesPublishAfterRelease: string
+	/**
+	 * P​u​b​l​i​s​h​i​n​g​ ​n​e​e​d​s​ ​a​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​t​h​a​t​ ​i​s​ ​t​u​r​n​e​d​ ​o​n​ ​a​n​d​,​ ​w​h​e​r​e​ ​s​u​b​s​c​r​i​p​t​i​o​n​s​ ​a​p​p​l​y​,​ ​s​u​b​s​c​r​i​b​e​d​.
+	 */
+	releaseNotesPublishNeedsPortal: string
+	/**
+	 * H​i​d​d​e​n​ ​w​h​i​l​e​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​p​o​r​t​a​l​ ​c​a​n​n​o​t​ ​s​h​o​w​ ​i​t​.
+	 */
+	releaseNotesHidden: string
+	/**
+	 * V​i​e​w​ ​i​n​ ​W​h​a​t​'​s​ ​n​e​w
+	 */
+	releaseNotesView: string
+	/**
+	 * W​h​a​t​'​s​ ​n​e​w
+	 */
+	feedbackWhatsNew: string
+	/**
+	 * S​e​e​ ​w​h​a​t​ ​s​h​i​p​p​e​d
+	 */
+	feedbackWhatShipped: string
+	/**
+	 * I​d​e​a​s​ ​i​n​ ​t​h​i​s​ ​r​e​l​e​a​s​e
+	 */
+	feedbackReleaseIdeas: string
+	/**
+	 * T​h​e​s​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​a​r​e​ ​n​o​t​ ​p​u​b​l​i​s​h​e​d​.
+	 */
+	feedbackReleaseNotesNotFound: string
+	/**
+	 * N​o​t​h​i​n​g​ ​h​a​s​ ​b​e​e​n​ ​p​u​b​l​i​s​h​e​d​ ​y​e​t
+	 */
+	feedbackNoReleaseNotes: string
+	/**
+	 * A​l​l​ ​r​e​l​e​a​s​e​s
+	 */
+	feedbackAllReleases: string
+	/**
+	 * W​r​i​t​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesWrite: string
+	/**
+	 * T​i​t​l​e
+	 */
+	releaseNotesTitle: string
+	/**
+	 * D​r​a​f​t
+	 */
+	releaseNotesDraft: string
+	/**
+	 * S​t​a​r​t​ ​f​r​o​m​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	releaseNotesFromItems: string
+	/**
+	 * T​h​e​r​e​ ​a​r​e​ ​n​o​ ​d​e​l​i​v​e​r​e​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​t​o​ ​a​d​d
+	 */
+	releaseNotesNoItems: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​s​a​v​e​d
+	 */
+	releaseNotesSaved: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​s​a​v​e​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesSaveError: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s
+	 */
+	releaseNotesLoadError: string
+	/**
+	 * S​o​m​e​o​n​e​ ​e​l​s​e​ ​s​a​v​e​d​ ​t​h​e​s​e​ ​n​o​t​e​s​ ​s​i​n​c​e​ ​y​o​u​ ​o​p​e​n​e​d​ ​t​h​e​m​.​ ​C​o​p​y​ ​y​o​u​r​ ​c​h​a​n​g​e​s​,​ ​t​h​e​n​ ​c​a​n​c​e​l​ ​a​n​d​ ​e​d​i​t​ ​a​g​a​i​n​.
+	 */
+	releaseNotesChanged: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​e​l​e​a​s​e​ ​a​n​d​ ​i​t​s​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​?​ ​I​t​s​ ​w​o​r​k​ ​i​t​e​m​s​ ​s​t​a​y​,​ ​i​n​ ​n​o​ ​r​e​l​e​a​s​e​.
+	 */
+	releaseDeleteNotesConfirm: string
+	/**
 	 * F​i​l​t​e​r​ ​b​y​ ​r​e​l​e​a​s​e
 	 */
 	releaseFilter: string
@@ -14855,7 +14971,7 @@ type RootTranslation = {
 	 */
 	diagramExportError: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​r​e​a​c​h​e​d​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​d​i​a​g​r​a​m​s​.
+	 * T​h​e​ ​l​i​m​i​t​ ​o​f​ ​d​i​a​g​r​a​m​s​ ​h​e​r​e​ ​h​a​s​ ​b​e​e​n​ ​r​e​a​c​h​e​d​.
 	 */
 	diagramLimit: string
 	/**
@@ -15301,19 +15417,19 @@ type RootTranslation = {
 	 */
 	diagramTargetProject: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t
+	 * T​h​e​ ​s​a​m​e​ ​p​l​a​c​e
 	 */
-	diagramThisProject: string
+	diagramThisOwner: string
 	/**
-	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​o​t​h​e​r​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​t​o​.
+	 * T​h​e​r​e​ ​i​s​ ​n​o​w​h​e​r​e​ ​e​l​s​e​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​t​o​.
 	 */
 	diagramNoTargets: string
 	/**
-	 * I​t​s​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​g​o​ ​w​i​t​h​ ​i​t​.​ ​L​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​s​e​r​v​i​c​e​s​ ​a​r​e​ ​r​e​m​o​v​e​d​,​ ​a​s​ ​a​r​e​ ​i​t​s​ ​w​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​c​a​n​’​t​ ​o​p​e​n​ ​t​h​e​ ​n​e​w​ ​p​r​o​j​e​c​t​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​e​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s​.
+	 * I​t​s​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​g​o​ ​w​i​t​h​ ​i​t​.​ ​L​i​n​k​s​ ​o​n​ ​s​h​a​p​e​s​ ​a​r​e​ ​r​e​m​o​v​e​d​,​ ​a​s​ ​a​r​e​ ​i​t​s​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​c​a​n​’​t​ ​o​p​e​n​ ​w​h​e​r​e​ ​i​t​ ​g​o​e​s​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​e​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s​.
 	 */
 	diagramMoveNote: string
 	/**
-	 * T​h​e​ ​c​o​p​y​ ​h​a​s​ ​n​o​ ​l​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​s​e​r​v​i​c​e​s​,​ ​a​n​d​ ​n​o​ ​l​a​b​e​l​s​.
+	 * A​ ​c​o​p​y​ ​m​a​d​e​ ​s​o​m​e​w​h​e​r​e​ ​e​l​s​e​ ​h​a​s​ ​n​o​ ​l​i​n​k​s​ ​o​n​ ​i​t​s​ ​s​h​a​p​e​s​,​ ​a​n​d​ ​n​o​ ​l​a​b​e​l​s​.
 	 */
 	diagramCloneNote: string
 	/**
@@ -15943,7 +16059,7 @@ type RootTranslation = {
 	 */
 	diagramTemplates: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t​’​s​ ​t​e​m​p​l​a​t​e​s
+	 * S​a​v​e​d​ ​t​e​m​p​l​a​t​e​s
 	 */
 	diagramTemplatesSaved: string
 	/**
@@ -15967,7 +16083,7 @@ type RootTranslation = {
 	 */
 	diagramTemplateExists: string
 	/**
-	 * T​h​e​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 * T​h​e​r​e​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​h​e​r​e​ ​a​s​ ​t​h​e​r​e​ ​c​a​n​ ​b​e​.
 	 */
 	diagramTemplateLimit: string
 	/**
@@ -36098,7 +36214,7 @@ export type TranslationFunctions = {
 	 */
 	landingDiagramsTitle: () => LocalizedString
 	/**
-	 * Draw how your system fits together, and keep it in the project that builds it.
+	 * Draw how your system fits together, and keep it with the project, team or organization that builds it.
 	 */
 	landingDiagramsDescription: () => LocalizedString
 	/**
@@ -47488,6 +47604,122 @@ export type TranslationFunctions = {
 	 */
 	releaseDeleteConfirm: () => LocalizedString
 	/**
+	 * Release notes
+	 */
+	releaseNotes: () => LocalizedString
+	/**
+	 * Publish release notes now
+	 */
+	releaseNotesPublishNow: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	projectWebhookEventReleaseNotesPublished: () => LocalizedString
+	/**
+	 * Publish
+	 */
+	releaseNotesPublish: () => LocalizedString
+	/**
+	 * Unpublish
+	 */
+	releaseNotesUnpublish: () => LocalizedString
+	/**
+	 * Published
+	 */
+	releaseNotesPublished: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	releaseNotesPublishedNow: () => LocalizedString
+	/**
+	 * Release notes unpublished
+	 */
+	releaseNotesUnpublished: () => LocalizedString
+	/**
+	 * Could not change what is published
+	 */
+	releaseNotesPublishError: () => LocalizedString
+	/**
+	 * These notes can be published once the release is released.
+	 */
+	releaseNotesPublishAfterRelease: () => LocalizedString
+	/**
+	 * Publishing needs a feedback portal that is turned on and, where subscriptions apply, subscribed.
+	 */
+	releaseNotesPublishNeedsPortal: () => LocalizedString
+	/**
+	 * Hidden while the feedback portal cannot show it.
+	 */
+	releaseNotesHidden: () => LocalizedString
+	/**
+	 * View in What's new
+	 */
+	releaseNotesView: () => LocalizedString
+	/**
+	 * What's new
+	 */
+	feedbackWhatsNew: () => LocalizedString
+	/**
+	 * See what shipped
+	 */
+	feedbackWhatShipped: () => LocalizedString
+	/**
+	 * Ideas in this release
+	 */
+	feedbackReleaseIdeas: () => LocalizedString
+	/**
+	 * These release notes are not published.
+	 */
+	feedbackReleaseNotesNotFound: () => LocalizedString
+	/**
+	 * Nothing has been published yet
+	 */
+	feedbackNoReleaseNotes: () => LocalizedString
+	/**
+	 * All releases
+	 */
+	feedbackAllReleases: () => LocalizedString
+	/**
+	 * Write release notes
+	 */
+	releaseNotesWrite: () => LocalizedString
+	/**
+	 * Title
+	 */
+	releaseNotesTitle: () => LocalizedString
+	/**
+	 * Draft
+	 */
+	releaseNotesDraft: () => LocalizedString
+	/**
+	 * Start from work items
+	 */
+	releaseNotesFromItems: () => LocalizedString
+	/**
+	 * There are no delivered work items to add
+	 */
+	releaseNotesNoItems: () => LocalizedString
+	/**
+	 * Release notes saved
+	 */
+	releaseNotesSaved: () => LocalizedString
+	/**
+	 * Could not save the release notes
+	 */
+	releaseNotesSaveError: () => LocalizedString
+	/**
+	 * Could not load the release notes
+	 */
+	releaseNotesLoadError: () => LocalizedString
+	/**
+	 * Someone else saved these notes since you opened them. Copy your changes, then cancel and edit again.
+	 */
+	releaseNotesChanged: () => LocalizedString
+	/**
+	 * Delete this release and its release notes? Its work items stay, in no release.
+	 */
+	releaseDeleteNotesConfirm: () => LocalizedString
+	/**
 	 * Filter by release
 	 */
 	releaseFilter: () => LocalizedString
@@ -48604,7 +48836,7 @@ export type TranslationFunctions = {
 	 */
 	diagramExportError: () => LocalizedString
 	/**
-	 * This project has reached its limit of diagrams.
+	 * The limit of diagrams here has been reached.
 	 */
 	diagramLimit: () => LocalizedString
 	/**
@@ -49016,19 +49248,19 @@ export type TranslationFunctions = {
 	 */
 	diagramTargetProject: () => LocalizedString
 	/**
-	 * This project
+	 * The same place
 	 */
-	diagramThisProject: () => LocalizedString
+	diagramThisOwner: () => LocalizedString
 	/**
-	 * There is no other project you can move this to.
+	 * There is nowhere else you can move this to.
 	 */
 	diagramNoTargets: () => LocalizedString
 	/**
-	 * Its versions and history go with it. Links from shapes to work items and services are removed, as are its work item attachments. People who can’t open the new project will no longer see it, including in wiki pages.
+	 * Its versions and history go with it. Links on shapes are removed, as are its public link and work item attachments. People who can’t open where it goes will no longer see it, including in wiki pages.
 	 */
 	diagramMoveNote: () => LocalizedString
 	/**
-	 * The copy has no links from shapes to work items or services, and no labels.
+	 * A copy made somewhere else has no links on its shapes, and no labels.
 	 */
 	diagramCloneNote: () => LocalizedString
 	/**
@@ -49628,7 +49860,7 @@ export type TranslationFunctions = {
 	 */
 	diagramTemplates: () => LocalizedString
 	/**
-	 * This project’s templates
+	 * Saved templates
 	 */
 	diagramTemplatesSaved: () => LocalizedString
 	/**
@@ -49652,7 +49884,7 @@ export type TranslationFunctions = {
 	 */
 	diagramTemplateExists: () => LocalizedString
 	/**
-	 * The project already has as many templates as it can.
+	 * There are already as many templates here as there can be.
 	 */
 	diagramTemplateLimit: () => LocalizedString
 	/**

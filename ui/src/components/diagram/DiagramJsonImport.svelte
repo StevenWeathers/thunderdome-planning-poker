@@ -1,6 +1,7 @@
 <script lang="ts">
   import { projectImageUploader } from '../workitem/uploadImage';
   import HollowButton from '../global/HollowButton.svelte';
+  import { diagramFilesPrefix } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -10,11 +11,12 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     onDone: (diagramId: string) => void;
   }
 
-  let { xfetch, notifications, projectId, onDone }: Props = $props();
+  let { xfetch, notifications, apiPrefix, onDone }: Props = $props();
 
   let chooser = $state<HTMLInputElement>();
   let busy = $state(false);
@@ -35,7 +37,7 @@
     const { images, ...file } = body;
     const nodes = file.data?.nodes;
     if (!Array.isArray(nodes) || !nodes.some((node: any) => node?.image)) return file;
-    const upload = projectImageUploader(xfetch, notifications, `/api/projects/${projectId}`);
+    const upload = projectImageUploader(xfetch, notifications, diagramFilesPrefix(apiPrefix));
     if (!upload) notifications.danger($LL.diagramImagesOff());
     const uploaded = new Map<string, string | undefined>();
     for (const node of nodes) {
@@ -90,7 +92,7 @@
         notifications.danger($LL.diagramFileUnreadable());
         return;
       }
-      const response = await xfetch(`/api/projects/${projectId}/diagram-import`, { body: await bringImages(body) });
+      const response = await xfetch(`${apiPrefix}/diagram-import`, { body: await bringImages(body) });
       onDone((await response.json()).data.id);
     } catch (error) {
       notifications.danger(await reason(error));

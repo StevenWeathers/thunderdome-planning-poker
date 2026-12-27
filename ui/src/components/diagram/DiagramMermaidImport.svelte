@@ -13,7 +13,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     onDone?: (diagramId: string) => void;
     /** the open diagram to add to, in place of making one */
     into?: {
@@ -25,7 +26,7 @@
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, onDone = () => {}, into, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, onDone = () => {}, into, onClose }: Props = $props();
 
   type Skipped = { line: number; reason: string };
   type Preview = {
@@ -113,7 +114,7 @@
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (busy || !text.trim()) return;
-    const path = `/api/projects/${projectId}/diagram-mermaid`;
+    const path = `${apiPrefix}/diagram-mermaid`;
 
     if (into) {
       if (preview) {
@@ -127,7 +128,7 @@
         notifications.danger($LL.diagramSaveError());
         return;
       }
-      preview = await send(`/api/projects/${projectId}/diagrams/${into.diagramId}/mermaid`, { mermaid: text });
+      preview = await send(`${apiPrefix}/diagrams/${into.diagramId}/mermaid`, { mermaid: text });
       return;
     }
     if (!preview) {

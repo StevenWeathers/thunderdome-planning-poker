@@ -31,68 +31,68 @@ func TestDiagrams(t *testing.T) {
 		Edges: []thunderdome.DiagramEdge{},
 	}
 
-	created, err := diagrams.CreateDiagram(ctx, projectID, userID, "Flow", drawing)
+	created, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, userID, "Flow", drawing)
 	require.NoError(t, err)
 	assert.Equal(t, drawing, created.Data)
 	assert.Equal(t, 1, created.Revision)
 
 	t.Run("is only reached through its own project", func(t *testing.T) {
-		_, err := diagrams.GetDiagram(ctx, otherID, created.ID)
+		_, err := diagrams.GetDiagram(ctx, thunderdome.DiagramScope{ProjectID: otherID}, created.ID)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
-		_, err = diagrams.UpdateDiagram(ctx, otherID, created.ID, userID, "Taken", drawing, 1)
+		_, err = diagrams.UpdateDiagram(ctx, thunderdome.DiagramScope{ProjectID: otherID}, created.ID, userID, "Taken", drawing, 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
-		_, err = diagrams.PublishDiagram(ctx, otherID, created.ID, userID, "", 1)
+		_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: otherID}, created.ID, userID, "", 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
-		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, otherID, created.ID), thunderdome.ErrDiagramNotFound)
-		list, err := diagrams.ListDiagrams(ctx, otherID, "00000000-0000-0000-0000-000000000000")
+		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, thunderdome.DiagramScope{ProjectID: otherID}, created.ID), thunderdome.ErrDiagramNotFound)
+		list, err := diagrams.ListDiagrams(ctx, thunderdome.DiagramScope{ProjectID: otherID}, "00000000-0000-0000-0000-000000000000")
 		require.NoError(t, err)
 		assert.Empty(t, list)
 	})
 
 	t.Run("a published version does not change", func(t *testing.T) {
-		version, err := diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "first", 1)
+		version, err := diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, "first", 1)
 		require.NoError(t, err)
 		assert.Equal(t, 1, version)
 
-		saved, err := diagrams.UpdateDiagram(ctx, projectID, created.ID, userID, "Renamed",
+		saved, err := diagrams.UpdateDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, "Renamed",
 			thunderdome.DiagramData{}, 1)
 		require.NoError(t, err)
 		assert.Equal(t, 2, saved.Revision)
 		assert.Equal(t, 1, saved.Version)
 
-		kept, err := diagrams.GetDiagramVersion(ctx, projectID, created.ID, 1)
+		kept, err := diagrams.GetDiagramVersion(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, 1)
 		require.NoError(t, err)
 		assert.Equal(t, "Flow", kept.Name)
 		assert.Equal(t, &drawing, kept.Data)
 
-		version, err = diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "", 2)
+		version, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, "", 2)
 		require.NoError(t, err)
 		assert.Equal(t, 2, version)
-		versions, err := diagrams.ListDiagramVersions(ctx, projectID, created.ID)
+		versions, err := diagrams.ListDiagramVersions(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID)
 		require.NoError(t, err)
 		require.Len(t, versions, 2)
 		assert.Equal(t, 2, versions[0].Version)
 
-		_, err = diagrams.GetDiagramVersion(ctx, projectID, created.ID, 3)
+		_, err = diagrams.GetDiagramVersion(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, 3)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
 	})
 
 	t.Run("a save or publish from an old revision is refused", func(t *testing.T) {
-		_, err := diagrams.UpdateDiagram(ctx, projectID, created.ID, userID, "Late", drawing, 1)
+		_, err := diagrams.UpdateDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, "Late", drawing, 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
-		_, err = diagrams.PublishDiagram(ctx, projectID, created.ID, userID, "", 1)
+		_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, "", 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramChanged)
 	})
 
 	t.Run("changes made at once each build on the last", func(t *testing.T) {
-		before, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		before, err := diagrams.GetDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID)
 		require.NoError(t, err)
 		var wg sync.WaitGroup
 		for _, id := range []string{"x", "y", "z"} {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				_, err := diagrams.ApplyDiagramOps(ctx, projectID, created.ID, userID, []thunderdome.DiagramOp{{
+				_, err := diagrams.ApplyDiagramOps(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, userID, []thunderdome.DiagramOp{{
 					Op:   thunderdome.DiagramOpAdd,
 					Node: &thunderdome.DiagramNode{ID: id, Type: "card", W: 10, H: 10, Color: "default", Step: 1},
 				}})
@@ -101,11 +101,11 @@ func TestDiagrams(t *testing.T) {
 		}
 		wg.Wait()
 
-		after, err := diagrams.GetDiagram(ctx, projectID, created.ID)
+		after, err := diagrams.GetDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID)
 		require.NoError(t, err)
 		assert.Equal(t, before.Revision+3, after.Revision)
 		assert.Len(t, after.Data.Nodes, len(before.Data.Nodes)+3)
-		_, err = diagrams.ApplyDiagramOps(ctx, otherID, created.ID, userID,
+		_, err = diagrams.ApplyDiagramOps(ctx, thunderdome.DiagramScope{ProjectID: otherID}, created.ID, userID,
 			[]thunderdome.DiagramOp{{Op: thunderdome.DiagramOpRemove, ID: "x"}})
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 	})
@@ -119,7 +119,7 @@ func TestDiagrams(t *testing.T) {
 					$2::text) RETURNING id`, project, key)
 		}
 		item, elsewhere := newItem(projectID, "ONE-1"), newItem(otherID, "TWO-1")
-		linked, err := diagrams.CreateDiagram(ctx, projectID, userID, "Linked", thunderdome.DiagramData{
+		linked, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, userID, "Linked", thunderdome.DiagramData{
 			Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "card", W: 10, H: 10, Color: "default",
 				Link: &thunderdome.DiagramLink{Type: "workItem", ID: item, Label: "ONE-1"}}},
 			Edges: []thunderdome.DiagramEdge{},
@@ -166,9 +166,9 @@ func TestDiagrams(t *testing.T) {
 	})
 
 	t.Run("goes with its versions when deleted", func(t *testing.T) {
-		require.NoError(t, diagrams.DeleteDiagram(ctx, projectID, created.ID))
-		_, err := diagrams.GetDiagramVersion(ctx, projectID, created.ID, 1)
+		require.NoError(t, diagrams.DeleteDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID))
+		_, err := diagrams.GetDiagramVersion(ctx, thunderdome.DiagramScope{ProjectID: projectID}, created.ID, 1)
 		assert.ErrorIs(t, err, thunderdome.ErrDiagramVersionNotFound)
-		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, projectID, uuid.NewString()), thunderdome.ErrDiagramNotFound)
+		assert.ErrorIs(t, diagrams.DeleteDiagram(ctx, thunderdome.DiagramScope{ProjectID: projectID}, uuid.NewString()), thunderdome.ErrDiagramNotFound)
 	})
 }

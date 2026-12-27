@@ -44,7 +44,7 @@ function open(props: Record<string, unknown> = {}) {
   const view = render(DiagramComments, {
     xfetch,
     notifications: { danger: vi.fn() } as never,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     diagramPath: '/api/projects/p/diagrams/d',
     data,
     comments,

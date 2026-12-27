@@ -6,6 +6,7 @@
   import TextInput from '../../components/forms/TextInput.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import FeedbackStatusBadge from '../../components/feedback/FeedbackStatusBadge.svelte';
+  import FeedbackHeader from '../../components/feedback/FeedbackHeader.svelte';
   import { saveEmail, savedEmail, voterId } from '../../components/feedback/feedback';
   import { appRoutes } from '../../config';
   import { user } from '../../stores';
@@ -251,17 +252,7 @@
         {$LL.feedbackPortalNotFound()}
       </p>
     {:else if portal}
-      <header class="mb-6">
-        <h1 class="break-words font-rajdhani text-3xl font-semibold dark:text-white" dir="auto">
-          {portal.title || portal.projectName}
-        </h1>
-        {#if portal.title}
-          <p class="text-gray-500 dark:text-gray-400" dir="auto">{portal.projectName}</p>
-        {/if}
-        {#if portal.description}
-          <p class="mt-2 whitespace-pre-line break-words" dir="auto">{portal.description}</p>
-        {/if}
-      </header>
+      <FeedbackHeader {portal} active="ideas" />
 
       <section class="mb-8 rounded-lg bg-white p-4 shadow dark:bg-gray-800" aria-labelledby="feedback-share">
         <h2 id="feedback-share" class="mb-3 font-rajdhani text-2xl font-semibold uppercase dark:text-white">
@@ -458,6 +449,15 @@
                   {$LL.feedbackBy({ name: post.authorName || $LL.feedbackAnonymous() })} · {dateText(post.createdAt)}
                   {#if post.categoryName}· {post.categoryName}{/if}
                 </p>
+                {#if post.releaseNotesId}
+                  <a
+                    class="mt-1 inline-block text-sm font-semibold text-blue-600 hover:underline dark:text-sky-400"
+                    href="{appRoutes.feedbackPortal}/{encodeURIComponent(slug)}/whats-new/{post.releaseNotesId}"
+                    data-testid="feedback-shipped-link"
+                  >
+                    {$LL.feedbackWhatShipped()}
+                  </a>
+                {/if}
               </div>
             </li>
           {/each}

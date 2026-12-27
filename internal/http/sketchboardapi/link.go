@@ -56,6 +56,11 @@ func (s *Service) handleLinkTargets(pathName string) http.HandlerFunc {
 			s.failure(w, r, "validate sketchboard link search", thunderdome.ErrSketchboardInvalid)
 			return
 		}
+		// there are no diagrams to link to where the instance is without them
+		if s.WithoutDiagrams && kind == thunderdome.SketchboardLinkDiagram {
+			web.Success(w, http.StatusOK, []*thunderdome.SketchboardLinkTarget{}, nil)
+			return
+		}
 		targets, err := s.SketchboardDataSvc.SketchboardLinkTargets(r.Context(), owner, id, viewer(r), kind, search)
 		if err != nil {
 			s.failure(w, r, "list sketchboard link targets", err)

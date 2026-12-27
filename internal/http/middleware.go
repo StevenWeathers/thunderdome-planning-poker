@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/mcpapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/orgapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/projectapi"
@@ -44,7 +45,8 @@ func (s *Service) requestBodyLimit(h http.Handler, prefix string) http.Handler {
 			(userapi.IsUserAvatarUpload(r, prefix) && s.Config.FeatureUserAvatarUploads) ||
 			(orgapi.IsEntityLogoUpload(r, prefix) && s.Config.FeatureLogoUploads) ||
 			(sketchboardapi.IsImageUpload(r, prefix) && s.Config.FeatureSketchboard && s.Config.FeatureProjectImageUploads) ||
-			projectapi.IsProjectImportFileUpload(r, prefix) || projectapi.IsDiagramSQL(r, prefix) || projectapi.IsDiagramSpec(r, prefix) || projectapi.IsDiagramImport(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
+			(diagramapi.IsImageUpload(r, prefix) && s.Config.FeatureDiagram && s.Config.FeatureProjectImageUploads) ||
+			projectapi.IsProjectImportFileUpload(r, prefix) || diagramapi.IsDiagramSQL(r, prefix) || diagramapi.IsDiagramSpec(r, prefix) || diagramapi.IsDiagramImport(r, prefix) || orgapi.IsReportingImport(r, prefix) || orgapi.IsProfileImport(r, prefix) || storyboardapi.IsStoryboardImport(r, prefix) || isCodeWebhook(r, prefix) ||
 			wikiapi.IsWikiBody(r, prefix, s.wikiConfig) || (mcpapi.IsRequest(r, prefix) && s.Config.FeatureMCP && s.Config.ExternalAPIEnabled) {
 			h.ServeHTTP(w, r)
 			return

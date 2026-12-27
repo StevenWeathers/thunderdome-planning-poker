@@ -121,8 +121,21 @@
       <li>
         <strong>Draw a roadmap</strong> of releases and work items for a project, team, department or organization.
       </li>
+      <li>
+        <strong>Say what shipped</strong> in the release notes on a release's page. Project admins write them, at any
+        time; <em>Start from work items</em> adds the titles of what was delivered, ready to rewrite for the people who
+        will read them.
+      </li>
+      <li>
+        <strong>Publish them</strong> once the release is released. They appear under <em>What's new</em> on the
+        project's public feedback portal, with the ideas linked to the release or its work items, and those ideas link
+        back. Publish them as you release, and the emails telling followers their idea shipped link to the notes.
+      </li>
     </ol>
-    <p>Releases, reports, forecasts and roadmaps are free.</p>
+    <p>
+      Releases, reports, forecasts, roadmaps and writing release notes are free. Publishing them is paid, as the feedback
+      portal is.
+    </p>
   {/snippet}
 </GuideLayout>
 

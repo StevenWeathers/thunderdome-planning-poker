@@ -18,6 +18,7 @@ func (s *Service) feedbackAPI() *feedbackapi.Service {
 		PostLimiter:     s.feedbackPostLimiter,
 		VoteLimiter:     s.feedbackVoteLimiter,
 		ReadLimiter:     s.feedbackReadLimiter,
+		ImageLimiter:    s.feedbackImageLimiter,
 		VoterLimiter:    s.feedbackVoterLimiter,
 		Duplicates:      s.feedbackDuplicates,
 		WorkItems:       s.workItems,

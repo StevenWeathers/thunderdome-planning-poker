@@ -14,19 +14,24 @@
     /** the other upcoming releases unfinished items can move to */
     targets: Release[];
     toggleClose: () => void;
-    onShip: (unfinished: Unfinished, targetReleaseId: string) => void;
+    /** whether there are draft release notes that could be published now */
+    hasDraft?: boolean;
+    onShip: (unfinished: Unfinished, targetReleaseId: string, publishReleaseNotes: boolean) => void;
   }
 
-  let { release, targets, toggleClose, onShip }: Props = $props();
+  let { release, targets, toggleClose, hasDraft = false, onShip }: Props = $props();
 
   const unfinishedCount = $derived(release.progress.toDo + release.progress.inProgress);
   let unfinished = $state<Unfinished>(untrack(() => (targets.length ? 'move' : 'keep')));
   let targetId = $state(untrack(() => targets[0]?.id ?? ''));
 
+  // publishing is public, so it is asked for
+  let publish = $state(false);
+
   function onSubmit(event: Event) {
     event.preventDefault();
     const choice = unfinishedCount ? unfinished : 'keep';
-    onShip(choice, choice === 'move' ? targetId : '');
+    onShip(choice, choice === 'move' ? targetId : '', hasDraft && publish);
   }
 
   const choiceClass = 'flex items-center gap-2';
@@ -62,6 +67,12 @@
           {$LL.releaseUnfinishedKeep()}
         </label>
       </fieldset>
+    {/if}
+    {#if hasDraft}
+      <label class={choiceClass}>
+        <input type="checkbox" bind:checked={publish} data-testid="release-ship-publish" />
+        {$LL.releaseNotesPublishNow()}
+      </label>
     {/if}
     <div class="flex justify-end gap-2">
       <HollowButton onClick={toggleClose}>{$LL.cancel()}</HollowButton>

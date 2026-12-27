@@ -3,6 +3,7 @@
   import { X } from '@lucide/svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import { diagramProjectId } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -13,7 +14,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     /** the version's API */
     path: string;
     userId: string;
@@ -25,7 +27,7 @@
     onChange: () => void;
   }
 
-  let { xfetch, notifications, projectId, path, userId, canAsk, isAdmin, onChange }: Props = $props();
+  let { xfetch, notifications, apiPrefix, path, userId, canAsk, isAdmin, onChange }: Props = $props();
 
   let approval = $state.raw<DiagramApproval | null>(null);
   let people = $state.raw<{ id: string; name: string }[]>([]);
@@ -90,7 +92,9 @@
   onMount(() => {
     void load();
     if (canAsk) {
-      xfetch(`/api/projects/${projectId}/assignable-users`)
+      xfetch(
+        diagramProjectId(apiPrefix) ? `${apiPrefix}/assignable-users` : `${path.split('/versions/')[0]}/mentionable`,
+      )
         .then(res => res.json())
         .then(result => (people = (result.data ?? []).map((p: any) => ({ id: p.id, name: p.name }))))
         .catch(failed);

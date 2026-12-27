@@ -10,6 +10,7 @@ export const webhookEvents = [
   'sprint.started',
   'sprint.completed',
   'release.released',
+  'release.notes_published',
   'wiki.page_created',
   'wiki.page_updated',
   'wiki.page_moved',
