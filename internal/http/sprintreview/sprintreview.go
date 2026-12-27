@@ -38,7 +38,7 @@ type UserDataSvc interface {
 type DataSvc interface {
 	Get(ctx context.Context, reviewID string, userID string) (*thunderdome.SprintReview, error)
 	Edit(ctx context.Context, reviewID string, name string, joinCode string, facilitatorCode string) error
-	SetNotes(ctx context.Context, reviewID string, notes string) error
+	SetNotes(ctx context.Context, reviewID string, userID string, notes string) error
 	Complete(ctx context.Context, reviewID string) error
 	Reopen(ctx context.Context, reviewID string) error
 	Delete(ctx context.Context, reviewID string) error
@@ -48,7 +48,7 @@ type DataSvc interface {
 	SetItemDetails(ctx context.Context, reviewID string, itemID string, in thunderdome.SprintReviewItemDetails) error
 	SetItemStatus(ctx context.Context, reviewID string, itemID string, status string) error
 	SetCurrentItem(ctx context.Context, reviewID string, itemID string) error
-	AddFeedback(ctx context.Context, reviewID string, itemID string, userID string, content string) error
+	AddFeedback(ctx context.Context, reviewID string, itemID string, userID string, content string, parentID string) error
 	EditFeedback(ctx context.Context, reviewID string, feedbackID string, userID string, content string) error
 	DeleteFeedback(ctx context.Context, reviewID string, feedbackID string, userID string) error
 	AddReaction(ctx context.Context, reviewID string, feedbackID string, userID string, reaction string) error

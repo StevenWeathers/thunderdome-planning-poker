@@ -113,7 +113,8 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
 			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
 			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
-			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''), c.email_attempts,
+			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''),
+			COALESCE(sr.id::text, ''), COALESCE(sr.name, ''), COALESCE(c.data->>'itemId', ''), c.email_attempts,
 			-- whether there is still something to send, and someone to send it to
 			COALESCE(u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -129,6 +130,7 @@ func (s *Service) ItemEmailClaim(
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
+				OR (sr.id IS NOT NULL AND `+sprintReviewAudience("u", "c.user_id", "c.reference_id")+`)
 				OR org.id IS NOT NULL), FALSE)
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
@@ -159,13 +161,15 @@ func (s *Service) ItemEmailClaim(
 			AND rc.closed_date IS NULL AND EXISTS (SELECT 1 FROM thunderdome.review_pairing rp
 				WHERE rp.cycle_id = rc.id AND rp.reviewer_id = c.user_id AND rp.submitted_date IS NULL
 					AND CASE c.type WHEN $18 THEN rp.overdue_reminded_date ELSE rp.due_reminded_date END IS NOT NULL)
+		LEFT JOIN thunderdome.sprint_review sr ON sr.id = c.reference_id AND c.type = ANY($22::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes,
 			thunderdome.ReviewReminderNotificationTypes, thunderdome.DiagramNotificationTypes,
-			thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes),
+			thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
+			thunderdome.SprintReviewNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
@@ -182,6 +186,7 @@ func (s *Service) ItemEmailClaim(
 		thunderdome.NotificationTypeOrgCredentialExpiring, thunderdome.ReviewReminderNotificationTypes,
 		thunderdome.NotificationTypeReviewOverdue, thunderdome.DiagramNotificationTypes,
 		thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
+		thunderdome.SprintReviewNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -200,7 +205,7 @@ func (s *Service) ItemEmailClaim(
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.RiskID, &q.RiskTitle, &q.SketchboardID, &q.SketchboardName, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
-			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &attempts, &sendable,
+			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &q.SprintReviewID, &q.SprintReviewName, &q.SprintReviewItemID, &attempts, &sendable,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}
