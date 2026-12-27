@@ -78,7 +78,7 @@ func mcpInstructionsFor(config *Config) string {
 	}
 
 	if attachmentsOn(config) {
-		instructions += " get_session_attachments reads what is attached to a session."
+		instructions += " get_session_attachments reads what is linked to a session."
 	}
 
 	if config.OrganizationsEnabled {

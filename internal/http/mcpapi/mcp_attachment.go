@@ -52,7 +52,7 @@ func (c *mcpCaller) addAttachmentTools(server *mcp.Server) {
 	mcp.AddTool(server, &mcp.Tool{
 		Name: "get_session_attachments",
 		Description: "Get the wiki pages, diagrams and sketchboards of a retro, storyboard or Planning Poker story: " +
-			"those attached to it, wiki pages linking to it, and for a story those of its work item. A game without " +
+			"those linked to it, wiki pages linking to it, and for a story those of its work item. A game without " +
 			"storyId gives only the wiki pages linking to the game. restricted counts those the person can't open. " +
 			"targetId is the ID of the page, diagram or sketchboard",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
