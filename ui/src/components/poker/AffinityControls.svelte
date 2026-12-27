@@ -32,8 +32,30 @@
   const moveTo = (next: PokerGame['affinityPhase']) => sendSocketEvent('affinity_phase', JSON.stringify({ phase: next }));
 </script>
 
+{#snippet styleChoice()}
+  {#key refused}
+  <fieldset>
+    <legend class="mb-1 text-sm font-bold">{$LL.affinityStyle()}</legend>
+    {#each styles as option (option.value)}
+      <label class="flex items-center gap-2 text-sm">
+        <input
+          type="radio"
+          name="affinity-style"
+          value={option.value}
+          checked={style === option.value}
+          onchange={() => sendSocketEvent('affinity_style', JSON.stringify({ style: option.value }))}
+          data-testid="affinity-style-{option.value}"
+        />
+        {option.label}
+      </label>
+    {/each}
+  </fieldset>
+  {/key}
+{/snippet}
+
 <div class="space-y-3 p-4 dark:text-gray-300" data-testid="affinity-controls">
   {#if phase === 'setup'}
+    {@render styleChoice()}
     <SolidButton
       additionalClasses="w-full"
       color="green"
@@ -47,24 +69,7 @@
       <p class="text-sm">{$LL.affinityNoStories()}</p>
     {/if}
   {:else if phase === 'sorting'}
-    {#key refused}
-    <fieldset>
-      <legend class="mb-1 text-sm font-bold">{$LL.affinityStyle()}</legend>
-      {#each styles as option (option.value)}
-        <label class="flex items-center gap-2 text-sm">
-          <input
-            type="radio"
-            name="affinity-style"
-            value={option.value}
-            checked={style === option.value}
-            onchange={() => sendSocketEvent('affinity_style', JSON.stringify({ style: option.value }))}
-            data-testid="affinity-style-{option.value}"
-          />
-          {option.label}
-        </label>
-      {/each}
-    </fieldset>
-    {/key}
+    {@render styleChoice()}
     {#if done}
       <p class="text-sm font-semibold text-green-700 dark:text-lime-400" role="status" data-testid="affinity-all-sized">
         {$LL.affinityAllSized()}

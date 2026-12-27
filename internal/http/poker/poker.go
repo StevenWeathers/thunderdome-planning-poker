@@ -96,7 +96,7 @@ type PokerDataSvc interface {
 	MoveAffinityCard(ctx context.Context, pokerID string, userID string, storyID string, column string) (*thunderdome.AffinityCard, error)
 	// ConfirmAffinityEstimates points every story from its column and returns the estimates to send on
 	ConfirmAffinityEstimates(ctx context.Context, pokerID string) ([]thunderdome.AffinityEstimate, error)
-	// SetAffinityStyle switches a sorting game between free sorting and turn taking
+	// SetAffinityStyle switches a game in setup or sorting between free sorting and turn taking
 	SetAffinityStyle(ctx context.Context, pokerID string, style string) (*thunderdome.AffinityTurn, error)
 	// PassAffinityTurn gives up the user's turn
 	PassAffinityTurn(ctx context.Context, pokerID string, userID string) (*thunderdome.AffinityTurn, error)

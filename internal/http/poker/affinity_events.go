@@ -195,7 +195,7 @@ func turnEvent(turn *thunderdome.AffinityTurn) []byte {
 	return wshub.CreateSocketEvent("affinity_turn", string(value), "")
 }
 
-// AffinityStyle switches a sorting game between free sorting and turn taking
+// AffinityStyle switches a game in setup or sorting between free sorting and turn taking
 func (s *Service) AffinityStyle(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
 	var p struct {
 		Style string `json:"style"`

@@ -105,4 +105,23 @@ test.describe("Affinity Estimation Poker Game", { tag: ["@poker"] }, () => {
       player.page.getByTestId("summary-sorted").getByRole("row", { name: "Defeat Loki 5" }),
     ).toBeVisible();
   });
+
+  test("starts sorting in turns when created that way", async ({ registeredPage }) => {
+    const game = await registeredPage.createPokerGame({
+      name: "e2e affinity turns",
+      pointValuesAllowed: ["1", "2", "3"],
+      pointAverageRounding: "ceil",
+      plans: [{ name: "Defeat Loki", type: "Story" }],
+      autoFinishVoting: true,
+      votingMode: "affinity",
+      affinitySortStyle: "turns",
+    });
+    const facilitator = new PokerGamePage(registeredPage.page);
+
+    await facilitator.goto(game.id);
+    await expect(facilitator.page.getByTestId("affinity-style-turns")).toBeChecked();
+    await facilitator.startSortingBtn.click();
+
+    await expect(facilitator.page.getByTestId("affinity-turn")).toHaveText("Your turn");
+  });
 });
