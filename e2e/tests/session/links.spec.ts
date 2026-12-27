@@ -1,7 +1,7 @@
 import { expect, test } from "@fixtures/user-sessions";
 import { Page } from "@playwright/test";
 
-async function link(page: Page, title: string) {
+async function addLink(page: Page, title: string) {
   await page.getByTestId("session-link").click();
   const picker = page.getByRole("dialog", { name: "Link" });
   await picker.getByRole("searchbox").fill(title);
@@ -35,7 +35,7 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
     await participant.goto(`/retro/${retro.id}`);
     await expect(participant.getByRole("heading", { name: "e2e retro links" })).toBeVisible();
 
-    await link(facilitator, sketchboard);
+    await addLink(facilitator, sketchboard);
 
     const link = facilitator.getByTestId("session-links").getByRole("link", { name: sketchboard });
     await expect(link).toHaveAttribute("target", "_blank");
