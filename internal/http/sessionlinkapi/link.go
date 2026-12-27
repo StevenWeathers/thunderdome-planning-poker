@@ -1,5 +1,5 @@
-// Package attachmentapi holds the REST handlers of the wiki pages, diagrams and sketchboards attached to sessions
-package attachmentapi
+// Package sessionlinkapi holds the REST handlers of the wiki pages, diagrams and sketchboards linked to sessions
+package sessionlinkapi
 
 import (
 	"context"
@@ -17,17 +17,17 @@ import (
 
 var validate = validator.New()
 
-// DataSvc keeps what sessions have attached
+// DataSvc keeps what sessions have linked
 type DataSvc interface {
-	List(ctx context.Context, session thunderdome.AttachmentSession, viewer thunderdome.AttachmentViewer,
-	) (*thunderdome.SessionAttachmentList, error)
-	Targets(ctx context.Context, session thunderdome.AttachmentSession, viewer thunderdome.AttachmentViewer,
-		search string) ([]*thunderdome.AttachmentTarget, error)
-	Attach(ctx context.Context, session thunderdome.AttachmentSession, userID string,
-		viewer thunderdome.AttachmentViewer, kind string, targetID string) error
-	Detach(ctx context.Context, session thunderdome.AttachmentSession, attachmentID string) error
+	List(ctx context.Context, session thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
+	) (*thunderdome.SessionLinkList, error)
+	Targets(ctx context.Context, session thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
+		search string) ([]*thunderdome.SessionLinkTarget, error)
+	Link(ctx context.Context, session thunderdome.LinkSession, userID string,
+		viewer thunderdome.SessionLinkViewer, kind string, targetID string) error
+	Unlink(ctx context.Context, session thunderdome.LinkSession, linkID string) error
 	// CanRead reports whether the user may open the session: they are in it, or it has no join code
-	CanRead(ctx context.Context, session thunderdome.AttachmentSession, userID string) (bool, error)
+	CanRead(ctx context.Context, session thunderdome.LinkSession, userID string) (bool, error)
 }
 
 // Service serves the handlers
@@ -41,7 +41,7 @@ type Service struct {
 // Session is what the routes of one kind of session need
 type Session struct {
 	Type thunderdome.SessionType
-	// IDParam names the path value of the session, and StoryParam that of its story, when attachments are on stories
+	// IDParam names the path value of the session, and StoryParam that of its story, when links are on stories
 	IDParam    string
 	StoryParam string
 	// ConfirmReader writes the failure and returns false for those who may not open the session, such as disabled
@@ -49,37 +49,37 @@ type Session struct {
 	ConfirmReader func(w http.ResponseWriter, r *http.Request, sessionID string) bool
 	// ConfirmFacilitator returns an error unless the user facilitates the session
 	ConfirmFacilitator func(sessionID string, userID string) error
-	// Changed tells those in the session that its attachments have changed
+	// Changed tells those in the session that its links have changed
 	Changed func(sessionID string)
 }
 
-type attachBody struct {
+type linkBody struct {
 	Kind string `json:"kind" validate:"required,oneof=wiki_page diagram sketchboard"`
 	ID   string `json:"id" validate:"required,uuid"`
-} //	@name	http.sessionAttachBody
+} //	@name	http.sessionLinkBody
 
-// Guards let requests through to the routes of a session's attachments
+// Guards let requests through to the routes of a session's links
 type Guards struct {
 	// SignedIn lets in the signed in, and Member of them only those taking part in the session
 	SignedIn func(http.HandlerFunc) http.HandlerFunc
 	Member   func(http.HandlerFunc) http.HandlerFunc
 }
 
-// RegisterRoutes adds the routes of a session's attachments below base
+// RegisterRoutes adds the routes of a session's links below base
 func (s *Service) RegisterRoutes(router *http.ServeMux, base string, guards Guards, session Session) {
 	only := func(h http.HandlerFunc) http.HandlerFunc { return guards.SignedIn(guards.Member(h)) }
 	// those watching, who aren't taking part, read them too
-	router.Handle("GET "+base+"/attachments", guards.SignedIn(s.reader(session, s.handleList(session))))
-	router.Handle("GET "+base+"/attachments/targets", only(s.facilitator(session, s.handleTargets(session))))
-	router.Handle("POST "+base+"/attachments", only(s.facilitator(session, s.handleAttach(session))))
-	router.Handle("DELETE "+base+"/attachments/{attachmentId}",
-		only(s.facilitator(session, s.handleDetach(session))))
+	router.Handle("GET "+base+"/links", guards.SignedIn(s.reader(session, s.handleList(session))))
+	router.Handle("GET "+base+"/links/targets", only(s.facilitator(session, s.handleTargets(session))))
+	router.Handle("POST "+base+"/links", only(s.facilitator(session, s.handleLink(session))))
+	router.Handle("DELETE "+base+"/links/{linkId}",
+		only(s.facilitator(session, s.handleUnlink(session))))
 }
 
 // asked is the session of the request, which fails it when an ID isn't one
 func (s *Service) asked(w http.ResponseWriter, r *http.Request, session Session,
-) (thunderdome.AttachmentSession, bool) {
-	asked := thunderdome.AttachmentSession{Type: session.Type}
+) (thunderdome.LinkSession, bool) {
+	asked := thunderdome.LinkSession{Type: session.Type}
 	names := []string{session.IDParam}
 	if session.StoryParam != "" {
 		names = append(names, session.StoryParam)
@@ -96,8 +96,8 @@ func (s *Service) asked(w http.ResponseWriter, r *http.Request, session Session,
 	return asked, true
 }
 
-func (s *Service) viewer(r *http.Request) thunderdome.AttachmentViewer {
-	return thunderdome.AttachmentViewer{UserID: web.ViewerID(r), Kinds: s.Kinds}
+func (s *Service) viewer(r *http.Request) thunderdome.SessionLinkViewer {
+	return thunderdome.SessionLinkViewer{UserID: web.ViewerID(r), Kinds: s.Kinds}
 }
 
 // reader lets through those who may open the session
@@ -148,10 +148,10 @@ func (s *Service) facilitator(session Session, h http.HandlerFunc) http.HandlerF
 
 func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string, err error) {
 	switch {
-	case errors.Is(err, thunderdome.ErrSessionAttachmentNotFound),
-		errors.Is(err, thunderdome.ErrSessionAttachmentTarget):
+	case errors.Is(err, thunderdome.ErrSessionLinkNotFound),
+		errors.Is(err, thunderdome.ErrSessionLinkTarget):
 		web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, err.Error()))
-	case errors.Is(err, thunderdome.ErrSessionAttachmentLimit):
+	case errors.Is(err, thunderdome.ErrSessionLinkLimit):
 		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err), zap.String("path", r.URL.Path),
@@ -160,19 +160,19 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 	}
 }
 
-// handleList gets what is attached to a session
+// handleList gets what is linked to a session
 //
 //	@Summary		Get Session Links
 //	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't
 //	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId	path	string	true	"the retro ID"
-//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
 //	@Failure		400		object	http.standardJsonResponse{}
 //	@Failure		403		object	http.standardJsonResponse{}
 //	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/retros/{retroId}/attachments [get]
+//	@Router			/retros/{retroId}/links [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -181,7 +181,7 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 		}
 		list, err := s.Data.List(r.Context(), asked, s.viewer(r))
 		if err != nil {
-			s.failure(w, r, "get session attachments", err)
+			s.failure(w, r, "get session links", err)
 			return
 		}
 
@@ -189,7 +189,7 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 	}
 }
 
-// handleTargets searches what can be attached to a session
+// handleTargets searches what can be linked to a session
 //
 //	@Summary		Search Session Link Targets
 //	@Description	for facilitators, what they can open and could link, those of the session's team and projects first
@@ -197,10 +197,10 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 //	@Produce		json
 //	@Param			retroId	path	string	true	"the retro ID"
 //	@Param			search	query	string	false	"words of the title"
-//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.AttachmentTarget}
+//	@Success		200		object	http.standardJsonResponse{data=[]thunderdome.SessionLinkTarget}
 //	@Failure		403		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/retros/{retroId}/attachments/targets [get]
+//	@Router			/retros/{retroId}/links/targets [get]
 func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
@@ -208,9 +208,9 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 			return
 		}
 		search := []rune(r.URL.Query().Get("search"))
-		targets, err := s.Data.Targets(r.Context(), asked, s.viewer(r), string(search[:min(len(search), thunderdome.AttachmentSearchMax)]))
+		targets, err := s.Data.Targets(r.Context(), asked, s.viewer(r), string(search[:min(len(search), thunderdome.SessionLinkSearchMax)]))
 		if err != nil {
-			s.failure(w, r, "search session attachment targets", err)
+			s.failure(w, r, "search session link targets", err)
 			return
 		}
 
@@ -218,7 +218,7 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 	}
 }
 
-// handleAttach attaches something to a session
+// handleLink links something to a session
 //
 //	@Summary		Link To Session
 //	@Description	for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
@@ -226,71 +226,71 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 //	@Tags			session-link
 //	@Accept			json
 //	@Produce		json
-//	@Param			retroId		path	string		true	"the retro ID"
-//	@Param			attachment	body	attachBody	true	"what to link"
-//	@Success		200			object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
-//	@Failure		400			object	http.standardJsonResponse{}
-//	@Failure		403			object	http.standardJsonResponse{}
-//	@Failure		404			object	http.standardJsonResponse{}
-//	@Failure		409			object	http.standardJsonResponse{}
+//	@Param			retroId	path	string		true	"the retro ID"
+//	@Param			link	body	linkBody	true	"what to link"
+//	@Success		200		object	http.standardJsonResponse{data=thunderdome.SessionLinkList}
+//	@Failure		400		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
+//	@Failure		409		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/retros/{retroId}/attachments [post]
-func (s *Service) handleAttach(session Session) http.HandlerFunc {
+//	@Router			/retros/{retroId}/links [post]
+func (s *Service) handleLink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
 		if !ok {
 			return
 		}
-		var body attachBody
+		var body linkBody
 		if !web.DecodeValid(w, r, &body) {
 			return
 		}
 		viewer := s.viewer(r)
 		if !slices.Contains(viewer.Kinds, body.Kind) {
-			s.failure(w, r, "attach to session", thunderdome.ErrSessionAttachmentTarget)
+			s.failure(w, r, "link to session", thunderdome.ErrSessionLinkTarget)
 			return
 		}
-		err := s.Data.Attach(r.Context(), asked, web.SessionUserID(r), viewer, body.Kind, body.ID)
+		err := s.Data.Link(r.Context(), asked, web.SessionUserID(r), viewer, body.Kind, body.ID)
 		if err != nil {
-			s.failure(w, r, "attach to session", err)
+			s.failure(w, r, "link to session", err)
 			return
 		}
 		session.Changed(asked.ID)
 
 		list, err := s.Data.List(r.Context(), asked, viewer)
 		if err != nil {
-			s.failure(w, r, "get session attachments", err)
+			s.failure(w, r, "get session links", err)
 			return
 		}
 		web.Success(w, http.StatusOK, list, nil)
 	}
 }
 
-// handleDetach takes an attachment off a session
+// handleUnlink takes a link off a session
 //
 //	@Summary		Remove Session Link
 //	@Description	for facilitators, removes a link. What was linked stays as it is.
 //	@Tags			session-link
 //	@Produce		json
-//	@Param			retroId			path	string	true	"the retro ID"
-//	@Param			attachmentId	path	string	true	"the link ID"
-//	@Success		200				object	http.standardJsonResponse{}
-//	@Failure		403				object	http.standardJsonResponse{}
-//	@Failure		404				object	http.standardJsonResponse{}
+//	@Param			retroId	path	string	true	"the retro ID"
+//	@Param			linkId	path	string	true	"the link ID"
+//	@Success		200		object	http.standardJsonResponse{}
+//	@Failure		403		object	http.standardJsonResponse{}
+//	@Failure		404		object	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
-//	@Router			/retros/{retroId}/attachments/{attachmentId} [delete]
-func (s *Service) handleDetach(session Session) http.HandlerFunc {
+//	@Router			/retros/{retroId}/links/{linkId} [delete]
+func (s *Service) handleUnlink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
 		if !ok {
 			return
 		}
-		ids, ok := web.PathIDs(w, r, "attachmentId")
+		ids, ok := web.PathIDs(w, r, "linkId")
 		if !ok {
 			return
 		}
-		if err := s.Data.Detach(r.Context(), asked, ids[0]); err != nil {
-			s.failure(w, r, "detach from session", err)
+		if err := s.Data.Unlink(r.Context(), asked, ids[0]); err != nil {
+			s.failure(w, r, "unlink from session", err)
 			return
 		}
 		session.Changed(asked.ID)

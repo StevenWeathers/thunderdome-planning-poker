@@ -3300,9 +3300,9 @@ definitions:
           the language the person reads
         maxLength: 100
         type: string
-      attachmentsLabel:
-        description: AttachmentsLabel is what the links to the retro's attachments
-          are headed with
+      linksLabel:
+        description: LinksLabel is what the links to the retro's links are headed
+          with
         maxLength: 100
         type: string
       title:
@@ -3751,7 +3751,7 @@ definitions:
         description: Ranked is how many items of the backlog were put in order
         type: integer
     type: object
-  http.sessionAttachBody:
+  http.sessionLinkBody:
     properties:
       id:
         type: string
@@ -6227,21 +6227,6 @@ definitions:
         type: integer
       workingAgreementCount:
         type: integer
-    type: object
-  thunderdome.AttachmentTarget:
-    properties:
-      id:
-        type: string
-      kind:
-        type: string
-      near:
-        description: Near is set for those of the session's team or project, which
-          are listed first
-        type: boolean
-      ownerName:
-        type: string
-      title:
-        type: string
     type: object
   thunderdome.Availability:
     properties:
@@ -15112,10 +15097,10 @@ definitions:
           leave out, by role
         type: object
     type: object
-  thunderdome.SessionAttachment:
+  thunderdome.SessionLink:
     properties:
       id:
-        description: ID is that of the attachment, to take it off with
+        description: ID is that of the link, to take it off with
         type: string
       kind:
         type: string
@@ -15131,16 +15116,31 @@ definitions:
       title:
         type: string
     type: object
-  thunderdome.SessionAttachmentList:
+  thunderdome.SessionLinkList:
     properties:
-      attachments:
+      links:
         items:
-          $ref: '#/definitions/thunderdome.SessionAttachment'
+          $ref: '#/definitions/thunderdome.SessionLink'
         type: array
       restricted:
         description: Restricted is how many the viewer can't open, of which nothing
           else is told
         type: integer
+    type: object
+  thunderdome.SessionLinkTarget:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      near:
+        description: Near is set for those of the session's team or project, which
+          are listed first
+        type: boolean
+      ownerName:
+        type: string
+      title:
+        type: string
     type: object
   thunderdome.SessionWorkItem:
     properties:
@@ -115420,167 +115420,6 @@ paths:
       summary: Create Session Work Item
       tags:
       - workItem
-  /retros/{retroId}/attachments:
-    get:
-      description: the wiki pages, diagrams and sketchboards linked that the user
-        can open, and how many they can't
-      parameters:
-      - description: the retro ID
-        in: path
-        name: retroId
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/http.standardJsonResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: Get Session Links
-      tags:
-      - session-link
-    post:
-      consumes:
-      - application/json
-      description: |-
-        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
-        Returns what is now linked.
-      parameters:
-      - description: the retro ID
-        in: path
-        name: retroId
-        required: true
-        type: string
-      - description: what to link
-        in: body
-        name: attachment
-        required: true
-        schema:
-          $ref: '#/definitions/http.sessionAttachBody'
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/http.standardJsonResponse'
-            - properties:
-                data:
-                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: Link To Session
-      tags:
-      - session-link
-  /retros/{retroId}/attachments/{attachmentId}:
-    delete:
-      description: for facilitators, removes a link. What was linked stays as it is.
-      parameters:
-      - description: the retro ID
-        in: path
-        name: retroId
-        required: true
-        type: string
-      - description: the link ID
-        in: path
-        name: attachmentId
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: Remove Session Link
-      tags:
-      - session-link
-  /retros/{retroId}/attachments/targets:
-    get:
-      description: for facilitators, what they can open and could link, those of the
-        session's team and projects first
-      parameters:
-      - description: the retro ID
-        in: path
-        name: retroId
-        required: true
-        type: string
-      - description: words of the title
-        in: query
-        name: search
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/http.standardJsonResponse'
-            - properties:
-                data:
-                  items:
-                    $ref: '#/definitions/thunderdome.AttachmentTarget'
-                  type: array
-              type: object
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/http.standardJsonResponse'
-      security:
-      - ApiKeyAuth: []
-      summary: Search Session Link Targets
-      tags:
-      - session-link
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -115641,6 +115480,167 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/links:
+    get:
+      description: the wiki pages, diagrams and sketchboards linked that the user
+        can open, and how many they can't
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Links
+      tags:
+      - session-link
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: what to link
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionLinkBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link To Session
+      tags:
+      - session-link
+  /retros/{retroId}/links/{linkId}:
+    delete:
+      description: for facilitators, removes a link. What was linked stays as it is.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Session Link
+      tags:
+      - session-link
+  /retros/{retroId}/links/targets:
+    get:
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionLinkTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Link Targets
+      tags:
+      - session-link
   /retros/{retroId}/mentionable:
     get:
       description: 'Gets the people who can be mentioned in a retro comment: everyone

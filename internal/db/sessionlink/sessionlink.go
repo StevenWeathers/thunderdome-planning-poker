@@ -1,6 +1,6 @@
-// Package sessionattachment keeps the wiki pages, diagrams and sketchboards attached to retros, storyboards and
-// Planning Poker stories. An attachment grants no access: what is told of it follows who can open it.
-package sessionattachment
+// Package sessionlink keeps the wiki pages, diagrams and sketchboards linked to retros, storyboards and
+// Planning Poker stories. A link grants no access: what is told of it follows who can open it.
+package sessionlink
 
 import (
 	"cmp"
@@ -21,17 +21,17 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// Service represents the session attachment data service
+// Service represents the session link data service
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
 }
 
-// kind is how one kind of thing that can be attached is found. It is queried with its owner as `r` and, when that is a
+// kind is how one kind of thing that can be linked is found. It is queried with its owner as `r` and, when that is a
 // project, `project`. The names are only ever taken from here, never from a request.
 type kind struct {
 	name string
-	// column is that of session_attachment which holds it
+	// column is that of session_link which holds it
 	column string
 	from   string
 	id     string
@@ -55,7 +55,7 @@ const ownerName = `COALESCE(project.name, ot.name, od.name, oo.name, '')`
 
 var kinds = []kind{
 	{
-		name: thunderdome.AttachmentWikiPage, column: "wiki_page_id",
+		name: thunderdome.SessionLinkWikiPage, column: "wiki_page_id",
 		// the path is written for a wiki `w`, which is the owner here
 		from: `thunderdome.wiki_page wp JOIN thunderdome.wiki r ON r.id = wp.wiki_id
 			JOIN thunderdome.wiki w ON w.id = r.id` + ownerJoins,
@@ -65,7 +65,7 @@ var kinds = []kind{
 		open: func(user string) string { return access.Can("wp", false, user, "FALSE") },
 	},
 	{
-		name: thunderdome.AttachmentDiagram, column: "diagram_id",
+		name: thunderdome.SessionLinkDiagram, column: "diagram_id",
 		from: "thunderdome.diagram r" + ownerJoins,
 		id:   "r.id", title: "r.name",
 		path: `CASE WHEN r.project_id IS NULL THEN '' ELSE '/projects/' || r.project_id END || '/diagrams/' || r.id`,
@@ -74,7 +74,7 @@ var kinds = []kind{
 		live: "TRUE",
 	},
 	{
-		name: thunderdome.AttachmentSketchboard, column: "sketchboard_id",
+		name: thunderdome.SessionLinkSketchboard, column: "sketchboard_id",
 		from: "thunderdome.sketchboard r" + ownerJoins,
 		id:   "r.id", title: "r.name", path: `'/sketchboards/' || r.id`,
 		feature: thunderdome.ScopeFeatureSketchboards, projectFeature: thunderdome.ProjectFeatureSketchboards,
@@ -117,11 +117,11 @@ func (k kind) openTo(viewer string) string {
 	return "(" + viewer + "::text = '' OR (" + condition + "))"
 }
 
-// sessionKind is where one kind of session and what it has attached are kept
+// sessionKind is where one kind of session and what it has linked are kept
 type sessionKind struct {
-	// column is that of session_attachment which holds it
+	// column is that of session_link which holds it
 	column string
-	// table is what the attachments are on, and projects the table of the projects the session is of
+	// table is what the links are on, and projects the table of the projects the session is of
 	table    string
 	projects string
 	// open selects whether the user, $2, is in the session or it has no join code
@@ -160,7 +160,7 @@ func joinedBy(kind string) string {
 }
 
 // CanRead reports whether the user may open the session: they are in it, or it has no join code
-func (s *Service) CanRead(ctx context.Context, asked thunderdome.AttachmentSession, userID string) (bool, error) {
+func (s *Service) CanRead(ctx context.Context, asked thunderdome.LinkSession, userID string) (bool, error) {
 	of, ok := sessionKinds[asked.Type]
 	if !ok {
 		return false, fmt.Errorf("unknown session type %q", asked.Type)
@@ -168,7 +168,7 @@ func (s *Service) CanRead(ctx context.Context, asked thunderdome.AttachmentSessi
 	var allowed bool
 	err := s.DB.QueryRowContext(ctx, of.open, asked.ID, userID).Scan(&allowed)
 	if errors.Is(err, sql.ErrNoRows) {
-		return false, thunderdome.ErrSessionAttachmentNotFound
+		return false, thunderdome.ErrSessionLinkNotFound
 	}
 	if err != nil {
 		return false, fmt.Errorf("confirm session reader error: %w", err)
@@ -180,14 +180,14 @@ func (s *Service) CanRead(ctx context.Context, asked thunderdome.AttachmentSessi
 // session is what is known of the session asked about
 type session struct {
 	sessionKind
-	// target is the ID that attachments are kept by
+	// target is the ID that links are kept by
 	target string
 	teamID string
 	// kinds are those the viewer may be told of: the instance's, less what the session's team has hidden
 	kinds []kind
 }
 
-func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSession, instanceKinds []string,
+func (s *Service) session(ctx context.Context, asked thunderdome.LinkSession, instanceKinds []string,
 ) (*session, error) {
 	of, ok := sessionKinds[asked.Type]
 	if !ok {
@@ -202,10 +202,10 @@ func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSessi
 
 	err := s.DB.QueryRowContext(ctx, of.find, args...).Scan(&found.teamID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, thunderdome.ErrSessionAttachmentNotFound
+		return nil, thunderdome.ErrSessionLinkNotFound
 	}
 	if err != nil {
-		return nil, fmt.Errorf("find attachment session error: %w", err)
+		return nil, fmt.Errorf("find link session error: %w", err)
 	}
 
 	for _, k := range kinds {
@@ -217,7 +217,7 @@ func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSessi
 			`SELECT EXISTS (SELECT 1 FROM thunderdome.team a WHERE a.id = NULLIF($1, '')::uuid
 				AND NOT (`+db.FeatureAudiences(k.feature)[2].Enabled+`))`, found.teamID,
 		).Scan(&hidden); err != nil {
-			return nil, fmt.Errorf("find hidden attachment kind error: %w", err)
+			return nil, fmt.Errorf("find hidden link kind error: %w", err)
 		}
 		if !hidden {
 			found.kinds = append(found.kinds, k)
@@ -227,15 +227,15 @@ func (s *Service) session(ctx context.Context, asked thunderdome.AttachmentSessi
 	return found, nil
 }
 
-// List gets what is attached to a session, as the viewer may be told of it. Those in the trash, and kinds that are
+// List gets what is linked to a session, as the viewer may be told of it. Those in the trash, and kinds that are
 // turned off, are left out.
-func (s *Service) List(ctx context.Context, asked thunderdome.AttachmentSession, viewer thunderdome.AttachmentViewer,
-) (*thunderdome.SessionAttachmentList, error) {
+func (s *Service) List(ctx context.Context, asked thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
+) (*thunderdome.SessionLinkList, error) {
 	on, err := s.session(ctx, asked, viewer.Kinds)
 	if err != nil {
 		return nil, err
 	}
-	list := &thunderdome.SessionAttachmentList{Attachments: make([]*thunderdome.SessionAttachment, 0)}
+	list := &thunderdome.SessionLinkList{Links: make([]*thunderdome.SessionLink, 0)}
 	if len(on.kinds) == 0 {
 		return list, nil
 	}
@@ -244,42 +244,42 @@ func (s *Service) List(ctx context.Context, asked thunderdome.AttachmentSession,
 	for _, k := range on.kinds {
 		selects = append(selects, `SELECT a.id, '`+k.name+`', `+k.id+`, `+k.title+`, `+ownerName+`, `+k.path+`,
 				`+k.openTo("$2")+`, a.created_at
-			FROM `+k.from+` JOIN thunderdome.session_attachment a ON a.`+k.column+` = `+k.id+`
+			FROM `+k.from+` JOIN thunderdome.session_link a ON a.`+k.column+` = `+k.id+`
 			WHERE a.`+on.column+` = $1 AND `+k.there())
 	}
 	rows, err := s.DB.QueryContext(ctx, strings.Join(selects, " UNION ALL ")+" ORDER BY 8, 1",
 		on.target, viewer.UserID)
 	if err != nil {
-		return nil, fmt.Errorf("list session attachments error: %w", err)
+		return nil, fmt.Errorf("list session links error: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		attachment := &thunderdome.SessionAttachment{}
+		link := &thunderdome.SessionLink{}
 		var open bool
 		var created sql.NullTime
-		if err := rows.Scan(&attachment.ID, &attachment.Kind, &attachment.TargetID, &attachment.Title,
-			&attachment.OwnerName, &attachment.Path, &open, &created); err != nil {
-			return nil, fmt.Errorf("scan session attachment error: %w", err)
+		if err := rows.Scan(&link.ID, &link.Kind, &link.TargetID, &link.Title,
+			&link.OwnerName, &link.Path, &open, &created); err != nil {
+			return nil, fmt.Errorf("scan session link error: %w", err)
 		}
 		if !open {
 			list.Restricted++
 			continue
 		}
-		list.Attachments = append(list.Attachments, attachment)
+		list.Links = append(list.Links, link)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list session attachments error: %w", err)
+		return nil, fmt.Errorf("list session links error: %w", err)
 	}
 
 	return list, nil
 }
 
-// Targets gets what the viewer can open and could attach to the session, whose title has the search in it: those of the
+// Targets gets what the viewer can open and could link to the session, whose title has the search in it: those of the
 // session's team and projects first
-func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSession,
-	viewer thunderdome.AttachmentViewer, search string,
-) ([]*thunderdome.AttachmentTarget, error) {
+func (s *Service) Targets(ctx context.Context, asked thunderdome.LinkSession,
+	viewer thunderdome.SessionLinkViewer, search string,
+) ([]*thunderdome.SessionLinkTarget, error) {
 	on, err := s.session(ctx, asked, viewer.Kinds)
 	if err != nil {
 		return nil, err
@@ -289,7 +289,7 @@ func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSessi
 	sessionColumn := strings.TrimSuffix(on.projects, "s")
 	sessionColumn = sessionColumn[strings.LastIndex(sessionColumn, "_")+1:] + "_id"
 
-	targets := make([]*thunderdome.AttachmentTarget, 0)
+	targets := make([]*thunderdome.SessionLinkTarget, 0)
 	for _, k := range on.kinds {
 		near := `COALESCE(r.team_id = NULLIF($4, '')::uuid
 			OR r.project_id IN (SELECT sp.project_id FROM ` + on.projects + ` sp WHERE sp.` + sessionColumn + ` = $5)
@@ -300,9 +300,9 @@ func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSessi
 			FROM `+k.from+`
 			WHERE `+k.there()+` AND (project.id IS NULL OR `+project.Active+`)
 				AND `+k.title+` ILIKE $2 AND `+k.openTo("$1")+`
-				AND NOT EXISTS (SELECT 1 FROM thunderdome.session_attachment a
+				AND NOT EXISTS (SELECT 1 FROM thunderdome.session_link a
 					WHERE a.`+k.column+` = `+k.id+` AND a.`+on.column+` = $3)
-			ORDER BY near DESC, lower(`+k.title+`), `+k.id+` LIMIT `+fmt.Sprint(thunderdome.AttachmentTargetsMax),
+			ORDER BY near DESC, lower(`+k.title+`), `+k.id+` LIMIT `+fmt.Sprint(thunderdome.SessionLinkTargetsMax),
 			viewer.UserID, pattern, on.target, on.teamID, asked.ID)
 		if err != nil {
 			return nil, err
@@ -310,7 +310,7 @@ func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSessi
 		targets = append(targets, found...)
 	}
 
-	slices.SortStableFunc(targets, func(a, b *thunderdome.AttachmentTarget) int {
+	slices.SortStableFunc(targets, func(a, b *thunderdome.SessionLinkTarget) int {
 		if a.Near != b.Near {
 			if a.Near {
 				return -1
@@ -321,36 +321,36 @@ func (s *Service) Targets(ctx context.Context, asked thunderdome.AttachmentSessi
 		return cmp.Compare(strings.ToLower(a.Title), strings.ToLower(b.Title))
 	})
 
-	return targets[:min(len(targets), thunderdome.AttachmentTargetsMax)], nil
+	return targets[:min(len(targets), thunderdome.SessionLinkTargetsMax)], nil
 }
 
 // targets reads the targets of one kind that a query finds
 func (s *Service) targets(ctx context.Context, kindName string, query string, args ...any,
-) ([]*thunderdome.AttachmentTarget, error) {
+) ([]*thunderdome.SessionLinkTarget, error) {
 	rows, err := s.DB.QueryContext(ctx, query, args...)
 	if err != nil {
-		return nil, fmt.Errorf("list attachment targets error: %w", err)
+		return nil, fmt.Errorf("list link targets error: %w", err)
 	}
 	defer rows.Close()
 
-	found := make([]*thunderdome.AttachmentTarget, 0)
+	found := make([]*thunderdome.SessionLinkTarget, 0)
 	for rows.Next() {
-		target := &thunderdome.AttachmentTarget{Kind: kindName}
+		target := &thunderdome.SessionLinkTarget{Kind: kindName}
 		if err := rows.Scan(&target.ID, &target.Title, &target.OwnerName, &target.Near); err != nil {
-			return nil, fmt.Errorf("scan attachment target error: %w", err)
+			return nil, fmt.Errorf("scan link target error: %w", err)
 		}
 		found = append(found, target)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("list attachment targets error: %w", err)
+		return nil, fmt.Errorf("list link targets error: %w", err)
 	}
 
 	return found, nil
 }
 
-// Attach puts what the viewer can open on the session. Attaching it again changes nothing.
-func (s *Service) Attach(ctx context.Context, asked thunderdome.AttachmentSession, userID string,
-	viewer thunderdome.AttachmentViewer, kindName string, targetID string,
+// Link puts what the viewer can open on the session. Linking it again changes nothing.
+func (s *Service) Link(ctx context.Context, asked thunderdome.LinkSession, userID string,
+	viewer thunderdome.SessionLinkViewer, kindName string, targetID string,
 ) error {
 	on, err := s.session(ctx, asked, viewer.Kinds)
 	if err != nil {
@@ -358,13 +358,13 @@ func (s *Service) Attach(ctx context.Context, asked thunderdome.AttachmentSessio
 	}
 	index := slices.IndexFunc(on.kinds, func(k kind) bool { return k.name == kindName })
 	if index < 0 {
-		return thunderdome.ErrSessionAttachmentTarget
+		return thunderdome.ErrSessionLinkTarget
 	}
 	k := on.kinds[index]
 
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
-		return fmt.Errorf("attach to session begin error: %w", err)
+		return fmt.Errorf("link to session begin error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
 
@@ -372,56 +372,56 @@ func (s *Service) Attach(ctx context.Context, asked thunderdome.AttachmentSessio
 	var locked string
 	if err := tx.QueryRowContext(ctx,
 		`SELECT id FROM `+on.table+` WHERE id = $1 FOR NO KEY UPDATE`, on.target).Scan(&locked); err != nil {
-		return fmt.Errorf("lock attachment session error: %w", err)
+		return fmt.Errorf("lock link session error: %w", err)
 	}
 
-	var open, attached bool
+	var open, linked bool
 	var count int
 	if err := tx.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM `+k.from+` WHERE `+k.id+` = $1 AND `+k.there()+` AND `+k.openTo("$3")+`),
-			EXISTS (SELECT 1 FROM thunderdome.session_attachment WHERE `+on.column+` = $2 AND `+k.column+` = $1),
-			(SELECT COUNT(*) FROM thunderdome.session_attachment WHERE `+on.column+` = $2)`,
+			EXISTS (SELECT 1 FROM thunderdome.session_link WHERE `+on.column+` = $2 AND `+k.column+` = $1),
+			(SELECT COUNT(*) FROM thunderdome.session_link WHERE `+on.column+` = $2)`,
 		targetID, on.target, viewer.UserID,
-	).Scan(&open, &attached, &count); err != nil {
-		return fmt.Errorf("check attachment error: %w", err)
+	).Scan(&open, &linked, &count); err != nil {
+		return fmt.Errorf("check link error: %w", err)
 	}
 	switch {
 	case !open:
-		return thunderdome.ErrSessionAttachmentTarget
-	case attached:
+		return thunderdome.ErrSessionLinkTarget
+	case linked:
 		return nil
-	case count >= thunderdome.SessionAttachmentsMax:
-		return thunderdome.ErrSessionAttachmentLimit
+	case count >= thunderdome.SessionLinksMax:
+		return thunderdome.ErrSessionLinkLimit
 	}
 
 	if _, err := tx.ExecContext(ctx,
-		`INSERT INTO thunderdome.session_attachment (`+on.column+`, `+k.column+`, created_by)
+		`INSERT INTO thunderdome.session_link (`+on.column+`, `+k.column+`, created_by)
 		VALUES ($1, $2, NULLIF($3, '')::uuid)`, on.target, targetID, userID,
 	); err != nil {
-		return fmt.Errorf("attach to session error: %w", err)
+		return fmt.Errorf("link to session error: %w", err)
 	}
 	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("attach to session commit error: %w", err)
+		return fmt.Errorf("link to session commit error: %w", err)
 	}
 
 	return nil
 }
 
-// Detach takes an attachment off the session
-func (s *Service) Detach(ctx context.Context, asked thunderdome.AttachmentSession, attachmentID string) error {
+// Unlink takes a link off the session
+func (s *Service) Unlink(ctx context.Context, asked thunderdome.LinkSession, linkID string) error {
 	on, err := s.session(ctx, asked, nil)
 	if err != nil {
 		return err
 	}
 	result, err := s.DB.ExecContext(ctx,
-		`DELETE FROM thunderdome.session_attachment WHERE `+on.column+` = $1 AND id = $2`, on.target, attachmentID)
+		`DELETE FROM thunderdome.session_link WHERE `+on.column+` = $1 AND id = $2`, on.target, linkID)
 	if err != nil {
-		return fmt.Errorf("detach from session error: %w", err)
+		return fmt.Errorf("unlink from session error: %w", err)
 	}
 	if count, err := result.RowsAffected(); err != nil {
-		return fmt.Errorf("detach from session error: %w", err)
+		return fmt.Errorf("unlink from session error: %w", err)
 	} else if count == 0 {
-		return thunderdome.ErrSessionAttachmentNotFound
+		return thunderdome.ErrSessionLinkNotFound
 	}
 
 	return nil

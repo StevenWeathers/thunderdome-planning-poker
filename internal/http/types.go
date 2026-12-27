@@ -8,7 +8,6 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/attachmentapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/availabilityapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
@@ -22,6 +21,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/scimapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sessionlinkapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
@@ -754,8 +754,8 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 // PublicLinkDataSvc is declared beside its handlers
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
 
-// AttachmentDataSvc is declared beside its handlers
-type AttachmentDataSvc = attachmentapi.DataSvc
+// SessionLinkDataSvc is declared beside its handlers
+type SessionLinkDataSvc = sessionlinkapi.DataSvc
 
 // DiagramDataSvc is declared beside its handlers
 type DiagramDataSvc = diagramapi.DiagramDataSvc

@@ -94,33 +94,33 @@ func TestHandlePublishRetroWikiPage(t *testing.T) {
 	}
 }
 
-type retroAttachmentStub struct {
-	list    *thunderdome.SessionAttachmentList
-	session thunderdome.AttachmentSession
-	viewer  thunderdome.AttachmentViewer
+type retroLinkStub struct {
+	list    *thunderdome.SessionLinkList
+	session thunderdome.LinkSession
+	viewer  thunderdome.SessionLinkViewer
 }
 
-func (s *retroAttachmentStub) List(_ context.Context, session thunderdome.AttachmentSession,
-	viewer thunderdome.AttachmentViewer,
-) (*thunderdome.SessionAttachmentList, error) {
+func (s *retroLinkStub) List(_ context.Context, session thunderdome.LinkSession,
+	viewer thunderdome.SessionLinkViewer,
+) (*thunderdome.SessionLinkList, error) {
 	s.session, s.viewer = session, viewer
 
 	return s.list, nil
 }
 
-func TestPublishRetroWikiPageAttachments(t *testing.T) {
+func TestPublishRetroWikiPageLinks(t *testing.T) {
 	const teamID = "55555555-5555-5555-5555-555555555555"
 	member := "MEMBER"
 	tests := []struct {
 		name     string
 		userType string
-		list     *thunderdome.SessionAttachmentList
+		list     *thunderdome.SessionLinkList
 		viewerID string
 		want     string
 	}{
 		{
 			name: "those the publisher can open are linked", userType: thunderdome.RegisteredUserType,
-			list: &thunderdome.SessionAttachmentList{Restricted: 2, Attachments: []*thunderdome.SessionAttachment{
+			list: &thunderdome.SessionLinkList{Restricted: 2, Links: []*thunderdome.SessionLink{
 				{ID: "a1", Title: "Flow <1>", Path: "/diagrams/d1"},
 			}},
 			viewerID: ownerUserID,
@@ -128,7 +128,7 @@ func TestPublishRetroWikiPageAttachments(t *testing.T) {
 		},
 		{
 			name: "nothing is added when there are none", userType: thunderdome.AdminUserType,
-			list: &thunderdome.SessionAttachmentList{},
+			list: &thunderdome.SessionLinkList{},
 		},
 	}
 	for _, tt := range tests {
@@ -137,16 +137,16 @@ func TestPublishRetroWikiPageAttachments(t *testing.T) {
 			retro.TeamID = teamID
 			validate = validator.New()
 			stub := &wikiStub{wikiID: "w1"}
-			attachments := &retroAttachmentStub{list: tt.list}
+			links := &retroLinkStub{list: tt.list}
 			s := &Service{
 				Config:      &Config{PathPrefix: "/thunder"},
 				WikiDataSvc: stub, RetroDataSvc: &pageRetroStub{retro: retro},
 				TeamDataSvc: &retroWikiTeamStub{roles: thunderdome.UserTeamRoleInfo{AssociationLevel: "TEAM", TeamRole: &member}},
 				Logger:      otelzap.New(zap.NewNop()),
-				Attachments: attachments, AttachmentKinds: thunderdome.AttachmentKinds,
+				Links:       links, SessionLinkKinds: thunderdome.SessionLinkKinds,
 			}
 			req := httptest.NewRequest(http.MethodPost, "/",
-				strings.NewReader(`{"title":"Sprint 4","actionItemsLabel":"Action Items","attachmentsLabel":"Linked"}`))
+				strings.NewReader(`{"title":"Sprint 4","actionItemsLabel":"Action Items","linksLabel":"Linked"}`))
 			req.SetPathValue("retroId", childID)
 			ctx := context.WithValue(req.Context(), web.ContextKeyUserID, ownerUserID)
 			ctx = context.WithValue(ctx, web.ContextKeyUserType, tt.userType)
@@ -154,8 +154,8 @@ func TestPublishRetroWikiPageAttachments(t *testing.T) {
 			s.handlePublishRetroWikiPage()(rec, req.WithContext(ctx))
 
 			assert.Equal(t, http.StatusOK, rec.Code)
-			assert.Equal(t, tt.viewerID, attachments.viewer.UserID)
-			assert.Equal(t, thunderdome.SessionTypeRetro, attachments.session.Type)
+			assert.Equal(t, tt.viewerID, links.viewer.UserID)
+			assert.Equal(t, thunderdome.SessionTypeRetro, links.session.Type)
 			if tt.want == "" {
 				assert.NotContains(t, stub.input.BodyHTML, "Linked")
 				return

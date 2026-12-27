@@ -51,9 +51,9 @@ type Service struct {
 	WorkItemDataSvc     WorkItemDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 
-	// Attachments lists what retros have attached, of the kinds the instance has turned on
-	Attachments     AttachmentLister
-	AttachmentKinds []string
+	// Links lists what retros have linked, of the kinds the instance has turned on
+	Links            SessionLinkLister
+	SessionLinkKinds []string
 
 	// Live relays what people writing a page together type, nil when there is no live editing
 	Live LiveSvc
@@ -63,10 +63,10 @@ type Service struct {
 	ProjectImagesLimit func(ctx context.Context, projectID string) (int64, error)
 }
 
-// AttachmentLister lists what a session has attached
-type AttachmentLister interface {
-	List(ctx context.Context, session thunderdome.AttachmentSession, viewer thunderdome.AttachmentViewer,
-	) (*thunderdome.SessionAttachmentList, error)
+// SessionLinkLister lists what a session has linked
+type SessionLinkLister interface {
+	List(ctx context.Context, session thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
+	) (*thunderdome.SessionLinkList, error)
 }
 
 // isReadRequest is access.IsReadRequest, for where a local variable is named access
