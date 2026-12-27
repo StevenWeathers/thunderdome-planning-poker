@@ -48,6 +48,8 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
   import ViewStory from '../../components/poker/ViewStory.svelte';
+  import SessionLinks from '../../components/session/SessionLinks.svelte';
+  import { provideStoryLinks } from '../../components/session/storyLinks';
   import VoteReasons from '../../components/poker/VoteReasons.svelte';
   import VoteReasonInput from '../../components/poker/VoteReasonInput.svelte';
   import StoryDiscussion from '../../components/poker/StoryDiscussion.svelte';
@@ -194,7 +196,12 @@
       case 'view_only':
         viewOnly = true;
         break;
+      case 'links_changed':
+        linksVersion++;
+        break;
       case 'init': {
+        // they may have changed while the connection was down
+        linksVersion++;
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -683,6 +690,28 @@
   let showVotingResults = $derived(pokerGame.activePlanId !== '' && pokerGame.votingLocked === true);
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
+
+  // goes up when the stories' links are to be read again
+  let linksVersion = $state(0);
+  const storyLinks =
+    AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard
+      ? {
+          basePath: (storyId: string) => `/api/battles/${battleId}/plans/${storyId}`,
+          get canManage() {
+            return isFacilitator;
+          },
+          get version() {
+            return linksVersion;
+          },
+          get xfetch() {
+            return xfetch;
+          },
+          get notifications() {
+            return notifications;
+          },
+        }
+      : undefined;
+  provideStoryLinks(storyLinks);
   // everyone but spectators moves cards while sorting, only the facilitator in review
   let inTurns = $derived(pokerGame.affinityPhase === 'sorting' && pokerGame.affinityTurn?.style === 'turns');
   let canMoveCards = $derived(
@@ -1007,6 +1036,16 @@
             {/if}
           </span>
         </h1>
+        {#if storyLinks && currentStory.id !== ''}
+          <SessionLinks
+            basePath={storyLinks.basePath(currentStory.id)}
+            canManage={isFacilitator}
+            version={linksVersion}
+            {xfetch}
+            {notifications}
+            class="mt-2 justify-center md:justify-start"
+          />
+        {/if}
       {/if}
     </div>
 
@@ -1290,6 +1329,17 @@
       </div>
 
       <Watchers {watchers} class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg" />
+
+      <!-- the wiki pages that link to the game as a whole, shown only when there are some -->
+      {#if AppConfig.FeatureWiki && pokerGame.id}
+        <SessionLinks
+          basePath="/api/battles/{battleId}"
+          version={linksVersion}
+          {xfetch}
+          {notifications}
+          class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg"
+        />
+      {/if}
 
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />

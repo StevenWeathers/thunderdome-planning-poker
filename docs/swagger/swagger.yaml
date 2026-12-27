@@ -3300,6 +3300,11 @@ definitions:
           the language the person reads
         maxLength: 100
         type: string
+      linksLabel:
+        description: LinksLabel is what the links to the retro's links are headed
+          with
+        maxLength: 100
+        type: string
       title:
         maxLength: 255
         type: string
@@ -3745,6 +3750,20 @@ definitions:
       ranked:
         description: Ranked is how many items of the backlog were put in order
         type: integer
+    type: object
+  http.sessionLinkBody:
+    properties:
+      id:
+        type: string
+      kind:
+        enum:
+        - wiki_page
+        - diagram
+        - sketchboard
+        type: string
+    required:
+    - id
+    - kind
     type: object
   http.shoutoutCreateRequestBody:
     properties:
@@ -15180,6 +15199,79 @@ definitions:
           leave out, by role
         type: object
     type: object
+  thunderdome.SessionLink:
+    properties:
+      id:
+        description: ID is that of the link, to take it off with
+        type: string
+      kind:
+        type: string
+      ownerName:
+        description: OwnerName is the project, team, department or organization it
+          belongs to
+        type: string
+      path:
+        description: Path is where it is in the app
+        type: string
+      targetId:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.SessionLinkList:
+    properties:
+      links:
+        items:
+          $ref: '#/definitions/thunderdome.SessionLink'
+        type: array
+      restricted:
+        description: Restricted is how many the viewer can't open, of which nothing
+          else is told
+        type: integer
+    type: object
+  thunderdome.SessionLinkTarget:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      near:
+        description: Near is set for those of the session's team or project, which
+          are listed first
+        type: boolean
+      ownerName:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.SessionLinkUse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      path:
+        description: Path is where the session is, without the path prefix
+        type: string
+      storyId:
+        description: StoryID and StoryName are those of the Planning Poker story it
+          is on
+        type: string
+      storyName:
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.SessionType'
+    type: object
+  thunderdome.SessionType:
+    enum:
+    - poker
+    - retro
+    - storyboard
+    type: string
+    x-enum-varnames:
+    - SessionTypePoker
+    - SessionTypeRetro
+    - SessionTypeStoryboard
   thunderdome.SessionWorkItem:
     properties:
       item:
@@ -15580,6 +15672,13 @@ definitions:
       angle:
         description: Angle is in radians, clockwise around the middle
         type: number
+      arrowType:
+        description: ArrowType is how a line or arrow gets from end to end, left out
+          when straight. Only arrows are elbowed
+        enum:
+        - curved
+        - elbow
+        type: string
       color:
         description: Color is of the outline, words and pen, and Fill of the inside
           of a shape. Left out for the usual ones
@@ -15590,6 +15689,18 @@ definitions:
         enum:
         - dashed
         - dotted
+        type: string
+      endHead:
+        enum:
+        - none
+        - arrow
+        - triangle
+        - triangle_outline
+        - circle
+        - circle_outline
+        - diamond
+        - diamond_outline
+        - bar
         type: string
       fill:
         type: string
@@ -15634,8 +15745,9 @@ definitions:
         description: Opacity is a percentage, left out when solid
         type: integer
       points:
-        description: Points are a stroke's x, y offsets from X and Y, and Pressures
-          one per point from a pen
+        description: |-
+          Points are x, y offsets from X and Y: of a stroke all of it, and of a line or arrow what it goes through between
+          its ends. Pressures are one per point of a stroke from a pen
         items:
           type: number
         type: array
@@ -15646,6 +15758,19 @@ definitions:
       round:
         description: Round rounds the corners of a rectangle or diamond
         type: boolean
+      startHead:
+        description: StartHead and EndHead are an arrow's. Left out, the start has
+          none and the end has an arrow
+        enum:
+        - arrow
+        - triangle
+        - triangle_outline
+        - circle
+        - circle_outline
+        - diamond
+        - diamond_outline
+        - bar
+        type: string
       strokeWidth:
         description: StrokeWidth is 2 for bold lines and 3 for extra bold, left out
           for thin
@@ -24474,6 +24599,46 @@ paths:
       summary: Import Planning Poker Stories
       tags:
       - poker
+  /battles/{battleId}/links:
+    get:
+      description: |-
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Links
+      tags:
+      - session-link
   /battles/{battleId}/plans:
     post:
       description: Creates a poker story
@@ -24582,6 +24747,181 @@ paths:
       summary: Update Planning Poker Story
       tags:
       - poker
+  /battles/{battleId}/plans/{planId}/links:
+    get:
+      description: |-
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Links
+      tags:
+      - session-link
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: what to link
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionLinkBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link To Session
+      tags:
+      - session-link
+  /battles/{battleId}/plans/{planId}/links/{linkId}:
+    delete:
+      description: for facilitators, removes a link. What was linked stays as it is.
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Session Link
+      tags:
+      - session-link
+  /battles/{battleId}/plans/{planId}/links/targets:
+    get:
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
+      parameters:
+      - description: the Planning Poker game ID
+        in: path
+        name: battleId
+        type: string
+      - description: the story ID
+        in: path
+        name: planId
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionLinkTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Link Targets
+      tags:
+      - session-link
   /competency-organizations:
     get:
       description: the organizations whose competencies the person can read
@@ -24916,6 +25256,54 @@ paths:
       summary: Search Link Targets
       tags:
       - wiki
+  /linkables/{kind}/{targetId}/sessions:
+    get:
+      description: |-
+        the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user
+        can open is linked to, of those the user has joined, is on the team of, or administers above.
+        Others are left out without a count.
+      parameters:
+      - description: what it is
+        enum:
+        - wiki_page
+        - diagram
+        - sketchboard
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the wiki page, diagram or sketchboard ID
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionLinkUse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sessions Linking An Item
+      tags:
+      - session-link
   /maintenance/clean-battles:
     delete:
       description: Deletes Planning Poker games older than {config.cleanup_battles_days_old}
@@ -117203,6 +117591,165 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /retros/{retroId}/links:
+    get:
+      description: |-
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Links
+      tags:
+      - session-link
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        type: string
+      - description: what to link
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionLinkBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link To Session
+      tags:
+      - session-link
+  /retros/{retroId}/links/{linkId}:
+    delete:
+      description: for facilitators, removes a link. What was linked stays as it is.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Session Link
+      tags:
+      - session-link
+  /retros/{retroId}/links/targets:
+    get:
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionLinkTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Link Targets
+      tags:
+      - session-link
   /retros/{retroId}/mentionable:
     get:
       description: 'Gets the people who can be mentioned in a retro comment: everyone
@@ -117336,7 +117883,7 @@ paths:
     post:
       description: |-
         for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-        action items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+        action items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
       parameters:
       - description: the retro ID
         in: path
@@ -119771,6 +120318,165 @@ paths:
       summary: Dismiss Issue Link
       tags:
       - integration
+  /storyboards/{storyboardId}/links:
+    get:
+      description: |-
+        the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+        Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
+        its work item. A game as a whole lists only the wiki pages that link to it.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Links
+      tags:
+      - session-link
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now linked.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        type: string
+      - description: what to link
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionLinkBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionLinkList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link To Session
+      tags:
+      - session-link
+  /storyboards/{storyboardId}/links/{linkId}:
+    delete:
+      description: for facilitators, removes a link. What was linked stays as it is.
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        type: string
+      - description: the link ID
+        in: path
+        name: linkId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Session Link
+      tags:
+      - session-link
+  /storyboards/{storyboardId}/links/targets:
+    get:
+      description: for facilitators, what they can open and could link, those of the
+        session's team and projects first
+      parameters:
+      - description: the storyboard ID
+        in: path
+        name: storyboardId
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SessionLinkTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Link Targets
+      tags:
+      - session-link
   /storyboards/{storyboardId}/mentionable:
     get:
       description: 'Gets the people who can be mentioned in a story comment: those

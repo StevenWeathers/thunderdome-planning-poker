@@ -14164,6 +14164,78 @@ type RootTranslation = {
 	 */
 	sketchProperties: string
 	/**
+	 * A​r​r​o​w​ ​t​y​p​e
+	 */
+	sketchArrowType: string
+	/**
+	 * S​t​r​a​i​g​h​t
+	 */
+	sketchArrowStraight: string
+	/**
+	 * C​u​r​v​e​d
+	 */
+	sketchArrowCurved: string
+	/**
+	 * E​l​b​o​w
+	 */
+	sketchArrowElbow: string
+	/**
+	 * S​t​a​r​t​ ​a​r​r​o​w​h​e​a​d
+	 */
+	sketchStartHead: string
+	/**
+	 * E​n​d​ ​a​r​r​o​w​h​e​a​d
+	 */
+	sketchEndHead: string
+	/**
+	 * N​o​n​e
+	 */
+	sketchHeadNone: string
+	/**
+	 * O​p​e​n​ ​a​r​r​o​w
+	 */
+	sketchHeadArrow: string
+	/**
+	 * T​r​i​a​n​g​l​e
+	 */
+	sketchHeadTriangle: string
+	/**
+	 * T​r​i​a​n​g​l​e​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadTriangleOutline: string
+	/**
+	 * C​i​r​c​l​e
+	 */
+	sketchHeadCircle: string
+	/**
+	 * C​i​r​c​l​e​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadCircleOutline: string
+	/**
+	 * F​i​l​l​e​d​ ​d​i​a​m​o​n​d
+	 */
+	sketchHeadDiamond: string
+	/**
+	 * D​i​a​m​o​n​d​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadDiamondOutline: string
+	/**
+	 * B​a​r
+	 */
+	sketchHeadBar: string
+	/**
+	 * E​d​i​t​ ​a​r​r​o​w
+	 */
+	sketchEditArrow: string
+	/**
+	 * E​d​i​t​ ​l​i​n​e
+	 */
+	sketchEditLine: string
+	/**
+	 * R​e​s​e​t​ ​r​o​u​t​e
+	 */
+	sketchResetRoute: string
+	/**
 	 * S​t​r​o​k​e​ ​w​i​d​t​h
 	 */
 	sketchStrokeWidth: string
@@ -34614,6 +34686,68 @@ type RootTranslation = {
 	 * @param {unknown} name
 	 */
 	riskClosedBy: RequiredParams<'date' | 'name'>
+	/**
+	 * L​i​n​k​s
+	 */
+	sessionLinks: string
+	/**
+	 * L​i​n​k
+	 */
+	sessionLink: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
+	 */
+	sessionLinkSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​l​i​n​k​.
+	 */
+	sessionLinkNone: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sessionLinkRemove: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
+	 * @param {number} count
+	 */
+	sessionLinksRestricted: RequiredParams<'count'>
+	/**
+	 * W​i​k​i​ ​p​a​g​e
+	 */
+	sessionLinkWikiPage: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	sessionLinkDiagram: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sessionLinkSketchboard: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​l​i​n​k​s​.
+	 */
+	sessionLinkLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​i​n​k​ ​i​t​.
+	 */
+	sessionLinkError: string
+	/**
+	 * A​t​ ​m​o​s​t​ ​2​0​ ​l​i​n​k​s​.
+	 */
+	sessionLinkLimit: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	sessionLinkRemoveError: string
+	/**
+	 * U​s​e​d​ ​i​n
+	 */
+	sessionUsedIn: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​w​h​e​r​e​ ​t​h​i​s​ ​i​s​ ​u​s​e​d
+	 */
+	sessionUsedInError: string
 }
 
 export type TranslationFunctions = {
@@ -48343,6 +48477,78 @@ export type TranslationFunctions = {
 	 * Properties
 	 */
 	sketchProperties: () => LocalizedString
+	/**
+	 * Arrow type
+	 */
+	sketchArrowType: () => LocalizedString
+	/**
+	 * Straight
+	 */
+	sketchArrowStraight: () => LocalizedString
+	/**
+	 * Curved
+	 */
+	sketchArrowCurved: () => LocalizedString
+	/**
+	 * Elbow
+	 */
+	sketchArrowElbow: () => LocalizedString
+	/**
+	 * Start arrowhead
+	 */
+	sketchStartHead: () => LocalizedString
+	/**
+	 * End arrowhead
+	 */
+	sketchEndHead: () => LocalizedString
+	/**
+	 * None
+	 */
+	sketchHeadNone: () => LocalizedString
+	/**
+	 * Open arrow
+	 */
+	sketchHeadArrow: () => LocalizedString
+	/**
+	 * Triangle
+	 */
+	sketchHeadTriangle: () => LocalizedString
+	/**
+	 * Triangle outline
+	 */
+	sketchHeadTriangleOutline: () => LocalizedString
+	/**
+	 * Circle
+	 */
+	sketchHeadCircle: () => LocalizedString
+	/**
+	 * Circle outline
+	 */
+	sketchHeadCircleOutline: () => LocalizedString
+	/**
+	 * Filled diamond
+	 */
+	sketchHeadDiamond: () => LocalizedString
+	/**
+	 * Diamond outline
+	 */
+	sketchHeadDiamondOutline: () => LocalizedString
+	/**
+	 * Bar
+	 */
+	sketchHeadBar: () => LocalizedString
+	/**
+	 * Edit arrow
+	 */
+	sketchEditArrow: () => LocalizedString
+	/**
+	 * Edit line
+	 */
+	sketchEditLine: () => LocalizedString
+	/**
+	 * Reset route
+	 */
+	sketchResetRoute: () => LocalizedString
 	/**
 	 * Stroke width
 	 */
@@ -68062,6 +68268,66 @@ What it does
 	 * Closed by {name} on {date}
 	 */
 	riskClosedBy: (arg: { date: unknown, name: unknown }) => LocalizedString
+	/**
+	 * Links
+	 */
+	sessionLinks: () => LocalizedString
+	/**
+	 * Link
+	 */
+	sessionLink: () => LocalizedString
+	/**
+	 * Search by title
+	 */
+	sessionLinkSearch: () => LocalizedString
+	/**
+	 * Nothing found to link.
+	 */
+	sessionLinkNone: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	sessionLinkRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * {count} link{{s}} you can't open
+	 */
+	sessionLinksRestricted: (arg: { count: number }) => LocalizedString
+	/**
+	 * Wiki page
+	 */
+	sessionLinkWikiPage: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	sessionLinkDiagram: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sessionLinkSketchboard: () => LocalizedString
+	/**
+	 * Failed to load links.
+	 */
+	sessionLinkLoadError: () => LocalizedString
+	/**
+	 * Couldn't link it.
+	 */
+	sessionLinkError: () => LocalizedString
+	/**
+	 * At most 20 links.
+	 */
+	sessionLinkLimit: () => LocalizedString
+	/**
+	 * Couldn't remove the link.
+	 */
+	sessionLinkRemoveError: () => LocalizedString
+	/**
+	 * Used in
+	 */
+	sessionUsedIn: () => LocalizedString
+	/**
+	 * Couldn't load where this is used
+	 */
+	sessionUsedInError: () => LocalizedString
 }
 
 export type Formatters = {}

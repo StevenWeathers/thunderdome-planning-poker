@@ -105,6 +105,15 @@ func (d *Service) CopyGame(ctx context.Context, sourceID string, userID string, 
 		); err != nil {
 			return nil, fmt.Errorf("copy game story items error: %w", err)
 		}
+		if _, err = tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.session_link
+				(poker_story_id, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at)
+			SELECT $2, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at
+			FROM thunderdome.session_link WHERE poker_story_id = $1`,
+			storyID, newStoryID,
+		); err != nil {
+			return nil, fmt.Errorf("copy game story links error: %w", err)
+		}
 	}
 
 	if err = tx.Commit(); err != nil {

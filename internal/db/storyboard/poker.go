@@ -121,6 +121,14 @@ func (d *Service) AddStoriesToGame(ctx context.Context, storyboardID string, pok
 		); err != nil {
 			return 0, fmt.Errorf("record storyboard poker story error: %w", err)
 		}
+		// the game story is then of the same work item, and shows what is on it
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO thunderdome.poker_story_item (story_id, item_id)
+			SELECT $1, item_id FROM thunderdome.session_work_item WHERE storyboard_story_id = $2`,
+			pokerStoryID, story.id,
+		); err != nil {
+			return 0, fmt.Errorf("link storyboard poker story item error: %w", err)
+		}
 		added++
 	}
 

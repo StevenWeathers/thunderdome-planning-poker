@@ -7,6 +7,8 @@
   import RoundHistory from './RoundHistory.svelte';
   import VoteReasons from './VoteReasons.svelte';
   import StoryDiscussion from './StoryDiscussion.svelte';
+  import SessionLinks from '../session/SessionLinks.svelte';
+  import { useStoryLinks } from '../session/storyLinks';
   import type { PokerStory, PokerUser } from '../../types/poker';
 
   interface Props {
@@ -19,6 +21,8 @@
     acceptanceCriteria?: string;
     priority?: number;
     story?: Pick<PokerStory, 'id' | 'name' | 'votes' | 'previousRounds' | 'notes' | 'finalRationale' | 'needsInfo' | 'needsInfoNote'>;
+    /** which story this is, where `story` isn't given */
+    storyId?: string;
     users?: Array<PokerUser>;
     pointValues?: Array<string>;
     hideVoterIdentity?: boolean;
@@ -39,6 +43,7 @@
     acceptanceCriteria = '',
     priority = 99,
     story = undefined,
+    storyId = story?.id,
     users = [],
     pointValues = [],
     hideVoterIdentity = false,
@@ -47,6 +52,8 @@
     onSaveRationale = () => {},
     onSaveNeedsInfo = () => {},
   }: Props = $props();
+
+  const links = useStoryLinks();
 
   const priorities = {
     99: {
@@ -101,6 +108,15 @@
           {@html acceptanceCriteria}
         </div>
       </div>
+      {#if storyId && links}
+        <SessionLinks
+          basePath={links.basePath(storyId)}
+          canManage={links.canManage}
+          version={links.version}
+          xfetch={links.xfetch}
+          notifications={links.notifications}
+        />
+      {/if}
       {#if story && (editable || story.notes || story.finalRationale || story.needsInfo)}
         <StoryDiscussion {story} {editable} {onSaveNotes} {onSaveRationale} {onSaveNeedsInfo} />
       {/if}
