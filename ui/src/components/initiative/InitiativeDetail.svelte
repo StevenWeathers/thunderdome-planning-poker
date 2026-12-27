@@ -250,7 +250,9 @@
     </section>
 
     {#if AppConfig.FeatureRisks}
-      <InitiativeRisks {xfetch} {notifications} {apiPrefix} {initiativeId} {canManage} />
+      {#key initiative.updatedAt}
+        <InitiativeRisks {xfetch} {notifications} {apiPrefix} {initiativeId} {canManage} />
+      {/key}
     {/if}
 
     {#if initiative.objectives.length > 0}

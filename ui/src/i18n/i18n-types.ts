@@ -35019,6 +35019,14 @@ type RootTranslation = {
 	 */
 	riskMoveRemovesInitiatives: RequiredParams<'count'>
 	/**
+	 * R​i​s​k​s​ ​b​e​h​i​n​d​ ​i​t
+	 */
+	riskPicker: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​r​i​s​k​s
+	 */
+	riskPickerNone: string
+	/**
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	riskImportError: string
@@ -68945,6 +68953,14 @@ What it does
 	 * {count} initiative {{link|links}} will be removed.
 	 */
 	riskMoveRemovesInitiatives: (arg: { count: number }) => LocalizedString
+	/**
+	 * Risks behind it
+	 */
+	riskPicker: () => LocalizedString
+	/**
+	 * No open risks
+	 */
+	riskPickerNone: () => LocalizedString
 	/**
 	 * The file could not be imported.
 	 */
