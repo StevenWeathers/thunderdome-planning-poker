@@ -132,6 +132,16 @@ func (s *Service) GetUserNotifications(
 				LEFT JOIN thunderdome.organization_department od ON od.id = skb.department_id
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE skb.id = n.reference_id AND n.type = ANY($35::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', rk.title, 'projectId', rk.project_id,
+					'teamId', rk.team_id, 'departmentId', COALESCE(rk.department_id, rkt.department_id),
+					'organizationId', COALESCE(rk.organization_id, rkt.organization_id, rkd.organization_id),
+					'actor', actor.name))
+				FROM thunderdome.risk rk
+				LEFT JOIN thunderdome.team rkt ON rkt.id = rk.team_id
+				LEFT JOIN thunderdome.organization_department rkd ON rkd.id = COALESCE(rk.department_id, rkt.department_id)
+				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
+				WHERE rk.id = n.reference_id AND n.type = ANY($36::text[])
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -157,6 +167,9 @@ func (s *Service) GetUserNotifications(
 			WHEN n.type = ANY($35::text[]) THEN ($3::boolean OR NOT EXISTS (
 					SELECT 1 FROM thunderdome.sketchboard skb WHERE skb.id = n.reference_id AND skb.project_id IS NOT NULL))
 				AND `+sketchboardAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($36::text[]) THEN ($3::boolean OR NOT EXISTS (
+					SELECT 1 FROM thunderdome.risk rk WHERE rk.id = n.reference_id AND rk.project_id IS NOT NULL))
+				AND `+riskAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($22::text[]) THEN EXISTS (
 				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
@@ -272,7 +285,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketAnswered,
 		thunderdome.NotificationTypeSupportTicketResolved,
 		thunderdome.NotificationTypePublicLinkLocked,
-		thunderdome.DiagramNotificationTypes, thunderdome.SketchboardNotificationTypes,
+		thunderdome.DiagramNotificationTypes, thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

@@ -8791,6 +8791,13 @@ const en: BaseTranslation = {
   riskItemError: 'The linked work could not be loaded or changed.',
   riskItemMitigates: 'Mitigates risks',
   riskMoveRemovesLinks: '{count:number} linked work {{item|items}} will be removed.',
+  riskNoComments: 'No comments yet',
+  riskCommentsLoadError: 'Could not load the comments',
+  notificationRiskAssigned: '{actor:string} made you the owner of the risk {name:string}',
+  notificationRiskReviewDue: 'The risk {name:string} is due for review',
+  notificationRiskCommented: '{actor:string} commented on your risk {name:string}',
+  systemJobRiskReviews: 'Risk review reminders',
+  systemOffRisks: 'The risk register is turned off',
 };
 
 export default en;

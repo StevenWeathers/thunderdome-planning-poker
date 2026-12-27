@@ -8908,6 +8908,13 @@ const it: Translation = {
   riskItemError: 'Impossibile caricare o modificare il lavoro collegato.',
   riskItemMitigates: 'Mitiga rischi',
   riskMoveRemovesLinks: '{count:number} {{elemento collegato verrà rimosso|elementi collegati verranno rimossi}}.',
+  riskNoComments: 'Ancora nessun commento',
+  riskCommentsLoadError: 'Impossibile caricare i commenti',
+  notificationRiskAssigned: '{actor:string} ti ha nominato responsabile del rischio {name:string}',
+  notificationRiskReviewDue: 'Il rischio {name:string} è da riesaminare',
+  notificationRiskCommented: '{actor:string} ha commentato il tuo rischio {name:string}',
+  systemJobRiskReviews: 'Promemoria di riesame dei rischi',
+  systemOffRisks: 'Il registro dei rischi è disattivato',
 };
 
 export default it;

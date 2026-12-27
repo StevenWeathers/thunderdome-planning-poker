@@ -70,3 +70,17 @@ export type RiskOwner = {
   id: string;
   name: string;
 };
+
+export type RiskComment = {
+  id: string;
+  user_id: string;
+  user_name: string;
+  avatar: string;
+  gravatarHash: string;
+  pictureUrl: string;
+  comment: string;
+  created_date: string;
+  updated_date: string;
+  parent_id: string | null;
+  reactions: { id: string; user_id: string; reaction: string }[];
+};

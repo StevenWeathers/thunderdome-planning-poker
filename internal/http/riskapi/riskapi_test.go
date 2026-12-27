@@ -28,6 +28,7 @@ type stubData struct {
 	input  thunderdome.RiskInput
 	target thunderdome.RiskScope
 	itemID string
+	html   string
 	err    error
 }
 

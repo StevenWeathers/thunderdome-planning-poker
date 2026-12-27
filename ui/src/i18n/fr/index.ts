@@ -8957,6 +8957,13 @@ const fr: Translation = {
   riskItemError: 'Impossible de charger ou de modifier le travail lié.',
   riskItemMitigates: 'Atténue des risques',
   riskMoveRemovesLinks: '{count:number} {{élément lié sera retiré|éléments liés seront retirés}}.',
+  riskNoComments: 'Aucun commentaire pour le moment',
+  riskCommentsLoadError: 'Impossible de charger les commentaires',
+  notificationRiskAssigned: '{actor:string} vous a désigné responsable du risque {name:string}',
+  notificationRiskReviewDue: 'Le risque {name:string} doit être réexaminé',
+  notificationRiskCommented: '{actor:string} a commenté votre risque {name:string}',
+  systemJobRiskReviews: 'Rappels de révision des risques',
+  systemOffRisks: 'Le registre des risques est désactivé',
 };
 
 export default fr;

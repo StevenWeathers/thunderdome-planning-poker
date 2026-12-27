@@ -24,6 +24,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/memberprofilereminder"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/projectwebhooksender"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/reviewreminder"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/riskreview"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/teamdigest"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/wikireview"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -182,6 +183,13 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	scheduler.Start(ctx, jobs.Job{
 		Name: "wiki_reviews", Every: wikireview.Interval, Run: wikiReviews.RunOnce,
 		Off: offWhen(!c.Feature.Wiki, thunderdome.JobOffWiki),
+	})
+
+	// tells the owners of risks that one is due for review
+	riskReviews := &riskreview.Runner{Store: data.risks, Logger: logger}
+	scheduler.Start(ctx, jobs.Job{
+		Name: "risk_reviews", Every: riskreview.Interval, Run: riskReviews.RunOnce,
+		Off: offWhen(!c.Feature.Risks, thunderdome.JobOffRisks),
 	})
 
 	// asks team members to acknowledge their working agreement, and tells them when it is due for review

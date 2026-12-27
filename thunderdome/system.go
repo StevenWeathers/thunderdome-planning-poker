@@ -15,6 +15,7 @@ const (
 	JobOffSCIM            = "scim_disabled"
 	JobOffWiki            = "wiki_disabled"
 	JobOffExternalStorage = "external_storage_not_configured"
+	JobOffRisks           = "risks_disabled"
 )
 
 // JobRun is the latest run of a background job, from whichever instance ran it last

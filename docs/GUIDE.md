@@ -1650,6 +1650,23 @@ part in, that you can open. Linked items someone can't open are only counted for
 mitigates under **Mitigates risks**. Those who can edit the risk can link and unlink. Moving a risk removes the links
 the new place doesn't allow, and you are warned first.
 
+### Discuss a risk
+
+Open a risk to comment on it, reply to a comment, react to one or mention someone with @. Anyone who can see the risk can
+comment, except viewers. You can edit and delete your own comments, and admins of where the risk is can delete others'.
+The owner is notified of new comments. Comments move with the risk, and what rolled up is commented on where it is
+registered.
+
+### Notifications and review reminders
+
+You are told in the app, and by email when you choose to be emailed about what is assigned to you, when:
+
+- someone makes you the owner of a risk
+- an open risk you own reaches its review date. Without an owner, whoever added it is reminded.
+
+Each review date is reminded once; set another to be reminded again. Closed risks and the risks of archived Projects
+aren't reminded, and no one without access is told.
+
 ### Who can do what
 
 - **See** risks: the members of the team, department or organization, viewers included, and the admins above it. A

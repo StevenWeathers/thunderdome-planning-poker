@@ -34685,6 +34685,39 @@ type RootTranslation = {
 	 * @param {number} count
 	 */
 	riskMoveRemovesLinks: RequiredParams<'count'>
+	/**
+	 * N​o​ ​c​o​m​m​e​n​t​s​ ​y​e​t
+	 */
+	riskNoComments: string
+	/**
+	 * C​o​u​l​d​ ​n​o​t​ ​l​o​a​d​ ​t​h​e​ ​c​o​m​m​e​n​t​s
+	 */
+	riskCommentsLoadError: string
+	/**
+	 * {​a​c​t​o​r​}​ ​m​a​d​e​ ​y​o​u​ ​t​h​e​ ​o​w​n​e​r​ ​o​f​ ​t​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskAssigned: RequiredParams<'actor' | 'name'>
+	/**
+	 * T​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}​ ​i​s​ ​d​u​e​ ​f​o​r​ ​r​e​v​i​e​w
+	 * @param {string} name
+	 */
+	notificationRiskReviewDue: RequiredParams<'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​y​o​u​r​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskCommented: RequiredParams<'actor' | 'name'>
+	/**
+	 * R​i​s​k​ ​r​e​v​i​e​w​ ​r​e​m​i​n​d​e​r​s
+	 */
+	systemJobRiskReviews: string
+	/**
+	 * T​h​e​ ​r​i​s​k​ ​r​e​g​i​s​t​e​r​ ​i​s​ ​t​u​r​n​e​d​ ​o​f​f
+	 */
+	systemOffRisks: string
 }
 
 export type TranslationFunctions = {
@@ -68201,6 +68234,34 @@ What it does
 	 * {count} linked work {{item|items}} will be removed.
 	 */
 	riskMoveRemovesLinks: (arg: { count: number }) => LocalizedString
+	/**
+	 * No comments yet
+	 */
+	riskNoComments: () => LocalizedString
+	/**
+	 * Could not load the comments
+	 */
+	riskCommentsLoadError: () => LocalizedString
+	/**
+	 * {actor} made you the owner of the risk {name}
+	 */
+	notificationRiskAssigned: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * The risk {name} is due for review
+	 */
+	notificationRiskReviewDue: (arg: { name: string }) => LocalizedString
+	/**
+	 * {actor} commented on your risk {name}
+	 */
+	notificationRiskCommented: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * Risk review reminders
+	 */
+	systemJobRiskReviews: () => LocalizedString
+	/**
+	 * The risk register is turned off
+	 */
+	systemOffRisks: () => LocalizedString
 }
 
 export type Formatters = {}

@@ -30,6 +30,7 @@ export function backgroundJobNames(LL: TranslationFunctions): Record<string, str
     org_sso_domains: LL.systemJobOrgSsoDomains(),
     scim_provisioning: LL.systemJobScim(),
     wiki_reviews: LL.systemJobWikiReviews(),
+    risk_reviews: LL.systemJobRiskReviews(),
     agreement_reminders: LL.systemJobAgreementReminders(),
     profile_reminders: LL.systemJobProfileReminders(),
     review_reminders: LL.systemJobReviewReminders(),

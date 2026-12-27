@@ -20,6 +20,13 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("POST "+path+"/risks/{riskId}/reopen", write(s.handleReopen(pathName)))
 		router.Handle("GET "+path+"/risks/{riskId}/move-targets", read(s.handleMoveTargets(pathName)))
 		router.Handle("POST "+path+"/risks/{riskId}/move", write(s.handleMove(pathName)))
+		router.Handle("GET "+path+"/risks/{riskId}/comments", read(s.handleComments(pathName)))
+		router.Handle("POST "+path+"/risks/{riskId}/comments", write(s.handleCommentCreate(pathName)))
+		router.Handle("PUT "+path+"/risks/{riskId}/comments/{commentId}", write(s.handleCommentUpdate(pathName)))
+		router.Handle("DELETE "+path+"/risks/{riskId}/comments/{commentId}", write(s.handleCommentDelete(pathName)))
+		router.Handle("POST "+path+"/risks/{riskId}/comments/{commentId}/reactions", write(s.handleReactionAdd(pathName)))
+		router.Handle("DELETE "+path+"/risks/{riskId}/comments/{commentId}/reactions/{reactionId}",
+			write(s.handleReactionDelete(pathName)))
 		// without Projects there are no work items to link
 		if projects {
 			router.Handle("GET "+path+"/risks/{riskId}/items", read(s.handleItems(pathName)))
