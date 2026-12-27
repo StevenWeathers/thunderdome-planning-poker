@@ -2307,6 +2307,7 @@ const it: Translation = {
   affinityContested: 'Contesa',
   affinityColumn: 'Colonna',
   affinityReopen: 'Riapri la revisione',
+  affinityBackToSorting: "Torna all'ordinamento",
   asyncPhaseSetup: 'Preparazione',
   asyncPhaseVoting: 'Votazione aperta',
   asyncPhaseReview: 'Revisione',

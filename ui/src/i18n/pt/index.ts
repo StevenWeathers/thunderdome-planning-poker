@@ -2300,6 +2300,7 @@ const pt: Translation = {
   affinityContested: 'Contestada',
   affinityColumn: 'Coluna',
   affinityReopen: 'Reabrir a revisão',
+  affinityBackToSorting: 'Voltar a organizar',
   asyncPhaseSetup: 'Preparação',
   asyncPhaseVoting: 'Votação aberta',
   asyncPhaseReview: 'Revisão',

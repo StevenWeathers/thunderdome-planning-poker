@@ -9067,6 +9067,10 @@ type RootTranslation = {
 	 */
 	affinityReopen: string
 	/**
+	 * B​a​c​k​ ​t​o​ ​s​o​r​t​i​n​g
+	 */
+	affinityBackToSorting: string
+	/**
 	 * S​e​t​t​i​n​g​ ​u​p
 	 */
 	asyncPhaseSetup: string
@@ -43186,6 +43190,10 @@ export type TranslationFunctions = {
 	 * Reopen review
 	 */
 	affinityReopen: () => LocalizedString
+	/**
+	 * Back to sorting
+	 */
+	affinityBackToSorting: () => LocalizedString
 	/**
 	 * Setting up
 	 */

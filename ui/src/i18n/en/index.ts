@@ -2285,6 +2285,7 @@ const en: BaseTranslation = {
   affinityContested: 'Contested',
   affinityColumn: 'Column',
   affinityReopen: 'Reopen review',
+  affinityBackToSorting: 'Back to sorting',
   asyncPhaseSetup: 'Setting up',
   asyncPhaseVoting: 'Voting open',
   asyncPhaseReview: 'Review',

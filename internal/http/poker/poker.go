@@ -88,7 +88,7 @@ type PokerDataSvc interface {
 	CloseAsyncVoting(ctx context.Context, pokerID string) error
 	// UpdateVotingDeadline sets or removes the deadline of an async game that is voting
 	UpdateVotingDeadline(ctx context.Context, pokerID string, deadline *time.Time) error
-	// SetAffinityPhase moves an affinity game on to sorting or review
+	// SetAffinityPhase moves an affinity game on to sorting or review, or back a step
 	SetAffinityPhase(ctx context.Context, pokerID string, phase string) error
 	// CheckAffinityMove returns why the user can't move the card now, or else whether the game hides who does
 	CheckAffinityMove(ctx context.Context, pokerID string, userID string, storyID string) (hideIdentity bool, err error)

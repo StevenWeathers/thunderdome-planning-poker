@@ -2322,6 +2322,7 @@ const de: Translation = {
   affinityContested: 'Umstritten',
   affinityColumn: 'Spalte',
   affinityReopen: 'Prüfung wieder öffnen',
+  affinityBackToSorting: 'Zurück zum Sortieren',
   asyncPhaseSetup: 'Vorbereitung',
   asyncPhaseVoting: 'Abstimmung offen',
   asyncPhaseReview: 'Auswertung',

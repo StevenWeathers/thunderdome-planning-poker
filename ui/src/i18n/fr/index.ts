@@ -2323,6 +2323,7 @@ const fr: Translation = {
   affinityContested: 'Contestée',
   affinityColumn: 'Colonne',
   affinityReopen: 'Rouvrir la revue',
+  affinityBackToSorting: 'Revenir au tri',
   asyncPhaseSetup: 'Préparation',
   asyncPhaseVoting: 'Vote ouvert',
   asyncPhaseReview: 'Revue',

@@ -12,17 +12,18 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// affinityPhaseFrom is the phases each phase is moved to from. The facilitator moves a game forward, and can reopen a
-// confirmed one to review.
+// affinityPhaseFrom is the phases each phase is moved to from. The facilitator moves a game forward, can send one in
+// review back to sorting, and can reopen a confirmed one to review.
 var affinityPhaseFrom = map[string][]string{
-	thunderdome.PokerAffinityPhaseSorting: {thunderdome.PokerAffinityPhaseSetup},
+	thunderdome.PokerAffinityPhaseSorting: {thunderdome.PokerAffinityPhaseSetup, thunderdome.PokerAffinityPhaseReview},
 	thunderdome.PokerAffinityPhaseReview: {
 		thunderdome.PokerAffinityPhaseSorting, thunderdome.PokerAffinityPhaseConfirmed,
 	},
 }
 
-// SetAffinityPhase moves an affinity game on to sorting or review, or back to review once confirmed. Sorting starts with the already pointed stories
-// in their columns, the others unsized.
+// SetAffinityPhase moves an affinity game on to sorting or review, back to sorting from review, or back to review once
+// confirmed. Sorting first starts with the already pointed stories in their columns, the others unsized; going back to
+// it leaves the cards where they are.
 func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase string) error {
 	from, ok := affinityPhaseFrom[phase]
 	if !ok {
@@ -35,21 +36,36 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	result, err := tx.ExecContext(ctx, `
-		UPDATE thunderdome.poker p
-		SET affinity_phase = $2, updated_date = NOW(), last_active = NOW()
-		WHERE p.id = $1 AND p.affinity_phase = ANY($3) AND p.end_time IS NULL
-			AND EXISTS (SELECT 1 FROM thunderdome.poker_story s WHERE s.poker_id = p.id);`,
-		pokerID, phase, from,
-	)
+	var previous string
+	var voting bool
+	err = tx.QueryRowContext(ctx, `
+		SELECT p.affinity_phase, p.active_story_id IS NOT NULL FROM thunderdome.poker p
+		WHERE p.id = $1 AND p.affinity_phase = ANY($2) AND p.end_time IS NULL
+			AND EXISTS (SELECT 1 FROM thunderdome.poker_story s WHERE s.poker_id = p.id)
+		FOR NO KEY UPDATE;`,
+		pokerID, from,
+	).Scan(&previous, &voting)
+	if errors.Is(err, sql.ErrNoRows) {
+		return thunderdome.ErrPokerPhaseInvalid
+	}
 	if err != nil {
 		return fmt.Errorf("set affinity phase query error: %w", err)
 	}
-	if err := requirePhaseChanged(result); err != nil {
-		return err
+	if voting {
+		return thunderdome.ErrPokerVoteOpen
 	}
 
-	if phase == thunderdome.PokerAffinityPhaseSorting {
+	// everyone gets to move again, so passes from before don't count
+	if _, err := tx.ExecContext(ctx, `
+		UPDATE thunderdome.poker
+		SET affinity_phase = $2, affinity_passed = '{}', updated_date = NOW(), last_active = NOW()
+		WHERE id = $1;`,
+		pokerID, phase,
+	); err != nil {
+		return fmt.Errorf("set affinity phase update error: %w", err)
+	}
+
+	if previous == thunderdome.PokerAffinityPhaseSetup {
 		if _, err := tx.ExecContext(ctx, `
 			UPDATE thunderdome.poker_story s
 			SET affinity_column = s.points, affinity_last_column = s.points, updated_date = NOW()
@@ -60,7 +76,9 @@ func (d *Service) SetAffinityPhase(ctx context.Context, pokerID string, phase st
 		); err != nil {
 			return fmt.Errorf("set affinity phase seed columns query error: %w", err)
 		}
-		// a game set to sort in turns starts them now
+	}
+	if phase == thunderdome.PokerAffinityPhaseSorting {
+		// a game set to sort in turns starts or resumes them now
 		if _, err := syncAffinityTurn(ctx, tx, pokerID, false); err != nil {
 			return err
 		}

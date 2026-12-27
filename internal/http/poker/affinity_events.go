@@ -62,7 +62,7 @@ func (s *Service) confirmedCards(ctx context.Context, pokerID string) []byte {
 	return msg
 }
 
-// AffinityPhase handles the facilitator moving an affinity game on to sorting or review
+// AffinityPhase handles the facilitator moving an affinity game on to sorting or review, or back a step
 func (s *Service) AffinityPhase(ctx context.Context, pokerID string, userID string, eventValue string) (any, []byte, error, bool) {
 	var p struct {
 		Phase string `json:"phase"`
