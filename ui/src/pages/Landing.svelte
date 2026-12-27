@@ -84,7 +84,7 @@
   }
 
   const tools: Tool[] = $derived([
-    { id: 'poker', icon: Target, name: 'Planning Poker', summary: 'Estimate together, live or on your own time.' },
+    { id: 'poker', icon: Target, name: 'Planning Poker', summary: 'Estimate together: live, on your own time or by sorting.' },
     {
       id: 'retro',
       icon: RefreshCw,
@@ -250,6 +250,7 @@
         description="Stop letting the loudest voice win your estimations. Get accurate story points from your whole team with bias-free voting."
         features={[
           '<strong>Live or asynchronous voting:</strong> Estimate together in real time, or let everyone vote at their own pace and meet to discuss only where you disagree',
+          '<strong>Affinity Estimation:</strong> Size a large batch at once by sorting stories into point columns and comparing them with each other',
           '<strong>See where the team stands:</strong> Vote distribution, agreement and a nudge to talk when consensus is low, naming who should explain first',
           '<strong>Keep the why:</strong> A short reason with each vote, discussion notes, and a summary with CSV and markdown export when the game ends',
           `<strong>Flexible scales:</strong> Use Fibonacci, T-shirt sizes, or create custom ranges that fit your workflow${customNote}`,

@@ -180,6 +180,41 @@ test("poker planning setup", async () => {
   await capture(page, "poker_create", { target: form, height: 760 });
 });
 
+test("affinity estimation", async () => {
+  const facilitator = p("avery");
+  const columns = ["3", "2", "2", "5", "8", "5"];
+  const unsized = { name: "Refunds to a different card", type: "Story", referenceId: "PAY-158" };
+  const game = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/battles`,
+    {
+      name: "Q1 Backlog Sizing",
+      pointValuesAllowed: ["1", "2", "3", "5", "8", "13", "?"],
+      pointAverageRounding: "ceil",
+      votingMode: "affinity",
+      plans: [...pokerStories, unsized],
+    },
+  );
+
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/game/${game.id}`);
+  }
+  const fp = facilitator.page;
+  await fp.getByTestId("affinity-start-sorting").click();
+  for (const [i, column] of columns.entries()) {
+    const card = fp.locator(`[data-testid="affinity-card"][aria-label="${pokerStories[i].name}"]`);
+    await card.getByTestId("affinity-card-move").selectOption(column);
+    await expect(
+      fp.locator(`[data-testid="affinity-zone"][data-column="${column}"]`),
+    ).toContainText(pokerStories[i].name);
+  }
+  await fp.getByTestId("affinity-start-review").click();
+  await expect(fp.getByTestId("affinity-confirm")).toBeVisible();
+  await fp.waitForTimeout(1000);
+  await capture(fp, "poker_affinity", { height: 952 });
+});
+
 test("asynchronous poker planning", async () => {
   const facilitator = p("avery");
   const stories = pokerStories.slice(0, 4);

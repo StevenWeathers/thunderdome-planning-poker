@@ -114,6 +114,12 @@ describe('Pricing page', () => {
     await expect.element(page.getByText('Planning Poker with live and asynchronous voting')).toBeInTheDocument();
   });
 
+  it('offers Affinity Estimation for free', async () => {
+    render(Pricing);
+
+    await expect.element(page.getByText('Affinity Estimation with free or turn-based sorting')).toBeInTheDocument();
+  });
+
   it('lists the premium features', async () => {
     render(Pricing);
 

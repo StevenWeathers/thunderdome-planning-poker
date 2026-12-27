@@ -21,7 +21,7 @@
       'Transform wild guesses and estimation bias into data-driven story points. Build accurate backlogs that help your team plan realistic sprints.',
     primaryCta: 'Start Estimating Smart',
     secondaryCta: 'See How It Works',
-    highlights: ['Live or asynchronous voting', 'Real-time on every device', 'No user limits'],
+    highlights: ['Live, asynchronous or affinity estimation', 'Real-time on every device', 'No user limits'],
     shot: { name: 'poker_game', alt: 'A Planning Poker game with the team voting on a story' },
   };
 
@@ -86,6 +86,18 @@
         '<strong>Focused review:</strong> Stories where the team disagrees are flagged, ready to discuss, revote and point',
       ],
       shot: { name: 'poker_async', alt: 'Asynchronous voting results showing the one story that needs discussion' },
+    },
+    {
+      title: 'Or Size a Whole Backlog at Once',
+      description:
+        'Too many stories to vote on one at a time? With Affinity Estimation your team sizes them by comparing them with each other.',
+      features: [
+        '<strong>Sort together:</strong> Everyone moves stories into point columns, by dragging or from a list on each card',
+        '<strong>Free or turn taking:</strong> Sort all at once, or take turns to place a story, move one or pass',
+        '<strong>Settle the hard ones:</strong> Stories the team kept moving are marked as contested, and in review the facilitator can put one to a vote or send the board back to sorting',
+        '<strong>Point everything in one step:</strong> Confirm the board to give every sorted story its points',
+      ],
+      shot: { name: 'poker_affinity', alt: 'An Affinity Estimation board with stories sorted into point columns' },
     },
     {
       title: 'Bring Your Backlog With You',

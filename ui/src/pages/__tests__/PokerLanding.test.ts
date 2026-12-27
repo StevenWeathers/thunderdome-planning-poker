@@ -17,6 +17,12 @@ describe('Poker Landing page', () => {
     await expect.element(page.getByRole('heading', { name: 'Or Vote on Your Own Schedule' })).toBeInTheDocument();
   });
 
+  it('highlights Affinity Estimation', async () => {
+    render(PokerLanding);
+
+    await expect.element(page.getByRole('heading', { name: 'Or Size a Whole Backlog at Once' })).toBeInTheDocument();
+  });
+
   it('sets its own title', async () => {
     render(PokerLanding);
 
