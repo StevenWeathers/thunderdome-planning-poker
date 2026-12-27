@@ -8987,6 +8987,8 @@ const fr: Translation = {
   systemOffRisks: 'Le registre des risques est désactivé',
   sessionLinks: 'Liens',
   sessionLink: 'Lier',
+  sessionLinkAdd: 'Ajouter un lien',
+  sessionLinksCount: 'Liens ({count:number})',
   sessionLinkSearch: 'Rechercher par titre',
   sessionLinkNone: 'Rien à lier.',
   sessionLinkRemove: 'Retirer {name:string}',

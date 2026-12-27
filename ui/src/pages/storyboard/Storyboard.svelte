@@ -48,6 +48,7 @@
     Trash,
     Route,
     Users,
+    Link2,
   } from '@lucide/svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
@@ -143,6 +144,14 @@
   const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
   // goes up when the links are to be read again
   let linksVersion = $state(0);
+  let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
+
+  function addLink(toggleSubmenu: () => void) {
+    return () => {
+      toggleSubmenu();
+      sessionLinks?.add();
+    };
+  }
   let watchers: Watcher[] = $state([]);
   // the workshop the facilitator runs: the timer, brainstorm, dot voting and who is editing what
   const workshop = new WorkshopState();
@@ -1204,7 +1213,7 @@
         {/if}
       {/if}
     </div>
-    <div class="flex justify-end gap-2">
+    <div class="flex flex-wrap justify-end gap-2">
       {#if showGoalOrder}
         <SolidButton color="yellow" onClick={toggleGoalOrderEdit} testid="goal-order-done">
           <SendToBack class="inline-block w-4 h-4 me-1" />{$LL.storyboardEndGoalOrderEdit()}
@@ -1375,6 +1384,14 @@
                 icon={Route}
                 label={$LL.storyboardBoardSetup()}
               />
+              {#if linksEnabled}
+                <SubMenuItem
+                  onClickHandler={addLink(toggleSubmenu)}
+                  testId="session-link-add"
+                  icon={Link2}
+                  label={$LL.sessionLinkAdd()}
+                />
+              {/if}
             {/if}
             {#if isFacilitator}
               <SubMenuItem
@@ -1459,6 +1476,17 @@
           {/snippet}
         </SubMenu>
       {/if}
+      {#if linksEnabled && storyboard.id}
+        <SessionLinks
+          bind:this={sessionLinks}
+          menu
+          basePath="/api/storyboards/{storyboardId}"
+          canManage={isFacilitator}
+          version={linksVersion}
+          {xfetch}
+          {notifications}
+        />
+      {/if}
       <SolidButton color="gray" onClick={toggleUsersPanel} testid="users-toggle">
         <Users class="inline-block w-4 h-4 me-2" />
         {$LL.users()}&nbsp;<span
@@ -1477,16 +1505,6 @@
   {/if}
   <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
   <WorkshopBanner {sendSocketEvent} {notifications} />
-  {#if linksEnabled && storyboard.id}
-    <SessionLinks
-      basePath="/api/storyboards/{storyboardId}"
-      canManage={isFacilitator}
-      version={linksVersion}
-      {xfetch}
-      {notifications}
-      class="px-6 py-2 border-b border-gray-200 dark:border-gray-700 print:hidden"
-    />
-  {/if}
   {#if !showGoalOrder && !columnOrderEditMode}
     <FilterBar
       bind:this={filterBar}

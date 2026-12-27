@@ -8938,6 +8938,8 @@ const it: Translation = {
   systemOffRisks: 'Il registro dei rischi è disattivato',
   sessionLinks: 'Collegamenti',
   sessionLink: 'Collega',
+  sessionLinkAdd: 'Aggiungi collegamento',
+  sessionLinksCount: 'Collegamenti ({count:number})',
   sessionLinkSearch: 'Cerca per titolo',
   sessionLinkNone: 'Nessun elemento da collegare.',
   sessionLinkRemove: 'Rimuovi {name:string}',

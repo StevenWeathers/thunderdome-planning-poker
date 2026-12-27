@@ -8870,6 +8870,8 @@ const ru: Translation = {
   systemOffRisks: 'Реестр рисков отключён',
   sessionLinks: 'Ссылки',
   sessionLink: 'Добавить ссылку',
+  sessionLinkAdd: 'Добавить ссылку',
+  sessionLinksCount: 'Ссылки ({count:number})',
   sessionLinkSearch: 'Поиск по названию',
   sessionLinkNone: 'Нечего добавить.',
   sessionLinkRemove: 'Убрать {name:string}',

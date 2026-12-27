@@ -8821,6 +8821,8 @@ const en: BaseTranslation = {
   systemOffRisks: 'The risk register is turned off',
   sessionLinks: 'Links',
   sessionLink: 'Link',
+  sessionLinkAdd: 'Add link',
+  sessionLinksCount: 'Links ({count:number})',
   sessionLinkSearch: 'Search by title',
   sessionLinkNone: 'Nothing found to link.',
   sessionLinkRemove: 'Remove {name:string}',

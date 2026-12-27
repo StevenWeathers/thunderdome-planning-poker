@@ -34815,6 +34815,15 @@ type RootTranslation = {
 	 */
 	sessionLink: string
 	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	sessionLinkAdd: string
+	/**
+	 * L​i​n​k​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	sessionLinksCount: RequiredParams<'count'>
+	/**
 	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
 	 */
 	sessionLinkSearch: string
@@ -68504,6 +68513,14 @@ What it does
 	 * Link
 	 */
 	sessionLink: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	sessionLinkAdd: () => LocalizedString
+	/**
+	 * Links ({count})
+	 */
+	sessionLinksCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * Search by title
 	 */
