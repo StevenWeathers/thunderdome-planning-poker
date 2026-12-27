@@ -12,8 +12,8 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - Priorities: SaaS first, self-hosted second, always open source. Require only Postgres; no cloud-specific features.
 - **Do not add AI-driven features.** The project does not accept them (see [README](README.md)).
 - Decide whether each new feature is free or paid (subscription) on the hosted service, and ask if unsure. Third-party
-  integrations and file upload features are always paid. The existing exception is images in Projects and wikis, which
-  have a free 100 MB allowance.
+  integrations, MCP features and file upload features are always paid. The existing exception is images in Projects and
+  wikis, which have a free 100 MB allowance.
 
 ## Repository Map
 
