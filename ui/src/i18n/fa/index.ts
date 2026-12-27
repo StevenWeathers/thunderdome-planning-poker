@@ -8712,6 +8712,8 @@ const fa: Translation = {
   sessionAttachmentError: 'پیوست کردن ممکن نشد.',
   sessionAttachmentLimit: 'حداکثر ۲۰ پیوست.',
   sessionAttachmentRemoveError: 'حذف پیوست ممکن نشد.',
+  sessionUsedIn: 'استفاده‌شده در',
+  sessionUsedInError: 'بارگیری محل‌های استفاده ممکن نشد',
 };
 
 export default fa;

@@ -74,3 +74,18 @@ type AttachmentTarget struct {
 	// Near is set for those of the session's team or project, which are listed first
 	Near bool `json:"near"`
 }
+
+// AttachmentUsesMax is the most sessions listed as using one thing
+const AttachmentUsesMax = 100
+
+// AttachmentUse is a session which something is attached to
+type AttachmentUse struct {
+	Type SessionType `json:"type"`
+	ID   string      `json:"id"`
+	Name string      `json:"name"`
+	// StoryID and StoryName are those of the Planning Poker story it is on
+	StoryID   string `json:"storyId,omitempty"`
+	StoryName string `json:"storyName,omitempty"`
+	// Path is where the session is, without the path prefix
+	Path string `json:"path"`
+}

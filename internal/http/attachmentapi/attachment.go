@@ -26,6 +26,8 @@ type DataSvc interface {
 	Attach(ctx context.Context, session thunderdome.AttachmentSession, userID string,
 		viewer thunderdome.AttachmentViewer, kind string, targetID string) error
 	Detach(ctx context.Context, session thunderdome.AttachmentSession, attachmentID string) error
+	Uses(ctx context.Context, viewer thunderdome.AttachmentViewer, kind string, targetID string,
+	) ([]*thunderdome.AttachmentUse, error)
 	// CanRead reports whether the user may open the session: they are in it, or it has no join code
 	CanRead(ctx context.Context, session thunderdome.AttachmentSession, userID string) (bool, error)
 }

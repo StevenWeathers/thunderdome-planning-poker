@@ -8818,6 +8818,8 @@ const pt: Translation = {
   sessionAttachmentError: 'Não foi possível anexar.',
   sessionAttachmentLimit: 'No máximo 20 anexos.',
   sessionAttachmentRemoveError: 'Não foi possível remover o anexo.',
+  sessionUsedIn: 'Usado em',
+  sessionUsedInError: 'Não foi possível carregar onde é usado',
 };
 
 export default pt;

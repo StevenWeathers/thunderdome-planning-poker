@@ -5083,6 +5083,79 @@ const docTemplate = `{
                 ]
             }
         },
+        "/attachables/{kind}/{targetId}/sessions": {
+            "get": {
+                "description": "the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user\ncan open is attached to, of those the user has joined, is on the team of, or administers above.\nOthers are left out without a count.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "attachment"
+                ],
+                "summary": "Get Sessions Using An Attachment",
+                "parameters": [
+                    {
+                        "enum": [
+                            "wiki_page",
+                            "diagram",
+                            "sketchboard"
+                        ],
+                        "type": "string",
+                        "description": "what it is",
+                        "name": "kind",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the wiki page, diagram or sketchboard ID",
+                        "name": "targetId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.AttachmentUse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/auth": {
             "get": {
                 "description": "attempts to log the user in with provided credentials\n*Endpoint only available when Header auth is enabled",
@@ -200068,6 +200141,31 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.AttachmentUse": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "path": {
+                    "description": "Path is where the session is, without the path prefix",
+                    "type": "string"
+                },
+                "storyId": {
+                    "description": "StoryID and StoryName are those of the Planning Poker story it is on",
+                    "type": "string"
+                },
+                "storyName": {
+                    "type": "string"
+                },
+                "type": {
+                    "$ref": "#/definitions/thunderdome.SessionType"
+                }
+            }
+        },
         "thunderdome.Availability": {
             "type": "object",
             "properties": {
@@ -212508,6 +212606,19 @@ const docTemplate = `{
                     "type": "integer"
                 }
             }
+        },
+        "thunderdome.SessionType": {
+            "type": "string",
+            "enum": [
+                "poker",
+                "retro",
+                "storyboard"
+            ],
+            "x-enum-varnames": [
+                "SessionTypePoker",
+                "SessionTypeRetro",
+                "SessionTypeStoryboard"
+            ]
         },
         "thunderdome.SessionWorkItem": {
             "type": "object",

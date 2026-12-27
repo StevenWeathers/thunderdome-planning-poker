@@ -30,6 +30,11 @@ type dataStub struct {
 	outside bool
 }
 
+func (s *dataStub) Uses(context.Context, thunderdome.AttachmentViewer, string, string,
+) ([]*thunderdome.AttachmentUse, error) {
+	return nil, s.err
+}
+
 func (s *dataStub) CanRead(context.Context, thunderdome.AttachmentSession, string) (bool, error) {
 	return !s.outside, nil
 }

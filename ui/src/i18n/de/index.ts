@@ -8909,6 +8909,8 @@ const de: Translation = {
   sessionAttachmentError: 'Anhängen nicht möglich.',
   sessionAttachmentLimit: 'Höchstens 20 Anhänge.',
   sessionAttachmentRemoveError: 'Der Anhang konnte nicht entfernt werden.',
+  sessionUsedIn: 'Verwendet in',
+  sessionUsedInError: 'Die Verwendungen konnten nicht geladen werden',
 };
 
 export default de;

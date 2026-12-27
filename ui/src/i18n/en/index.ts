@@ -8736,6 +8736,8 @@ const en: BaseTranslation = {
   sessionAttachmentError: "Couldn't attach it.",
   sessionAttachmentLimit: 'At most 20 attachments.',
   sessionAttachmentRemoveError: "Couldn't remove the attachment.",
+  sessionUsedIn: 'Used in',
+  sessionUsedInError: "Couldn't load where this is used",
 };
 
 export default en;

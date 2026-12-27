@@ -8849,6 +8849,8 @@ const es: Translation = {
   sessionAttachmentError: 'No se pudo adjuntar.',
   sessionAttachmentLimit: 'Como máximo 20 adjuntos.',
   sessionAttachmentRemoveError: 'No se pudo quitar el adjunto.',
+  sessionUsedIn: 'Usado en',
+  sessionUsedInError: 'No se pudo cargar dónde se usa',
 };
 
 export default es;

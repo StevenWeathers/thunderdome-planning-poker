@@ -8903,6 +8903,8 @@ const fr: Translation = {
   sessionAttachmentError: 'Impossible de joindre cet élément.',
   sessionAttachmentLimit: '20 pièces jointes au maximum.',
   sessionAttachmentRemoveError: 'Impossible de retirer la pièce jointe.',
+  sessionUsedIn: 'Utilisé dans',
+  sessionUsedInError: 'Impossible de charger les utilisations',
 };
 
 export default fr;

@@ -26,6 +26,24 @@ func (s *Service) attachmentAPI() *attachmentapi.Service {
 	return &attachmentapi.Service{Logger: s.Logger, Data: s.AttachmentDataSvc, Kinds: kinds}
 }
 
+// registerAttachmentUses adds the listing of the sessions something is attached to
+func (s *Service) registerAttachmentUses(router *http.ServeMux, prefix string) {
+	sessions := make([]thunderdome.SessionType, 0, 3)
+	for _, session := range []struct {
+		of      thunderdome.SessionType
+		enabled bool
+	}{
+		{thunderdome.SessionTypeRetro, s.Config.FeatureRetro},
+		{thunderdome.SessionTypeStoryboard, s.Config.FeatureStoryboard},
+		{thunderdome.SessionTypePoker, s.Config.FeaturePoker},
+	} {
+		if session.enabled {
+			sessions = append(sessions, session.of)
+		}
+	}
+	s.attachmentAPI().RegisterUsesRoute(router, prefix, s.guard().UserOnly, sessions)
+}
+
 // attachmentGuards let requests through to a session's attachments, member being the check of taking part in it
 func (s *Service) attachmentGuards(member func(http.HandlerFunc) http.HandlerFunc) attachmentapi.Guards {
 	return attachmentapi.Guards{SignedIn: s.guard().UserOnly, Member: member}

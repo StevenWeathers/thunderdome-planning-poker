@@ -8785,6 +8785,8 @@ const ru: Translation = {
   sessionAttachmentError: 'Не удалось прикрепить.',
   sessionAttachmentLimit: 'Не более 20 вложений.',
   sessionAttachmentRemoveError: 'Не удалось открепить вложение.',
+  sessionUsedIn: 'Используется в',
+  sessionUsedInError: 'Не удалось загрузить места использования',
 };
 
 export default ru;

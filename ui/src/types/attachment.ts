@@ -17,3 +17,14 @@ export interface AttachmentTarget {
   ownerName: string;
   near: boolean;
 }
+
+export interface AttachmentUse {
+  type: 'retro' | 'storyboard' | 'poker';
+  id: string;
+  name: string;
+  /** those of the Planning Poker story it is on */
+  storyId?: string;
+  storyName?: string;
+  /** without the path prefix */
+  path: string;
+}

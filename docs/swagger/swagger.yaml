@@ -6243,6 +6243,24 @@ definitions:
       title:
         type: string
     type: object
+  thunderdome.AttachmentUse:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      path:
+        description: Path is where the session is, without the path prefix
+        type: string
+      storyId:
+        description: StoryID and StoryName are those of the Planning Poker story it
+          is on
+        type: string
+      storyName:
+        type: string
+      type:
+        $ref: '#/definitions/thunderdome.SessionType'
+    type: object
   thunderdome.Availability:
     properties:
       focusPercent:
@@ -15142,6 +15160,16 @@ definitions:
           else is told
         type: integer
     type: object
+  thunderdome.SessionType:
+    enum:
+    - poker
+    - retro
+    - storyboard
+    type: string
+    x-enum-varnames:
+    - SessionTypePoker
+    - SessionTypeRetro
+    - SessionTypeStoryboard
   thunderdome.SessionWorkItem:
     properties:
       item:
@@ -23024,6 +23052,54 @@ paths:
       summary: Update Alert
       tags:
       - alert
+  /attachables/{kind}/{targetId}/sessions:
+    get:
+      description: |-
+        the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user
+        can open is attached to, of those the user has joined, is on the team of, or administers above.
+        Others are left out without a count.
+      parameters:
+      - description: what it is
+        enum:
+        - wiki_page
+        - diagram
+        - sketchboard
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: the wiki page, diagram or sketchboard ID
+        in: path
+        name: targetId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.AttachmentUse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sessions Using An Attachment
+      tags:
+      - attachment
   /auth:
     get:
       description: |-

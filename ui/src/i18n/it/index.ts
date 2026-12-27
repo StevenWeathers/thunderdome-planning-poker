@@ -8853,6 +8853,8 @@ const it: Translation = {
   sessionAttachmentError: 'Impossibile allegare.',
   sessionAttachmentLimit: 'Al massimo 20 allegati.',
   sessionAttachmentRemoveError: "Impossibile rimuovere l'allegato.",
+  sessionUsedIn: 'Usato in',
+  sessionUsedInError: 'Impossibile caricare dove è usato',
 };
 
 export default it;
