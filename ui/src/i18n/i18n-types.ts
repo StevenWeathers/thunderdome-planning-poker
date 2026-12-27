@@ -13688,14 +13688,6 @@ type RootTranslation = {
 	 */
 	sprintReviewGeneralFeedback: string
 	/**
-	 * W​h​a​t​ ​d​o​ ​y​o​u​ ​t​h​i​n​k​?
-	 */
-	sprintReviewFeedbackPlaceholder: string
-	/**
-	 * A​d​d​ ​f​e​e​d​b​a​c​k
-	 */
-	sprintReviewFeedbackAdd: string
-	/**
 	 * N​o​ ​f​e​e​d​b​a​c​k​ ​y​e​t​.
 	 */
 	sprintReviewNoFeedback: string
@@ -13703,6 +13695,14 @@ type RootTranslation = {
 	 * N​o​t​e​s
 	 */
 	sprintReviewNotes: string
+	/**
+	 * N​o​ ​n​o​t​e​s​ ​y​e​t​.
+	 */
+	sprintReviewNoNotes: string
+	/**
+	 * S​h​o​w​ ​o​v​e​r​a​l​l​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​e​v​e​r​y​o​n​e
+	 */
+	sprintReviewPresentOverall: string
 	/**
 	 * A​t​t​e​n​d​e​e​s
 	 */
@@ -48370,14 +48370,6 @@ export type TranslationFunctions = {
 	 */
 	sprintReviewGeneralFeedback: () => LocalizedString
 	/**
-	 * What do you think?
-	 */
-	sprintReviewFeedbackPlaceholder: () => LocalizedString
-	/**
-	 * Add feedback
-	 */
-	sprintReviewFeedbackAdd: () => LocalizedString
-	/**
 	 * No feedback yet.
 	 */
 	sprintReviewNoFeedback: () => LocalizedString
@@ -48385,6 +48377,14 @@ export type TranslationFunctions = {
 	 * Notes
 	 */
 	sprintReviewNotes: () => LocalizedString
+	/**
+	 * No notes yet.
+	 */
+	sprintReviewNoNotes: () => LocalizedString
+	/**
+	 * Show overall feedback to everyone
+	 */
+	sprintReviewPresentOverall: () => LocalizedString
 	/**
 	 * Attendees
 	 */

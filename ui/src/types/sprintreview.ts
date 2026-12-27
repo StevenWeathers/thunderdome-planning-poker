@@ -24,11 +24,15 @@ export type SprintReviewFeedback = {
   id: string;
   /** empty for feedback on the whole review */
   itemId: string;
+  /** the feedback this replies to, empty for one that starts a thread */
+  parentId: string;
   userId: string;
   userName: string;
+  /** HTML the server has sanitized */
   content: string;
   reactions: SprintReviewReaction[];
   createdDate: string;
+  updatedDate: string;
 };
 
 export type SprintReviewUser = {

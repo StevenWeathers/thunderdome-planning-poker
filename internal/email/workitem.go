@@ -437,6 +437,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	if n.Type == thunderdome.NotificationTypeProjectHealth {
 		return s.sendProjectNotification(n)
 	}
+	if slices.Contains(thunderdome.SprintReviewNotificationTypes, n.Type) {
+		return s.sendSprintReviewNotification(n)
+	}
 	if slices.Contains(thunderdome.StoryboardNotificationTypes, n.Type) {
 		return s.sendStoryboardNotification(n)
 	}
@@ -482,6 +485,58 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 
 	return s.send(n.UserName, n.UserEmail, n.ItemKey+" "+n.ItemTitle, emailBody)
+}
+
+// sprintReviewEmailSummary says what happened in the Sprint Review, in the way the app's notifications do
+func sprintReviewEmailSummary(n thunderdome.QueuedItemEmail) string {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+
+	if n.Type == thunderdome.NotificationTypeSprintReviewReply {
+		return actor + " replied to your feedback in a Sprint Review."
+	}
+
+	return actor + " mentioned you in a Sprint Review."
+}
+
+// sprintReviewPath is where the review is in the app, relative to its address, with the item the feedback is on open
+func sprintReviewPath(n thunderdome.QueuedItemEmail) string {
+	if n.SprintReviewItemID != "" {
+		return "sprint-review/" + n.SprintReviewID + "?" + url.Values{"item": {n.SprintReviewItemID}}.Encode()
+	}
+
+	return "sprint-review/" + n.SprintReviewID
+}
+
+// sendSprintReviewNotification emails a person about feedback in a Sprint Review
+func (s *Service) sendSprintReviewNotification(n thunderdome.QueuedItemEmail) error {
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{sprintReviewEmailSummary(n), fmt.Sprintf("In the Sprint Review %s.", n.SprintReviewName)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the Sprint Review to read it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Sprint Review",
+						Link:  s.Config.AppURL + sprintReviewPath(n),
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate sprint review feedback email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.SprintReviewName, emailBody)
 }
 
 // storyboardEmailSummary says what happened on the storyboard, in the way the app's notifications do

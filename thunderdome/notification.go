@@ -50,6 +50,8 @@ const (
 	NotificationTypeItemApprovalDecided   = "ITEM_APPROVAL_DECIDED"
 	NotificationTypeStoryboardMentioned   = "STORYBOARD_MENTIONED"
 	NotificationTypeStoryboardReply       = "STORYBOARD_REPLY"
+	NotificationTypeSprintReviewMentioned = "SPRINT_REVIEW_MENTIONED"
+	NotificationTypeSprintReviewReply     = "SPRINT_REVIEW_REPLY"
 	NotificationTypeCheckinMentioned      = "CHECKIN_MENTIONED"
 	NotificationTypeCheckinReply          = "CHECKIN_REPLY"
 	// NotificationTypeCheckinParkingAssigned is about a parking lot item of a team's check-ins assigned to someone
@@ -203,6 +205,9 @@ var ItemNotificationTypes = []string{
 // names the storyboard of
 var StoryboardNotificationTypes = []string{NotificationTypeStoryboardMentioned, NotificationTypeStoryboardReply}
 
+// SprintReviewNotificationTypes are the notifications about Sprint Review feedback, whose reference ID names the review
+var SprintReviewNotificationTypes = []string{NotificationTypeSprintReviewMentioned, NotificationTypeSprintReviewReply}
+
 // Item email preference groups, what a person chooses to be emailed about work items
 const (
 	ItemEmailAssigned  = "assigned"
@@ -227,11 +232,12 @@ func ItemEmailGroup(notificationType string) string {
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
 		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned,
-		NotificationTypeSketchboardCommentMentioned, NotificationTypeRiskCommentMentioned:
+		NotificationTypeSketchboardCommentMentioned, NotificationTypeRiskCommentMentioned,
+		NotificationTypeSprintReviewMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply,
-		NotificationTypeSketchboardCommentReply, NotificationTypeRiskCommentReply,
+		NotificationTypeSketchboardCommentReply, NotificationTypeRiskCommentReply, NotificationTypeSprintReviewReply,
 		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested,
 		NotificationTypeSketchboardApproved, NotificationTypeSketchboardChangesRequested:
 		return ItemEmailReplies
@@ -306,6 +312,8 @@ type QueuedItemEmail struct {
 	RiskID, RiskTitle string
 	// ReviewCycleName is of a reminder of reviews to write
 	ReviewCycleName string
+	// SprintReviewID and SprintReviewName are of Sprint Review feedback, SprintReviewItemID the item it is on
+	SprintReviewID, SprintReviewName, SprintReviewItemID string
 }
 
 // NotificationLimit is the most notifications returned to a user, and so the most that can be marked read at once

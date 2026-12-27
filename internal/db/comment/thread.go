@@ -1,4 +1,5 @@
-// Package comment keeps the comment threads of retro items, retro actions, storyboard stories and check-ins. Each
+// Package comment keeps the comment threads of retro items, retro actions, storyboard stories, check-ins and Sprint
+// Review feedback. Each
 // keeps its own tables (see docs/adr/0001-comment-tables-stay-per-domain.md) and describes them as a Surface; the
 // rules of what a comment may say, how replies nest, who may change one and who is told are kept here once.
 package comment
@@ -59,6 +60,8 @@ type Surface struct {
 	InScope string
 	// MayWrite is true when {user} may comment on t and react to its comments; empty when anyone who reached it may
 	MayWrite string
+	// Replyable limits which of the comments on a target may be replied to there, when its column On holds others too
+	Replyable string
 	// Moderates is true when {user} may edit and delete others' comments anywhere in {scope}, naming neither c nor t;
 	// the writer of a comment always may
 	Moderates string
@@ -102,6 +105,10 @@ func compile(s Surface) statements {
 	if mayWrite == "" {
 		mayWrite = "TRUE"
 	}
+	replyable := s.Replyable
+	if replyable == "" {
+		replyable = "TRUE"
+	}
 	moderator := s.Moderates
 	if moderator == "" {
 		moderator = "FALSE"
@@ -119,7 +126,7 @@ func compile(s Surface) statements {
 	}
 	fill := strings.NewReplacer(
 		"{comments}", s.Comments, "{reactions}", s.Reactions, "{targets}", s.Targets, "{on}", s.On,
-		"{inScope}", s.InScope, "{mayWrite}", mayWrite, "{moderates}", moderates, "{moderator}", moderator,
+		"{inScope}", s.InScope, "{mayWrite}", mayWrite, "{moderates}", moderates, "{moderator}", moderator, "{replyable}", replyable,
 		"{carryColumns}", carryColumns, "{carryValues}", carryValues,
 	)
 	// the conditions name {scope} and {user}, which become parameters once they are in place
@@ -130,7 +137,7 @@ func compile(s Surface) statements {
 		targetGate: build(`SELECT {user} IS NOT NULL AND {mayWrite} FROM {targets} t
 			WHERE t.id = $3 AND {inScope};`),
 		parentAuthor: build(`SELECT c.user_id FROM {comments} c JOIN {targets} t ON t.id = c.{on}
-			WHERE c.id = $2 AND c.{on} = $3 AND c.parent_id IS NULL AND {inScope};`),
+			WHERE c.id = $2 AND c.{on} = $3 AND c.parent_id IS NULL AND {inScope} AND {replyable};`),
 		insert: build(`INSERT INTO {comments} ({on}, user_id, comment, parent_id{carryColumns})
 			SELECT t.id, {user}, $4, $5::uuid{carryValues} FROM {targets} t
 			WHERE t.id = $3 AND {inScope} AND {mayWrite};`),

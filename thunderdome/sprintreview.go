@@ -15,7 +15,6 @@ const (
 	SprintReviewTypeMaxLength      = 100
 	SprintReviewKeyMaxLength       = 100
 	SprintReviewTextMaxLength      = 20000
-	SprintReviewFeedbackMaxLength  = 2000
 	SprintReviewPresenterMaxLength = 100
 	SprintReviewTimeboxMaxMinutes  = 120
 	SprintReviewMaxItems           = 200
@@ -142,14 +141,10 @@ func IsSprintReviewItemStatus(status string) bool {
 	return slices.Contains([]string{SprintReviewItemPending, SprintReviewItemShown, SprintReviewItemSkipped}, status)
 }
 
-// ParseSprintReviewFeedback trims feedback and checks there is some, and not too much
-func ParseSprintReviewFeedback(content string) (string, error) {
-	content = strings.TrimSpace(content)
-	if content == "" || tooLong(content, SprintReviewFeedbackMaxLength) {
-		return "", ErrSprintReviewFeedbackInvalid
-	}
-
-	return content, nil
+// SprintReviewMentionable is someone who can be mentioned in the feedback of a Sprint Review
+type SprintReviewMentionable struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
 }
 
 func tooLong(s string, max int) bool {
@@ -160,12 +155,16 @@ func tooLong(s string, max int) bool {
 type SprintReviewFeedback struct {
 	ID string `json:"id"`
 	// ItemID is empty for feedback on the review as a whole
-	ItemID      string                  `json:"itemId"`
-	UserID      string                  `json:"userId"`
-	UserName    string                  `json:"userName"`
+	ItemID string `json:"itemId"`
+	// ParentID is the feedback this replies to, empty for one that starts a thread
+	ParentID string `json:"parentId"`
+	UserID   string `json:"userId"`
+	UserName string `json:"userName"`
+	// Content is sanitized HTML
 	Content     string                  `json:"content"`
 	Reactions   []*SprintReviewReaction `json:"reactions"`
 	CreatedDate time.Time               `json:"createdDate"`
+	UpdatedDate time.Time               `json:"updatedDate"`
 }
 
 // SprintReviewReaction is someone's emoji reaction to feedback

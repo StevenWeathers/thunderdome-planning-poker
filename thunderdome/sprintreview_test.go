@@ -33,12 +33,3 @@ func TestSprintReviewItemDetailsNormalize(t *testing.T) {
 	assert.Equal(t, ErrSprintReviewItemInvalid, (&SprintReviewItemDetails{TimeboxMinutes: 121}).Normalize())
 	assert.Equal(t, ErrSprintReviewItemInvalid, (&SprintReviewItemDetails{TimeboxMinutes: -1}).Normalize())
 }
-
-func TestParseSprintReviewFeedback(t *testing.T) {
-	got, err := ParseSprintReviewFeedback("  nice  ")
-	assert.NoError(t, err)
-	assert.Equal(t, "nice", got)
-
-	_, err = ParseSprintReviewFeedback("  ")
-	assert.ErrorIs(t, err, ErrSprintReviewFeedbackInvalid)
-}

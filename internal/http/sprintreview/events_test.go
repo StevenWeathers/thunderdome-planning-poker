@@ -25,7 +25,7 @@ func (s *stubData) Get(context.Context, string, string) (*thunderdome.SprintRevi
 	return &thunderdome.SprintReview{ID: "review"}, nil
 }
 
-func (s *stubData) AddFeedback(_ context.Context, _ string, itemID string, userID string, content string) error {
+func (s *stubData) AddFeedback(_ context.Context, _ string, itemID string, userID string, content string, _ string) error {
 	s.feedback = append(s.feedback, itemID+"|"+userID+"|"+content)
 
 	return nil

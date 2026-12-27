@@ -28,6 +28,7 @@ type DataSvc interface {
 	ActiveStatus(ctx context.Context, reviewID string, userID string) error
 	SprintProjectID(ctx context.Context, sprintID string) (string, error)
 	ItemLinks(ctx context.Context, reviewID string, userID string) ([]*thunderdome.SprintReviewItemLink, error)
+	Mentionable(ctx context.Context, reviewID string) ([]*thunderdome.SprintReviewMentionable, error)
 	ListByUser(ctx context.Context, userID string, limit int, offset int) ([]*thunderdome.SprintReview, int, error)
 	ListByTeam(ctx context.Context, teamID string, limit int, offset int) ([]*thunderdome.SprintReview, int, error)
 	ListByProject(ctx context.Context, projectID string, sprintID string, limit int, offset int) ([]*thunderdome.SprintReview, int, error)
@@ -275,6 +276,34 @@ func (s *Service) handleItemLinks() http.HandlerFunc {
 	}
 }
 
+// handleMentionable gets who can be mentioned in a Sprint Review's feedback
+//
+//	@Summary		Get Sprint Review Mentionable People
+//	@Description	Gets those who joined the review and, when it has no join code, its team members
+//	@Tags			sprint-review
+//	@Produce		json
+//	@Param			reviewId	path	string	true	"the Sprint Review ID"
+//	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.SprintReviewMentionable}
+//	@Failure		403			object	http.standardJsonResponse{}
+//	@Failure		404			object	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/sprint-reviews/{reviewId}/mentionable [get]
+func (s *Service) handleMentionable() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		reviewID, ok := s.readable(w, r)
+		if !ok {
+			return
+		}
+		people, err := s.Data.Mentionable(r.Context(), reviewID)
+		if err != nil {
+			s.fail(w, r, "handleMentionable", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, people, nil)
+	}
+}
+
 // handleDelete deletes a Sprint Review, for its facilitators and its team's admins
 //
 //	@Summary		Delete Sprint Review
@@ -469,6 +498,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("DELETE "+prefix+"/api/sprint-reviews/{reviewId}", s.Guard.UserOnly(s.handleDelete()))
 	router.Handle("POST "+prefix+"/api/sprint-reviews/{reviewId}/items", s.Guard.UserOnly(s.handleAddItems()))
 	router.Handle("GET "+prefix+"/api/sprint-reviews/{reviewId}/item-links", s.Guard.UserOnly(s.handleItemLinks()))
+	router.Handle("GET "+prefix+"/api/sprint-reviews/{reviewId}/mentionable", s.Guard.UserOnly(s.handleMentionable()))
 	if projectUser != nil {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprint-reviews", projectUser(s.handleListByProject()))
 	}

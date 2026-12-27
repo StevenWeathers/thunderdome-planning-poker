@@ -27,24 +27,36 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
     await facilitator.getByRole("button", { name: "Present this item" }).click();
     await expect(stakeholder.getByRole("heading", { level: 2, name: "Dark mode" })).toBeVisible();
 
-    await stakeholder
-      .getByRole("textbox", { name: "Feedback on this item" })
-      .fill("Easy on the eyes");
-    await stakeholder
-      .getByRole("region", { name: "Feedback on this item" })
-      .getByRole("button", { name: "Add feedback" })
-      .click();
+    const itemFeedback = stakeholder.getByRole("region", { name: "Feedback on this item" });
+    await itemFeedback.getByTestId("comment-add").click();
+    await itemFeedback.getByRole("textbox").fill("Easy on the eyes");
+    await itemFeedback.getByTestId("comment-submit").click();
     await expect(facilitator.getByTestId("sprint-review-feedback")).toContainText(
       "Easy on the eyes",
     );
 
+    await facilitator.getByTestId("sprint-review-notes-open").click();
+    const notes = facilitator.getByRole("dialog", { name: "Notes" });
+    await notes.getByRole("textbox").fill("Ship it next week");
+    await notes.getByRole("button", { name: "Save" }).click();
+    await stakeholder.getByTestId("sprint-review-notes-open").click();
+    await expect(stakeholder.getByTestId("sprint-review-notes")).toHaveText("Ship it next week");
+    await stakeholder.getByRole("button", { name: "Close modal" }).click();
+
+    // completing brings those following to the feedback on the whole review
     await facilitator.getByRole("button", { name: "Complete review" }).click();
     await expect(stakeholder.getByRole("status").filter({ hasText: "completed" })).toBeVisible();
-    await expect(stakeholder.getByRole("textbox", { name: "Feedback on this item" })).toHaveCount(
-      0,
-    );
+    await expect(
+      stakeholder.getByRole("region", { name: "Feedback on the whole review" }),
+    ).toBeVisible();
+
+    await stakeholder
+      .getByRole("button", { name: /Dark mode/ })
+      .first()
+      .click();
     await expect(stakeholder.getByTestId("sprint-review-feedback")).toContainText(
       "Easy on the eyes",
     );
+    await expect(stakeholder.getByTestId("comment-add")).toHaveCount(0);
   });
 });

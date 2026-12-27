@@ -3,10 +3,12 @@ package db_test
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sprintreview"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -92,14 +94,6 @@ func TestSprintReviewSprintItems(t *testing.T) {
 		assert.Len(t, got.Items, 1)
 		require.NoError(t, reviews.AddItems(ctx, review.ID, ownerID,
 			thunderdome.SprintReviewAddItems{WorkItemIDs: []string{later}}), "it can still be picked")
-	})
-
-	t.Run("keeps notes as typed", func(t *testing.T) {
-		const notes = `We'll ship Q&A, latency <200ms "soon"`
-		require.NoError(t, reviews.SetNotes(ctx, review.ID, notes))
-		got, err := reviews.Get(ctx, review.ID, ownerID)
-		require.NoError(t, err)
-		assert.Equal(t, notes, got.Notes)
 	})
 
 	t.Run("only those who can open the project get a link", func(t *testing.T) {
@@ -214,20 +208,21 @@ func TestSprintReviewRunning(t *testing.T) {
 		assert.Equal(t, 5, got.Items[1].TimeboxMinutes)
 	})
 
-	t.Run("feedback is edited by its author and deleted by its author or a facilitator", func(t *testing.T) {
-		require.NoError(t, reviews.AddFeedback(ctx, review.ID, first, guestID, " great "))
-		require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", ownerID, "overall"))
+	t.Run("feedback is edited and deleted by its author or a facilitator", func(t *testing.T) {
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, first, guestID, " <p>great</p> ", ""))
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", ownerID, "<p>overall</p>", ""))
 		got, err := reviews.Get(ctx, review.ID, ownerID)
 		require.NoError(t, err)
 		require.Len(t, got.Feedback, 2)
 		theirs, mine := got.Feedback[0], got.Feedback[1]
-		assert.Equal(t, "great", theirs.Content)
+		assert.Equal(t, "<p>great</p>", theirs.Content)
 		assert.Empty(t, mine.ItemID)
 
-		assert.ErrorIs(t, reviews.EditFeedback(ctx, review.ID, theirs.ID, ownerID, "no"),
+		assert.ErrorIs(t, reviews.EditFeedback(ctx, review.ID, mine.ID, guestID, "<p>no</p>"),
 			thunderdome.ErrSprintReviewNotAllowed)
 		assert.ErrorIs(t, reviews.DeleteFeedback(ctx, review.ID, mine.ID, guestID),
 			thunderdome.ErrSprintReviewNotAllowed)
+		require.NoError(t, reviews.EditFeedback(ctx, review.ID, theirs.ID, ownerID, "<p>moderated</p>"))
 		require.NoError(t, reviews.AddReaction(ctx, review.ID, theirs.ID, ownerID, "👍"))
 		require.NoError(t, reviews.AddReaction(ctx, review.ID, theirs.ID, ownerID, "👍"))
 		got, err = reviews.Get(ctx, review.ID, ownerID)
@@ -235,7 +230,34 @@ func TestSprintReviewRunning(t *testing.T) {
 		require.Len(t, got.Feedback[0].Reactions, 1)
 		assert.ErrorIs(t, reviews.RemoveReaction(ctx, review.ID, got.Feedback[0].Reactions[0].ID, guestID),
 			thunderdome.ErrSprintReviewNotAllowed)
+		require.NoError(t, reviews.RemoveReaction(ctx, review.ID, got.Feedback[0].Reactions[0].ID, ownerID))
 		require.NoError(t, reviews.DeleteFeedback(ctx, review.ID, theirs.ID, ownerID))
+	})
+
+	t.Run("replies stay in the thread they are to", func(t *testing.T) {
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, second, ownerID, "<p>question</p>", ""))
+		got, err := reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		overall, question := got.Feedback[0], got.Feedback[1]
+
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, second, guestID, "<p>answer</p>", question.ID))
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, "", guestID, "<p>agreed</p>", overall.ID))
+		assert.ErrorIs(t, reviews.AddFeedback(ctx, review.ID, "", guestID, "<p>x</p>", question.ID),
+			thunderdome.ErrSprintReviewFeedbackInvalid, "a reply is on what its thread is on")
+		assert.ErrorIs(t, reviews.AddFeedback(ctx, review.ID, first, guestID, "<p>x</p>", question.ID),
+			thunderdome.ErrSprintReviewFeedbackInvalid)
+		assert.ErrorIs(t, reviews.AddFeedback(ctx, review.ID, second, guestID, "<script>x</script>", ""),
+			thunderdome.ErrSprintReviewFeedbackInvalid, "nothing is left to say")
+
+		got, err = reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		require.Len(t, got.Feedback, 4)
+		assert.Equal(t, question.ID, got.Feedback[2].ParentID)
+		assert.Equal(t, second, got.Feedback[2].ItemID)
+		require.NoError(t, reviews.DeleteFeedback(ctx, review.ID, question.ID, ownerID))
+		got, err = reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		assert.Len(t, got.Feedback, 2, "a thread goes with its replies")
 	})
 
 	t.Run("is read only once completed, until reopened", func(t *testing.T) {
@@ -247,12 +269,12 @@ func TestSprintReviewRunning(t *testing.T) {
 		assert.Equal(t, thunderdome.SprintReviewItemSkipped, got.Items[0].Status)
 		assert.Equal(t, thunderdome.SprintReviewItemShown, got.Items[1].Status)
 
-		assert.ErrorIs(t, reviews.AddFeedback(ctx, review.ID, "", guestID, "late"),
+		assert.ErrorIs(t, reviews.AddFeedback(ctx, review.ID, "", guestID, "late", ""),
 			thunderdome.ErrSprintReviewCompleted)
-		assert.ErrorIs(t, reviews.SetNotes(ctx, review.ID, "late"), thunderdome.ErrSprintReviewCompleted)
+		assert.ErrorIs(t, reviews.SetNotes(ctx, review.ID, ownerID, "late"), thunderdome.ErrSprintReviewCompleted)
 
 		require.NoError(t, reviews.Reopen(ctx, review.ID))
-		assert.NoError(t, reviews.SetNotes(ctx, review.ID, "more"))
+		assert.NoError(t, reviews.SetNotes(ctx, review.ID, ownerID, "more"))
 	})
 
 	t.Run("keeps a facilitator", func(t *testing.T) {
@@ -272,6 +294,58 @@ func TestSprintReviewRunning(t *testing.T) {
 		require.NoError(t, err)
 		require.Len(t, users, 1)
 		assert.Equal(t, ownerID, users[0].ID)
+	})
+
+	t.Run("tells those mentioned", func(t *testing.T) {
+		reader := insertUser(t, d)
+		_, err := d.DB.Exec(`UPDATE thunderdome.users SET type = 'REGISTERED', verified = TRUE,
+			email = 'reader@example.com' WHERE id = $1`, reader)
+		require.NoError(t, err)
+		require.NoError(t, reviews.AddUser(ctx, review.ID, reader))
+		people, err := reviews.Mentionable(ctx, review.ID)
+		require.NoError(t, err)
+		assert.Contains(t, people, &thunderdome.SprintReviewMentionable{ID: reader, Name: "integration"})
+
+		require.NoError(t, reviews.AddFeedback(ctx, review.ID, first, ownerID,
+			`<p><span data-mention="`+reader+`">@r</span> look</p>`, ""))
+
+		notices := &notification.Service{DB: d.DB, Logger: d.Logger}
+		listed, err := notices.GetUserNotifications(ctx, reader, true, true)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+		assert.Equal(t, thunderdome.NotificationTypeSprintReviewMentioned, listed[0].Type)
+		assert.Equal(t, review.ID, *listed[0].ReferenceID)
+		assert.Equal(t, "Review", listed[0].Data["name"])
+		assert.Equal(t, first, listed[0].Data["itemId"])
+
+		queued, err := notices.ItemEmailClaim(ctx, 3, time.Minute, 10)
+		require.NoError(t, err)
+		require.Len(t, queued, 1)
+		assert.Equal(t, review.ID, queued[0].SprintReviewID)
+		assert.Equal(t, first, queued[0].SprintReviewItemID)
+	})
+
+	t.Run("notes are sanitized HTML, telling those newly mentioned", func(t *testing.T) {
+		writer := insertUser(t, d)
+		_, err := d.DB.Exec(`UPDATE thunderdome.users SET type = 'REGISTERED' WHERE id = $1`, writer)
+		require.NoError(t, err)
+		require.NoError(t, reviews.AddUser(ctx, review.ID, writer))
+		html := `<p onclick="x()">Q&amp;A <span data-mention="` + writer + `">@w</span></p>`
+		require.NoError(t, reviews.SetNotes(ctx, review.ID, ownerID, html))
+		got, err := reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		assert.Equal(t, `<p>Q&amp;A <span data-mention="`+writer+`">@w</span></p>`, got.Notes)
+
+		notices := &notification.Service{DB: d.DB, Logger: d.Logger}
+		listed, err := notices.GetUserNotifications(ctx, writer, true, true)
+		require.NoError(t, err)
+		require.Len(t, listed, 1)
+		assert.Equal(t, "notes", listed[0].Data["itemId"])
+
+		require.NoError(t, reviews.SetNotes(ctx, review.ID, ownerID, "<p></p>"))
+		got, err = reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
+		assert.Empty(t, got.Notes)
 	})
 
 	t.Run("can be deleted by its facilitators", func(t *testing.T) {
