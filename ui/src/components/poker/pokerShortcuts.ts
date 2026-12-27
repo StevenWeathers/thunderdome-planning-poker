@@ -14,6 +14,8 @@ export type PokerShortcut =
 export interface PokerShortcutContext {
   isFacilitator: boolean;
   isAsync: boolean;
+  /** an Affinity Estimation game, whose vote on a card is only revealed by key */
+  isAffinity?: boolean;
   gameOver: boolean;
   /** can cast votes: not a spectator or viewer */
   canVote: boolean;
@@ -45,6 +47,9 @@ export function resolveShortcut(key: string, context: PokerShortcutContext): Pok
 
   // a live game's facilitator runs the round, an async one has its own controls
   if (!context.isFacilitator || context.isAsync || !context.hasActiveStory) {
+    return null;
+  }
+  if (context.isAffinity && key !== 'r') {
     return null;
   }
   switch (key) {

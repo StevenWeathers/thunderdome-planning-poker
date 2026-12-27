@@ -41,6 +41,7 @@
   import AffinityBoard from '../../components/poker/AffinityBoard.svelte';
   import AffinityControls from '../../components/poker/AffinityControls.svelte';
   import AffinityTurn from '../../components/poker/AffinityTurn.svelte';
+  import AffinityVote from '../../components/poker/AffinityVote.svelte';
   import { affinityErrorMessage } from '../../components/poker/affinityErrors';
   import { ClaimStore } from '../../claims.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
@@ -347,6 +348,13 @@
         pokerGame.affinityPhase = updated.affinityPhase;
         pokerGame.affinityConfirmed = updated.affinityConfirmed;
         applyTurn(updated.affinityTurn);
+        pokerGame.activePlanId = updated.activePlanId;
+        pokerGame.votingLocked = updated.votingLocked;
+        if (updated.activePlanId === '') {
+          currentStory = { ...defaultStory };
+          vote = '';
+          voteReason = '';
+        }
         pendingMoves = {};
         heldCards.clear();
         updatePlans(updated.plans);
@@ -575,7 +583,7 @@
     longest: $LL.pokerSummaryLongest(),
   });
   // only totals leave the page, so hidden voter identities stay hidden
-  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync || isAffinity));
+  let storyResults = $derived(buildResults(pokerGame.plans, pokerGame.users, points, isAsync, isAffinity));
   let gameSummary = $derived(summarize(storyResults));
 
   const downloadCsv = () =>
@@ -678,9 +686,13 @@
   // everyone but spectators moves cards while sorting, only the facilitator in review
   let inTurns = $derived(pokerGame.affinityPhase === 'sorting' && pokerGame.affinityTurn?.style === 'turns');
   let canMoveCards = $derived(
-    !gameOver &&
+    // the board is frozen while a card is voted on
+    pokerGame.activePlanId === '' &&
+      !gameOver &&
       !viewOnly &&
-      ((pokerGame.affinityPhase === 'sorting' && !isSpectator && (!inTurns || pokerGame.affinityTurn?.userId === $user.id)) ||
+      ((pokerGame.affinityPhase === 'sorting' &&
+        !isSpectator &&
+        (!inTurns || pokerGame.affinityTurn?.userId === $user.id)) ||
         (pokerGame.affinityPhase === 'review' && isFacilitator)),
   );
 
@@ -688,6 +700,7 @@
   const shortcutContext = () => ({
     isFacilitator,
     isAsync,
+    isAffinity,
     gameOver,
     canVote: !viewOnly && !isSpectator && (isAsync || (pokerGame.activePlanId !== '' && !pokerGame.votingLocked)),
     hasActiveStory: pokerGame.activePlanId !== '',
@@ -893,6 +906,22 @@
 
 <svelte:window onkeydown={handleShortcut} />
 
+{#snippet votingCards()}
+  <PointCardGroup
+    bind:this={pointCards}
+    {points}
+    {vote}
+    onVote={handleVote}
+    onRetract={handleUnvote}
+    isLocked={pokerGame.votingLocked || isSpectator}
+  />
+  {#if !isSpectator && !pokerGame.votingLocked && pokerGame.activePlanId !== ''}
+    <VoteReasonInput id="vote-reason" bind:value={voteReason} onCommit={commitVoteReason} />
+  {/if}
+  <!-- room above the fixed card tray on a phone -->
+  <div class="h-20 md:hidden" aria-hidden="true"></div>
+{/snippet}
+
 {#snippet votingControlsCard()}
   {#if isFacilitator && !gameOver && !isAsync && !isAffinity}
     <VotingControls
@@ -1016,7 +1045,7 @@
         <p class="text-gray-600 dark:text-gray-400" data-testid="story-progress">
           {$LL.storiesEstimated({ estimated: storyProgress.estimated, total: storyProgress.total })}
         </p>      {/if}
-      {#if !isAsync && !isAffinity}
+      {#if !isAsync && (!isAffinity || pokerGame.activePlanId !== '')}
         <VoteTimer
           currentStoryId={currentStory.id}
           votingLocked={pokerGame.votingLocked}
@@ -1060,12 +1089,39 @@
               {sendSocketEvent}
             />
           {/if}
+          {#if pokerGame.activePlanId !== '' && !gameOver && currentStory.id !== ''}
+            {@const voted = pokerGame.plans.find(p => p.id === pokerGame.activePlanId) ?? currentStory}
+            <AffinityVote
+              story={voted}
+              votingLocked={pokerGame.votingLocked}
+              users={pokerGame.users}
+              {points}
+              {isFacilitator}
+              {sendSocketEvent}
+            >
+              {#if pokerGame.votingLocked}
+                <VotingMetrics
+                  pointValues={points}
+                  votes={voted.votes}
+                  users={pokerGame.users}
+                  averageRounding={pokerGame.pointAverageRounding}
+                  hideVoterIdentity={pokerGame.hideVoterIdentity}
+                />
+                <RoundHistory story={voted} users={pokerGame.users} pointValues={points} />
+              {:else if !viewOnly}
+                {@render votingCards()}
+              {/if}
+            </AffinityVote>
+          {/if}
           <AffinityBoard
             plans={pokerGame.plans}
             {points}
             users={pokerGame.users}
             canMove={canMoveCards}
             canUnsize={!inTurns}
+            onVote={isFacilitator && !gameOver && pokerGame.affinityPhase === 'review' && pokerGame.activePlanId === ''
+              ? storyId => sendSocketEvent('affinity_vote', storyId)
+              : undefined}
             holders={heldCards.holders}
             onMove={moveCard}
             onHold={holdCard}
@@ -1151,19 +1207,7 @@
             />
           </div>
         {:else if !viewOnly}
-          <PointCardGroup
-            bind:this={pointCards}
-            {points}
-            {vote}
-            onVote={handleVote}
-            onRetract={handleUnvote}
-            isLocked={pokerGame.votingLocked || isSpectator}
-          />
-          {#if !isSpectator && !pokerGame.votingLocked && pokerGame.activePlanId !== ''}
-            <VoteReasonInput id="vote-reason" bind:value={voteReason} onCommit={commitVoteReason} />
-          {/if}
-          <!-- room above the fixed card tray on a phone -->
-          <div class="h-20 md:hidden" aria-hidden="true"></div>
+          {@render votingCards()}
         {/if}
       {/if}
 
@@ -1227,6 +1271,7 @@
             phase={pokerGame.affinityPhase}
             turn={pokerGame.affinityTurn}
             refused={refusedStyles}
+            voting={pokerGame.activePlanId !== ''}
             plans={pokerGame.plans}
             {points}
             {sendSocketEvent}
@@ -1388,7 +1433,7 @@
   {/if}
 
   {#if showShortcuts}
-    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} />
+    <ShortcutsModal closeModal={() => (showShortcuts = false)} {isFacilitator} {isAsync} {isAffinity} />
   {/if}
 
   {#if showEndGameModal}

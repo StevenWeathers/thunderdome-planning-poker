@@ -88,6 +88,7 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 		ended, facilitator, participates bool
 		values                           pgtype.Array[string]
 		style, turn                      string
+		voteOpen                         bool
 	)
 	// locking the game's row keeps its phase from changing under the move, and takes the moves of a game in turn: a move
 	// may go on to update the row's last_active, which would deadlock two moves that only shared it
@@ -95,11 +96,11 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 		SELECT COALESCE(p.affinity_phase, ''), p.end_time IS NOT NULL, p.hide_voter_identity, p.point_values_allowed,
 			EXISTS (SELECT 1 FROM thunderdome.poker_facilitator f WHERE f.poker_id = p.id AND f.user_id = $2),
 			EXISTS (SELECT 1 FROM thunderdome.poker_user u WHERE u.poker_id = p.id AND u.user_id = $2 AND NOT u.spectator),
-			p.affinity_style, COALESCE(p.affinity_turn_user::text, '')
+			p.affinity_style, COALESCE(p.affinity_turn_user::text, ''), p.active_story_id IS NOT NULL
 		FROM thunderdome.poker p WHERE p.id = $1 FOR NO KEY UPDATE;`,
-		pokerID, userID,
+		pokerID, sql.NullString{String: userID, Valid: userID != ""},
 	).Scan(&card.phase, &ended, &card.hideIdentity, pgtype.NewMap().SQLScanner(&values), &facilitator, &participates,
-		&style, &turn)
+		&style, &turn, &voteOpen)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrPokerPhaseInvalid
 	}
@@ -110,7 +111,7 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 	switch {
 	case ended:
 		return nil, thunderdome.ErrPokerPhaseInvalid
-	case card.phase == thunderdome.PokerAffinityPhaseSorting:
+	case card.phase == thunderdome.PokerAffinityPhaseSorting && userID != "":
 		if !participates {
 			return nil, thunderdome.ErrPokerSpectatorMove
 		}
@@ -119,8 +120,11 @@ func lockAffinityCard(ctx context.Context, tx *sql.Tx, pokerID string, userID st
 			return nil, thunderdome.ErrPokerNotYourTurn
 		}
 	case card.phase == thunderdome.PokerAffinityPhaseReview:
-		if !facilitator {
+		if userID != "" && !facilitator {
 			return nil, thunderdome.ErrPokerFacilitatorMove
+		}
+		if userID != "" && voteOpen {
+			return nil, thunderdome.ErrPokerVoteOpen
 		}
 	default:
 		return nil, thunderdome.ErrPokerPhaseInvalid
@@ -237,17 +241,20 @@ func (d *Service) ConfirmAffinityEstimates(ctx context.Context, pokerID string) 
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	var first bool
+	var first, voting bool
 	err = tx.QueryRowContext(ctx, `
-		SELECT affinity_confirmed_date IS NULL FROM thunderdome.poker
+		SELECT affinity_confirmed_date IS NULL, active_story_id IS NOT NULL FROM thunderdome.poker
 		WHERE id = $1 AND affinity_phase = $2 AND end_time IS NULL FOR NO KEY UPDATE;`,
 		pokerID, thunderdome.PokerAffinityPhaseReview,
-	).Scan(&first)
+	).Scan(&first, &voting)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrPokerPhaseInvalid
 	}
 	if err != nil {
 		return nil, fmt.Errorf("confirm affinity game query error: %w", err)
+	}
+	if voting {
+		return nil, thunderdome.ErrPokerVoteOpen
 	}
 
 	if _, err := tx.ExecContext(ctx, `

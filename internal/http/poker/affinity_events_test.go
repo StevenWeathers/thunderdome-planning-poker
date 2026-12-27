@@ -85,6 +85,17 @@ func (s *affinityPokerStub) SkipAffinityTurn(_ context.Context, _ string, userID
 	return &thunderdome.AffinityTurn{Style: "turns", UserID: "after " + userID}, nil
 }
 
+func (s *affinityPokerStub) StartAffinityVote(_ context.Context, _ string, storyID string) ([]*thunderdome.Story, error) {
+	return []*thunderdome.Story{{ID: storyID, Active: true}}, nil
+}
+
+func (s *affinityPokerStub) MoveAffinityVoteCard(_ context.Context, _ string, storyID string, column string) (*thunderdome.AffinityCard, error) {
+	if column == "" {
+		return nil, thunderdome.ErrPokerColumnInvalid
+	}
+	return &thunderdome.AffinityCard{StoryID: storyID, Column: column}, nil
+}
+
 const affinityStoryID = "6dc12b35-5a4d-4b1e-8b0a-6e0c4a0f0a11"
 
 func affinityService(stub *affinityPokerStub) *Service {
@@ -245,4 +256,20 @@ func TestAffinityTurns(t *testing.T) {
 
 	_, _, err, _ = s.AffinityPass(ctx, "game", "bob", "")
 	assert.ErrorIs(t, err, thunderdome.ErrPokerNotYourTurn)
+}
+
+func TestAffinityVote(t *testing.T) {
+	ctx := context.Background()
+	s := affinityService(&affinityPokerStub{})
+
+	_, msg, err, _ := s.AffinityVote(ctx, "game", "facilitator", affinityStoryID)
+	require.NoError(t, err)
+	assert.Equal(t, "plan_activated", decodeEvent(t, msg).Type)
+
+	_, msg, err, _ = s.AffinityVoteColumn(ctx, "game", "facilitator", `{"planId":"`+affinityStoryID+`","column":"3"}`)
+	require.NoError(t, err)
+	assert.Equal(t, "affinity_updated", decodeEvent(t, msg).Type)
+
+	_, _, err, _ = s.AffinityVoteColumn(ctx, "game", "facilitator", `{"planId":"`+affinityStoryID+`","column":""}`)
+	assert.ErrorIs(t, err, thunderdome.ErrPokerColumnInvalid)
 }

@@ -8976,6 +8976,44 @@ type RootTranslation = {
 	 */
 	affinityErrorUnknown: string
 	/**
+	 * V​o​t​e
+	 */
+	affinityVote: string
+	/**
+	 * V​o​t​e​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	affinityVoteOnCard: RequiredParams<'name'>
+	/**
+	 * V​o​t​i​n​g​ ​o​n​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	affinityVotingOn: RequiredParams<'name'>
+	/**
+	 * T​h​e​ ​b​o​a​r​d​ ​i​s​ ​f​r​o​z​e​n​ ​u​n​t​i​l​ ​t​h​i​s​ ​c​a​r​d​ ​i​s​ ​p​l​a​c​e​d​.
+	 */
+	affinityVoteFrozen: string
+	/**
+	 * R​e​v​e​a​l​ ​v​o​t​e​s
+	 */
+	affinityVoteEnd: string
+	/**
+	 * C​o​l​u​m​n​ ​f​o​r​ ​t​h​i​s​ ​c​a​r​d
+	 */
+	affinityVoteColumn: string
+	/**
+	 * M​o​v​e​ ​c​a​r​d
+	 */
+	affinityVotePlace: string
+	/**
+	 * V​o​t​e​ ​a​g​a​i​n
+	 */
+	affinityVoteAgain: string
+	/**
+	 * W​a​i​t​ ​u​n​t​i​l​ ​t​h​e​ ​v​o​t​e​ ​o​n​ ​a​ ​c​a​r​d​ ​i​s​ ​d​o​n​e​.
+	 */
+	affinityErrorVoteOpen: string
+	/**
 	 * S​o​r​t​i​n​g​ ​s​t​y​l​e
 	 */
 	affinityStyle: string
@@ -43056,6 +43094,42 @@ export type TranslationFunctions = {
 	 * That could not be done, try again.
 	 */
 	affinityErrorUnknown: () => LocalizedString
+	/**
+	 * Vote
+	 */
+	affinityVote: () => LocalizedString
+	/**
+	 * Vote on {name}
+	 */
+	affinityVoteOnCard: (arg: { name: string }) => LocalizedString
+	/**
+	 * Voting on {name}
+	 */
+	affinityVotingOn: (arg: { name: string }) => LocalizedString
+	/**
+	 * The board is frozen until this card is placed.
+	 */
+	affinityVoteFrozen: () => LocalizedString
+	/**
+	 * Reveal votes
+	 */
+	affinityVoteEnd: () => LocalizedString
+	/**
+	 * Column for this card
+	 */
+	affinityVoteColumn: () => LocalizedString
+	/**
+	 * Move card
+	 */
+	affinityVotePlace: () => LocalizedString
+	/**
+	 * Vote again
+	 */
+	affinityVoteAgain: () => LocalizedString
+	/**
+	 * Wait until the vote on a card is done.
+	 */
+	affinityErrorVoteOpen: () => LocalizedString
 	/**
 	 * Sorting style
 	 */

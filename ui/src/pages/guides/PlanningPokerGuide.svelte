@@ -205,6 +205,11 @@
       goes to the end, and the facilitator can skip a turn. There is no timer.
     </p>
     <p>
+      In review, the facilitator can put a single card to a normal vote. The board is frozen, votes stay hidden until
+      revealed, and the facilitator then picks the card's column, starting from the most common vote. The game's
+      auto-finish and vote timer settings apply.
+    </p>
+    <p>
       Games, live and asynchronous voting, Affinity Estimation and the built-in scales are free. Your team's or organization's own estimation
       scales{planNote} and default game settings{planNote}, importing from Jira, GitHub, GitLab, Linear or
       Forgejo{paidNote} and sending points back to the tools that accept them{paidNote} are extras.

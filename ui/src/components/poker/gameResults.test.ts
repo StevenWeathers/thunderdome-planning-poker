@@ -281,3 +281,17 @@ describe('affinity estimation export', () => {
     expect(markdown).not.toContain('Skipped');
   });
 });
+
+it('leaves the statistics of votes on a card out of an affinity game', () => {
+  const [r] = buildResults(
+    [story('1', { votes: [vote('a', '3'), vote('b', '5')], voteStartTime: at(0), voteEndTime: at(5) })],
+    users,
+    pointValues,
+    false,
+    true,
+  );
+
+  expect(r.agreement).toBeNull();
+  expect(r.timeSpentSec).toBeNull();
+  expect(summarize([r])).toMatchObject({ lowestAgreement: [], longest: [] });
+});

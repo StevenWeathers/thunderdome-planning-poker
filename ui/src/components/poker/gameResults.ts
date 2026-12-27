@@ -104,6 +104,7 @@ export function buildResults(
   users: Array<PokerUser>,
   pointValues: Array<string>,
   isAsync = false,
+  affinity = false,
 ): Array<StoryResult> {
   const columns = affinityColumns(pointValues);
 
@@ -125,9 +126,10 @@ export function buildResults(
       status: plan.points !== '' ? 'pointed' : plan.skipped ? 'skipped' : 'unpointed',
       points: plan.points,
       distribution: distribution(votes, users, pointValues),
-      agreement: consensus.total > 0 ? consensus.percentage : null,
+      // an affinity game's votes only settle where a card goes, so they aren't reported
+      agreement: !affinity && consensus.total > 0 ? consensus.percentage : null,
       rounds: previous.length + (voted ? 1 : 0),
-      timeSpentSec: isAsync || seconds === 0 ? null : seconds,
+      timeSpentSec: isAsync || affinity || seconds === 0 ? null : seconds,
       rationale: plan.finalRationale ?? '',
       needsInfo: plan.needsInfo ? plan.needsInfoNote || '✓' : '',
       column: columnOf(plan, columns),
@@ -181,7 +183,7 @@ const csvCell = (value: string | number | null) => {
 };
 
 export function toCsv(results: Array<StoryResult>, labels: ExportLabels, affinity = false): string {
-  // affinity games have no votes to report, so say where each story was sorted instead
+  // affinity games report where each story was sorted instead of its votes
   const roundHeader = affinity
     ? [labels.column, labels.contested]
     : [labels.distribution, `${labels.agreement} %`, labels.rounds, labels.timeSpentSeconds];

@@ -42,3 +42,12 @@ describe('pokerShortcuts', () => {
     expect(resolveShortcut(key, ctx)).toEqual(expected);
   });
 });
+
+it('only reveals a vote by key in an affinity game', () => {
+  const voting = { isAffinity: true, isFacilitator: true, hasActiveStory: true };
+
+  expect(resolveShortcut('r', context({ ...voting, votingLocked: false }))).toEqual({ type: 'reveal' });
+  for (const key of ['v', 'f', 's']) {
+    expect(resolveShortcut(key, context({ ...voting, votingLocked: true }))).toBeNull();
+  }
+});
