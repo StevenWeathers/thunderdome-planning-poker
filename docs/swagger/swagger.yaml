@@ -16876,6 +16876,7 @@ definitions:
   thunderdome.SprintReviewFeedback:
     properties:
       content:
+        description: Content is sanitized HTML
         type: string
       createdDate:
         type: string
@@ -16884,10 +16885,16 @@ definitions:
       itemId:
         description: ItemID is empty for feedback on the review as a whole
         type: string
+      parentId:
+        description: ParentID is the feedback this replies to, empty for one that
+          starts a thread
+        type: string
       reactions:
         items:
           $ref: '#/definitions/thunderdome.SprintReviewReaction'
         type: array
+      updatedDate:
+        type: string
       userId:
         type: string
       userName:
@@ -16941,6 +16948,13 @@ definitions:
       projectId:
         type: string
       projectItemId:
+        type: string
+    type: object
+  thunderdome.SprintReviewMentionable:
+    properties:
+      id:
+        type: string
+      name:
         type: string
     type: object
   thunderdome.SprintReviewReaction:
@@ -123478,6 +123492,43 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Add Sprint Review Items
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/mentionable:
+    get:
+      description: Gets those who joined the review and, when it has no join code,
+        its team members
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReviewMentionable'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Review Mentionable People
       tags:
       - sprint-review
   /sprint-reviews/{reviewId}/pages:

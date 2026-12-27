@@ -9,6 +9,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/connection"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -187,9 +188,20 @@ func sprintReviewPageSections(review *thunderdome.SprintReview,
 	}
 	feedbackOf := func(itemID string) []thunderdome.PageItem {
 		items := make([]thunderdome.PageItem, 0)
+		// each thread is its comment and then the replies to it. A page's entries are single lines of plain text.
+		write := func(mark string, f *thunderdome.SprintReviewFeedback) {
+			said := strings.Join(strings.Fields(sanitize.PlainText(f.Content)), " ")
+			items = append(items, thunderdome.PageItem{Text: mark + f.UserName + ": " + said})
+		}
 		for _, f := range review.Feedback {
-			if f.ItemID == itemID {
-				items = append(items, thunderdome.PageItem{Text: f.UserName + ": " + f.Content})
+			if f.ItemID != itemID || f.ParentID != "" {
+				continue
+			}
+			write("", f)
+			for _, reply := range review.Feedback {
+				if reply.ParentID == f.ID {
+					write("↳ ", reply)
+				}
 			}
 		}
 
@@ -220,7 +232,7 @@ func sprintReviewPageSections(review *thunderdome.SprintReview,
 	add(labels.FeedbackLabel, feedbackOf(""))
 
 	notes := make([]thunderdome.PageItem, 0)
-	for _, line := range strings.Split(review.Notes, "\n") {
+	for _, line := range strings.Split(sanitize.PlainText(review.Notes), "\n") {
 		if line = strings.TrimSpace(line); line != "" {
 			notes = append(notes, thunderdome.PageItem{Text: line})
 		}

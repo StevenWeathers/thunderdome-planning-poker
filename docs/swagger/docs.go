@@ -160941,6 +160941,67 @@ const docTemplate = `{
                 ]
             }
         },
+        "/sprint-reviews/{reviewId}/mentionable": {
+            "get": {
+                "description": "Gets those who joined the review and, when it has no join code, its team members",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint-review"
+                ],
+                "summary": "Get Sprint Review Mentionable People",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Sprint Review ID",
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SprintReviewMentionable"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/sprint-reviews/{reviewId}/pages": {
             "post": {
                 "description": "for facilitators, makes a page of a completed Sprint Review, feedback authors' names included, in a wiki such\nas Confluence, with the user's own connection. The page is made from the review, not from what is sent. API\nkeys can't be used.",
@@ -225128,6 +225189,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "content": {
+                    "description": "Content is sanitized HTML",
                     "type": "string"
                 },
                 "createdDate": {
@@ -225140,11 +225202,18 @@ const docTemplate = `{
                     "description": "ItemID is empty for feedback on the review as a whole",
                     "type": "string"
                 },
+                "parentId": {
+                    "description": "ParentID is the feedback this replies to, empty for one that starts a thread",
+                    "type": "string"
+                },
                 "reactions": {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/thunderdome.SprintReviewReaction"
                     }
+                },
+                "updatedDate": {
+                    "type": "string"
                 },
                 "userId": {
                     "type": "string"
@@ -225223,6 +225292,17 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "projectItemId": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SprintReviewMentionable": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
                     "type": "string"
                 }
             }

@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -27,6 +28,8 @@ type sessionRecord struct {
 	contentColumn string
 	// contentIsHTML says the content is formatted text, which the item keeps as it is, and not plain text
 	contentIsHTML bool
+	// titleIsHTML says the title is taken from formatted text
+	titleIsHTML bool
 	// typeKey is the item type made, when the project has it
 	typeKey string
 	// route is where the session is in the app, with the session's ID after it
@@ -49,8 +52,9 @@ var sessionRecords = map[string]sessionRecord{
 	},
 	thunderdome.IssueTargetSprintReviewFeedback: {
 		table: "thunderdome.sprint_review_feedback", sessionColumn: "sprint_review_id",
-		sessionTable: "thunderdome.sprint_review", linkColumn: "sprint_review_feedback_id", titleColumn: "content",
-		contentColumn: "content", typeKey: "task", route: "/sprint-review/", origin: "Sprint Review",
+		sessionTable: "thunderdome.sprint_review", linkColumn: "sprint_review_feedback_id", titleColumn: "comment",
+		contentColumn: "comment", contentIsHTML: true, titleIsHTML: true, typeKey: "task", route: "/sprint-review/",
+		origin: "Sprint Review",
 	},
 }
 
@@ -145,6 +149,9 @@ func (s *Service) CreateSessionWorkItem(ctx context.Context, projectID string, u
 		}
 	}
 
+	if kind.titleIsHTML {
+		title = sanitize.PlainText(title)
+	}
 	title = firstLine(title)
 	if title == "" {
 		title = firstLine(sessionName)

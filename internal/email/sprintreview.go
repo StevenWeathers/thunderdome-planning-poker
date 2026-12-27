@@ -48,9 +48,18 @@ func mdText(text string) string {
 func sprintReviewMarkdown(review *thunderdome.SprintReview) string {
 	var b strings.Builder
 	feedbackOf := func(itemID string) {
+		write := func(indent string, f *thunderdome.SprintReviewFeedback) {
+			fmt.Fprintf(&b, "%s- %s: %s\n", indent, mdText(f.UserName), mdText(htmlToText(f.Content)))
+		}
 		for _, f := range review.Feedback {
-			if f.ItemID == itemID {
-				fmt.Fprintf(&b, "- %s: %s\n", mdText(f.UserName), mdText(f.Content))
+			if f.ItemID != itemID || f.ParentID != "" {
+				continue
+			}
+			write("", f)
+			for _, reply := range review.Feedback {
+				if reply.ParentID == f.ID {
+					write("  ", reply)
+				}
 			}
 		}
 		b.WriteString("\n")
@@ -103,7 +112,7 @@ func sprintReviewMarkdown(review *thunderdome.SprintReview) string {
 		b.WriteString("\n")
 	}
 
-	if notes := strings.TrimSpace(review.Notes); notes != "" {
+	if notes := strings.TrimSpace(htmlToText(review.Notes)); notes != "" {
 		fmt.Fprintf(&b, "## Notes\n\n%s\n\n", mdText(notes))
 	}
 

@@ -35,6 +35,8 @@
     findLinks?: LinkFinder;
     /** what a thread is about, shown above the comment that starts it */
     about?: Snippet<[ThreadedComment]>;
+    /** what follows each comment and reply */
+    footer?: Snippet<[ThreadedComment]>;
     /** others' comments can be removed by an admin but not changed */
     ownEditsOnly?: boolean;
     /** told when the box for a new comment opens and closes */
@@ -74,6 +76,7 @@
     findLinks,
     uploadImage,
     about,
+    footer,
     ownEditsOnly = false,
     onComposing = () => {},
   }: Props = $props();
@@ -253,6 +256,7 @@
         {/if}
       </div>
     {/if}
+    {@render footer?.(comment)}
   </article>
 {/snippet}
 

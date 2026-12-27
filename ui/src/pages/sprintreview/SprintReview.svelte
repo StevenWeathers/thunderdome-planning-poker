@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, ClipboardCopy, Crown } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, ClipboardCopy, Crown, NotebookPen } from '@lucide/svelte';
 
   import Sockette from '../../lib/sockette';
   import PageLayout from '../../components/PageLayout.svelte';
@@ -23,6 +23,8 @@
   import FollowUp from '../../components/sprintreview/FollowUp.svelte';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import ImportModal from '../../components/poker/ImportModal.svelte';
+  import Notes from '../../components/sprintreview/Notes.svelte';
+  import { linkFinder } from '../../components/forms/linkTargets';
   import { itemsToAdd, planToItem, type ImportedPlan } from '../../components/sprintreview/addItems';
   import type { ExternalIssue } from '../../types/integration';
   import { AppConfig, appRoutes } from '../../config';
@@ -55,6 +57,9 @@
     untrack(() => notifications),
   );
 
+  // what stands for the feedback on the whole review, which comes after the items
+  const OVERALL = 'overall';
+
   const loginOrRegister = AppConfig.AllowGuests ? appRoutes.register : appRoutes.login;
 
   let review = $state<SprintReview | null>(null);
@@ -72,12 +77,16 @@
   let showImport = $state(false);
   let typed = $state('');
   let workItemIds = $state<string[]>([]);
-  let notes = $state('');
+  let showNotes = $state(false);
+  let people = $state<{ id: string; name: string }[]>([]);
   let edited = $state({ name: '', joinCode: '', facilitatorCode: '' });
   let details = $state({ presenterId: '', presenterName: '', timeboxMinutes: 0 });
 
   const items = $derived(review?.items ?? []);
-  const selected = $derived(items.find(item => item.id === selectedId) ?? items[0]);
+  const overall = $derived(selectedId === OVERALL || items.length === 0);
+  const selected = $derived(overall ? undefined : (items.find(item => item.id === selectedId) ?? items[0]));
+  // guests can't look for anything to link to
+  const findLinks = $derived($user.rank === 'GUEST' ? undefined : linkFinder(xfetch));
   const completed = $derived(!!review?.completedAt);
   const facilitator = $derived(!!review?.facilitators.includes($user.id));
   const running = $derived(facilitator && !completed);
@@ -107,6 +116,23 @@
     }
   });
 
+  // who can be mentioned changes as people join
+  const joined = $derived(review && !joinCodeRequired ? review.users.map(person => person.id).join(',') : '');
+  $effect(() => {
+    if (joined) {
+      untrack(getMentionable);
+    }
+  });
+
+  function getMentionable() {
+    Promise.resolve(xfetch(`/api/sprint-reviews/${reviewId}/mentionable`))
+      .then((res: Response) => res.json())
+      .then(result => (people = result.data ?? []))
+      .catch(() => {
+        // feedback can be written without mentioning anyone
+      });
+  }
+
   function getLinks() {
     Promise.resolve(xfetch(`/api/sprint-reviews/${reviewId}/item-links`))
       .then((res: Response) => res.json())
@@ -121,6 +147,17 @@
     following = item.id === review?.currentItemId;
   }
 
+  function selectOverall() {
+    selectedId = OVERALL;
+    following = !review?.currentItemId;
+  }
+
+  // clears the item being presented, which brings everyone following to the feedback on the whole review
+  function presentOverall() {
+    following = true;
+    send('current_item', { itemId: '' });
+  }
+
   function followCurrent() {
     following = true;
     selectedId = review?.currentItemId ?? '';
@@ -129,12 +166,19 @@
   function show(next: SprintReview) {
     // the facilitator code is only sent on joining, so what came then is kept
     next.facilitatorCode = next.facilitatorCode ?? review?.facilitatorCode;
-    if (!review || review.notes !== next.notes) {
-      notes = next.notes;
-    }
+    const presented = review?.currentItemId;
     review = next;
-    if (following && next.currentItemId) {
+    if (!following) {
+      return;
+    }
+    if (next.currentItemId) {
       selectedId = next.currentItemId;
+    } else if (
+      // no longer presenting, rather than the presented item having been removed
+      next.items.some(item => item.id === presented) ||
+      (next.items.length > 0 && next.items.every(item => item.status !== 'pending'))
+    ) {
+      selectedId = OVERALL;
     }
   }
 
@@ -206,6 +250,14 @@
     if (!$user.id) {
       router.route(`${loginOrRegister}/sprint-review/${reviewId}`);
       return;
+    }
+    // a notification's link says what it is about
+    const opens = new URLSearchParams(window.location.search).get('item');
+    if (opens === 'notes') {
+      showNotes = true;
+    } else if (opens) {
+      selectedId = opens;
+      following = false;
     }
     ws = new Sockette(`${getWebsocketAddress()}/api/sprint-review/${reviewId}`, {
       timeout: 2e3,
@@ -320,8 +372,6 @@
   const panelClass = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
   const labelClass = 'mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400';
   const muted = 'text-sm text-gray-600 dark:text-gray-400';
-  const textareaClass =
-    'w-full rounded border-2 border-gray-300 bg-white p-2 text-gray-800 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-200';
 </script>
 
 <svelte:head>
@@ -337,6 +387,9 @@
       </div>
       <HollowButton onClick={copyLink} color="blue">
         <ClipboardCopy class="me-1 inline h-4 w-4" />{$LL.sprintReviewCopyLink()}
+      </HollowButton>
+      <HollowButton onClick={() => (showNotes = true)} color="blue" testid="sprint-review-notes-open">
+        <NotebookPen class="me-1 inline h-4 w-4" />{$LL.sprintReviewNotes()}
       </HollowButton>
       {#if running}
         <HollowButton onClick={openEdit} color="blue">{$LL.sprintReviewEdit()}</HollowButton>
@@ -408,6 +461,18 @@
           {:else}
             <li class={muted}>{$LL.sprintReviewNoItems()}</li>
           {/each}
+          <li class="border-t border-gray-200 pt-1 dark:border-gray-700">
+            <button
+              type="button"
+              class="w-full rounded p-2 text-start text-gray-800 dark:text-gray-200 {overall
+                ? 'bg-blue-100 dark:bg-gray-700'
+                : ''}"
+              aria-current={overall}
+              onclick={selectOverall}
+            >
+              {$LL.sprintReviewGeneralFeedback()}
+            </button>
+          </li>
         </ol>
         {#if running}
           <div class="mt-3 flex flex-wrap gap-2">
@@ -525,7 +590,9 @@
                 title={$LL.sprintReviewFeedback()}
                 itemId={selected.id}
                 feedback={review.feedback}
-                userId={$user.id}
+                users={review.users}
+                {people}
+                {findLinks}
                 {facilitator}
                 readOnly={completed}
                 {send}
@@ -533,40 +600,38 @@
               />
             {/key}
           </div>
+        {:else}
+          <div class="{panelClass} space-y-3">
+            {#if review.currentItemId}
+              <div class="flex flex-wrap gap-2">
+                <HollowButton color="blue" onClick={followCurrent}>{$LL.sprintReviewBackToCurrent()}</HollowButton>
+                {#if running}
+                  <SolidButton onClick={presentOverall}>{$LL.sprintReviewPresentOverall()}</SolidButton>
+                {/if}
+              </div>
+            {/if}
+            <Feedback
+              title={$LL.sprintReviewGeneralFeedback()}
+              itemId=""
+              feedback={review.feedback}
+              users={review.users}
+              {people}
+              {findLinks}
+              {facilitator}
+              readOnly={completed}
+              {send}
+              {followUp}
+            />
+          </div>
         {/if}
       </div>
 
       <div class="space-y-4 lg:col-span-1">
-        <div class={panelClass}>
-          <Feedback
-            title={$LL.sprintReviewGeneralFeedback()}
-            itemId=""
-            feedback={review.feedback}
-            userId={$user.id}
-            {facilitator}
-            readOnly={completed}
-            {send}
-            {followUp}
-          />
-        </div>
-
         {#if review.actions.length > 0}
           <div class={panelClass}>
             <ActionItems {review} {facilitator} {xfetch} {notifications} />
           </div>
         {/if}
-
-        <div class={panelClass}>
-          <h2 class="mb-2 text-lg font-bold dark:text-white">{$LL.sprintReviewNotes()}</h2>
-          {#if running}
-            <textarea class={textareaClass} rows="4" bind:value={notes} aria-label={$LL.sprintReviewNotes()}></textarea>
-            <div class="mt-2 flex justify-end">
-              <SolidButton onClick={() => send('notes_update', { notes })}>{$LL.save()}</SolidButton>
-            </div>
-          {:else}
-            <p class="whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{review.notes}</p>
-          {/if}
-        </div>
 
         <div class={panelClass}>
           <h2 class="mb-2 text-lg font-bold dark:text-white">{$LL.sprintReviewAttendees()}</h2>
@@ -610,6 +675,17 @@
     <FollowUp {review} {entry} {facilitator} {xfetch} {notifications} />
   {/if}
 {/snippet}
+
+{#if showNotes && review && !joinCodeRequired}
+  <Notes
+    notes={review.notes}
+    editable={running}
+    {people}
+    {findLinks}
+    onSave={html => send('notes_update', { notes: html })}
+    onClose={() => (showNotes = false)}
+  />
+{/if}
 
 {#if showAddItems}
   <Modal closeModal={() => (showAddItems = false)} ariaLabel={$LL.sprintReviewAddItems()}>

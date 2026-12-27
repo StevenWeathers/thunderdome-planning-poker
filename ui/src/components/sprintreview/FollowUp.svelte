@@ -7,6 +7,9 @@
   import IssueLinks from '../integration/IssueLinks.svelte';
   import SessionWorkItemForm from '../integration/SessionWorkItemForm.svelte';
   import SessionWorkItemBadge from '../integration/SessionWorkItemBadge.svelte';
+  import RichText from '../workitem/RichText.svelte';
+  import { provideViewOnly } from '../global/viewOnly';
+  import { plainText } from './plainText';
   import { useIssueLinks } from '../integration/issueLinks';
   import { assignable } from './assignable';
   import { user } from '../../stores';
@@ -28,7 +31,11 @@
 
   let { review, entry, facilitator, xfetch, notifications }: Props = $props();
 
+  // follow-ups are still made once a review is completed, when its feedback is read only
+  provideViewOnly(() => false);
+
   const session = useIssueLinks();
+  const said = $derived(plainText(entry.content));
   const links = session?.links ?? readable<IssueLink[]>([]);
   const issues = $derived($links.filter(link => link.recordId === entry.id && link.state === 'linked'));
   const actions = $derived(review.actions.filter(action => action.feedbackId === entry.id));
@@ -74,11 +81,11 @@
 {#if open}
   <Modal closeModal={() => (open = false)} ariaLabel={$LL.sprintReviewFollowUp()}>
     <div class="space-y-4 pt-8">
-      <p class="whitespace-pre-wrap break-words text-gray-800 dark:text-gray-200">{entry.content}</p>
+      <RichText html={entry.content} class="text-gray-800 dark:text-gray-200" />
       <div>
         <h3 class="mb-2 text-lg text-gray-700 dark:text-gray-300">{$LL.actionItem()}</h3>
         <RetroActionForm
-          draft={{ text: entry.content }}
+          draft={{ text: said.slice(0, 2000) }}
           {users}
           submitLabel={$LL.sprintReviewActionAdd()}
           onsubmit={addAction}
@@ -88,7 +95,7 @@
       <IssueLinks
         records="feedback"
         recordId={entry.id}
-        draft={() => ({ title: entry.content.split('\n')[0], description: entry.content })}
+        draft={() => ({ title: said.split('\n')[0], description: said })}
       />
       <div class="flex justify-end">
         <HollowButton color="blue" onClick={() => (open = false)}>{$LL.close()}</HollowButton>

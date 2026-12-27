@@ -54,7 +54,7 @@ var assigneeAddSQL = `INSERT INTO thunderdome.retro_action_assignee (action_id, 
 
 func parseAction(content string) (string, error) {
 	content = strings.TrimSpace(content)
-	if content == "" || len([]rune(content)) > thunderdome.SprintReviewFeedbackMaxLength {
+	if content == "" || len([]rune(content)) > thunderdome.SprintReviewActionMaxLength {
 		return "", thunderdome.ErrSprintReviewActionInvalid
 	}
 

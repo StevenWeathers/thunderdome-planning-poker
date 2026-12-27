@@ -45,6 +45,7 @@ type eventValue struct {
 	ReactionID string   `json:"reactionId"`
 	Reaction   string   `json:"reaction"`
 	Content    string   `json:"content"`
+	ParentID   string   `json:"parentId"`
 	Status     string   `json:"status"`
 	Notes      string   `json:"notes"`
 }
@@ -75,7 +76,7 @@ func (s *Service) feedbackAdd(ctx context.Context, reviewID string, userID strin
 ) (any, []byte, error, bool) {
 	v, err := parse(value)
 	if err == nil {
-		err = s.data.AddFeedback(ctx, reviewID, v.ItemID, userID, v.Content)
+		err = s.data.AddFeedback(ctx, reviewID, v.ItemID, userID, v.Content, v.ParentID)
 	}
 
 	return s.updated(ctx, reviewID, err)
@@ -194,11 +195,11 @@ func (s *Service) itemStatus(ctx context.Context, reviewID string, _ string, val
 	return s.updated(ctx, reviewID, err)
 }
 
-func (s *Service) notesUpdate(ctx context.Context, reviewID string, _ string, value string,
+func (s *Service) notesUpdate(ctx context.Context, reviewID string, userID string, value string,
 ) (any, []byte, error, bool) {
 	v, err := parse(value)
 	if err == nil {
-		err = s.data.SetNotes(ctx, reviewID, v.Notes)
+		err = s.data.SetNotes(ctx, reviewID, userID, v.Notes)
 	}
 
 	return s.updated(ctx, reviewID, err)

@@ -51,14 +51,14 @@ func TestHandlePublishSprintReviewWikiPage(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			review := &thunderdome.SprintReview{
-				ID: childID, TeamID: teamID, CompletedAt: &completed, Notes: "Ship it",
+				ID: childID, TeamID: teamID, CompletedAt: &completed, Notes: "<p><strong>Ship</strong> it</p>",
 				Items: []*thunderdome.SprintReviewItem{
 					{ID: "1", ItemKey: "A-1", Title: "Login", PresenterName: "Ana", Status: "shown"},
 					{ID: "2", Title: "Search", Status: "skipped"},
 				},
 				Feedback: []*thunderdome.SprintReviewFeedback{
-					{ItemID: "1", UserName: "Bo", Content: "<script>x</script>"},
-					{UserName: "Cy", Content: "Good"},
+					{ID: "f1", ItemID: "1", UserName: "Bo", Content: "<p>&lt;script&gt;x&lt;/script&gt;</p>"},
+					{ID: "f2", UserName: "Cy", Content: "<p>Good</p>"},
 				},
 				Actions: []*thunderdome.RetroAction{{Content: "Speed up"}},
 				Users:   []*thunderdome.SprintReviewUser{{Name: "Bo"}, {Name: "Ana"}},
