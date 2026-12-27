@@ -1787,6 +1787,14 @@ type RootTranslation = {
 	 */
 	inviteLinkCopyFailure: string
 	/**
+	 * S​h​a​r​e​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	inviteLinkShare: string
+	/**
+	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	inviteLinkCopy: string
+	/**
 	 * I​n​v​i​t​e​ ​L​i​n​k​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 	 */
 	inviteLinkCopySuccess: string
@@ -3301,12 +3309,12 @@ type RootTranslation = {
 	/**
 	 * P​a​r​t​i​c​i​p​a​n​t​s
 	 */
-	retroParticipants: string
+	participants: string
 	/**
 	 * P​a​r​t​i​c​i​p​a​n​t​s​ ​(​{​c​o​u​n​t​}​)
 	 * @param {number} count
 	 */
-	retroParticipantsCount: RequiredParams<'count'>
+	participantsCount: RequiredParams<'count'>
 	/**
 	 * {​r​e​a​d​y​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​r​e​a​d​y
 	 * @param {number} ready
@@ -4260,10 +4268,6 @@ type RootTranslation = {
 	 * E​x​p​a​n​d​ ​g​o​a​l
 	 */
 	storyboardExpandGoal: string
-	/**
-	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
-	 */
-	storyboardCopyInviteLink: string
 	/**
 	 * C​o​l​u​m​n​ ​a​c​t​i​o​n​s
 	 */
@@ -36616,6 +36620,14 @@ export type TranslationFunctions = {
 	 */
 	inviteLinkCopyFailure: () => LocalizedString
 	/**
+	 * Share invite link
+	 */
+	inviteLinkShare: () => LocalizedString
+	/**
+	 * Copy invite link
+	 */
+	inviteLinkCopy: () => LocalizedString
+	/**
 	 * Invite Link copied to clipboard
 	 */
 	inviteLinkCopySuccess: () => LocalizedString
@@ -38098,11 +38110,11 @@ export type TranslationFunctions = {
 	/**
 	 * Participants
 	 */
-	retroParticipants: () => LocalizedString
+	participants: () => LocalizedString
 	/**
 	 * Participants ({count})
 	 */
-	retroParticipantsCount: (arg: { count: number }) => LocalizedString
+	participantsCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * {ready} of {total} ready
 	 */
@@ -39011,10 +39023,6 @@ export type TranslationFunctions = {
 	 * Expand goal
 	 */
 	storyboardExpandGoal: () => LocalizedString
-	/**
-	 * Copy invite link
-	 */
-	storyboardCopyInviteLink: () => LocalizedString
 	/**
 	 * Column actions
 	 */

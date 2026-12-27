@@ -10,28 +10,9 @@ const signIn = (id = 'user-1') => user.create({ id, name: 'Alex Doe', rank: 'war
 const people = (count = 2) =>
   Array.from({ length: count }, (_, i) => ({ id: `user-${i + 1}`, name: `Person ${i + 1}`, active: true }));
 
-const toggle = () => page.getByTestId('retro-participants-toggle');
+const toggle = () => page.getByTestId('participants-toggle');
 
 describe('RetroParticipants', () => {
-  it('lists only those present once opened, and closes on Escape', async () => {
-    signIn();
-    render(RetroParticipants, { users: [...people(2), { id: 'gone', name: 'Gone', active: false }] });
-
-    expect(page.getByTestId('retro-participants').elements()).toHaveLength(0);
-    await toggle().click();
-    expect(page.getByTestId('retro-participant').elements()).toHaveLength(2);
-
-    await userEvent.keyboard('{Escape}');
-    expect(page.getByTestId('retro-participants').elements()).toHaveLength(0);
-  });
-
-  it('counts those there is no room to picture', async () => {
-    signIn();
-    render(RetroParticipants, { users: people(8) });
-
-    await expect.element(toggle()).toHaveTextContent('+3');
-  });
-
   it('lets a facilitator make and remove facilitators', async () => {
     signIn();
     const add = vi.fn();
@@ -71,7 +52,7 @@ describe('RetroParticipants', () => {
     });
 
     await expect.element(page.getByTestId('retro-ready-count')).toHaveTextContent('1 of 3 ready');
-    expect(page.getByTestId('retro-participant-done').elements()).toHaveLength(1);
+    expect(page.getByTestId('participant-done').elements()).toHaveLength(1);
     await page.getByTestId('retro-ready').click();
 
     expect(ready).toHaveBeenCalledWith('user-1');

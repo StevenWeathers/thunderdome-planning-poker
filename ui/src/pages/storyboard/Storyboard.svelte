@@ -18,7 +18,6 @@
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import {
-    ChevronDown,
     Crown,
     Download,
     Upload,
@@ -96,11 +95,11 @@
     StoryboardEstimationScale,
     StoryboardRelease,
   } from '../../types/storyboard';
-  import ActiveUsers from '../../components/storyboard/ActiveUsers.svelte';
+  import ParticipantsMenu from '../../components/global/ParticipantsMenu.svelte';
+  import InviteLink from '../../components/global/InviteLink.svelte';
   import type { NotificationService } from '../../types/notifications';
   import GoalColumns from '../../components/storyboard/GoalColumns.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
-  import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
@@ -200,7 +199,6 @@
     untrack(() => xfetch),
     untrack(() => notifications),
   );
-  let showUsers = $state(false);
   let showColorLegend = $state(false);
   let showColorLegendForm = $state(false);
   let showPersonas = $state(false);
@@ -213,7 +211,6 @@
   let showImportStoryboard = $state(false);
   let showDuplicateStoryboard = $state(false);
   let showShare = $state(false);
-  let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
   const scale = $derived(view.scale);
@@ -612,15 +609,8 @@
     };
   }
 
-  function toggleUsersPanel() {
-    showColorLegend = false;
-    showPersonas = false;
-    showUsers = !showUsers;
-  }
-
   function togglePersonas(toggleSubmenu?: () => void) {
     return () => {
-      showUsers = false;
       showColorLegend = false;
       showPersonas = !showPersonas;
       toggleSubmenu?.();
@@ -833,7 +823,6 @@
   }
 
   function updateActiveUserCount() {
-    activeUserCount = storyboard.users.filter((u: StoryboardUser) => u.active).length;
   }
 
   const increaseScale = () => view.zoomIn();
@@ -1204,7 +1193,7 @@
         {/if}
       {/if}
     </div>
-    <div class="flex justify-end gap-2">
+    <div class="flex flex-wrap justify-end gap-2 ms-auto">
       {#if showGoalOrder}
         <SolidButton color="yellow" onClick={toggleGoalOrderEdit} testid="goal-order-done">
           <SendToBack class="inline-block w-4 h-4 me-1" />{$LL.storyboardEndGoalOrderEdit()}
@@ -1459,15 +1448,18 @@
           {/snippet}
         </SubMenu>
       {/if}
-      <SolidButton color="gray" onClick={toggleUsersPanel} testid="users-toggle">
-        <Users class="inline-block w-4 h-4 me-2" />
-        {$LL.users()}&nbsp;<span
-          class="rounded-full bg-gray-500 text-white dark:bg-gray-300 dark:text-gray-800 text-sm {activeUserCount > 9
-            ? 'px-1'
-            : 'px-2'}">{activeUserCount}</span
-        >
-        <ChevronDown class="ms-1 inline-block w-4 h-4" />
-      </SolidButton>
+      <ParticipantsMenu
+        users={storyboard.users}
+        {watchers}
+        facilitators={storyboard.facilitators}
+        canManage={isFacilitator}
+        onAddFacilitator={handleAddFacilitator}
+        onRemoveFacilitator={handleRemoveFacilitator}
+      >
+        {#snippet footer()}
+          <InviteLink url="{hostname}{appRoutes.storyboard}/{storyboard.id}" />
+        {/snippet}
+      </ParticipantsMenu>
     </div>
   </div>
   {#if viewOnly}
@@ -1475,7 +1467,6 @@
       <ViewOnlyNotice />
     </div>
   {/if}
-  <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
   <WorkshopBanner {sendSocketEvent} {notifications} />
   {#if linksEnabled && storyboard.id}
     <SessionLinks
@@ -1503,16 +1494,6 @@
     <p class="mx-6 my-4 text-gray-700 dark:text-gray-300" data-testid="filter-no-matches">
       {$LL.storyboardFilterNoMatches()}
     </p>
-  {/if}
-  {#if showUsers}
-    <ActiveUsers
-      users={storyboard.users}
-      facilitatorIds={storyboard.facilitators}
-      {isFacilitator}
-      inviteUrl="{hostname}{appRoutes.storyboard}/{storyboard.id}"
-      onAddFacilitator={handleAddFacilitator}
-      onRemoveFacilitator={handleRemoveFacilitator}
-    />
   {/if}
   {#if boardView === 'releases' && !showGoalOrder}
     <ReleaseLanes
