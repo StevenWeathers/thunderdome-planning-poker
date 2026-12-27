@@ -114,3 +114,18 @@ test.describe("Risk register", { tag: ["@team", "@registered"] }, () => {
     await expect(risks.rows).toHaveCount(1);
   });
 });
+
+test.describe("Risk discussion", { tag: ["@team", "@registered"] }, () => {
+  test("a risk is commented on", async ({ registeredPage }) => {
+    const team = await registeredPage.createTeam("E2E RISK TALK TEAM");
+    const risks = new RisksPage(registeredPage.page);
+    await risks.gotoTeam(team.id);
+    await risks.add({ title: "Key person leaves", likelihood: 3, impact: 4 });
+    await risks.comment("Who can cover?");
+    await expect(risks.comments).toContainText("Who can cover?");
+
+    await risks.closeDialog();
+    await risks.openRisk("Key person leaves");
+    await expect(risks.comments).toContainText("Who can cover?");
+  });
+});

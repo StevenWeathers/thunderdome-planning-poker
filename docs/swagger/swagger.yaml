@@ -5385,6 +5385,25 @@ definitions:
       key:
         type: string
     type: object
+  riskapi.riskCommentBody:
+    properties:
+      comment:
+        description: Comment is HTML, it is sanitized and must have text or an image
+        type: string
+      parentId:
+        description: ParentID is the comment replied to, only used when creating
+        type: string
+    required:
+    - comment
+    type: object
+  riskapi.riskCommentReactionBody:
+    properties:
+      reaction:
+        description: Reaction is an emoji
+        type: string
+    required:
+    - reaction
+    type: object
   riskapi.riskItemLink:
     properties:
       itemId:
@@ -14934,6 +14953,59 @@ definitions:
         type: string
       updatedAt:
         type: string
+    type: object
+  thunderdome.RiskComment:
+    properties:
+      avatar:
+        type: string
+      comment:
+        description: Comment is sanitized HTML
+        type: string
+      created_date:
+        type: string
+      gravatarHash:
+        description: GravatarHash stands in for the email, which isn't shared
+        type: string
+      id:
+        type: string
+      parent_id:
+        description: ParentID is the comment this replies to, null for one that starts
+          a thread
+        type: string
+      pictureUrl:
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.RiskCommentReaction'
+        type: array
+      updated_date:
+        type: string
+      user_id:
+        type: string
+      user_name:
+        type: string
+    type: object
+  thunderdome.RiskCommentReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      user_id:
+        type: string
+    type: object
+  thunderdome.RiskComments:
+    properties:
+      canComment:
+        description: CanComment is whether the person asking may comment and react,
+          CanModerate whether they may delete others'
+        type: boolean
+      canModerate:
+        type: boolean
+      comments:
+        items:
+          $ref: '#/definitions/thunderdome.RiskComment'
+        type: array
     type: object
   thunderdome.RiskInput:
     properties:
@@ -34662,6 +34734,277 @@ paths:
       summary: Close Risk
       tags:
       - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
+      tags:
+      - risk
   /organizations/{orgId}/departments/{departmentId}/risks/{riskId}/item-candidates:
     get:
       description: search the work items the caller may link to a risk
@@ -44322,6 +44665,277 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
       tags:
       - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/item-candidates:
@@ -67695,6 +68309,277 @@ paths:
       summary: Close Risk
       tags:
       - risk
+  /organizations/{orgId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /organizations/{orgId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
+      tags:
+      - risk
   /organizations/{orgId}/risks/{riskId}/item-candidates:
     get:
       description: search the work items the caller may link to a risk
@@ -79146,6 +80031,277 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
       tags:
       - risk
   /organizations/{orgId}/teams/{teamId}/risks/{riskId}/item-candidates:
@@ -108091,6 +109247,277 @@ paths:
       summary: Close Risk
       tags:
       - risk
+  /projects/{projectId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /projects/{projectId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
+      tags:
+      - risk
   /projects/{projectId}/risks/{riskId}/item-candidates:
     get:
       description: search the work items the caller may link to a risk
@@ -132517,6 +133944,277 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Close Risk
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/comments:
+    get:
+      description: get the comments on a risk, replies among them, oldest first
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskComments'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Comments
+      tags:
+      - risk
+    post:
+      description: comments on a risk, or replies to a top level comment. Viewers
+        can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Risk Comment
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/comments/{commentId}:
+    delete:
+      description: deletes a comment and its replies, only for its author and the
+        scope's admins
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment
+      tags:
+      - risk
+    put:
+      description: changes a comment or reply, only its author may
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the comment
+        in: body
+        name: comment
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Risk Comment
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions:
+    post:
+      description: adds the user's emoji reaction to a comment or reply, ignoring
+        one they already made. Viewers can't.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction
+        in: body
+        name: reaction
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskCommentReactionBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Risk Comment Reaction
+      tags:
+      - risk
+  /teams/{teamId}/risks/{riskId}/comments/{commentId}/reactions/{reactionId}:
+    delete:
+      description: removes the user's own emoji reaction from a comment or reply
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the comment ID
+        in: path
+        name: commentId
+        required: true
+        type: string
+      - description: the reaction ID
+        in: path
+        name: reactionId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Risk Comment Reaction
       tags:
       - risk
   /teams/{teamId}/risks/{riskId}/item-candidates:

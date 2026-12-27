@@ -79,6 +79,16 @@ export class RisksPage {
     await this.page.getByTestId("confirm-confirm").click();
   }
 
+  get comments() {
+    return this.detail.getByTestId("risk-comments");
+  }
+
+  async comment(text: string) {
+    await this.comments.getByTestId("comment-add").click();
+    await this.comments.getByRole("textbox").fill(text);
+    await this.comments.getByRole("button", { name: "Post comment" }).click();
+  }
+
   cell(likelihood: number, impact: number) {
     return this.page.getByTestId(`risk-cell-${likelihood}-${impact}`);
   }

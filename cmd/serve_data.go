@@ -110,6 +110,7 @@ type dataServices struct {
 	orgWebhooks   *orgwebhook.Service
 	wiki          *wiki.Service
 	reviewCycles  *reviewcycle.Service
+	risks         *risk.Service
 }
 
 // emailTypesOff are the types of queued email of the features turned off
@@ -127,6 +128,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	if !c.Http.SecureProtocol {
 		appURL = "http://" + c.Http.Domain + c.Http.PathPrefix
 	}
+	riskService := &risk.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project}
 	userService := &user.Service{DB: d.DB, Logger: logger, Storage: files.blobs}
 	orgSSOEnabled := c.OrgSSOEnabled()
 	apkService := &apikey.Service{DB: d.DB, Logger: logger, OrgSSOEnabled: orgSSOEnabled}
@@ -297,7 +299,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			RoadmapDataSvc:     roadmapDataSvc,
 			DiagramDataSvc:     &diagram.Service{DB: d.DB, Logger: logger},
 			SketchboardDataSvc: &sketchboard.Service{DB: d.DB, Logger: logger},
-			RiskDataSvc:        &risk.Service{DB: d.DB, Logger: logger},
+			RiskDataSvc:        riskService,
 			CatalogDataSvc:     catalogDataSvc,
 			ObjectiveDataSvc:   objectiveDataSvc,
 			GoalDataSvc:        objectiveDataSvc,
@@ -330,6 +332,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		orgWebhooks:   orgWebhookService,
 		wiki:          wikiService,
 		reviewCycles:  reviewCycleService,
+		risks:         riskService,
 	}
 }
 

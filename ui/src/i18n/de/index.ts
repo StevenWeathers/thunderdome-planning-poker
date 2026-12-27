@@ -8983,6 +8983,13 @@ const de: Translation = {
   riskItemMitigates: 'Mindert Risiken',
   riskMoveRemovesLinks:
     '{count:number} {{verknüpftes Arbeitselement wird|verknüpfte Arbeitselemente werden}} entfernt.',
+  riskNoComments: 'Noch keine Kommentare',
+  riskCommentsLoadError: 'Kommentare konnten nicht geladen werden',
+  notificationRiskAssigned: '{actor:string} hat Sie zum Verantwortlichen für das Risiko {name:string} gemacht',
+  notificationRiskReviewDue: 'Das Risiko {name:string} ist zur Überprüfung fällig',
+  notificationRiskCommented: '{actor:string} hat Ihr Risiko {name:string} kommentiert',
+  systemJobRiskReviews: 'Erinnerungen an Risikoüberprüfungen',
+  systemOffRisks: 'Das Risikoregister ist deaktiviert',
   sessionLinks: 'Verknüpfungen',
   sessionLink: 'Verknüpfen',
   sessionLinkSearch: 'Nach Titel suchen',

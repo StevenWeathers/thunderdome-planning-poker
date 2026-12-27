@@ -17,6 +17,8 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// ProjectsOff is whether the instance has Projects turned off
+	ProjectsOff bool
 }
 
 // querier is what a query is run on, the database or a transaction
@@ -213,6 +215,7 @@ func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 	if err != nil {
 		return nil, fmt.Errorf("create risk error: %w", err)
 	}
+	s.tellOwner(ctx, id, actor.UserID, input.OwnerID)
 
 	return s.GetRisk(ctx, scope, actor, id)
 }
@@ -258,11 +261,13 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 	if err := input.Normalize(); err != nil {
 		return nil, err
 	}
+	var newOwner string
 	err := s.change(ctx, scope, actor, riskID, func(tx *sql.Tx, r *thunderdome.Risk) error {
 		if !r.CanEdit {
 			return thunderdome.ErrRiskForbidden
 		}
 		if input.OwnerID != "" && input.OwnerID != r.OwnerID {
+			newOwner = input.OwnerID
 			if _, err := uuid.Parse(input.OwnerID); err != nil {
 				return thunderdome.ErrRiskOwnerInvalid
 			}
@@ -273,6 +278,10 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.risk SET title = $2, description = $3, likelihood = $4, impact = $5, response = $6,
 				mitigation_plan = $7, owner_id = NULLIF($8, '')::uuid, review_date = NULLIF($9, '')::date,
+				-- another review date is reminded of again
+				-- as is the same one for another owner
+				review_reminded_for = CASE WHEN review_date IS NOT DISTINCT FROM NULLIF($9, '')::date
+					AND owner_id IS NOT DISTINCT FROM NULLIF($8, '')::uuid THEN review_reminded_for END,
 				updated_at = NOW()
 			WHERE id = $1`,
 			r.ID, input.Title, input.Description, input.Likelihood, input.Impact, input.Response, input.MitigationPlan,
@@ -286,6 +295,7 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 	if err != nil {
 		return nil, err
 	}
+	s.tellOwner(ctx, riskID, actor.UserID, newOwner)
 
 	return s.GetRisk(ctx, scope, actor, riskID)
 }

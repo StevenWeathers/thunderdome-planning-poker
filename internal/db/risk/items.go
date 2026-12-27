@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -193,7 +194,7 @@ func (s *Service) ListItemRisks(ctx context.Context, projectID string, itemID st
 		selectRisks()+` WHERE EXISTS (SELECT 1 FROM thunderdome.risk_item ri
 				JOIN thunderdome.project_item i ON i.id = ri.item_id
 				WHERE ri.risk_id = r.id AND i.id = $1 AND i.project_id = $2)
-			AND `+readable()+`
+			AND ($3::text = '' OR `+notification.OwnerReader("NULLIF($3::text, '')::uuid")+`)
 		ORDER BY r.closed_at IS NOT NULL, r.likelihood * r.impact DESC, r.impact DESC, r.created_at, r.id`,
 		itemID, projectID, viewerParam(actor))
 	if err != nil {
@@ -257,27 +258,4 @@ func (s *Service) countRemovedLinks(ctx context.Context, riskID string, targets 
 	}
 
 	return nil
-}
-
-// readable is the condition over `r` that the user $3 can read the risk, empty being an application admin
-func readable() string {
-	departmentOrg := `(SELECT organization_id FROM thunderdome.organization_department WHERE id = r.department_id)`
-	teamDepartment := `(SELECT department_id FROM thunderdome.team WHERE id = r.team_id)`
-	teamOrg := `(SELECT COALESCE(t.organization_id, od.organization_id) FROM thunderdome.team t
-		LEFT JOIN thunderdome.organization_department od ON od.id = t.department_id WHERE t.id = r.team_id)`
-	anyRole := func(table string, column string, id string) string {
-		return `EXISTS (SELECT 1 FROM thunderdome.` + table + ` x
-			WHERE x.` + column + ` = ` + id + ` AND x.user_id = {user})`
-	}
-
-	return strings.ReplaceAll(`($3::text = '' OR CASE
-		WHEN r.organization_id IS NOT NULL THEN `+
-		anyRole("active_organization_user", "organization_id", "r.organization_id")+`
-		WHEN r.department_id IS NOT NULL THEN `+
-		anyRole("active_department_user", "department_id", "r.department_id")+` OR `+orgAdmin(departmentOrg)+`
-		WHEN r.team_id IS NOT NULL THEN `+anyRole("active_team_user", "team_id", "r.team_id")+`
-			OR `+departmentAdmin(teamDepartment)+` OR `+orgAdmin(teamOrg)+`
-		ELSE r.project_id IN (SELECT project.id FROM thunderdome.project
-			WHERE project.id = r.project_id AND `+project.VisibleTo("$3")+`)
-		END)`, "{user}", "NULLIF($3::text, '')::uuid")
 }

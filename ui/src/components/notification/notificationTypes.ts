@@ -68,6 +68,15 @@ const sketchboardComment = (message: (LL: TranslationFunctions, actor: string) =
   href: (notification: UserNotification) => `${sketchboardPath(notification)}?comments`,
 });
 
+// about a risk, which the owner named in the data has
+const riskNotice = (message: (LL: TranslationFunctions, actor: string, name: string) => string) => ({
+  message: (LL: TranslationFunctions, name: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser(), name),
+  namesSubject: true,
+  href: ({ referenceId, data }: UserNotification) =>
+    `${roadmapOwner(data).route.replace(/\/roadmaps$/, '/risks')}/${referenceId}`,
+});
+
 // about a comment on a storyboard story
 // about the sign-off of a version of a sketchboard, which opens it
 const sketchboardSignOff = (message: (LL: TranslationFunctions, actor: string, version: string) => string) => ({
@@ -320,6 +329,11 @@ export const notificationTypes: Record<string, NotificationType> = {
   SKETCHBOARD_CHANGES_REQUESTED: sketchboardSignOff((LL, actor, version) =>
     LL.notificationSketchboardChangesRequested({ actor, version }),
   ),
+  RISK_ASSIGNED: riskNotice((LL, actor, name) => LL.notificationRiskAssigned({ actor, name })),
+  RISK_REVIEW_DUE: riskNotice((LL, _, name) => LL.notificationRiskReviewDue({ name })),
+  RISK_COMMENTED: riskNotice((LL, actor, name) => LL.notificationRiskCommented({ actor, name })),
+  RISK_COMMENT_MENTIONED: riskNotice((LL, actor) => LL.notificationItemMentioned({ actor })),
+  RISK_COMMENT_REPLY: riskNotice((LL, actor) => LL.notificationItemReply({ actor })),
   SKETCHBOARD_COMMENTED: sketchboardComment((LL, actor) => LL.notificationSketchboardCommented({ actor })),
   SKETCHBOARD_COMMENT_MENTIONED: sketchboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   SKETCHBOARD_COMMENT_REPLY: sketchboardComment((LL, actor) => LL.notificationItemReply({ actor })),

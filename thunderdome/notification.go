@@ -147,6 +147,21 @@ var DiagramNotificationTypes = []string{
 	NotificationTypeDiagramChangesRequested,
 }
 
+// The notifications about a risk
+const (
+	NotificationTypeRiskAssigned         = "RISK_ASSIGNED"
+	NotificationTypeRiskReviewDue        = "RISK_REVIEW_DUE"
+	NotificationTypeRiskCommented        = "RISK_COMMENTED"
+	NotificationTypeRiskCommentMentioned = "RISK_COMMENT_MENTIONED"
+	NotificationTypeRiskCommentReply     = "RISK_COMMENT_REPLY"
+)
+
+// RiskNotificationTypes are the notifications about a risk, which their reference ID names
+var RiskNotificationTypes = []string{
+	NotificationTypeRiskAssigned, NotificationTypeRiskReviewDue, NotificationTypeRiskCommented,
+	NotificationTypeRiskCommentMentioned, NotificationTypeRiskCommentReply,
+}
+
 // SketchboardNotificationTypes are the notifications about a sketchboard, which their reference ID names
 var SketchboardNotificationTypes = []string{
 	NotificationTypeSketchboardPublished, NotificationTypeSketchboardCommented,
@@ -207,16 +222,16 @@ func ItemEmailGroup(notificationType string) string {
 		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
 		NotificationTypeDiagramApprovalRequested, NotificationTypeSketchboardApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
-		NotificationTypeReviewOverdue:
+		NotificationTypeReviewOverdue, NotificationTypeRiskAssigned, NotificationTypeRiskReviewDue:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
 		NotificationTypeWikiQuestionMentioned, NotificationTypeDiagramCommentMentioned,
-		NotificationTypeSketchboardCommentMentioned:
+		NotificationTypeSketchboardCommentMentioned, NotificationTypeRiskCommentMentioned:
 		return ItemEmailMentioned
 	case NotificationTypeItemReply, NotificationTypeStoryboardReply, NotificationTypeCheckinReply, NotificationTypeCheckinHelpOffered,
 		NotificationTypeRetroReply, NotificationTypeWikiCommentReply, NotificationTypeDiagramCommentReply,
-		NotificationTypeSketchboardCommentReply,
+		NotificationTypeSketchboardCommentReply, NotificationTypeRiskCommentReply,
 		NotificationTypeDiagramApproved, NotificationTypeDiagramChangesRequested,
 		NotificationTypeSketchboardApproved, NotificationTypeSketchboardChangesRequested:
 		return ItemEmailReplies
@@ -285,6 +300,8 @@ type QueuedItemEmail struct {
 	// CredentialName, CredentialExpiry and OrganizationName are of a certification about to expire, on the profile of
 	// ProfileUserID in the organization OwnerOrgID names
 	CredentialName, CredentialExpiry, OrganizationName, ProfileUserID string
+	// RiskID and RiskTitle are of a risk, whose owner IDs say where it is
+	RiskID, RiskTitle string
 	// ReviewCycleName is of a reminder of reviews to write
 	ReviewCycleName string
 }

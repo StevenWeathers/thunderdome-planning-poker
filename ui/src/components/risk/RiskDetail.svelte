@@ -4,6 +4,7 @@
   import HollowButton from '../global/HollowButton.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
+  import RiskComments from './RiskComments.svelte';
   import RiskItems from './RiskItems.svelte';
   import RiskMove from './RiskMove.svelte';
   import { AppConfig } from '../../config';
@@ -142,6 +143,14 @@
         <SolidButton onClick={onEdit} testid="risk-edit">{$LL.edit()}</SolidButton>
       {/if}
     </div>
+
+    <RiskComments
+      {xfetch}
+      {notifications}
+      apiPrefix={risk.rolledUp ? riskSourcePrefix(risk) : apiPrefix}
+      riskId={risk.id}
+      readOnly={risk.rolledUp}
+    />
   </div>
 </Modal>
 

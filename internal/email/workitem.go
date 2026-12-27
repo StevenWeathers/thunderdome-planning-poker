@@ -152,6 +152,50 @@ func (s *Service) sendSketchboardNotification(n thunderdome.QueuedItemEmail) err
 	return s.send(n.UserName, n.UserEmail, n.SketchboardName, emailBody)
 }
 
+// sendRiskNotification emails a person about a risk they now own, one due for review, or its comments
+func (s *Service) sendRiskNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	intro := fmt.Sprintf("%s commented on the risk %s, which you own.", actor, n.RiskTitle)
+	switch n.Type {
+	case thunderdome.NotificationTypeRiskAssigned:
+		intro = fmt.Sprintf("%s made you the owner of the risk %s.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskReviewDue:
+		intro = fmt.Sprintf("The risk %s is due for review.", n.RiskTitle)
+	case thunderdome.NotificationTypeRiskCommentMentioned:
+		intro = fmt.Sprintf("%s mentioned you in a comment on the risk %s.", actor, n.RiskTitle)
+	case thunderdome.NotificationTypeRiskCommentReply:
+		intro = fmt.Sprintf("%s replied to your comment on the risk %s.", actor, n.RiskTitle)
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{intro},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the risk to see it.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Risk",
+						Link:  s.Config.AppURL + ownerPath(n) + "/risks/" + n.RiskID,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate risk email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.RiskTitle, emailBody)
+}
+
 // sendRoadmapNotification emails a person about a status update on a roadmap
 func (s *Service) sendRoadmapNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
@@ -386,6 +430,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 	if slices.Contains(thunderdome.SketchboardNotificationTypes, n.Type) {
 		return s.sendSketchboardNotification(n)
+	}
+	if slices.Contains(thunderdome.RiskNotificationTypes, n.Type) {
+		return s.sendRiskNotification(n)
 	}
 	if n.Type == thunderdome.NotificationTypeProjectHealth {
 		return s.sendProjectNotification(n)

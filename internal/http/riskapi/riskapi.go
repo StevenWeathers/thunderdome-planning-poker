@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 
+	"github.com/go-playground/validator/v10"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 	"go.uber.org/zap"
 
@@ -13,6 +14,8 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
+
+var validate = validator.New()
 
 // RiskDataSvc keeps the risk registers
 type RiskDataSvc interface {
@@ -29,6 +32,12 @@ type RiskDataSvc interface {
 	LinkRiskItem(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, itemID string) error
 	UnlinkRiskItem(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, itemID string) error
 	ListItemRisks(ctx context.Context, projectID string, itemID string, actor thunderdome.RiskActor) ([]*thunderdome.Risk, error)
+	ListRiskComments(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) (*thunderdome.RiskComments, error)
+	AddRiskComment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, html string, parentID string) error
+	UpdateRiskComment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, commentID string, html string) error
+	DeleteRiskComment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, commentID string) error
+	AddRiskCommentReaction(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, commentID string, reaction string) error
+	RemoveRiskCommentReaction(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string, reactionID string) error
 	ListRiskOwners(ctx context.Context, scope thunderdome.RiskScope) ([]*thunderdome.RiskOwner, error)
 }
 
@@ -55,6 +64,12 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskItemInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskLimitReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrCommentEmpty, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReplyInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentReactionInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrCommentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+		{thunderdome.ErrCommentNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrCommentReactionNotFound, http.StatusNotFound, web.ENOTFOUND},
 	} {
 		if errors.Is(err, known.err) {
 			web.Failure(w, known.status, web.Errorf(known.code, known.err.Error()))

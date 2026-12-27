@@ -43,6 +43,7 @@
     org_sso_disabled: $LL.systemOffOrgSso(),
     scim_disabled: $LL.systemOffScim(),
     wiki_disabled: $LL.systemOffWiki(),
+    risks_disabled: $LL.systemOffRisks(),
     external_storage_not_configured: $LL.systemOffExternalStorage(),
   });
 
