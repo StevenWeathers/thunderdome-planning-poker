@@ -38,6 +38,12 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
       "Easy on the eyes",
     );
 
+    // the facilitator makes an action item of the feedback, which everyone sees
+    await facilitator.getByTestId("sprint-review-follow-up").click();
+    await facilitator.getByRole("button", { name: "Add action item" }).click();
+    await facilitator.getByRole("button", { name: "Close", exact: true }).last().click();
+    await expect(stakeholder.getByTestId("sprint-review-action")).toContainText("Easy on the eyes");
+
     await facilitator.getByRole("button", { name: "Complete review" }).click();
     await expect(stakeholder.getByRole("status").filter({ hasText: "completed" })).toBeVisible();
     await expect(stakeholder.getByRole("textbox", { name: "Feedback on this item" })).toHaveCount(

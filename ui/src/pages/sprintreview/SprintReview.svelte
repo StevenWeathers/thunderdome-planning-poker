@@ -18,6 +18,9 @@
   import Feedback from '../../components/sprintreview/Feedback.svelte';
   import ItemTimer from '../../components/sprintreview/ItemTimer.svelte';
   import ItemSources from '../../components/sprintreview/ItemSources.svelte';
+  import ActionItems from '../../components/sprintreview/ActionItems.svelte';
+  import FollowUp from '../../components/sprintreview/FollowUp.svelte';
+  import { provideIssueLinks } from '../../components/integration/issueLinks';
   import ImportModal from '../../components/poker/ImportModal.svelte';
   import { itemsToAdd, planToItem, type ImportedPlan } from '../../components/sprintreview/addItems';
   import type { ExternalIssue } from '../../types/integration';
@@ -30,6 +33,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type {
     SprintReview,
+    SprintReviewFeedback,
     SprintReviewItem,
     SprintReviewItemLink,
     SprintReviewItemStatus,
@@ -43,6 +47,12 @@
   }
 
   let { reviewId, notifications, router, xfetch }: Props = $props();
+
+  const issueLinks = provideIssueLinks(
+    () => `/api/sprint-reviews/${reviewId}`,
+    untrack(() => xfetch),
+    untrack(() => notifications),
+  );
 
   const loginOrRegister = AppConfig.AllowGuests ? appRoutes.register : appRoutes.login;
 
@@ -134,9 +144,18 @@
       case 'init':
         joinCodeRequired = false;
         show(JSON.parse(event.value));
+        // read once the person is in, as they are refused before
+        issueLinks.load();
+        issueLinks.loadWorkItems();
         break;
       case 'review_updated':
         show(JSON.parse(event.value));
+        break;
+      case 'issue_links_changed':
+        issueLinks.refresh();
+        break;
+      case 'session_work_items_changed':
+        issueLinks.refreshWorkItems();
         break;
       case 'user_joined':
       case 'user_left':
@@ -506,6 +525,7 @@
                 {facilitator}
                 readOnly={completed}
                 {send}
+                {followUp}
               />
             {/key}
           </div>
@@ -522,8 +542,15 @@
             {facilitator}
             readOnly={completed}
             {send}
+            {followUp}
           />
         </div>
+
+        {#if review.actions.length > 0}
+          <div class={panelClass}>
+            <ActionItems {review} {facilitator} {xfetch} {notifications} />
+          </div>
+        {/if}
 
         <div class={panelClass}>
           <h2 class="mb-2 text-lg font-bold dark:text-white">{$LL.sprintReviewNotes()}</h2>
@@ -573,6 +600,12 @@
     </div>
   </PageLayout>
 {/if}
+
+{#snippet followUp(entry: SprintReviewFeedback)}
+  {#if review}
+    <FollowUp {review} {entry} {facilitator} {xfetch} {notifications} />
+  {/if}
+{/snippet}
 
 {#if showAddItems}
   <Modal closeModal={() => (showAddItems = false)} ariaLabel={$LL.sprintReviewAddItems()}>

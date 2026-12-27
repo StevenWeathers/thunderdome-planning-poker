@@ -31,6 +31,8 @@ const (
 )
 
 var (
+	// ErrSprintReviewActionInvalid is returned for an action item that can't be made or changed as asked
+	ErrSprintReviewActionInvalid = errors.New("SPRINT_REVIEW_ACTION_INVALID")
 	// ErrSprintReviewNotFound is returned when there is no such Sprint Review
 	ErrSprintReviewNotFound = errors.New("SPRINT_REVIEW_NOT_FOUND")
 	// ErrSprintReviewCompleted is returned when changing a completed Sprint Review, which is read only
@@ -74,9 +76,11 @@ type SprintReview struct {
 	Items                []*SprintReviewItem     `json:"items"`
 	Feedback             []*SprintReviewFeedback `json:"feedback"`
 	Users                []*SprintReviewUser     `json:"users"`
-	Facilitators         []string                `json:"facilitators"`
-	CreatedDate          time.Time               `json:"createdDate"`
-	UpdatedDate          time.Time               `json:"updatedDate"`
+	// Actions are the action items made from the feedback
+	Actions      []*RetroAction `json:"actions"`
+	Facilitators []string       `json:"facilitators"`
+	CreatedDate  time.Time      `json:"createdDate"`
+	UpdatedDate  time.Time      `json:"updatedDate"`
 }
 
 // SprintReviewItem is something shown in a Sprint Review. It is a copy, so the review stays a record of what was

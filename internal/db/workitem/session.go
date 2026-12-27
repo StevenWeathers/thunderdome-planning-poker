@@ -47,6 +47,11 @@ var sessionRecords = map[string]sessionRecord{
 		contentIsHTML: true,
 		route:         "/storyboard/", origin: "Storyboard",
 	},
+	thunderdome.IssueTargetSprintReviewFeedback: {
+		table: "thunderdome.sprint_review_feedback", sessionColumn: "sprint_review_id",
+		sessionTable: "thunderdome.sprint_review", linkColumn: "sprint_review_feedback_id", titleColumn: "content",
+		contentColumn: "content", typeKey: "task", route: "/sprint-review/", origin: "Sprint Review",
+	},
 }
 
 func recordFor(kind string) (sessionRecord, error) {

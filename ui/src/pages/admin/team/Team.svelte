@@ -430,13 +430,15 @@
                         <label for="{i}Completed" class="select-none"></label>
                       </RowCol>
                       <RowCol>
-                        <MessageSquareMore width="22" height="22" class="inline-block" />
-                        <button
-                          class="text-lg text-blue-400 dark:text-sky-400"
-                          onclick={toggleRetroActionComments(item.id)}
-                        >
-                          &nbsp;{item.comments.length}
-                        </button>
+                        {#if !item.sprintReviewId}
+                          <MessageSquareMore width="22" height="22" class="inline-block" />
+                          <button
+                            class="text-lg text-blue-400 dark:text-sky-400"
+                            onclick={toggleRetroActionComments(item.id)}
+                          >
+                            &nbsp;{item.comments.length}
+                          </button>
+                        {/if}
                       </RowCol>
                     </TableRow>
                   {/each}

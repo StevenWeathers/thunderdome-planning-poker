@@ -1062,10 +1062,20 @@ Leave short feedback on an item or on the whole review, and react to what others
 name, from the moment the review is created, so people can comment from the link beforehand. You can edit and delete your
 own feedback, and facilitators can delete any.
 
+### Follow up
+
+A facilitator can turn any feedback into something to do, during the review or after it, with **Follow up**:
+
+- an action item, with people to do it and a due date. In a team's review it joins the team's action items, so it shows
+  on the team's page and is carried over into its retros while open. Without a team it stays on the review. Facilitators
+  and team members can change it.
+- a work item in a project you are a member of, where the instance has Projects.
+- an issue in Jira through your own connection, which on the hosted service needs a subscription.
+
 ### Summary
 
-A completed review is read-only, and a facilitator can reopen it. It shows the items shown and skipped, their
-presenters, the feedback with names, the attendees and the facilitator's notes. Registered attendees are emailed the
+A completed review is read-only, apart from follow-ups, and a facilitator can reopen it. It shows the items shown and skipped, their
+presenters, the feedback with names and what was made of it, the attendees and the facilitator's notes. Registered attendees are emailed the
 summary, which each person can turn off under their profile's email preferences.
 
 ## Story Mapping

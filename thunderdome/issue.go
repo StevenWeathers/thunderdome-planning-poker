@@ -9,6 +9,8 @@ const LinkOriginCreated = "created"
 const (
 	IssueTargetRetroAction     = "retro_action"
 	IssueTargetStoryboardStory = "storyboard_story"
+	// IssueTargetSprintReviewFeedback is feedback given in a Sprint Review
+	IssueTargetSprintReviewFeedback = "sprint_review_feedback"
 )
 
 // where making an issue has got to

@@ -16,7 +16,7 @@
 
   interface Props {
     /** which of the session's records, as its API path names them */
-    records: 'actions' | 'stories';
+    records: 'actions' | 'stories' | 'feedback';
     recordId: string;
   }
 

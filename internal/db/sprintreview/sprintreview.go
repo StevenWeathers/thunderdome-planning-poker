@@ -220,6 +220,7 @@ func newReview() *thunderdome.SprintReview {
 		Feedback:     make([]*thunderdome.SprintReviewFeedback, 0),
 		Users:        make([]*thunderdome.SprintReviewUser, 0),
 		Facilitators: make([]string, 0),
+		Actions:      make([]*thunderdome.RetroAction, 0),
 	}
 }
 
@@ -253,6 +254,9 @@ func (s *Service) Get(ctx context.Context, reviewID string, userID string) (*thu
 		return nil, err
 	}
 	if review.Feedback, err = s.feedback(ctx, reviewID); err != nil {
+		return nil, err
+	}
+	if review.Actions, err = s.actions(ctx, reviewID); err != nil {
 		return nil, err
 	}
 	if review.Users, err = s.GetUsers(ctx, reviewID); err != nil {

@@ -17,13 +17,15 @@
 
   interface Props {
     /** which of the session's records, as its API path names them */
-    records: 'actions' | 'stories';
+    records: 'actions' | 'stories' | 'feedback';
     recordId: string;
     /** what the form starts with, which the person can change before it is sent */
     draft: () => { title: string; description: string };
+    /** only shows the issues there are */
+    readOnly?: boolean;
   }
 
-  let { records, recordId, draft }: Props = $props();
+  let { records, recordId, draft, readOnly = false }: Props = $props();
 
   const session = useIssueLinks();
   const links = session?.links ?? readable<IssueLink[]>([]);
@@ -31,7 +33,7 @@
 
   const mine = $derived($links.filter(link => link.recordId === recordId));
   const canCreate = $derived(
-    !viewOnly() && $user.rank !== 'GUEST' && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
+    !readOnly && !viewOnly() && $user.rank !== 'GUEST' && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)),
   );
 
   let open = $state(false);

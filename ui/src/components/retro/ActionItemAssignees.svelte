@@ -25,8 +25,8 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     toggleAssignees?: () => void;
-    handleAssigneeAdd?: (retroId: string, actionId: string, userId: string) => void;
-    handleAssigneeRemove?: (retroId: string, actionId: string, userId: string) => () => void;
+    handleAssigneeAdd?: (retroId: string, actionId: string, userId: string, action: RetroAction) => void;
+    handleAssigneeRemove?: (retroId: string, actionId: string, userId: string, action: RetroAction) => () => void;
     assignableUsers?: AssignableUser[];
     action?: RetroAction | null;
   }
@@ -87,7 +87,7 @@
   );
 
   const addAssignee = () => {
-    handleAssigneeAdd(resolvedAction.retroId, resolvedAction.id, selectedAssignee);
+    handleAssigneeAdd(resolvedAction.retroId, resolvedAction.id, selectedAssignee, resolvedAction as RetroAction);
     selectedAssignee = '';
   };
 </script>
@@ -143,7 +143,12 @@
             <div class="w-1/4 text-right">
               <HollowButton
                 color="red"
-                onClick={handleAssigneeRemove(resolvedAction.retroId, resolvedAction.id, assignee.id)}
+                onClick={handleAssigneeRemove(
+                  resolvedAction.retroId,
+                  resolvedAction.id,
+                  assignee.id,
+                  resolvedAction as RetroAction,
+                )}
               >
                 <Trash2 />
               </HollowButton>

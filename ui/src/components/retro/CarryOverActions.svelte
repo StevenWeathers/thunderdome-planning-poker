@@ -5,6 +5,7 @@
   import UserAvatar from '../user/UserAvatar.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import ActionItemMeta from './ActionItemMeta.svelte';
+  import { actionPath, assigneeBody } from './actionPaths';
   import ActionItemAssignees from './ActionItemAssignees.svelte';
   import ActionComments from './ActionComments.svelte';
   import { useViewOnly } from '../global/viewOnly';
@@ -74,14 +75,14 @@
       });
   });
 
-  const assigneeAdd = (actionRetroId: string, actionId: string, userId: string) => {
-    xfetch(`/api/retros/${actionRetroId}/actions/${actionId}/assignees`, { method: 'POST', body: { user_id: userId } })
+  const assigneeAdd = (_retroId: string, _actionId: string, userId: string, action: RetroAction) => {
+    xfetch(`${actionPath(action)}/assignees`, { method: 'POST', body: assigneeBody(action, userId) })
       .then(load)
       .catch(() => {});
   };
 
-  const assigneeRemove = (actionRetroId: string, actionId: string, userId: string) => () => {
-    xfetch(`/api/retros/${actionRetroId}/actions/${actionId}/assignees`, { method: 'DELETE', body: { user_id: userId } })
+  const assigneeRemove = (_retroId: string, _actionId: string, userId: string, action: RetroAction) => () => {
+    xfetch(`${actionPath(action)}/assignees`, { method: 'DELETE', body: assigneeBody(action, userId) })
       .then(load)
       .catch(() => {});
   };
@@ -92,7 +93,7 @@
   };
 
   const markDone = (action: RetroAction) => () => {
-    xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, {
+    xfetch(actionPath(action), {
       method: 'PUT',
       body: { content: action.content, completed: true },
     })
@@ -112,7 +113,7 @@
     if (!action) {
       return;
     }
-    xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, { method: 'DELETE' })
+    xfetch(actionPath(action), { method: 'DELETE' })
       .then(() => remove(action.id))
       .catch(() => {
         notifications.danger($LL.deleteActionItemError());
@@ -149,7 +150,10 @@
                 />
               {/each}
               <span class="whitespace-pre-wrap break-words">{action.content}</span>
-              <ActionItemMeta {action} onComments={() => (commentsId = action.id)} />
+              <ActionItemMeta
+                {action}
+                onComments={action.sprintReviewId ? undefined : () => (commentsId = action.id)}
+              />
             </div>
             <div class="flex-shrink-0 flex flex-wrap justify-end gap-1">
               {#if !viewOnly()}

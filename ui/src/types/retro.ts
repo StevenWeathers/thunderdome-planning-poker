@@ -51,6 +51,9 @@ export type RetroAction = {
   assignees: Array<RetroUser>;
   id: string;
   retroId: string;
+  // set instead of retroId for an action item made in a Sprint Review, with the feedback it came from
+  sprintReviewId?: string;
+  feedbackId?: string;
   teamId?: string;
   teamName?: string;
 };

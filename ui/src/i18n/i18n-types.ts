@@ -13696,6 +13696,27 @@ type RootTranslation = {
 	 */
 	sprintReviewFeedbackAdd: string
 	/**
+	 * F​o​l​l​o​w​ ​u​p
+	 */
+	sprintReviewFollowUp: string
+	/**
+	 * A​d​d​ ​a​c​t​i​o​n​ ​i​t​e​m
+	 */
+	sprintReviewActionAdd: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​a​d​d​e​d
+	 */
+	sprintReviewActionAdded: string
+	/**
+	 * T​h​e​ ​a​c​t​i​o​n​ ​i​t​e​m​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​a​d​d​e​d
+	 */
+	sprintReviewActionError: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	sprintReviewActionCount: RequiredParams<'count'>
+	/**
 	 * N​o​ ​f​e​e​d​b​a​c​k​ ​y​e​t​.
 	 */
 	sprintReviewNoFeedback: string
@@ -48393,6 +48414,26 @@ export type TranslationFunctions = {
 	 * Add feedback
 	 */
 	sprintReviewFeedbackAdd: () => LocalizedString
+	/**
+	 * Follow up
+	 */
+	sprintReviewFollowUp: () => LocalizedString
+	/**
+	 * Add action item
+	 */
+	sprintReviewActionAdd: () => LocalizedString
+	/**
+	 * Action item added
+	 */
+	sprintReviewActionAdded: () => LocalizedString
+	/**
+	 * The action item could not be added
+	 */
+	sprintReviewActionError: () => LocalizedString
+	/**
+	 * Action items: {count}
+	 */
+	sprintReviewActionCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * No feedback yet.
 	 */

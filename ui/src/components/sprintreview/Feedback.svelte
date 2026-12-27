@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   import EmojiPicker from '../global/EmojiPicker.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import { DEVELOPER_REACTION_OPTIONS, type EmojiPickerItem } from '../global/emoji-picker';
@@ -16,9 +18,11 @@
     readOnly: boolean;
     /** returns false when it could not be sent, so what was typed is kept */
     send: (type: string, value: object) => boolean;
+    /** what was made of an entry, and the way to make more */
+    followUp?: Snippet<[SprintReviewFeedback]>;
   }
 
-  let { title, itemId, feedback, userId, facilitator, readOnly, send }: Props = $props();
+  let { title, itemId, feedback, userId, facilitator, readOnly, send, followUp }: Props = $props();
 
   let content = $state('');
   let editingId = $state('');
@@ -110,6 +114,7 @@
           </button>
         {/if}
       </div>
+      {@render followUp?.(entry)}
     </article>
   {:else}
     <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.sprintReviewNoFeedback()}</p>
