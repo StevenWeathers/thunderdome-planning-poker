@@ -82,7 +82,7 @@
     find();
   }
 
-  function link(target: SessionLinkTarget) {
+  function addLink(target: SessionLinkTarget) {
     picking = false;
     const request = ++latestList;
 
@@ -191,7 +191,7 @@
               <button
                 type="button"
                 class="flex w-full items-center gap-2 rounded p-2 text-start hover:bg-gray-100 dark:hover:bg-gray-700"
-                onclick={() => link(target)}
+                onclick={() => addLink(target)}
               >
                 <Icon class="h-4 w-4 shrink-0 text-gray-500 dark:text-gray-400" aria-hidden="true" />
                 <span class="min-w-0 grow break-words">{target.title}</span>
