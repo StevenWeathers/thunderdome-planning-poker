@@ -1,11 +1,10 @@
-package projectapi
+package diagramapi
 
 import (
 	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
-	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/diagramlayout"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
@@ -15,19 +14,6 @@ import (
 
 // diagramSQLMaxBytes is the largest request holding a script, which is far more than schema alone needs
 const diagramSQLMaxBytes = int64(2 << 20)
-
-// IsDiagramSQL reports whether a request sends a script to make a diagram of, which has its own limit
-func IsDiagramSQL(r *http.Request, prefix string) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
-	if !ok || r.Method != http.MethodPost {
-		return false
-	}
-	parts := strings.Split(rest, "/")
-
-	return parts[0] != "" && (len(parts) == 2 && parts[1] == "diagram-sql" ||
-		len(parts) == 4 && parts[1] == "diagrams" && parts[3] == "sql" ||
-		len(parts) == 3 && parts[1] == "diagram-sql" && parts[2] == "tables")
-}
 
 type diagramSQLTablesRequestBody struct {
 	// SQL is a PostgreSQL, MySQL or SQL Server script. It is read and not kept.
@@ -79,7 +65,7 @@ func decodeDiagramSQL(w http.ResponseWriter, r *http.Request, into any) bool {
 	return true
 }
 
-// handleProjectDiagramSQLTables lists the tables of a script
+// handleDiagramSQLTables lists the tables of a script
 //
 //	@Summary		List SQL Tables
 //	@Description	reads the tables of a PostgreSQL, MySQL or SQL Server script, to choose which to draw. The script is
@@ -87,16 +73,24 @@ func decodeDiagramSQL(w http.ResponseWriter, r *http.Request, into any) bool {
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string						true	"the project ID"
-//	@Param			script		body		diagramSQLTablesRequestBody	true	"the script"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramSQLTables}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		413			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string						false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string						false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string						false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string						false	"the organization ID, for an organization's diagrams"
+//	@Param			script			body		diagramSQLTablesRequestBody	true	"the script"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramSQLTables}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagram-sql/tables [post]
-func (s *Service) handleProjectDiagramSQLTables() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagram-sql/tables [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagram-sql/tables [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-sql/tables [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagram-sql/tables [post]
+//	@Router			/organizations/{orgId}/diagram-sql/tables [post]
+func (s *Service) handleDiagramSQLTables(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if _, ok := web.PathIDs(w, r, "projectId"); !ok {
+		if _, ok := web.PathIDs(w, r, pathName); !ok {
 			return
 		}
 		var body diagramSQLTablesRequestBody
@@ -119,26 +113,34 @@ func (s *Service) handleProjectDiagramSQLTables() http.HandlerFunc {
 	}
 }
 
-// handleProjectDiagramSQLCreate makes a diagram of a script's tables
+// handleDiagramSQLCreate makes a diagram of a script's tables
 //
-//	@Summary		Create Project Diagram From SQL
+//	@Summary		Create Diagram From SQL
 //	@Description	makes a diagram of the tables of a PostgreSQL, MySQL or SQL Server script, a connector for each foreign
 //	@Description	key, laid out by how they are related. The script is neither stored nor logged, only the drawing is.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string					true	"the project ID"
-//	@Param			script		body		diagramSQLRequestBody	true	"the script and what to draw of it"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramSQLResult}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		409			{object}	http.standardJsonResponse{}
-//	@Failure		413			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string					false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string					false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's diagrams"
+//	@Param			script			body		diagramSQLRequestBody	true	"the script and what to draw of it"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramSQLResult}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagram-sql [post]
-func (s *Service) handleProjectDiagramSQLCreate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagram-sql [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagram-sql [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-sql [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagram-sql [post]
+//	@Router			/organizations/{orgId}/diagram-sql [post]
+func (s *Service) handleDiagramSQLCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -169,7 +171,7 @@ func (s *Service) handleProjectDiagramSQLCreate() http.HandlerFunc {
 			return
 		}
 		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
-		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ids[0], userID, name, data)
+		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID, name, data)
 		if err != nil {
 			s.diagramFailure(w, r, "create diagram from sql", err)
 			return

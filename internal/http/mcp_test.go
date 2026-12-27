@@ -181,7 +181,8 @@ var mcpRegistered = thunderdome.User{ID: ownerUserID, Type: thunderdome.Register
 func TestMCPTools(t *testing.T) {
 	items := &mcpItemStub{}
 	handler := mcpTestHandler(Config{
-		FeatureProject: true, FeatureMCP: true, ExternalAPIEnabled: true, ExternalAPIVerifyRequired: true,
+		FeatureProject: true, FeatureDiagram: true, FeatureMCP: true, ExternalAPIEnabled: true,
+		ExternalAPIVerifyRequired: true,
 	}, true, mcpRegistered, items)
 	session := mcpConnect(t, handler, mcpTestKey)
 

@@ -1936,7 +1936,7 @@ type RootTranslation = {
 	 */
 	landingDiagramsTitle: string
 	/**
-	 * D​r​a​w​ ​h​o​w​ ​y​o​u​r​ ​s​y​s​t​e​m​ ​f​i​t​s​ ​t​o​g​e​t​h​e​r​,​ ​a​n​d​ ​k​e​e​p​ ​i​t​ ​i​n​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​.
+	 * D​r​a​w​ ​h​o​w​ ​y​o​u​r​ ​s​y​s​t​e​m​ ​f​i​t​s​ ​t​o​g​e​t​h​e​r​,​ ​a​n​d​ ​k​e​e​p​ ​i​t​ ​w​i​t​h​ ​t​h​e​ ​p​r​o​j​e​c​t​,​ ​t​e​a​m​ ​o​r​ ​o​r​g​a​n​i​z​a​t​i​o​n​ ​t​h​a​t​ ​b​u​i​l​d​s​ ​i​t​.
 	 */
 	landingDiagramsDescription: string
 	/**
@@ -14748,7 +14748,7 @@ type RootTranslation = {
 	 */
 	diagramExportError: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t​ ​h​a​s​ ​r​e​a​c​h​e​d​ ​i​t​s​ ​l​i​m​i​t​ ​o​f​ ​d​i​a​g​r​a​m​s​.
+	 * T​h​e​ ​l​i​m​i​t​ ​o​f​ ​d​i​a​g​r​a​m​s​ ​h​e​r​e​ ​h​a​s​ ​b​e​e​n​ ​r​e​a​c​h​e​d​.
 	 */
 	diagramLimit: string
 	/**
@@ -15194,19 +15194,19 @@ type RootTranslation = {
 	 */
 	diagramTargetProject: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t
+	 * T​h​e​ ​s​a​m​e​ ​p​l​a​c​e
 	 */
-	diagramThisProject: string
+	diagramThisOwner: string
 	/**
-	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​o​t​h​e​r​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​t​o​.
+	 * T​h​e​r​e​ ​i​s​ ​n​o​w​h​e​r​e​ ​e​l​s​e​ ​y​o​u​ ​c​a​n​ ​m​o​v​e​ ​t​h​i​s​ ​t​o​.
 	 */
 	diagramNoTargets: string
 	/**
-	 * I​t​s​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​g​o​ ​w​i​t​h​ ​i​t​.​ ​L​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​n​d​ ​s​e​r​v​i​c​e​s​ ​a​r​e​ ​r​e​m​o​v​e​d​,​ ​a​s​ ​a​r​e​ ​i​t​s​ ​w​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​c​a​n​’​t​ ​o​p​e​n​ ​t​h​e​ ​n​e​w​ ​p​r​o​j​e​c​t​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​e​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s​.
+	 * I​t​s​ ​v​e​r​s​i​o​n​s​ ​a​n​d​ ​h​i​s​t​o​r​y​ ​g​o​ ​w​i​t​h​ ​i​t​.​ ​L​i​n​k​s​ ​o​n​ ​s​h​a​p​e​s​ ​a​r​e​ ​r​e​m​o​v​e​d​,​ ​a​s​ ​a​r​e​ ​i​t​s​ ​p​u​b​l​i​c​ ​l​i​n​k​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​ ​a​t​t​a​c​h​m​e​n​t​s​.​ ​P​e​o​p​l​e​ ​w​h​o​ ​c​a​n​’​t​ ​o​p​e​n​ ​w​h​e​r​e​ ​i​t​ ​g​o​e​s​ ​w​i​l​l​ ​n​o​ ​l​o​n​g​e​r​ ​s​e​e​ ​i​t​,​ ​i​n​c​l​u​d​i​n​g​ ​i​n​ ​w​i​k​i​ ​p​a​g​e​s​.
 	 */
 	diagramMoveNote: string
 	/**
-	 * T​h​e​ ​c​o​p​y​ ​h​a​s​ ​n​o​ ​l​i​n​k​s​ ​f​r​o​m​ ​s​h​a​p​e​s​ ​t​o​ ​w​o​r​k​ ​i​t​e​m​s​ ​o​r​ ​s​e​r​v​i​c​e​s​,​ ​a​n​d​ ​n​o​ ​l​a​b​e​l​s​.
+	 * A​ ​c​o​p​y​ ​m​a​d​e​ ​s​o​m​e​w​h​e​r​e​ ​e​l​s​e​ ​h​a​s​ ​n​o​ ​l​i​n​k​s​ ​o​n​ ​i​t​s​ ​s​h​a​p​e​s​,​ ​a​n​d​ ​n​o​ ​l​a​b​e​l​s​.
 	 */
 	diagramCloneNote: string
 	/**
@@ -15836,7 +15836,7 @@ type RootTranslation = {
 	 */
 	diagramTemplates: string
 	/**
-	 * T​h​i​s​ ​p​r​o​j​e​c​t​’​s​ ​t​e​m​p​l​a​t​e​s
+	 * S​a​v​e​d​ ​t​e​m​p​l​a​t​e​s
 	 */
 	diagramTemplatesSaved: string
 	/**
@@ -15860,7 +15860,7 @@ type RootTranslation = {
 	 */
 	diagramTemplateExists: string
 	/**
-	 * T​h​e​ ​p​r​o​j​e​c​t​ ​a​l​r​e​a​d​y​ ​h​a​s​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​a​s​ ​i​t​ ​c​a​n​.
+	 * T​h​e​r​e​ ​a​r​e​ ​a​l​r​e​a​d​y​ ​a​s​ ​m​a​n​y​ ​t​e​m​p​l​a​t​e​s​ ​h​e​r​e​ ​a​s​ ​t​h​e​r​e​ ​c​a​n​ ​b​e​.
 	 */
 	diagramTemplateLimit: string
 	/**
@@ -35991,7 +35991,7 @@ export type TranslationFunctions = {
 	 */
 	landingDiagramsTitle: () => LocalizedString
 	/**
-	 * Draw how your system fits together, and keep it in the project that builds it.
+	 * Draw how your system fits together, and keep it with the project, team or organization that builds it.
 	 */
 	landingDiagramsDescription: () => LocalizedString
 	/**
@@ -48393,7 +48393,7 @@ export type TranslationFunctions = {
 	 */
 	diagramExportError: () => LocalizedString
 	/**
-	 * This project has reached its limit of diagrams.
+	 * The limit of diagrams here has been reached.
 	 */
 	diagramLimit: () => LocalizedString
 	/**
@@ -48805,19 +48805,19 @@ export type TranslationFunctions = {
 	 */
 	diagramTargetProject: () => LocalizedString
 	/**
-	 * This project
+	 * The same place
 	 */
-	diagramThisProject: () => LocalizedString
+	diagramThisOwner: () => LocalizedString
 	/**
-	 * There is no other project you can move this to.
+	 * There is nowhere else you can move this to.
 	 */
 	diagramNoTargets: () => LocalizedString
 	/**
-	 * Its versions and history go with it. Links from shapes to work items and services are removed, as are its work item attachments. People who can’t open the new project will no longer see it, including in wiki pages.
+	 * Its versions and history go with it. Links on shapes are removed, as are its public link and work item attachments. People who can’t open where it goes will no longer see it, including in wiki pages.
 	 */
 	diagramMoveNote: () => LocalizedString
 	/**
-	 * The copy has no links from shapes to work items or services, and no labels.
+	 * A copy made somewhere else has no links on its shapes, and no labels.
 	 */
 	diagramCloneNote: () => LocalizedString
 	/**
@@ -49417,7 +49417,7 @@ export type TranslationFunctions = {
 	 */
 	diagramTemplates: () => LocalizedString
 	/**
-	 * This project’s templates
+	 * Saved templates
 	 */
 	diagramTemplatesSaved: () => LocalizedString
 	/**
@@ -49441,7 +49441,7 @@ export type TranslationFunctions = {
 	 */
 	diagramTemplateExists: () => LocalizedString
 	/**
-	 * The project already has as many templates as it can.
+	 * There are already as many templates here as there can be.
 	 */
 	diagramTemplateLimit: () => LocalizedString
 	/**

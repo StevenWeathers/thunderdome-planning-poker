@@ -5,30 +5,34 @@
   import SolidButton from '../global/SolidButton.svelte';
   import HollowButton from '../global/HollowButton.svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
+  import { diagramTargetRoute } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
+  import type { SketchboardTarget } from '../../types/sketchboard';
 
-  // Clones a diagram, in its project or into another, or moves it to another
+  // Clones a diagram, for its owner or another, or moves it to another the person can draw for
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of the diagram's owner */
+    apiPrefix: string;
+    /** the page path of its owner's diagrams */
+    route: string;
     diagram: { id: string; name: string };
     mode: 'clone' | 'move';
     /** clones this published version rather than the drawing as it is */
     version?: number;
-    onDone: (where: { projectId: string; diagramId: string }) => void;
+    /** where the copy, or the moved diagram, now is */
+    onDone: (where: { route: string; diagramId: string }) => void;
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, diagram, mode, version = 0, onDone, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, route, diagram, mode, version = 0, onDone, onClose }: Props = $props();
 
-  type Choice = { id: string; name: string; projectKey: string };
-
-  let projects = $state.raw<Choice[] | null>(null);
-  // empty clones within the project
+  let targets = $state.raw<SketchboardTarget[] | null>(null);
+  // empty clones for the same owner
   let targetId = $state('');
   let name = $state(untrack(() => $LL.diagramCloneName({ name: diagram.name }).slice(0, 200)));
   let busy = $state(false);
@@ -36,12 +40,13 @@
   const moving = $derived(mode === 'move');
   const title = $derived(moving ? $LL.diagramMove() : $LL.diagramClone());
   const ready = $derived(!busy && (moving ? Boolean(targetId) : Boolean(name.trim())));
-  const path = $derived(`/api/projects/${projectId}`);
+  const here = $derived(apiPrefix.split('/').at(-1));
+  const offered = $derived((targets ?? []).filter(target => target.id !== here));
 
   onMount(() => {
-    xfetch(`${path}/transfer-targets?feature=diagrams`)
+    xfetch(`${apiPrefix}/diagram-targets`)
       .then(res => res.json())
-      .then(result => (projects = result.data))
+      .then(result => (targets = result.data))
       .catch(() => notifications.danger($LL.diagramLoadError()));
   });
 
@@ -49,22 +54,28 @@
     event.preventDefault();
     if (!ready) return;
     busy = true;
-    const diagramPath = `${path}/diagrams/${diagram.id}`;
+    const diagramPath = `${apiPrefix}/diagrams/${diagram.id}`;
+    const target = offered.find(t => t.id === targetId);
+    const to = target ? { kind: target.kind, id: target.id } : {};
+    const there = target ? diagramTargetRoute(target) : route;
     try {
       if (moving) {
-        await xfetch(`${diagramPath}/project`, { method: 'PUT', body: { targetProjectId: targetId } });
-        onDone({ projectId: targetId, diagramId: diagram.id });
+        await xfetch(`${diagramPath}/move`, { method: 'POST', body: to });
+        onDone({ route: there, diagramId: diagram.id });
       } else {
-        const res = await xfetch(`${diagramPath}/clone`, {
-          body: { name: name.trim(), targetProjectId: targetId, version },
-        });
-        const made = (await res.json()).data;
-        onDone({ projectId: made.projectId, diagramId: made.id });
+        const res = await xfetch(`${diagramPath}/clone`, { body: { name: name.trim(), ...to, version } });
+        onDone({ route: there, diagramId: (await res.json()).data.id });
       }
     } catch (error: any) {
       busy = false;
       const code = await apiErrorCode(error);
-      notifications.danger(code === 'DIAGRAM_LIMIT_REACHED' ? $LL.diagramLimit() : $LL.diagramSaveError());
+      notifications.danger(
+        code === 'DIAGRAM_LIMIT_REACHED'
+          ? $LL.diagramLimit()
+          : code === 'IMAGE_QUOTA_REACHED'
+            ? $LL.workItemImageQuota()
+            : $LL.diagramSaveError(),
+      );
     }
   }
 
@@ -87,16 +98,15 @@
         />
       </label>
     {/if}
-    {#if moving && projects && !projects.length}
+    {#if moving && targets && !offered.length}
       <p>{$LL.diagramNoTargets()}</p>
     {:else}
       <label class="block">
-        <span class="mb-1 block font-semibold">{$LL.diagramTargetProject()}</span>
+        <span class="mb-1 block font-semibold">{$LL.sketchDestination()}</span>
         <SelectInput bind:value={targetId} data-testid="diagram-transfer-target">
-          <option value="" disabled={moving}>{moving ? $LL.workItemMoveChooseProject() : $LL.diagramThisProject()}</option
-          >
-          {#each projects ?? [] as project (project.id)}
-            <option value={project.id}>{project.name} ({project.projectKey})</option>
+          <option value="" disabled={moving}>{moving ? '' : $LL.diagramThisOwner()}</option>
+          {#each offered as target (target.id)}
+            <option value={target.id}>{$LL[target.kind]()}: {target.name}</option>
           {/each}
         </SelectInput>
       </label>

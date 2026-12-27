@@ -1,44 +1,45 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { Copy, FolderInput, Trash2 } from '@lucide/svelte';
-  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import SolidButton from '../../components/global/SolidButton.svelte';
-  import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
-  import HollowButton from '../../components/global/HollowButton.svelte';
-  import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
-  import DiagramLabels from '../../components/diagram/DiagramLabels.svelte';
-  import DiagramJsonImport from '../../components/diagram/DiagramJsonImport.svelte';
-  import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
-  import DiagramTemplates from '../../components/diagram/DiagramTemplates.svelte';
-  import DiagramMermaidImport from '../../components/diagram/DiagramMermaidImport.svelte';
-  import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
-  import FavoriteButton from '../../components/global/FavoriteButton.svelte';
-  import { matchShapes, type DiagramMatch } from '../../components/diagram/diagramSearch';
-  import { withImages } from '../../components/diagram/diagramImages';
-  import { diagramSvg } from '../../components/diagram/diagramRender';
-  import { user } from '../../stores';
-  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import type { Snippet } from 'svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import DiagramTransfer from './DiagramTransfer.svelte';
+  import DiagramLabels from './DiagramLabels.svelte';
+  import DiagramJsonImport from './DiagramJsonImport.svelte';
+  import DiagramSqlImport from './DiagramSqlImport.svelte';
+  import DiagramTemplates from './DiagramTemplates.svelte';
+  import DiagramMermaidImport from './DiagramMermaidImport.svelte';
+  import DiagramLabelChip from './DiagramLabelChip.svelte';
+  import FavoriteButton from '../global/FavoriteButton.svelte';
+  import { matchShapes, type DiagramMatch } from './diagramSearch';
+  import { withImages } from './diagramImages';
+  import { diagramSvg } from './diagramRender';
+  import { diagramFilesPrefix, diagramProjectId } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ProjectMeta } from '../../types/project';
   import type { Diagram, DiagramData } from '../../types/diagram';
 
+  // the diagrams of one owner, to open, start, copy, move and delete
   interface Props {
     xfetch: ApiClient;
     router: any;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of the owner */
+    apiPrefix: string;
+    /** the page path of its diagrams */
+    route: string;
+    canEdit: boolean;
+    /** manages its templates, and a project's labels */
+    isAdmin: boolean;
+    heading: Snippet;
   }
 
-  let { xfetch, router, notifications, projectId }: Props = $props();
+  let { xfetch, router, notifications, apiPrefix, route, canEdit, isAdmin, heading }: Props = $props();
 
-  const projectPrefix = $derived(`/api/projects/${projectId}`);
-
-  let projectName = $state('');
-  let meta = $state<Partial<ProjectMeta>>({});
   let diagrams = $state<Diagram[]>([]);
   let ready = $state(false);
   let creating = $state(false);
@@ -78,18 +79,12 @@
     );
   });
 
-  const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
-  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
-
   const thumbnail = (data: DiagramData) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(diagramSvg(data).svg)}`;
 
   function load() {
-    const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
-
-    Promise.all([data(''), data('/diagrams')])
-      .then(([project, result]) => {
-        projectName = project.data.name;
-        meta = project.meta ?? {};
+    xfetch(`${apiPrefix}/diagrams`)
+      .then(res => res.json())
+      .then(result => {
         diagrams = result.data;
         ready = true;
       })
@@ -98,9 +93,9 @@
 
   function create() {
     creating = true;
-    xfetch(`${projectPrefix}/diagrams`, { body: { name: $LL.diagramUntitled(), data: { nodes: [], edges: [] } } })
+    xfetch(`${apiPrefix}/diagrams`, { body: { name: $LL.diagramUntitled(), data: { nodes: [], edges: [] } } })
       .then(res => res.json())
-      .then(result => router.route(`${appRoutes.projects}/${projectId}/diagrams/${result.data.id}`))
+      .then(result => router.route(`${route}/${result.data.id}`))
       .catch(error => {
         creating = false;
         notifications.danger(error?.[1]?.status === 409 ? $LL.diagramLimit() : $LL.diagramSaveError());
@@ -108,7 +103,7 @@
   }
 
   function remove(diagram: Diagram) {
-    xfetch(`${projectPrefix}/diagrams/${diagram.id}`, { method: 'DELETE' })
+    xfetch(`${apiPrefix}/diagrams/${diagram.id}`, { method: 'DELETE' })
       .then(() => {
         deleting = null;
         load();
@@ -116,43 +111,22 @@
       .catch(() => notifications.danger($LL.diagramSaveError()));
   }
 
-  onMount(() => {
-    if (!$user.id || !validateUserIsRegistered($user)) {
-      router.route(appRoutes.login);
-      return;
-    }
-    load();
-  });
+  onMount(load);
 </script>
 
-<svelte:head>
-  <title>{$LL.diagrams()} {projectName} | {$LL.appName()}</title>
-</svelte:head>
-
-<ProjectPageLayout
-  activePage="diagrams"
-  {projectId}
-  canManage={meta.canManage}
-  disabledFeatures={meta.disabledFeatures}
-  archivedAt={meta.archivedAt}
-  archivedByName={meta.archivedByName}
->
   <div class="container mx-auto px-4 py-4 md:py-6 lg:py-8 text-gray-800 dark:text-gray-200">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <h1 class="min-w-0 break-words text-3xl font-semibold font-rajdhani dark:text-white">
-        <a class="hover:underline" href="{appRoutes.projects}/{projectId}">{projectName}</a>
-        <span class="text-gray-500 dark:text-gray-400">{$LL.diagrams()}</span>
-      </h1>
+      {@render heading()}
       <div class="flex flex-wrap items-center gap-2">
-        {#if ready && canEdit && isAdmin}
+        {#if ready && canEdit && (isAdmin || !diagramProjectId(apiPrefix))}
           <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
         {/if}
         {#if ready && canEdit}
           <DiagramJsonImport
             {xfetch}
             {notifications}
-            {projectId}
-            onDone={id => router.route(`${appRoutes.projects}/${projectId}/diagrams/${id}`)}
+            {apiPrefix}
+            onDone={id => router.route(`${route}/${id}`)}
           />
           <HollowButton onClick={() => (importing = true)} testid="diagram-sql-open">{$LL.diagramSqlImport()}</HollowButton>
           <HollowButton onClick={() => (importingMermaid = true)} testid="diagram-mermaid-open">
@@ -210,7 +184,7 @@
             <FavoriteButton
               {xfetch}
               {notifications}
-              url="{projectPrefix}/diagrams/{diagram.id}/favorite"
+              url="{apiPrefix}/diagrams/{diagram.id}/favorite"
               addLabel={$LL.projectFavoriteAdd({ name: diagram.name })}
               removeLabel={$LL.projectFavoriteRemove({ name: diagram.name })}
               errorMessage={$LL.projectFavoriteError()}
@@ -219,9 +193,9 @@
               onChange={favorite => (diagram.favorite = favorite)}
             />
           </div>
-          <a href="{appRoutes.projects}/{projectId}/diagrams/{diagram.id}{show}" class="block">
+          <a href="{route}/{diagram.id}{show}" class="block">
             <div class="flex h-40 items-center justify-center bg-white p-2">
-              {#await withImages(projectPrefix, diagram.data) then drawing}
+              {#await withImages(diagramFilesPrefix(apiPrefix), diagram.data) then drawing}
                 <img src={thumbnail(drawing)} alt="" class="max-h-full max-w-full" />
               {/await}
             </div>
@@ -267,7 +241,7 @@
                 >
                   <Copy class="h-4 w-4" />
                 </button>
-                {#if isAdmin}
+                {#if diagram.canDelete}
                   <button
                     type="button"
                     class="hover:text-gray-900 dark:hover:text-white"
@@ -300,7 +274,8 @@
       <DiagramTransfer
         {xfetch}
         {notifications}
-        {projectId}
+        {apiPrefix}
+        {route}
         diagram={transfer.diagram}
         mode={transfer.mode}
         onDone={where => {
@@ -310,7 +285,7 @@
             notifications.success($LL.diagramMoved());
             load();
           } else {
-            router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${where.diagramId}`);
+            router.route(`${where.route}/${where.diagramId}`);
           }
         }}
         onClose={() => (transfer = null)}
@@ -321,8 +296,8 @@
       <DiagramSqlImport
         {xfetch}
         {notifications}
-        {projectId}
-        onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
+        {apiPrefix}
+        onDone={diagramId => router.route(`${route}/${diagramId}`)}
         onClose={() => (importing = false)}
       />
     {/if}
@@ -331,9 +306,9 @@
       <DiagramTemplates
         {xfetch}
         {notifications}
-        {projectId}
+        {apiPrefix}
         {isAdmin}
-        onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
+        onDone={diagramId => router.route(`${route}/${diagramId}`)}
         onClose={() => (choosingTemplate = false)}
       />
     {/if}
@@ -342,8 +317,8 @@
       <DiagramMermaidImport
         {xfetch}
         {notifications}
-        {projectId}
-        onDone={diagramId => router.route(`${appRoutes.projects}/${projectId}/diagrams/${diagramId}`)}
+        {apiPrefix}
+        onDone={diagramId => router.route(`${route}/${diagramId}`)}
         onClose={() => (importingMermaid = false)}
       />
     {/if}
@@ -352,7 +327,7 @@
       <DiagramLabels
         {xfetch}
         {notifications}
-        {projectPrefix}
+        projectPrefix={apiPrefix}
         onChanged={() => {
           labelId = '';
           load();
@@ -370,4 +345,3 @@
       />
     {/if}
   </div>
-</ProjectPageLayout>

@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"errors"
@@ -72,26 +72,34 @@ func (s *Service) mermaidFailure(w http.ResponseWriter, r *http.Request, err err
 	}
 }
 
-// handleProjectDiagramMermaidCreate makes a diagram of Mermaid text
+// handleDiagramMermaidCreate makes a diagram of Mermaid text
 //
-//	@Summary		Create Project Diagram From Mermaid
+//	@Summary		Create Diagram From Mermaid
 //	@Description	makes a diagram of a Mermaid flowchart or entity relationship diagram, laid out by how its shapes are
 //	@Description	joined, and says which lines it left out. With preview it only says what would be drawn. Other types are
 //	@Description	refused with MERMAID_UNSUPPORTED_TYPE. The text is neither stored nor logged, only the drawing is.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string						true	"the project ID"
-//	@Param			mermaid		body		diagramMermaidRequestBody	true	"the text"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramMermaidResult}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		409			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string						false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string						false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string						false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string						false	"the organization ID, for an organization's diagrams"
+//	@Param			mermaid			body		diagramMermaidRequestBody	true	"the text"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramMermaidResult}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagram-mermaid [post]
-func (s *Service) handleProjectDiagramMermaidCreate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagram-mermaid [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagram-mermaid [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-mermaid [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagram-mermaid [post]
+//	@Router			/organizations/{orgId}/diagram-mermaid [post]
+func (s *Service) handleDiagramMermaidCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -115,7 +123,7 @@ func (s *Service) handleProjectDiagramMermaidCreate() http.HandlerFunc {
 				s.diagramFailure(w, r, "name diagram", err)
 				return
 			}
-			result.Diagram, err = s.DiagramDataSvc.CreateDiagram(r.Context(), ids[0], sessionUserID(r), name, data)
+			result.Diagram, err = s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID(r), name, data)
 			if err != nil {
 				s.diagramFailure(w, r, "create diagram from mermaid", err)
 				return
@@ -126,9 +134,9 @@ func (s *Service) handleProjectDiagramMermaidCreate() http.HandlerFunc {
 	}
 }
 
-// handleProjectDiagramMermaidMerge says what adding Mermaid text to a diagram changes
+// handleDiagramMermaidMerge says what adding Mermaid text to a diagram changes
 //
-//	@Summary		Add Mermaid To Project Diagram
+//	@Summary		Add Mermaid To Diagram
 //	@Description	gives the changes that add a Mermaid flowchart or entity relationship diagram to a diagram. Shapes
 //	@Description	already drawn, known by their first line, are joined to and left as they are, and nothing is moved or
 //	@Description	removed. Nothing is saved: the changes are made over the diagram's websocket. The text is neither stored
@@ -136,18 +144,26 @@ func (s *Service) handleProjectDiagramMermaidCreate() http.HandlerFunc {
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string							true	"the project ID"
-//	@Param			diagramId	path		string							true	"the diagram ID"
-//	@Param			mermaid		body		diagramMermaidMergeRequestBody	true	"the text"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramMermaidMerge}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string							false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string							false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string							false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string							false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string							true	"the diagram ID"
+//	@Param			mermaid			body		diagramMermaidMergeRequestBody	true	"the text"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramMermaidMerge}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/mermaid [post]
-func (s *Service) handleProjectDiagramMermaidMerge() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/mermaid [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/mermaid [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/mermaid [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/mermaid [post]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/mermaid [post]
+func (s *Service) handleDiagramMermaidMerge(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
@@ -159,7 +175,7 @@ func (s *Service) handleProjectDiagramMermaidMerge() http.HandlerFunc {
 		if !ok {
 			return
 		}
-		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ids[0], ids[1])
+		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ownerScope(pathName, ids[0]), ids[1])
 		if err != nil {
 			s.diagramFailure(w, r, "get diagram", err)
 			return

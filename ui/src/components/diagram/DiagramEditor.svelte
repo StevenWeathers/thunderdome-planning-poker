@@ -1,6 +1,7 @@
 <script lang="ts">
   import { fetchImage, hasImages, imagesUrl } from './diagramImages';
-  import { clipText, isImageId, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
+  import { clipText, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
+  import { diagramFilesPrefix, isDiagramOwnerPath } from './diagramScope';
   import { onMount, tick, untrack, type Snippet } from 'svelte';
   import {
     AArrowDown,
@@ -167,7 +168,7 @@
     data,
     readonly = false,
     onOps = () => {},
-    origin = { projectId: '', diagramId: '' },
+    origin = { owner: '', diagramId: '' },
     onPasteRefused = () => {},
     onArrange,
     onImage,
@@ -893,7 +894,7 @@
       onPasteRefused();
       return;
     }
-    if (clip.projectId !== origin.projectId && hasImages(source)) source = await bringImages(source, clip.projectId);
+    if (clip.owner !== origin.owner && hasImages(source)) source = await bringImages(source, clip.owner);
     // those of another diagram are put where one is looking, as where they were may be far off
     if (clip.diagramId === origin.diagramId || !width) return duplicate(source);
     const left = Math.min(...source.nodes.map(n => n.x));
@@ -915,7 +916,7 @@
     select(pasted.ids);
   }
 
-  const images = $derived(origin.projectId ? imagesUrl(`/api/projects/${origin.projectId}`) : '');
+  const images = $derived(origin.owner ? imagesUrl(diagramFilesPrefix(origin.owner)) : '');
   let chooser = $state<HTMLInputElement>();
 
   const pictures = (files: FileList | undefined) => [...(files ?? [])].filter(file => file.type.startsWith('image/'));
@@ -955,13 +956,13 @@
     }
   }
 
-  /** pictures of shapes from another project are stored in this one, those that can't be are left empty */
-  async function bringImages(shapes: DiagramData, projectId: string): Promise<DiagramData> {
+  /** pictures of shapes from another owner are stored with this one, those that can't be are left empty */
+  async function bringImages(shapes: DiagramData, owner: string): Promise<DiagramData> {
     const nodes = await Promise.all(
       shapes.nodes.map(async node => {
         if (!node.image) return node;
         const { image, ...rest } = node;
-        const blob = onImage && isImageId(projectId) ? await fetchImage(`/api/projects/${projectId}`, image) : null;
+        const blob = onImage && isDiagramOwnerPath(owner) ? await fetchImage(diagramFilesPrefix(owner), image) : null;
         const stored = blob ? await onImage!(new File([blob], 'image', { type: blob.type })).catch(() => '') : '';
 
         return stored ? { ...node, image: stored } : rest;

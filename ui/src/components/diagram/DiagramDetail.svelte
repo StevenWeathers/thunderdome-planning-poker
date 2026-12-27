@@ -1,59 +1,66 @@
 <script lang="ts">
-  import { withImages } from '../../components/diagram/diagramImages';
-  import { projectImageUploader } from '../../components/workitem/uploadImage';
-  import DiagramSqlImport from '../../components/diagram/DiagramSqlImport.svelte';
-  import DiagramSaveTemplate from '../../components/diagram/DiagramSaveTemplate.svelte';
-  import DiagramSqlExport from '../../components/diagram/DiagramSqlExport.svelte';
-  import DiagramMermaidImport from '../../components/diagram/DiagramMermaidImport.svelte';
+  import { withImages } from './diagramImages';
+  import { projectImageUploader } from '../workitem/uploadImage';
+  import DiagramSqlImport from './DiagramSqlImport.svelte';
+  import DiagramSaveTemplate from './DiagramSaveTemplate.svelte';
+  import DiagramSqlExport from './DiagramSqlExport.svelte';
+  import DiagramMermaidImport from './DiagramMermaidImport.svelte';
   import { onMount, tick } from 'svelte';
-  import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
-  import DiagramEditor from '../../components/diagram/DiagramEditor.svelte';
-  import DiagramDetails from '../../components/diagram/DiagramDetails.svelte';
-  import DiagramTransfer from '../../components/diagram/DiagramTransfer.svelte';
-  import DiagramHistory from '../../components/diagram/DiagramHistory.svelte';
-  import DiagramComments from '../../components/diagram/DiagramComments.svelte';
-  import DiagramSignOff from '../../components/diagram/DiagramSignOff.svelte';
-  import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
-  import DiagramActions from '../../components/diagram/DiagramActions.svelte';
-  import DiagramShare from '../../components/diagram/DiagramShare.svelte';
-  import DiagramCompare from '../../components/diagram/DiagramCompare.svelte';
-  import DiagramLabelChip from '../../components/diagram/DiagramLabelChip.svelte';
-  import DiagramLinkSection from '../../components/diagram/DiagramLinkSection.svelte';
-  import FavoriteButton from '../../components/global/FavoriteButton.svelte';
-  import { openDiagramLive } from '../../components/diagram/diagramLive';
-  import type { Collaborator } from '../../components/diagram/diagramPresence';
-  import Modal from '../../components/global/Modal.svelte';
-  import SolidButton from '../../components/global/SolidButton.svelte';
-  import HollowButton from '../../components/global/HollowButton.svelte';
-  import { downloadJson, downloadPng, downloadSvg } from '../../components/diagram/diagramExport';
-  import { printDiagram } from '../../components/diagram/diagramPrint';
+  import DiagramEditor from './DiagramEditor.svelte';
+  import DiagramDetails from './DiagramDetails.svelte';
+  import DiagramTransfer from './DiagramTransfer.svelte';
+  import DiagramHistory from './DiagramHistory.svelte';
+  import DiagramComments from './DiagramComments.svelte';
+  import DiagramSignOff from './DiagramSignOff.svelte';
+  import WikiApprovalBadge from '../wiki/WikiApprovalBadge.svelte';
+  import DiagramActions from './DiagramActions.svelte';
+  import DiagramShare from './DiagramShare.svelte';
+  import DiagramCompare from './DiagramCompare.svelte';
+  import DiagramLabelChip from './DiagramLabelChip.svelte';
+  import DiagramLinkSection from './DiagramLinkSection.svelte';
+  import FavoriteButton from '../global/FavoriteButton.svelte';
+  import { openDiagramLive } from './diagramLive';
+  import type { Collaborator } from './diagramPresence';
+  import Modal from '../global/Modal.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
+  import { downloadJson, downloadPng, downloadSvg } from './diagramExport';
+  import { printDiagram } from './diagramPrint';
   import { MessageSquare } from '@lucide/svelte';
-  import { diagramToken } from '../../components/wiki/diagramBlock';
+  import { diagramToken } from '../wiki/diagramBlock';
   import { user } from '../../stores';
-  import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import { AppConfig, appRoutes } from '../../config';
+  import { AppConfig } from '../../config';
+  import { diagramFilesPrefix, diagramsRoute } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { ProjectMeta } from '../../types/project';
   import type { Diagram, DiagramComment, DiagramData, DiagramLabel, DiagramVersion } from '../../types/diagram';
 
+  // one diagram, drawn on with whoever else has it open
   interface Props {
     xfetch: ApiClient;
     router: any;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of the owner */
+    apiPrefix: string;
+    /** the page path of its diagrams */
+    route: string;
     diagramId: string;
+    canEdit: boolean;
+    /** manages its templates, public links and sign-off */
+    isAdmin: boolean;
+    /** its project is archived */
+    archived?: boolean;
   }
 
-  let { xfetch, router, notifications, projectId, diagramId }: Props = $props();
+  let { xfetch, router, notifications, apiPrefix, route, diagramId, canEdit, isAdmin, archived = false }: Props =
+    $props();
 
-  const projectPrefix = $derived(`/api/projects/${projectId}`);
-  const diagramPath = $derived(`${projectPrefix}/diagrams/${diagramId}`);
+  const filesPrefix = $derived(diagramFilesPrefix(apiPrefix));
+  const diagramPath = $derived(`${apiPrefix}/diagrams/${diagramId}`);
   const NAME_AFTER = 500;
 
-  let meta = $state<Partial<ProjectMeta>>({});
   let diagram = $state.raw<Diagram | null>(null);
   let name = $state('');
   let data = $state.raw<DiagramData>({ nodes: [], edges: [] });
@@ -81,7 +88,7 @@
   let comments = $state.raw<DiagramComment[]>([]);
   let showComments = $state(false);
   let selectedIds = $state.raw<string[]>([]);
-  // the project's diagrams, read only once a link to one is shown or being chosen
+  // the owner's diagrams, read only once a link to one is shown or being chosen
   let diagrams = $state.raw<{ id: string; name: string }[] | null>(null);
   // the diagrams followed to reach this one, the first first
   let trail = $state.raw<string[]>([]);
@@ -93,7 +100,7 @@
   const known = $derived(diagrams ? new Set(diagrams.map(d => d.id)) : undefined);
 
   function loadDiagrams() {
-    reading ??= json(`${projectPrefix}/diagrams`)
+    reading ??= json(`${apiPrefix}/diagrams`)
       .then(result => (diagrams = (result.data ?? []).map((d: Diagram) => ({ id: d.id, name: d.name }))))
       .finally(() => (reading = null)) as Promise<{ id: string; name: string }[]>;
 
@@ -109,7 +116,7 @@
   });
 
   const trailHref = (id: string, before: string[]) =>
-    `${appRoutes.projects}/${projectId}/diagrams/${id}` + (before.length ? `?from=${before.join(',')}` : '');
+    `${route}/${id}` + (before.length ? `?from=${before.join(',')}` : '');
 
   /** follows a shape's link, remembering the way back */
   async function openLinked(id: string) {
@@ -143,9 +150,6 @@
       .then(result => (comments = result.data ?? []))
       .catch(() => notifications.danger($LL.commentsError()));
   let editor = $state<ReturnType<typeof DiagramEditor>>();
-
-  const canEdit = $derived(meta.role !== 'VIEWER' && !meta.archivedAt);
-  const isAdmin = $derived(meta.role === 'ADMIN' || validateUserIsAdmin($user));
 
   let live: ReturnType<typeof openDiagramLive> | undefined;
   let nameTimer: ReturnType<typeof setTimeout> | undefined;
@@ -181,7 +185,7 @@
   let exportingSql = $state(false);
   let savingTemplate = $state(false);
   const tables = $derived(data.nodes.filter(node => node.type === 'table'));
-  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, filesPrefix));
 
   async function arrange(ids: string[]) {
     if (!(await settled())) {
@@ -258,10 +262,10 @@
 
   function download(format: 'PNG' | 'SVG' | 'PDF' | 'JSON') {
     if (format === 'JSON') {
-      downloadJson(data, name, about.description, projectPrefix).catch(() => notifications.danger($LL.diagramExportError()));
+      downloadJson(data, name, about.description, filesPrefix).catch(() => notifications.danger($LL.diagramExportError()));
     } else {
       // the pictures are put into the drawing, as what it becomes can't fetch them
-      withImages(projectPrefix, data)
+      withImages(filesPrefix, data)
         .then(drawn => {
           if (format === 'PNG') return downloadPng(drawn, name, transparent);
           if (format === 'SVG') return downloadSvg(drawn, name, transparent);
@@ -276,16 +280,17 @@
     if (movingAway || left) return;
     try {
       const where = (await json(`/api/diagrams/${diagramId}/location`)).data;
-      if (where.projectId !== projectId) {
+      const owner = where.projectId || where.teamId || where.departmentId || where.organizationId;
+      if (owner !== apiPrefix.split('/').at(-1)) {
         notifications.success($LL.diagramMoved());
-        router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${diagramId}`);
+        router.route(`${diagramsRoute(where)}/${diagramId}`);
         return;
       }
     } catch {
       // it was deleted, or is somewhere this person can't open
     }
     notifications.danger($LL.diagramLoadError());
-    router.route(`${appRoutes.projects}/${projectId}/diagrams`);
+    router.route(route);
   }
 
   // what was changed here is saved first, so that it is in the copy, or goes with the move
@@ -298,11 +303,11 @@
     transfer = { mode, version: number };
   }
 
-  function transferred(where: { projectId: string; diagramId: string }) {
+  function transferred(where: { route: string; diagramId: string }) {
     movingAway = transfer?.mode === 'move';
     if (movingAway) notifications.success($LL.diagramMoved());
     transfer = null;
-    router.route(`${appRoutes.projects}/${where.projectId}/diagrams/${where.diagramId}`);
+    router.route(`${where.route}/${where.diagramId}`);
   }
 
   const describe = (found: Diagram) => (about = { description: found.description ?? '', labels: found.labels ?? [] });
@@ -315,10 +320,9 @@
   let left = false;
 
   function load() {
-    Promise.all([json(projectPrefix), read()])
-      .then(async ([project, result]) => {
+    read()
+      .then(async result => {
         if (left) return;
-        meta = project.meta ?? {};
         name = result.name;
         data = result.data;
         version = result.version;
@@ -327,7 +331,7 @@
         json(`${diagramPath}/watch`)
           .then(found => (watching = !!found.data?.watching))
           .catch(() => {});
-        live = openDiagramLive(projectId, diagramId, result, {
+        live = openDiagramLive(apiPrefix, diagramId, result, {
           read,
           changed: (state, isSaved) => {
             data = state.data;
@@ -358,10 +362,6 @@
   }
 
   onMount(() => {
-    if (!$user.id || !validateUserIsRegistered($user)) {
-      router.route(appRoutes.login);
-      return;
-    }
     const query = new URLSearchParams(window.location.search);
     showComments = query.has('comments');
     // a notification of a sign-off opens its version
@@ -393,15 +393,7 @@
   <title>{name} | {$LL.appName()}</title>
 </svelte:head>
 
-<ProjectPageLayout
-  activePage="diagrams"
-  {projectId}
-  canManage={meta.canManage}
-  disabledFeatures={meta.disabledFeatures}
-  archivedAt={meta.archivedAt}
-  archivedByName={meta.archivedByName}
->
-  {#if diagram}
+{#if diagram}
     <!-- full screen is level with the header, so later in the page is over it, as dialogs are over both -->
     <div
       class="flex flex-col gap-3 p-3 text-gray-800 dark:text-gray-200 {full
@@ -412,7 +404,7 @@
       <nav aria-label={$LL.diagramTrail()} data-testid="diagram-trail">
         <ol class="flex flex-wrap items-center gap-1 text-sm">
           <li>
-            <a class="text-blue-600 hover:underline dark:text-sky-400" href="{appRoutes.projects}/{projectId}/diagrams">
+            <a class="text-blue-600 hover:underline dark:text-sky-400" href={route}>
               {$LL.diagrams()}
             </a>
           </li>
@@ -509,7 +501,7 @@
         </button>
         <DiagramActions
           {canEdit}
-          {isAdmin}
+          isAdmin={!!diagram.canDelete}
           {watching}
           {transparent}
           onPublish={() => (publishing = true)}
@@ -522,10 +514,10 @@
           onTransparent={() => (transparent = !transparent)}
           onSql={() => (addingSql = true)}
           onMermaid={() => (addingMermaid = true)}
-          onShare={isAdmin && !meta.archivedAt && AppConfig.FeatureDiagramPublicLinks
+          onShare={isAdmin && !archived && AppConfig.FeatureDiagramPublicLinks
             ? () => (sharing = true)
             : undefined}
-          onSaveTemplate={isAdmin && !meta.archivedAt ? () => (savingTemplate = true) : undefined}
+          onSaveTemplate={isAdmin && !archived ? () => (savingTemplate = true) : undefined}
           onSqlExport={tables.length ? () => (exportingSql = true) : undefined}
           onExport={download}
         />
@@ -548,7 +540,7 @@
           {others}
           readonly={!canEdit}
           onOps={ops => live?.commit(ops)}
-          origin={{ projectId, diagramId }}
+          origin={{ owner: apiPrefix, diagramId }}
           onPasteRefused={() => notifications.danger($LL.diagramPasteTooLarge())}
           onArrange={canEdit ? arrange : undefined}
           onImage={canEdit && uploadImage ? async file => (await uploadImage(file)).split('/').pop()! : undefined}
@@ -569,7 +561,7 @@
           {#snippet linkSection(link, change)}
             <DiagramLinkSection
               {xfetch}
-              {projectId}
+              {apiPrefix}
               {link}
               onChange={change}
               {diagramId}
@@ -584,7 +576,7 @@
           <DiagramComments
             {xfetch}
             {notifications}
-            {projectId}
+            {apiPrefix}
             {diagramPath}
             {data}
             {comments}
@@ -604,7 +596,7 @@
     <DiagramDetails
       {xfetch}
       {notifications}
-      {projectPrefix}
+      projectPrefix={apiPrefix}
       {diagramId}
       description={about.description}
       labels={about.labels}
@@ -625,7 +617,8 @@
     <DiagramTransfer
       {xfetch}
       {notifications}
-      {projectId}
+      {apiPrefix}
+      {route}
       diagram={{ id: diagramId, name }}
       mode={transfer.mode}
       version={transfer.version}
@@ -729,7 +722,7 @@
                   <DiagramSignOff
                     {xfetch}
                     {notifications}
-                    {projectId}
+                    {apiPrefix}
                     path="{diagramPath}/versions/{entry.version}"
                     userId={$user.id}
                     canAsk={canEdit}
@@ -744,13 +737,12 @@
       </div>
     </Modal>
   {/if}
-</ProjectPageLayout>
 
 {#if addingMermaid}
   <DiagramMermaidImport
     {xfetch}
     {notifications}
-    {projectId}
+    {apiPrefix}
     into={{ diagramId, save: settled, apply: ops => editor?.apply(ops) }}
     onClose={() => (addingMermaid = false)}
   />
@@ -760,7 +752,7 @@
   <DiagramSaveTemplate
     {xfetch}
     {notifications}
-    {projectId}
+    {apiPrefix}
     {diagramId}
     diagramName={name}
     save={settled}
@@ -772,7 +764,7 @@
   <DiagramSqlExport
     {xfetch}
     {notifications}
-    {projectId}
+    {apiPrefix}
     {diagramId}
     {name}
     {tables}
@@ -786,7 +778,7 @@
   <DiagramSqlImport
     {xfetch}
     {notifications}
-    {projectId}
+    {apiPrefix}
     into={{ diagramId, save: settled, apply: ops => editor?.apply(ops) }}
     onClose={() => (addingSql = false)}
   />

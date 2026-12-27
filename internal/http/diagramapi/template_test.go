@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"context"
@@ -20,7 +20,7 @@ type templateStub struct {
 	made []string
 }
 
-func (s *templateStub) CreateDiagramTemplate(_ context.Context, _ string, diagramID string, _ string,
+func (s *templateStub) CreateDiagramTemplate(_ context.Context, _ thunderdome.DiagramScope, diagramID string, _ string,
 	name string) error {
 	if name == "Taken" {
 		return thunderdome.ErrDiagramTemplateExists
@@ -47,13 +47,13 @@ func TestProjectDiagramTemplateCreate(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &templateStub{}
-			s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub,
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub,
 				Guard: &access.Guard{}}
 			req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(tt.body))
 			req.SetPathValue("projectId", id)
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramTemplateCreate()(rec, req)
+			s.handleDiagramTemplateCreate("projectId")(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.made, stub.made)

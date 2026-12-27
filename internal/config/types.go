@@ -194,7 +194,9 @@ type Feature struct {
 	StoryboardPublicLinks bool `mapstructure:"storyboard_public_links"`
 	// Sketchboard gives projects, teams, departments and organizations freeform boards to draw on
 	Sketchboard bool `mapstructure:"sketchboard"`
-	// DiagramPublicLinks lets project admins give diagrams view only links that anyone reads without signing in
+	// Diagram gives projects, teams, departments and organizations diagrams
+	Diagram bool `mapstructure:"diagram"`
+	// DiagramPublicLinks lets admins give diagrams view only links that anyone reads without signing in
 	DiagramPublicLinks bool `mapstructure:"diagram_public_links"`
 	// SketchboardPublicLinks lets admins give sketchboards view only links that anyone reads without signing in
 	SketchboardPublicLinks bool `mapstructure:"sketchboard_public_links"`

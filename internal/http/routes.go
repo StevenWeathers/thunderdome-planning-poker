@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
@@ -63,6 +64,18 @@ func (s *Service) registerPeopleRoutes(router *http.ServeMux, prefix string, sig
 	rituals.RegisterRoutes(router, prefix, live.checkin)
 	s.reviews().RegisterRoutes(router, prefix)
 	s.strategy().RegisterGoalRoutes(router, prefix)
+	if s.Config.FeatureDiagram {
+		var guards *diagramapi.ProjectGuards
+		if s.Config.FeatureProject {
+			projects := s.projectAPI()
+			guards = &diagramapi.ProjectGuards{
+				User: projects.ProjectUser, Admin: projects.ProjectAdmin,
+				Reader: func(h http.HandlerFunc) http.HandlerFunc { return s.guard().UserOnly(s.guard().ProjectReaderOnly(h)) },
+			}
+		}
+		s.diagramAPI().RegisterRoutes(router, prefix, guards)
+	}
+
 	if s.Config.FeatureSketchboard {
 		s.sketchboardAPI().RegisterRoutes(router, prefix, s.Config.FeatureProject)
 	}
@@ -257,8 +270,6 @@ func (s *Service) registerProjectRoutes(router *http.ServeMux, prefix string, li
 		projectUser, projectAdmin := projects.ProjectUser, projects.ProjectAdmin
 		// those looking at a project are told when its work items change, who may look is checked as they connect
 		router.Handle(prefix+"/api/projects/{projectId}/live", live.projectLive.ServeWs())
-		// those with a diagram open work on it together, who may is checked as they connect and as they change it
-		router.Handle(prefix+"/api/projects/{projectId}/diagrams/{diagramId}/live", live.diagramLive.ServeWs())
 
 		// Project work items
 		items.RegisterProjectRoutes(router, prefix, workitems.ProjectRoutes{

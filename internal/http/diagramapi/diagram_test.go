@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"context"
@@ -19,11 +19,12 @@ import (
 
 type diagramStub struct {
 	DiagramDataSvc
-	err  error
-	name string
+	err     error
+	name    string
+	creator string
 }
 
-func (s *diagramStub) UpdateDiagram(_ context.Context, _ string, _ string, _ string, name string,
+func (s *diagramStub) UpdateDiagram(_ context.Context, _ thunderdome.DiagramScope, _ string, _ string, name string,
 	data thunderdome.DiagramData, revision int) (*thunderdome.Diagram, error) {
 	s.name = name
 
@@ -55,7 +56,7 @@ func TestHandleProjectDiagramUpdate(t *testing.T) {
 			req.SetPathValue("diagramId", "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55")
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramUpdate()(rec, req)
+			s.handleDiagramUpdate("projectId")(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.saved, stub.name)
@@ -99,7 +100,7 @@ func TestHandleItemDiagramAttach(t *testing.T) {
 	}
 }
 
-func (s *diagramStub) SetDiagramDetails(_ context.Context, _ string, _ string, description string,
+func (s *diagramStub) SetDiagramDetails(_ context.Context, _ thunderdome.DiagramScope, _ string, description string,
 	labelIDs []string) error {
 	s.name = fmt.Sprintf("%s %d", description, len(labelIDs))
 
@@ -129,7 +130,7 @@ func TestHandleProjectDiagramDetails(t *testing.T) {
 			req.SetPathValue("diagramId", id)
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramDetails()(rec, req)
+			s.handleDiagramDetails("projectId")(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.saved, stub.name)
@@ -137,13 +138,13 @@ func TestHandleProjectDiagramDetails(t *testing.T) {
 	}
 }
 
-func (s *diagramStub) SetDiagramFavorite(_ context.Context, _ string, _ string, _ string, favorite bool) error {
+func (s *diagramStub) SetDiagramFavorite(_ context.Context, _ thunderdome.DiagramScope, _ string, _ string, favorite bool) error {
 	s.name = strconv.FormatBool(favorite)
 
 	return s.err
 }
 
-func (s *diagramStub) SetDiagramWatch(_ context.Context, _ string, _ string, _ string, watching bool) error {
+func (s *diagramStub) SetDiagramWatch(_ context.Context, _ thunderdome.DiagramScope, _ string, _ string, watching bool) error {
 	s.name = strconv.FormatBool(watching)
 
 	return s.err
@@ -174,7 +175,7 @@ func TestHandleProjectDiagramFavorite(t *testing.T) {
 			req.SetPathValue("diagramId", tt.diagram)
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramFavorite(tt.favorite)(rec, req)
+			s.handleDiagramFavorite("projectId", tt.favorite)(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.reached, stub.name)
@@ -207,7 +208,7 @@ func TestHandleProjectDiagramWatch(t *testing.T) {
 			req.SetPathValue("diagramId", tt.diagram)
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramWatch(tt.watching)(rec, req)
+			s.handleDiagramWatch("projectId", tt.watching)(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Equal(t, tt.reached, stub.name)
@@ -215,53 +216,78 @@ func TestHandleProjectDiagramWatch(t *testing.T) {
 	}
 }
 
-type targetProjectStub struct {
-	ProjectDataSvc
-	role string
+type ownersStub struct {
+	Owners
+	draws   bool
+	targets []*thunderdome.DiagramTarget
 }
 
-func (s targetProjectStub) IsUserProjectMember(_ context.Context, _ string, _ string) (bool, string, error) {
-	return s.role != "", s.role, nil
+func (s ownersStub) CanDraw(context.Context, string, string, thunderdome.DiagramTarget) bool {
+	return s.draws
 }
 
-func (s *diagramStub) MoveDiagram(_ context.Context, _ string, _ string, target string) error {
-	s.name = target
+func (s ownersStub) Targets(context.Context, string) ([]*thunderdome.DiagramTarget, error) {
+	return s.targets, nil
+}
+
+func (s *diagramStub) MoveDiagram(_ context.Context, _ thunderdome.DiagramScope, _ string,
+	target thunderdome.DiagramScope, _ map[string]string) error {
+	s.name = target.ProjectID + target.TeamID
 
 	return s.err
 }
 
-func (s *diagramStub) CloneDiagram(_ context.Context, _ string, _ string, _ string, target string, _ string,
-	_ int) (*thunderdome.Diagram, error) {
-	s.name = target
+func (s *diagramStub) CloneDiagram(_ context.Context, _ thunderdome.DiagramScope, _ string, _ string,
+	target thunderdome.DiagramScope, _ string, _ int, _ map[string]string) (*thunderdome.Diagram, error) {
+	s.name = target.ProjectID + target.TeamID
 
 	return &thunderdome.Diagram{}, s.err
 }
 
-func TestHandleProjectDiagramTransfer(t *testing.T) {
+func (s *diagramStub) GetDiagram(context.Context, thunderdome.DiagramScope, string) (*thunderdome.Diagram, error) {
+	return &thunderdome.Diagram{CreatedBy: s.creator}, s.err
+}
+
+func (s *diagramStub) DiagramImages(context.Context, thunderdome.DiagramScope, string) ([]string, error) {
+	return nil, nil
+}
+
+func (s *diagramStub) DeleteDiagram(context.Context, thunderdome.DiagramScope, string) error {
+	s.name = "deleted"
+
+	return s.err
+}
+
+func TestHandleDiagramTransfer(t *testing.T) {
 	const source = "2a0b7a53-7a34-4b4e-9a3a-1c2e6f0f9b11"
 	const target = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
 	tests := []struct {
 		name    string
-		role    string
+		draws   bool
 		move    bool
 		body    string
 		status  int
 		reached string
 	}{
-		{"moves to a project written to", "MEMBER", true, `{"targetProjectId":"` + target + `"}`, http.StatusOK, target},
-		{"not moved to one only viewed", thunderdome.EntityViewerUserType, true, `{"targetProjectId":"` + target + `"}`,
+		{"moves to a project written to", true, true, `{"targetProjectId":"` + target + `"}`, http.StatusOK, target},
+		{"not moved to one only viewed", false, true, `{"targetProjectId":"` + target + `"}`, http.StatusForbidden, ""},
+		{"not cloned into another's", false, false, `{"name":"Copy","targetProjectId":"` + target + `"}`,
 			http.StatusForbidden, ""},
-		{"not cloned into another's", "", false, `{"name":"Copy","targetProjectId":"` + target + `"}`,
+		{"cloned within the project", false, false, `{"name":"Copy"}`, http.StatusOK, source},
+		{"a clone needs a name", true, false, `{}`, http.StatusBadRequest, ""},
+		{"moves to a team written to", true, true, `{"kind":"team","id":"` + target + `"}`, http.StatusOK, target},
+		{"not to a team the person doesn't know of", true, true, `{"kind":"team","id":"` + source + `"}`,
 			http.StatusForbidden, ""},
-		{"cloned within the project", "", false, `{"name":"Copy"}`, http.StatusOK, source},
-		{"a clone needs a name", "MEMBER", false, `{}`, http.StatusBadRequest, ""},
+		{"not to where it is", true, true, `{"kind":"project","id":"` + source + `"}`, http.StatusBadRequest, ""},
+		{"not to an unknown kind", true, true, `{"kind":"user","id":"` + target + `"}`, http.StatusBadRequest, ""},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			stub := &diagramStub{}
-			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub,
-				ProjectDataSvc: targetProjectStub{role: tt.role}}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub, Owners: ownersStub{
+				draws: tt.draws, targets: []*thunderdome.DiagramTarget{{Kind: "team", ID: target}},
+			}}
 			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, source)
 			ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
 			req := httptest.NewRequestWithContext(ctx, http.MethodPost, "/", strings.NewReader(tt.body))
@@ -269,14 +295,49 @@ func TestHandleProjectDiagramTransfer(t *testing.T) {
 			req.SetPathValue("diagramId", target)
 			rec := httptest.NewRecorder()
 
-			handler := s.handleProjectDiagramClone()
+			handler := s.handleDiagramClone("projectId")
 			if tt.move {
-				handler = s.handleProjectDiagramMove()
+				handler = s.handleDiagramMove("projectId")
 			}
 			handler(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
 			assert.Equal(t, tt.reached, stub.name)
+		})
+	}
+}
+
+func TestDeleteForOwnersOtherThanProjects(t *testing.T) {
+	const id = "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55"
+	admin := thunderdome.AdminUserType
+	member := "MEMBER"
+	tests := []struct {
+		name    string
+		creator string
+		role    *string
+		status  int
+	}{
+		{"by whoever made it", "me", &member, http.StatusOK},
+		{"by an admin of the team", "another", &admin, http.StatusOK},
+		{"not by another member", "another", &member, http.StatusForbidden},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stub := &diagramStub{creator: tt.creator}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), DiagramDataSvc: stub}
+			ctx := context.WithValue(context.Background(), web.ContextKeyUserID, "me")
+			ctx = context.WithValue(ctx, web.ContextKeyUserType, thunderdome.RegisteredUserType)
+			ctx = context.WithValue(ctx, web.ContextKeyUserTeamRoles, &thunderdome.UserTeamRoleInfo{TeamRole: tt.role})
+			req := httptest.NewRequestWithContext(ctx, http.MethodDelete, "/", nil)
+			req.SetPathValue("teamId", id)
+			req.SetPathValue("diagramId", id)
+			rec := httptest.NewRecorder()
+
+			s.handleDiagramDelete("teamId")(rec, req)
+
+			assert.Equal(t, tt.status, rec.Code, rec.Body.String())
+			assert.Equal(t, tt.status == http.StatusOK, stub.name == "deleted")
 		})
 	}
 }

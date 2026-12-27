@@ -56,6 +56,7 @@
     competencies: $LL.competencies(),
     growth: $LL.growth(),
     sketchboards: $LL.sketchboards(),
+    diagrams: $LL.diagrams(),
   });
 
   function toggle(feature: ScopeFeature, visible: boolean) {

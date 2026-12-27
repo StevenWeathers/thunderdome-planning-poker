@@ -15,7 +15,8 @@ const MAX_COORDINATE = 100000;
 
 /** the diagram shapes were copied from, which says which of their links still hold */
 export interface ClipOrigin {
-  projectId: string;
+  /** the API path of what owns it */
+  owner: string;
   diagramId: string;
 }
 
@@ -160,7 +161,7 @@ export function readClip(text: string): Clip | null {
     return null;
   }
   if (!isObject(found) || found[MARK] !== VERSION) return null;
-  const { projectId, diagramId, nodes, edges } = found;
+  const { owner, diagramId, nodes, edges } = found;
   if (!Array.isArray(nodes) || !Array.isArray(edges) || !nodes.length) return null;
   if (nodes.length > MAX_NODES || edges.length > MAX_EDGES) return null;
 
@@ -170,7 +171,7 @@ export function readClip(text: string): Clip | null {
   if (ids.size !== shapes.length) return null;
 
   return {
-    projectId: String(projectId ?? ''),
+    owner: String(owner ?? ''),
     diagramId: String(diagramId ?? ''),
     data: {
       nodes: shapes as DiagramNode[],
@@ -181,12 +182,12 @@ export function readClip(text: string): Clip | null {
   };
 }
 
-/** what of the copied shapes can be pasted here: links of another project go, as do ones to the diagram itself */
+/** what of the copied shapes can be pasted here: links of another owner's diagram go, as do ones to the diagram itself */
 export function pasteable(clip: Clip, here: ClipOrigin): DiagramData {
   return {
     edges: clip.data.edges,
     nodes: clip.data.nodes.map(node => {
-      const elsewhere = clip.projectId !== here.projectId;
+      const elsewhere = clip.owner !== here.owner;
       const toItself = node.link?.type === 'diagram' && node.link.id === here.diagramId;
       if (!node.link || (!elsewhere && !toItself)) return node;
       const { link: _, ...rest } = node;

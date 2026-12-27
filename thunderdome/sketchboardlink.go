@@ -29,7 +29,7 @@ const sketchUUID = `[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 var sketchAppPath = regexp.MustCompile(`^/(?:` +
 	`projects/` + sketchUUID + `/(?:items|diagrams)/` + sketchUUID +
 	`|(?:team/` + sketchUUID + `|organization/` + sketchUUID + `(?:/department/` + sketchUUID + `)?)/services/` + sketchUUID +
-	`|sketchboards/` + sketchUUID + `)$`)
+	`|(?:sketchboards|diagrams)/` + sketchUUID + `)$`)
 
 // SketchboardAppLink reports whether a link is to a page of the app, rather than a web or mail address
 func SketchboardAppLink(link string) bool {

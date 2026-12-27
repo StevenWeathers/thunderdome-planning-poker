@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import { LL, locale } from '../../i18n/i18n-svelte';
 import { sortedChildren } from './treeOrder';
+import type { RoadmapOwnerIds } from '../roadmap/roadmapScope';
 import { diagramBlock, parseDiagramToken, type ReadDiagram } from './diagramBlock';
 import { parseSketchboardToken, sketchboardBlock, type ReadSketchboard } from './sketchboardBlock';
 import type { DiagramData } from '../../types/diagram';
@@ -751,10 +752,8 @@ export function blockReaders(
     diagram: ({ diagramId, version }) =>
       xfetch(`/api/diagrams/${diagramId}/versions/${version}`)
         .then((response: Response) => response.json())
-        .then((result: { data?: { projectId: string; name: string; data?: DiagramData } }) =>
-          result?.data?.data
-            ? { projectId: result.data.projectId, name: result.data.name, data: result.data.data }
-            : null,
+        .then((result: { data?: RoadmapOwnerIds & { name: string; data?: DiagramData } }) =>
+          result?.data?.data ? { ...result.data, data: result.data.data } : null,
         ),
     decisions: query =>
       xfetch(`${apiPrefix}/wiki/decisions?${new URLSearchParams(query)}`)

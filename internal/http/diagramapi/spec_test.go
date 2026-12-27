@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"net/http"
@@ -12,12 +12,12 @@ import (
 )
 
 func TestProjectDiagramSpecCreate(t *testing.T) {
-	s := &Service{Config: &Config{}, Logger: otelzap.New(zap.NewNop())}
+	s := &Service{Logger: otelzap.New(zap.NewNop())}
 	post := func(body string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodPost, "/", strings.NewReader(body))
 		req.SetPathValue("projectId", "4f1b2c3d-0000-4000-8000-000000000001")
 		rec := httptest.NewRecorder()
-		s.handleProjectDiagramSpecCreate()(rec, req)
+		s.handleDiagramSpecCreate("projectId")(rec, req)
 
 		return rec
 	}

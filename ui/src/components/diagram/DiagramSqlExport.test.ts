@@ -18,7 +18,7 @@ function show(selected: string[] = []) {
   render(DiagramSqlExport, {
     xfetch: xfetch as any,
     notifications: { danger: vi.fn() } as any,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     diagramId: 'd',
     name: 'Shop',
     tables: [table('a', 'users\nid int PK'), table('b', 'orders\nid int PK')],

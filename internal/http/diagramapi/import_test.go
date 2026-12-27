@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"context"
@@ -19,11 +19,11 @@ type importStub struct {
 	created []string
 }
 
-func (s *importStub) DropForeignDiagramLinks(context.Context, string, *thunderdome.DiagramData) error {
+func (s *importStub) DropForeignDiagramLinks(context.Context, thunderdome.DiagramScope, *thunderdome.DiagramData) error {
 	return nil
 }
 
-func (s *importStub) CreateDiagram(_ context.Context, _ string, _ string, name string,
+func (s *importStub) CreateDiagram(_ context.Context, _ thunderdome.DiagramScope, _ string, name string,
 	_ thunderdome.DiagramData) (*thunderdome.Diagram, error) {
 	s.created = append(s.created, name)
 
@@ -56,7 +56,7 @@ func TestHandleProjectDiagramImport(t *testing.T) {
 			req.SetPathValue("projectId", "7b6f9c1d-52f4-4f0e-8b0a-6d1a4e2c3f55")
 			rec := httptest.NewRecorder()
 
-			s.handleProjectDiagramImport()(rec, req)
+			s.handleDiagramImport("projectId")(rec, req)
 
 			assert.Equal(t, tt.status, rec.Code)
 			assert.Contains(t, rec.Body.String(), tt.says)

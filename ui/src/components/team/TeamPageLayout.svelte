@@ -27,6 +27,7 @@
     ClipboardList,
     CalendarCheck,
     PencilRuler,
+    Shapes,
   } from '@lucide/svelte';
 
   const { PathPrefix } = AppConfig;
@@ -52,6 +53,7 @@
     agreement: 'workingAgreement',
     projects: 'projects',
     roadmaps: 'roadmaps',
+    diagrams: 'diagrams',
     sketchboards: 'sketchboards',
     services: 'services',
     initiatives: 'initiatives',
@@ -208,6 +210,14 @@
             path: `${routePrefix}/wiki`,
             icon: BookOpen,
             enabled: visible('wiki'),
+          },
+          {
+            name: 'diagrams',
+            section: 'knowledge',
+            label: $LL.diagrams(),
+            path: `${routePrefix}/diagrams`,
+            icon: Shapes,
+            enabled: visible('diagrams'),
           },
           {
             name: 'sketchboards',

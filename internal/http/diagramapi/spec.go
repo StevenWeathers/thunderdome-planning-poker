@@ -1,34 +1,22 @@
-package projectapi
+package diagramapi
 
 import (
 	"errors"
 	"net/http"
-	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/diagramlayout"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// IsDiagramSpec matches the route that makes a diagram from a description, which applies its own limit
-func IsDiagramSpec(r *http.Request, prefix string) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
-	if !ok || r.Method != http.MethodPost {
-		return false
-	}
-	parts := strings.Split(rest, "/")
-
-	return len(parts) == 2 && parts[0] != "" && parts[1] == "diagram-spec"
-}
-
 type diagramSpecRequestBody struct {
 	Name string `json:"name"`
 	thunderdome.DiagramSpec
 } //	@name	http.diagramSpecRequestBody
 
-// handleProjectDiagramSpecCreate makes a diagram from a description of it
+// handleDiagramSpecCreate makes a diagram from a description of it
 //
-//	@Summary		Create Project Diagram From Description
+//	@Summary		Create Diagram From Description
 //	@Description	makes a diagram of the shapes and connectors described. Shapes need no positions or sizes: they are laid
 //	@Description	out by how they are joined, and those given are kept. Give positions for every shape or none, as ones
 //	@Description	mixed may overlap. A wrong description is refused with which shape or connector is wrong and why. The
@@ -36,18 +24,26 @@ type diagramSpecRequestBody struct {
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string					true	"the project ID"
-//	@Param			diagram		body		diagramSpecRequestBody	true	"the name, shapes and connectors"
-//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Diagram}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		409			{object}	http.standardJsonResponse{}
-//	@Failure		413			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string					false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string					false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's diagrams"
+//	@Param			diagram			body		diagramSpecRequestBody	true	"the name, shapes and connectors"
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.Diagram}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagram-spec [post]
-func (s *Service) handleProjectDiagramSpecCreate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagram-spec [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagram-spec [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-spec [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagram-spec [post]
+//	@Router			/organizations/{orgId}/diagram-spec [post]
+func (s *Service) handleDiagramSpecCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -74,7 +70,7 @@ func (s *Service) handleProjectDiagramSpecCreate() http.HandlerFunc {
 			}
 			return
 		}
-		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ids[0], sessionUserID(r), name, data)
+		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID(r), name, data)
 		if err != nil {
 			s.diagramFailure(w, r, "create diagram from description", err)
 			return

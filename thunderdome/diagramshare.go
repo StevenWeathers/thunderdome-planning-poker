@@ -28,6 +28,6 @@ type SharedDiagram struct {
 	Version     int         `json:"version"`
 	PublishedAt time.Time   `json:"publishedAt"`
 	Data        DiagramData `json:"data"`
-	// ProjectID says where the drawing's images are, which readers aren't told
-	ProjectID string `json:"-"`
+	// Scope says where the drawing's images are, which readers aren't told
+	Scope DiagramScope `json:"-"`
 }

@@ -12,7 +12,8 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    projectId: string;
+    /** the API path of what owns the diagrams */
+    apiPrefix: string;
     diagramId: string;
     diagramName: string;
     /** waits for what is drawn to be saved, as the server copies that */
@@ -20,9 +21,9 @@
     onClose: () => void;
   }
 
-  let { xfetch, notifications, projectId, diagramId, diagramName, save, onClose }: Props = $props();
+  let { xfetch, notifications, apiPrefix, diagramId, diagramName, save, onClose }: Props = $props();
 
-  const path = $derived(`/api/projects/${projectId}/diagram-templates`);
+  const path = $derived(`${apiPrefix}/diagram-templates`);
   let name = $state(untrack(() => diagramName));
   let needsSubscription = $state(false);
   let ready = $state(false);
