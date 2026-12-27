@@ -212157,6 +212157,14 @@
                     "description": "Angle is in radians, clockwise around the middle",
                     "type": "number"
                 },
+                "arrowType": {
+                    "description": "ArrowType is how a line or arrow gets from end to end, left out when straight. Only arrows are elbowed",
+                    "type": "string",
+                    "enum": [
+                        "curved",
+                        "elbow"
+                    ]
+                },
                 "color": {
                     "description": "Color is of the outline, words and pen, and Fill of the inside of a shape. Left out for the usual ones",
                     "type": "string"
@@ -212167,6 +212175,20 @@
                     "enum": [
                         "dashed",
                         "dotted"
+                    ]
+                },
+                "endHead": {
+                    "type": "string",
+                    "enum": [
+                        "none",
+                        "arrow",
+                        "triangle",
+                        "triangle_outline",
+                        "circle",
+                        "circle_outline",
+                        "diamond",
+                        "diamond_outline",
+                        "bar"
                     ]
                 },
                 "fill": {
@@ -212220,7 +212242,7 @@
                     "type": "integer"
                 },
                 "points": {
-                    "description": "Points are a stroke's x, y offsets from X and Y, and Pressures one per point from a pen",
+                    "description": "Points are x, y offsets from X and Y: of a stroke all of it, and of a line or arrow what it goes through between\nits ends. Pressures are one per point of a stroke from a pen",
                     "type": "array",
                     "items": {
                         "type": "number"
@@ -212235,6 +212257,20 @@
                 "round": {
                     "description": "Round rounds the corners of a rectangle or diamond",
                     "type": "boolean"
+                },
+                "startHead": {
+                    "description": "StartHead and EndHead are an arrow's. Left out, the start has none and the end has an arrow",
+                    "type": "string",
+                    "enum": [
+                        "arrow",
+                        "triangle",
+                        "triangle_outline",
+                        "circle",
+                        "circle_outline",
+                        "diamond",
+                        "diamond_outline",
+                        "bar"
+                    ]
                 },
                 "strokeWidth": {
                     "description": "StrokeWidth is 2 for bold lines and 3 for extra bold, left out for thin",

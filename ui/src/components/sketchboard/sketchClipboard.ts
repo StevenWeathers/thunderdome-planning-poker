@@ -1,7 +1,19 @@
 // Copying elements from one board to another, as text on the system clipboard. What is pasted comes from anywhere, so
 // it is rebuilt from what is known and within what the server takes: one bad element would stop the board being saved.
 import { palette } from '../diagram/palette';
-import { KINDS, MAX_COORDINATE, MAX_ELEMENTS, MAX_POINTS, MAX_TEXT, isAppLink, linkFrom, newId } from './sketchModel';
+import {
+  ARROW_HEADS,
+  KINDS,
+  MAX_ARROW_POINTS,
+  MAX_COORDINATE,
+  MAX_ELEMENTS,
+  MAX_POINTS,
+  MAX_TEXT,
+  isAppLink,
+  isLinear,
+  linkFrom,
+  newId,
+} from './sketchModel';
 import type { SketchElement } from './sketchModel';
 
 const SCHEMA = 'thunderdome.sketchboard';
@@ -36,10 +48,24 @@ function read(value: any, z: number): SketchElement | undefined {
   const [x, y, w, h, angle] = [value?.x, value?.y, value?.w, value?.h, value?.angle].map(number);
   if (x === undefined || y === undefined || w === undefined || h === undefined || angle === undefined) return;
   if (!KINDS.includes(value.type)) return;
-  const points = value.type === 'draw' ? numbers(value.points) : undefined;
+  const linear = isLinear(value);
+  let points = value.type === 'draw' || linear ? numbers(value.points) : undefined;
   if (value.type === 'draw' && !(points && points.length > 0 && points.length % 2 === 0)) return;
-  if (points && points.length > 2 * MAX_POINTS) return;
-  const pressures = points && numbers(value.pressures);
+  if (value.type === 'draw' && points!.length > 2 * MAX_POINTS) return;
+  // what a line goes through can be done without, and the line kept
+  if (linear && !(points?.length && points.length % 2 === 0 && points.length <= 2 * MAX_ARROW_POINTS)) {
+    points = undefined;
+  }
+  const pressures = value.type === 'draw' ? numbers(value.pressures) : undefined;
+  const arrowType =
+    (value.arrowType === 'curved' && linear) || (value.arrowType === 'elbow' && value.type === 'arrow')
+      ? (value.arrowType as SketchElement['arrowType'])
+      : undefined;
+  const head = (name: unknown) =>
+    value.type === 'arrow' && (ARROW_HEADS as readonly unknown[]).includes(name)
+      ? (name as SketchElement['startHead'])
+      : undefined;
+  const endHead = value.type === 'arrow' && value.endHead === 'none' ? ('none' as const) : head(value.endHead);
   const image = value.type === 'image' && IMAGE_ID.test(value.image) ? (value.image as string) : undefined;
   if (value.type === 'image' && !image) return;
 
@@ -69,6 +95,9 @@ function read(value: any, z: number): SketchElement | undefined {
       : {}),
     ...(image ? { image } : {}),
     ...(points ? { points } : {}),
+    ...(arrowType ? { arrowType } : {}),
+    ...(head(value.startHead) ? { startHead: head(value.startHead) } : {}),
+    ...(endHead ? { endHead } : {}),
     ...(points && pressures?.length === points.length / 2 ? { pressures } : {}),
     ...(typeof value.text === 'string' && value.text ? { text: value.text.slice(0, MAX_TEXT) } : {}),
     ...(color(value.color) ? { color: color(value.color) } : {}),

@@ -1482,7 +1482,7 @@ Those below an owner see its templates. A template keeps the canvas color and ev
 | Select | V | Move, resize and rotate. Drag over several to select them together, or Shift+click to add one. |
 | Hand | H | Move around the board. |
 | Rectangle, diamond, ellipse | R, I, O | Drag to draw one. |
-| Arrow | A | Drag to draw one. An end dropped on a shape or note stays attached to it. |
+| Arrow | A | Drag to draw one. An end dropped on a shape or note stays attached to it, see [Lines and arrows](#lines-and-arrows). |
 | Line | L | Drag to draw one. |
 | Draw | D | Draw freehand, with pressure from a pen. |
 | Text | T | Click and type. |
@@ -1507,6 +1507,8 @@ draw next. Only those that apply are shown. A sticky note is yellow, as in diagr
 | Stroke style | Solid, dashed or dotted, for shapes, lines and arrows |
 | Sloppiness | Clean, sketchy or cartoon, for shapes, lines and arrows |
 | Edges | Sharp or rounded, for rectangles and diamonds |
+| Arrow type | Straight, curved or elbow. Lines are straight or curved |
+| Start and end arrowhead | None, open arrow, triangle, circle, diamond or bar, the middle three filled or outlined. An arrow starts with none and ends with an open arrow |
 | Opacity | 10 to 100 percent |
 
 With something selected you can also:
@@ -1523,6 +1525,20 @@ With something selected you can also:
 - Hold Shift while rotating to turn in steps of 15 degrees.
 - Scroll to move around, and pinch or hold Ctrl while scrolling to zoom.
 - Ctrl+Z undoes and Ctrl+Y redoes. Delete removes what is selected.
+
+### Lines and arrows
+
+Drag either end of a selected line or arrow to move it. To change the way between the ends, use **Edit arrow** or **Edit
+line** in the properties, double click it, or press Ctrl+Enter. Press Escape or click elsewhere when you are done. A
+locked one can't be edited.
+
+- Straight and curved: drag the dot in the middle of a stretch to add a point, and drag a point to move it. Click a point
+  and press Delete to remove it. The two ends stay.
+- Elbow: it runs across and down only, and finds its own way out of and around the shapes it is attached to, though not
+  around anything else. Drag the dot in the middle of a stretch to move that stretch, and use **Reset route** to go back
+  to the automatic way. Turning an elbow arrow also routes it afresh.
+
+The points stay where they are as the shapes an arrow is attached to are moved.
 
 ### Components
 

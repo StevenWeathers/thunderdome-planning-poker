@@ -14164,6 +14164,78 @@ type RootTranslation = {
 	 */
 	sketchProperties: string
 	/**
+	 * A​r​r​o​w​ ​t​y​p​e
+	 */
+	sketchArrowType: string
+	/**
+	 * S​t​r​a​i​g​h​t
+	 */
+	sketchArrowStraight: string
+	/**
+	 * C​u​r​v​e​d
+	 */
+	sketchArrowCurved: string
+	/**
+	 * E​l​b​o​w
+	 */
+	sketchArrowElbow: string
+	/**
+	 * S​t​a​r​t​ ​a​r​r​o​w​h​e​a​d
+	 */
+	sketchStartHead: string
+	/**
+	 * E​n​d​ ​a​r​r​o​w​h​e​a​d
+	 */
+	sketchEndHead: string
+	/**
+	 * N​o​n​e
+	 */
+	sketchHeadNone: string
+	/**
+	 * O​p​e​n​ ​a​r​r​o​w
+	 */
+	sketchHeadArrow: string
+	/**
+	 * T​r​i​a​n​g​l​e
+	 */
+	sketchHeadTriangle: string
+	/**
+	 * T​r​i​a​n​g​l​e​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadTriangleOutline: string
+	/**
+	 * C​i​r​c​l​e
+	 */
+	sketchHeadCircle: string
+	/**
+	 * C​i​r​c​l​e​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadCircleOutline: string
+	/**
+	 * F​i​l​l​e​d​ ​d​i​a​m​o​n​d
+	 */
+	sketchHeadDiamond: string
+	/**
+	 * D​i​a​m​o​n​d​ ​o​u​t​l​i​n​e
+	 */
+	sketchHeadDiamondOutline: string
+	/**
+	 * B​a​r
+	 */
+	sketchHeadBar: string
+	/**
+	 * E​d​i​t​ ​a​r​r​o​w
+	 */
+	sketchEditArrow: string
+	/**
+	 * E​d​i​t​ ​l​i​n​e
+	 */
+	sketchEditLine: string
+	/**
+	 * R​e​s​e​t​ ​r​o​u​t​e
+	 */
+	sketchResetRoute: string
+	/**
 	 * S​t​r​o​k​e​ ​w​i​d​t​h
 	 */
 	sketchStrokeWidth: string
@@ -48138,6 +48210,78 @@ export type TranslationFunctions = {
 	 * Properties
 	 */
 	sketchProperties: () => LocalizedString
+	/**
+	 * Arrow type
+	 */
+	sketchArrowType: () => LocalizedString
+	/**
+	 * Straight
+	 */
+	sketchArrowStraight: () => LocalizedString
+	/**
+	 * Curved
+	 */
+	sketchArrowCurved: () => LocalizedString
+	/**
+	 * Elbow
+	 */
+	sketchArrowElbow: () => LocalizedString
+	/**
+	 * Start arrowhead
+	 */
+	sketchStartHead: () => LocalizedString
+	/**
+	 * End arrowhead
+	 */
+	sketchEndHead: () => LocalizedString
+	/**
+	 * None
+	 */
+	sketchHeadNone: () => LocalizedString
+	/**
+	 * Open arrow
+	 */
+	sketchHeadArrow: () => LocalizedString
+	/**
+	 * Triangle
+	 */
+	sketchHeadTriangle: () => LocalizedString
+	/**
+	 * Triangle outline
+	 */
+	sketchHeadTriangleOutline: () => LocalizedString
+	/**
+	 * Circle
+	 */
+	sketchHeadCircle: () => LocalizedString
+	/**
+	 * Circle outline
+	 */
+	sketchHeadCircleOutline: () => LocalizedString
+	/**
+	 * Filled diamond
+	 */
+	sketchHeadDiamond: () => LocalizedString
+	/**
+	 * Diamond outline
+	 */
+	sketchHeadDiamondOutline: () => LocalizedString
+	/**
+	 * Bar
+	 */
+	sketchHeadBar: () => LocalizedString
+	/**
+	 * Edit arrow
+	 */
+	sketchEditArrow: () => LocalizedString
+	/**
+	 * Edit line
+	 */
+	sketchEditLine: () => LocalizedString
+	/**
+	 * Reset route
+	 */
+	sketchResetRoute: () => LocalizedString
 	/**
 	 * Stroke width
 	 */
