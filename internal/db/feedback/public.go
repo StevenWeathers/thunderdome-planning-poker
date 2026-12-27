@@ -9,14 +9,22 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// servedPortal is the condition of a portal the public is served: one that is on and that no admin locked
-const servedPortal = `enabled AND share_locked_at IS NULL`
+// openPortal is the condition of a portal, queried as `f`, that is on, and whose project is neither archived nor has
+// Feedback turned off
+const openPortal = `f.enabled
+	AND EXISTS (SELECT 1 FROM thunderdome.project op WHERE op.id = f.project_id AND op.archived_at IS NULL)
+	AND NOT EXISTS (SELECT 1 FROM thunderdome.project_disabled_feature od
+		WHERE od.project_id = f.project_id AND od.feature = '` + thunderdome.ProjectFeatureFeedback + `')`
+
+// servedPortal is the condition of a portal the public is served: an open one that no admin locked. The HTTP layer also
+// asks that its project is subscribed.
+const servedPortal = openPortal + ` AND f.share_locked_at IS NULL`
 
 // FeedbackPortalProject finds the project whose portal is at an address, when the portal is served
 func (s *Service) FeedbackPortalProject(ctx context.Context, slug string) (string, error) {
 	var projectID string
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT project_id FROM thunderdome.feedback_portal WHERE LOWER(slug) = LOWER($1) AND `+servedPortal, slug,
+		`SELECT f.project_id FROM thunderdome.feedback_portal f WHERE LOWER(f.slug) = LOWER($1) AND `+servedPortal, slug,
 	).Scan(&projectID)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", thunderdome.ErrFeedbackPortalNotFound
@@ -176,7 +184,7 @@ func (s *Service) CreateFeedbackPost(ctx context.Context, projectID string, inpu
 
 	var moderate bool
 	err = tx.QueryRowContext(ctx,
-		`SELECT moderate FROM thunderdome.feedback_portal WHERE project_id = $1 AND `+servedPortal, projectID,
+		`SELECT f.moderate FROM thunderdome.feedback_portal f WHERE f.project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&moderate)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrFeedbackPortalNotFound
@@ -319,23 +327,23 @@ func (s *Service) RemoveFeedbackVote(ctx context.Context, projectID string, post
 	return s.getPublicPost(ctx, projectID, postID, voterKey)
 }
 
-// lockOpenPost holds a post that is shown and takes votes, on a portal no admin locked
+// lockOpenPost holds a post that is shown and takes votes, on a portal that is served
 func lockOpenPost(ctx context.Context, tx *sql.Tx, projectID string, postID string) error {
 	var state string
-	// the portal may have been locked since the request found it
-	var locked bool
+	// the portal may have closed since the request found it
+	var served bool
 	err := tx.QueryRowContext(ctx,
-		`SELECT state, EXISTS (SELECT 1 FROM thunderdome.feedback_portal
-			WHERE project_id = $1 AND share_locked_at IS NOT NULL)
+		`SELECT state, EXISTS (SELECT 1 FROM thunderdome.feedback_portal f
+			WHERE f.project_id = $1 AND `+servedPortal+`)
 		FROM thunderdome.feedback_post WHERE project_id = $1 AND id = $2 FOR UPDATE`, projectID, postID,
-	).Scan(&state, &locked)
+	).Scan(&state, &served)
 	if errors.Is(err, sql.ErrNoRows) {
 		return thunderdome.ErrFeedbackPostNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("lock feedback post error: %w", err)
 	}
-	if locked {
+	if !served {
 		return thunderdome.ErrFeedbackPortalNotFound
 	}
 	switch state {
@@ -374,7 +382,7 @@ func (s *Service) UnsubscribeFeedback(ctx context.Context, token string) error {
 func (s *Service) FeedbackPortalRequiresLogin(ctx context.Context, projectID string) (bool, error) {
 	var required bool
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT require_login FROM thunderdome.feedback_portal WHERE project_id = $1 AND `+servedPortal, projectID,
+		`SELECT f.require_login FROM thunderdome.feedback_portal f WHERE f.project_id = $1 AND `+servedPortal, projectID,
 	).Scan(&required)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, thunderdome.ErrFeedbackPortalNotFound

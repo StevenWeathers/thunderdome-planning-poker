@@ -27,6 +27,8 @@ type Service struct {
 	HTMLSanitizerPolicy *bluemonday.Policy
 	// NotifyByEmail keeps the emails to send when a post changes status, which is only where mail is sent
 	NotifyByEmail bool
+	// SubscriptionsEnabled sends emails only for the portals of subscribed projects
+	SubscriptionsEnabled bool
 }
 
 const slugAlphabet = "abcdefghijklmnopqrstuvwxyz0123456789"

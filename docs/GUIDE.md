@@ -3397,7 +3397,8 @@ Choose **Rich text** or **Markdown** above the body while writing a page.
 
 A project can have a public page where anyone, signed in or not, suggests ideas and votes for the ones they want most.
 It is off until the project's admins turn it on. When subscriptions are enabled the project needs a subscription, and
-without one its portal is not found. The instance needs `feature.project_feedback_portal`, which is on to begin with, see
+without one its portal is not found. It is not found either while the project is archived or has **Feedback** turned
+off under its features. Posts, votes and followers are kept. The instance needs `feature.project_feedback_portal`, which is on to begin with, see
 [Configuration](CONFIGURATION.md).
 
 ![The public feedback portal](img/feedback-portal.png)
@@ -3452,7 +3453,10 @@ What admins can do with a post, under **Waiting for approval**, **Open** and **C
   shipped.
 
 Everyone who voted or asked to be told is emailed when the status of a post changes, including when it follows its
-work. Emails need `smtp.enabled`. Without it nothing is queued.
+work. Emails need `smtp.enabled`. Without it nothing is queued. Nothing is queued either while the portal is not found,
+and emails still waiting then are not sent. Those of a locked portal wait until it is unlocked.
+
+Moving a linked work item to another project unlinks its posts, which keep the status they had.
 
 A work item that posts are linked to shows how many posts, votes and people asked for it, under **Feedback** on the
 item. Only what is public is shown on the portal: nothing else of the project, such as work items, comments or people, is
