@@ -1,8 +1,8 @@
 <script lang="ts">
   import {
-    BookOpen,
     EyeOff,
     Link,
+    Link2,
     Minus,
     MessageSquareMore,
     Pencil,
@@ -320,7 +320,7 @@
                 aria-label={$LL.storyboardStoryLinkCount({ count: links })}
                 data-testid="story-link-count"
               >
-                <BookOpen class="h-4 w-4" aria-hidden="true" />
+                <Link2 class="h-4 w-4" aria-hidden="true" />
                 {links}
               </span>
             {/if}
