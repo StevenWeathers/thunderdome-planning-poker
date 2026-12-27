@@ -8,8 +8,19 @@ import { getStroke } from 'perfect-freehand';
 import { palette } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
 import { pathOf } from './sketchPath';
-import { arrowEnds, bounds, center, isClosed, isLinear, linkMark, overlaps, seedOf } from './sketchModel';
-import type { Box, Point, SketchElement } from './sketchModel';
+import {
+  arrowPath,
+  bounds,
+  center,
+  curveThrough,
+  isClosed,
+  isLinear,
+  linePath,
+  linkMark,
+  overlaps,
+  seedOf,
+} from './sketchModel';
+import type { ArrowHead, Box, Point, SketchElement } from './sketchModel';
 import { canvasColors } from '../global/canvasColors';
 
 export interface View {
@@ -254,45 +265,109 @@ function drawNote(ctx: CanvasRenderingContext2D, el: SketchElement, theme: Theme
   ctx.fill();
 }
 
+/** how far back a head reaches from its tip, and how far to each side */
+const HEAD = 12;
+
+/** the corners of a head at the tip of a line that comes from `from`, in the order they are joined */
+function headShape(head: ArrowHead, tip: Point, from: Point): Point[] {
+  const angle = Math.atan2(tip.y - from.y, tip.x - from.x);
+  const at = (back: number, side: number) => ({
+    x: tip.x - back * Math.cos(angle) + side * Math.sin(angle),
+    y: tip.y - back * Math.sin(angle) - side * Math.cos(angle),
+  });
+  const barbs = [at(HEAD * Math.cos(0.45), HEAD * Math.sin(0.45)), at(HEAD * Math.cos(0.45), -HEAD * Math.sin(0.45))];
+  if (head === 'arrow') return [barbs[0], tip, barbs[1]];
+  if (head === 'bar') return [at(0, 7), at(0, -7)];
+  if (head.startsWith('triangle')) return [tip, barbs[0], barbs[1]];
+  if (head.startsWith('diamond')) return [tip, at(8, 5), at(16, 0), at(8, -5)];
+  // a circle, by its middle
+  return [at(5, 0)];
+}
+
+function drawHead(
+  ctx: CanvasRenderingContext2D,
+  roughCanvas: RoughCanvas,
+  el: SketchElement,
+  head: ArrowHead,
+  [tip, from]: [Point, Point],
+  theme: Theme,
+) {
+  const shape = headShape(head, tip, from);
+  const round = head.startsWith('circle');
+  const closed = round || head.startsWith('triangle') || head.startsWith('diamond');
+  const trace = () => {
+    ctx.beginPath();
+    if (round) ctx.arc(shape[0].x, shape[0].y, 5, 0, Math.PI * 2);
+    else {
+      shape.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      if (closed) ctx.closePath();
+    }
+  };
+  if (closed) {
+    // an outlined head is filled with the canvas, to hide the line running into it
+    ctx.fillStyle = head.endsWith('_outline') ? theme.background : inkOf(el, theme);
+    trace();
+    ctx.fill();
+  }
+  if (el.style !== 'clean') {
+    // a head stays whole
+    const options = { ...lineOptions(el, theme), strokeLineDash: undefined };
+    if (round) roughCanvas.circle(shape[0].x, shape[0].y, 10, options);
+    else {
+      (closed ? [...shape, shape[0]] : shape)
+        .slice(1)
+        .forEach((p, i) => roughCanvas.line(shape[i].x, shape[i].y, p.x, p.y, options));
+    }
+    return;
+  }
+  trace();
+  ctx.stroke();
+}
+
+const lineOptions = (el: SketchElement, theme: Theme): Options => ({
+  ...roughOptions(el, theme),
+  roughness: el.style === 'cartoon' ? 2.2 : 0.8,
+});
+
+// a line or an arrow, which is one with heads. Nothing of it is kept: its ends move with the shapes they are on
 function drawArrow(
   ctx: CanvasRenderingContext2D,
   roughCanvas: RoughCanvas,
   el: SketchElement,
-  [a, b]: [Point, Point],
+  byId: Map<string, SketchElement>,
   theme: Theme,
 ) {
-  const angle = Math.atan2(b.y - a.y, b.x - a.x);
-  const head = [-1, 1].map(side => ({
-    x: b.x - 12 * Math.cos(angle + side * 0.45),
-    y: b.y - 12 * Math.sin(angle + side * 0.45),
-  }));
-  // a line is an arrow without its head
-  const heads = el.type === 'arrow' ? head : [];
-  if (el.style !== 'clean') {
-    // not kept: the ends move with the shapes they are attached to
-    const options = { ...roughOptions(el, theme), roughness: el.style === 'cartoon' ? 2.2 : 0.8 };
-    roughCanvas.line(a.x, a.y, b.x, b.y, options);
-    // the head stays whole
-    const solid = { ...options, strokeLineDash: undefined };
-    heads.forEach(h => roughCanvas.line(b.x, b.y, h.x, h.y, solid));
-    return;
-  }
+  const path = arrowPath(el, byId);
+  const curved = el.arrowType === 'curved' && path.length > 2;
   ctx.strokeStyle = inkOf(el, theme);
   ctx.lineWidth = lineWidth(el);
   ctx.lineCap = 'round';
-  ctx.setLineDash(dashes(el));
-  ctx.beginPath();
-  ctx.moveTo(a.x, a.y);
-  ctx.lineTo(b.x, b.y);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.beginPath();
-  if (heads.length) {
-    ctx.moveTo(head[0].x, head[0].y);
-    ctx.lineTo(b.x, b.y);
-    ctx.lineTo(head[1].x, head[1].y);
+  if (el.style !== 'clean') {
+    const options = lineOptions(el, theme);
+    if (curved) {
+      const d = curveThrough(path).map(
+        ({ pull, draw, end }) => `C ${pull.x} ${pull.y} ${draw.x} ${draw.y} ${end.x} ${end.y}`,
+      );
+      roughCanvas.path(`M ${path[0].x} ${path[0].y} ${d.join(' ')}`, { ...options, preserveVertices: true });
+    } else path.slice(1).forEach((b, i) => roughCanvas.line(path[i].x, path[i].y, b.x, b.y, options));
+  } else {
+    ctx.setLineDash(dashes(el));
+    ctx.beginPath();
+    ctx.moveTo(path[0].x, path[0].y);
+    if (curved) {
+      for (const { pull, draw, end } of curveThrough(path)) {
+        ctx.bezierCurveTo(pull.x, pull.y, draw.x, draw.y, end.x, end.y);
+      }
+    } else path.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+    ctx.stroke();
+    ctx.setLineDash([]);
   }
-  ctx.stroke();
+  if (el.type !== 'arrow') return;
+  // the way the line arrives at each end
+  const drawn = linePath(el, byId);
+  const [start, end] = [el.startHead, el.endHead ?? 'arrow'];
+  if (start) drawHead(ctx, roughCanvas, el, start, [drawn[0], drawn[1]], theme);
+  if (end !== 'none') drawHead(ctx, roughCanvas, el, end, [drawn[drawn.length - 1], drawn[drawn.length - 2]], theme);
 }
 
 export function drawElement(
@@ -304,7 +379,7 @@ export function drawElement(
 ) {
   ctx.save();
   ctx.globalAlpha = (el.opacity ?? 100) / 100;
-  if (isLinear(el)) drawArrow(ctx, roughCanvas, el, arrowEnds(el, byId), theme);
+  if (isLinear(el)) drawArrow(ctx, roughCanvas, el, byId, theme);
   else drawBox(ctx, roughCanvas, el, theme);
   ctx.restore();
   if (el.link) drawLinkMark(ctx, linkMark(el, byId), theme);

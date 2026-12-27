@@ -53,6 +53,28 @@ test.describe("Sketchboard drawing", { tag: ["@sketchboard"] }, () => {
     await expect.poll(async () => (await board.stored()).elements.at(-1).to).toBeUndefined();
   });
 
+  test("keeps an arrow's type, heads and the points it is dragged through", async ({ page }) => {
+    await board.tool("Arrow");
+    await board.choose("Arrow type", "Curved");
+    await board.choose("Start arrowhead", "Circle");
+    await board.choose("End arrowhead", "Triangle");
+    await board.drag([320, 200], [720, 200]);
+    await board.button("Edit arrow").click();
+    await board.drag([520, 200], [520, 320]);
+
+    const arrow = {
+      type: "arrow",
+      arrowType: "curved",
+      startHead: "circle",
+      endHead: "triangle",
+      points: [expect.any(Number), expect.any(Number)],
+    };
+    await board.expectElements([arrow]);
+    await page.reload();
+    await expect(board.canvas).toBeVisible();
+    expect((await board.stored()).elements).toMatchObject([arrow]);
+  });
+
   test("undoes, redoes, duplicates and erases", async ({ page }) => {
     await board.draw("Rectangle", [320, 40], [420, 120]);
     await board.expectElements([{ type: "rect" }]);

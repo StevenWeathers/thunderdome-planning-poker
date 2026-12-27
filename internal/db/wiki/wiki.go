@@ -328,7 +328,7 @@ func (s *Service) CreatePage(ctx context.Context, wikiID string, userID string, 
 	s.autoWatch(ctx, id, []string{userID})
 	// those mentioned were told of that already
 	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageUpdated, id, userID, false, mentioned)
-	s.saveItemLinks(ctx, id, body)
+	s.saveLinks(ctx, id, body)
 	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageCreated, id, userID)
 
 	return id, nil
@@ -374,7 +374,7 @@ func (s *Service) UpdatePage(ctx context.Context, wikiID string, pageID string, 
 	s.autoWatch(ctx, pageID, []string{userID})
 	// those mentioned were told of that already
 	s.tellWatchers(ctx, thunderdome.NotificationTypeWikiPageUpdated, pageID, userID, false, mentioned)
-	s.saveItemLinks(ctx, pageID, body)
+	s.saveLinks(ctx, pageID, body)
 	s.clearVerificationAfterSave(ctx, pageID)
 	s.refreshApprovalAfterSave(ctx, pageID)
 	s.tellWebhooks(ctx, thunderdome.WebhookEventWikiPageUpdated, pageID, userID)

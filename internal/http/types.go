@@ -22,6 +22,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/riskapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/scimapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sessionlinkapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
@@ -446,6 +447,8 @@ type PokerDataSvc interface {
 	ConfirmTeamChange(pokerID string, userID string, teamID string) error
 	// GetStories retrieves a list of stories in a Planning Poker game
 	GetStories(pokerID string, userID string) []*thunderdome.Story
+	// CreateStoryboardStory creates a story imported from a storyboard, linked to that one's work item
+	CreateStoryboardStory(ctx context.Context, pokerID string, storyboardStoryID string, userID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
 	// CreateStory creates a new story in a Planning Poker game
 	AddImportedStories(ctx context.Context, pokerID string, userID string, stories []thunderdome.ImportedStory) error
 	CreateStory(pokerID string, name string, storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32) ([]*thunderdome.Story, error)
@@ -755,6 +758,9 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 
 // PublicLinkDataSvc is declared beside its handlers
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
+
+// SessionLinkDataSvc is declared beside its handlers
+type SessionLinkDataSvc = sessionlinkapi.DataSvc
 
 // DiagramDataSvc is declared beside its handlers
 type DiagramDataSvc = diagramapi.DiagramDataSvc

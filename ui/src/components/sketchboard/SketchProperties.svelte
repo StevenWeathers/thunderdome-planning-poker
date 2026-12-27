@@ -16,6 +16,8 @@
     Link,
     Lock,
     LockOpen,
+    RotateCcw,
+    Spline,
     Trash2,
     Ungroup,
   } from '@lucide/svelte';
@@ -24,12 +26,12 @@
   import { sticky } from '../diagram/stickyNote';
   import { fonts } from './sketchRender';
   import { nodeColors } from '../diagram/diagramRender';
-  import { linkFrom, linkHref } from './sketchModel';
+  import { ARROW_HEADS, linkFrom, linkHref } from './sketchModel';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import type { DiagramColor } from '../../types/diagram';
-  import type { SketchStyle } from './sketchModel';
+  import type { ArrowHead, SketchStyle } from './sketchModel';
 
   export type Layer = 'front' | 'back' | 'forward' | 'backward';
 
@@ -46,6 +48,9 @@
     align: 'start' | 'center' | 'end';
     valign: 'top' | 'middle' | 'bottom';
     opacity: number;
+    arrowType: 'straight' | 'curved' | 'elbow';
+    startHead: ArrowHead | 'none';
+    endHead: ArrowHead | 'none';
   }
 
   interface Props {
@@ -72,14 +77,18 @@
       toggleLock: () => void;
       setLink: (link: string | undefined, label?: string) => void;
       linkLabel?: string;
+      /** of a single line or arrow, to edit the points it goes through */
+      points?: { arrow: boolean; editing: boolean; toggle: () => void; reset?: () => void };
     };
+    /** whether everything concerned can be elbowed, which only arrows can */
+    elbow: boolean;
     /** finds things of the app of a kind to link to, left out where there is nothing to ask */
     findLinks?: (kind: string, search: string) => Promise<{ label: string; path: string }[]>;
     /** whether the address of the link is being typed */
     linking?: boolean;
   }
 
-  let { values, shown, dark, note, onset, selection, linking = $bindable(false), findLinks }: Props = $props();
+  let { values, shown, dark, note, elbow, onset, selection, linking = $bindable(false), findLinks }: Props = $props();
 
   let address = $state('');
   let invalid = $state(false);
@@ -172,6 +181,38 @@
     { value: false, label: $LL.sketchEdgeSharp(), path: 'M5 16 L5 4 L18 4' },
     { value: true, label: $LL.sketchEdgeRound(), path: 'M5 16 L5 11 Q5 4 12 4 L18 4' },
   ]);
+  const arrowTypes = $derived([
+    { value: 'straight' as const, label: $LL.sketchArrowStraight(), path: 'M4 16 L20 4' },
+    { value: 'curved' as const, label: $LL.sketchArrowCurved(), path: 'M4 16 C4 6 12 4 20 4' },
+    ...(elbow ? [{ value: 'elbow' as const, label: $LL.sketchArrowElbow(), path: 'M4 16 H12 V4 H20' }] : []),
+  ]);
+  const headNames = $derived<Record<ArrowHead | 'none', string>>({
+    none: $LL.sketchHeadNone(),
+    arrow: $LL.sketchHeadArrow(),
+    triangle: $LL.sketchHeadTriangle(),
+    triangle_outline: $LL.sketchHeadTriangleOutline(),
+    circle: $LL.sketchHeadCircle(),
+    circle_outline: $LL.sketchHeadCircleOutline(),
+    diamond: $LL.sketchHeadDiamond(),
+    diamond_outline: $LL.sketchHeadDiamondOutline(),
+    bar: $LL.sketchHeadBar(),
+  });
+  const triangle = 'M21 10 L13 5 L13 15 Z';
+  const circle = 'M11 10 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0';
+  const diamond = 'M22 10 L16 5 L10 10 L16 15 Z';
+  // each at the right hand end of a line
+  const headPaths: Record<ArrowHead | 'none', string> = {
+    none: '',
+    arrow: 'M14 5 L21 10 L14 15',
+    triangle,
+    triangle_outline: triangle,
+    circle,
+    circle_outline: circle,
+    diamond,
+    diamond_outline: diamond,
+    bar: 'M20 4 V16',
+  };
+
   const colorNames = $derived<Record<DiagramColor, string>>({
     default: $LL.diagramColorDefault(),
     gray: $LL.diagramColorGray(),
@@ -197,6 +238,19 @@
       ? [
           { label: $LL.sketchDuplicate(), icon: Copy, run: selection.duplicate },
           { label: $LL.delete(), icon: Trash2, run: selection.remove },
+          ...(selection.points
+            ? [
+                {
+                  label: selection.points.arrow ? $LL.sketchEditArrow() : $LL.sketchEditLine(),
+                  icon: Spline,
+                  run: selection.points.toggle,
+                  pressed: selection.points.editing,
+                },
+              ]
+            : []),
+          ...(selection.points?.reset
+            ? [{ label: $LL.sketchResetRoute(), icon: RotateCcw, run: selection.points.reset }]
+            : []),
           ...(selection.single ? [{ label: $LL.sketchLink(), icon: Link, run: () => (linking = !linking) }] : []),
           ...(selection.several ? [{ label: $LL.sketchGroup(), icon: Group, run: selection.group }] : []),
           ...(selection.grouped ? [{ label: $LL.sketchUngroup(), icon: Ungroup, run: selection.ungroup }] : []),
@@ -231,6 +285,35 @@
           title={colorNames[name]}
           onclick={() => onset(key, name)}
         ></button>
+      {/each}
+    </div>
+  </div>
+{/snippet}
+
+{#snippet heads(key: 'startHead' | 'endHead', label: string)}
+  <div role="group" aria-label={label}>
+    <p class={title}>{label}</p>
+    <div class={row}>
+      {#each ['none' as const, ...ARROW_HEADS] as head (head)}
+        <button
+          type="button"
+          class="{button} !p-1 {values[key] === head ? chosen : ''}"
+          aria-label={headNames[head]}
+          aria-pressed={values[key] === head}
+          title={headNames[head]}
+          onclick={() => onset(key, head)}
+        >
+          <svg
+            class="h-5 w-6 {key === 'startHead' ? '-scale-x-100' : ''}"
+            viewBox="0 0 24 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M2 10 H{head === 'none' ? 22 : 13}" />
+            <path d={headPaths[head]} fill={head.endsWith('_outline') || ['arrow', 'bar'].includes(head) ? 'none' : 'currentColor'} />
+          </svg>
+        </button>
       {/each}
     </div>
   </div>
@@ -302,6 +385,29 @@
       </div>
     </div>
   {/if}
+  {#if shown.has('arrowType')}
+    <div role="group" aria-label={$LL.sketchArrowType()}>
+      <p class={title}>{$LL.sketchArrowType()}</p>
+      <div class={row}>
+        {#each arrowTypes as item (item.value)}
+          <button
+            type="button"
+            class="{button} {values.arrowType === item.value ? chosen : ''}"
+            aria-label={item.label}
+            aria-pressed={values.arrowType === item.value}
+            title={item.label}
+            onclick={() => onset('arrowType', item.value)}
+          >
+            <svg class="h-5 w-6" viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d={item.path} />
+            </svg>
+          </button>
+        {/each}
+      </div>
+    </div>
+  {/if}
+  {#if shown.has('startHead')}{@render heads('startHead', $LL.sketchStartHead())}{/if}
+  {#if shown.has('endHead')}{@render heads('endHead', $LL.sketchEndHead())}{/if}
   {#if shown.has('round')}
     <div role="group" aria-label={$LL.sketchEdges()}>
       <p class={title}>{$LL.sketchEdges()}</p>
@@ -438,7 +544,14 @@
       <div class={row}>
         {#each actions as item (item.label)}
           {@const Icon = item.icon}
-          <button type="button" class={button} aria-label={item.label} title={item.label} onclick={item.run}>
+          <button
+            type="button"
+            class="{button} {'pressed' in item && item.pressed ? chosen : ''}"
+            aria-label={item.label}
+            aria-pressed={'pressed' in item ? item.pressed : undefined}
+            title={item.label}
+            onclick={item.run}
+          >
             <Icon class="h-5 w-5" aria-hidden="true" />
           </button>
         {/each}
