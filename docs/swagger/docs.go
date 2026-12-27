@@ -36595,7 +36595,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -36777,7 +36777,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],
@@ -44652,7 +44652,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -44822,7 +44822,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],
@@ -80813,7 +80813,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -80983,7 +80983,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],
@@ -89479,7 +89479,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -89637,7 +89637,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],
@@ -126472,7 +126472,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -126630,7 +126630,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],
@@ -158068,7 +158068,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the\ninstance requires one. Viewers can't.",
+                "description": "chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be\nable to read the page. The tolerance is how many characters a save may change the text by without taking\ndecisions back, where 0 is any save. Without reviewers the sign off ends. Viewers\ncan't.",
                 "consumes": [
                     "application/json"
                 ],
@@ -158226,7 +158226,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/wiki/pages/{pageId}/approval/request": {
             "post": {
-                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.",
+                "description": "asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't\ndecided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.\nIt can be done again to ask again. Viewers can't.",
                 "produces": [
                     "application/json"
                 ],

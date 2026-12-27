@@ -545,7 +545,7 @@ const fa: Translation = {
   pricingWikiFreeKnowledge: 'سوابق تصمیم، رانبوک‌ها، پرسش‌ها، نماهای ذخیره‌شده و محتوای جاسازی‌شده',
   pricingWikiFreeNotion: 'درون‌ریزی از Notion',
   pricingWikiPremiumRestrict: 'محدود کردن یک صفحه به افراد انتخاب‌شده',
-  pricingWikiPremiumSignoff: 'تأیید: از افرادی مشخص بخواهید پیش از اتکا به یک صفحه آن را تأیید کنند',
+  pricingWikiFreeSignoff: 'تأیید: از افرادی مشخص بخواهید پیش از اتکا به یک صفحه آن را تأیید کنند',
   pricingSovereignDivider: 'حاکمیت دیجیتال می‌خواهید؟',
   pricingSovereignBadge: 'همه قابلیت‌های پریمیوم، رایگان',
   pricingSovereignTitle: 'تاندردوم مستقل و متن‌باز',

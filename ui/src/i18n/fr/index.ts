@@ -557,7 +557,7 @@ const fr: Translation = {
   pricingWikiFreeKnowledge: 'Journaux de décisions, runbooks, questions, vues enregistrées et contenus intégrés',
   pricingWikiFreeNotion: 'Import depuis Notion',
   pricingWikiPremiumRestrict: 'Restreindre une page à des personnes choisies',
-  pricingWikiPremiumSignoff: 'Validation : demander à des personnes désignées d’approuver une page avant de s’y fier',
+  pricingWikiFreeSignoff: 'Validation : demander à des personnes désignées d’approuver une page avant de s’y fier',
   pricingSovereignDivider: 'Envie de souveraineté numérique ?',
   pricingSovereignBadge: 'Toutes les fonctionnalités premium incluses, gratuitement',
   pricingSovereignTitle: 'Thunderdome souverain et open source',

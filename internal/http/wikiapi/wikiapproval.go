@@ -25,22 +25,6 @@ type wikiApprovalDecisionRequestBody struct {
 	Comment string `json:"comment" validate:"max=2000"`
 } //	@name	http.wikiApprovalDecisionRequestBody
 
-// wikiApprovalPaid answers for itself when the owner of the wiki has no subscription, which sign off needs where the
-// instance requires one
-func (s *Service) wikiApprovalPaid(w http.ResponseWriter, r *http.Request, access wikiAccess) bool {
-	paid, err := s.hasPaidWikiFeatures(r, access.scope)
-	if err != nil {
-		s.wikiFailure(w, r, "check wiki subscription", err)
-		return false
-	}
-	if !paid {
-		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "ORGANIZATION_OR_TEAM_SUBSCRIPTION_REQUIRED"))
-		return false
-	}
-
-	return true
-}
-
 // handleGetWikiApproval gets the sign off of a wiki page
 //
 //	@Summary		Get Wiki Page Approval
@@ -87,8 +71,8 @@ func (s *Service) handleGetWikiApproval(pathName string) http.HandlerFunc {
 //	@Summary		Set Wiki Page Approval
 //	@Description	chooses who signs a page off, and the rule: every reviewer, or at least min of them. Reviewers must be
 //	@Description	able to read the page. The tolerance is how many characters a save may change the text by without taking
-//	@Description	decisions back, where 0 is any save. Without reviewers the sign off ends. Needs a subscription where the
-//	@Description	instance requires one. Viewers can't.
+//	@Description	decisions back, where 0 is any save. Without reviewers the sign off ends. Viewers
+//	@Description	can't.
 //	@Tags			wiki
 //	@Accept			json
 //	@Produce		json
@@ -113,7 +97,7 @@ func (s *Service) handleGetWikiApproval(pathName string) http.HandlerFunc {
 func (s *Service) handleWikiApprovalSet(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		target, ok := s.wikiCommentRequest(w, r, pathName, "pageId")
-		if !ok || !s.wikiApprovalPaid(w, r, target.access) {
+		if !ok {
 			return
 		}
 		var body wikiApprovalSettingsRequestBody
@@ -133,7 +117,7 @@ func (s *Service) handleWikiApprovalSet(pathName string) http.HandlerFunc {
 //	@Summary		Request Wiki Page Approval
 //	@Description	asks the reviewers to sign the page off, moving it from draft to in review. Reviewers who haven't
 //	@Description	decided on it as it is are notified, and project webhooks that chose wiki.approval_requested are told.
-//	@Description	It can be done again to ask again. Needs a subscription where the instance requires one. Viewers can't.
+//	@Description	It can be done again to ask again. Viewers can't.
 //	@Tags			wiki
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's wiki"
@@ -156,7 +140,7 @@ func (s *Service) handleWikiApprovalSet(pathName string) http.HandlerFunc {
 func (s *Service) handleWikiApprovalRequest(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		target, ok := s.wikiCommentRequest(w, r, pathName, "pageId")
-		if !ok || !s.wikiApprovalPaid(w, r, target.access) {
+		if !ok {
 			return
 		}
 
@@ -197,7 +181,7 @@ func (s *Service) handleWikiApprovalRequest(pathName string) http.HandlerFunc {
 func (s *Service) handleWikiApprovalDecide(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		target, ok := s.wikiCommentRequest(w, r, pathName, "pageId")
-		if !ok || !s.wikiApprovalPaid(w, r, target.access) {
+		if !ok {
 			return
 		}
 		var body wikiApprovalDecisionRequestBody

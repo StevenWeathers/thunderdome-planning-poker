@@ -558,7 +558,7 @@ const de: Translation = {
   pricingWikiFreeKnowledge: 'Entscheidungsprotokolle, Runbooks, Fragen, gespeicherte Ansichten und Einbettungen',
   pricingWikiFreeNotion: 'Import aus Notion',
   pricingWikiPremiumRestrict: 'Eine Seite auf ausgewählte Personen beschränken',
-  pricingWikiPremiumSignoff:
+  pricingWikiFreeSignoff:
     'Freigabe: benannte Personen bitten, eine Seite zu genehmigen, bevor man sich auf sie verlässt',
   pricingSovereignDivider: 'Digitale Souveränität gewünscht?',
   pricingSovereignBadge: 'Alle Premium-Funktionen inklusive, kostenlos',

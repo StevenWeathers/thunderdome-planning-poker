@@ -553,7 +553,7 @@ const it: Translation = {
   pricingWikiFreeKnowledge: 'Registri delle decisioni, runbook, domande, viste salvate e contenuti incorporati',
   pricingWikiFreeNotion: 'Importa da Notion',
   pricingWikiPremiumRestrict: 'Limitare una pagina a persone scelte',
-  pricingWikiPremiumSignoff:
+  pricingWikiFreeSignoff:
     'Approvazione: chiedere a persone indicate di approvare una pagina prima di farvi affidamento',
   pricingSovereignDivider: 'Vuoi la sovranità digitale?',
   pricingSovereignBadge: 'Tutte le funzioni premium incluse, gratis',

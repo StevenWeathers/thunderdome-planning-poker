@@ -551,8 +551,7 @@ const ru: Translation = {
   pricingWikiFreeKnowledge: 'Журналы решений, ранбуки, вопросы, сохранённые представления и встраиваемое содержимое',
   pricingWikiFreeNotion: 'Импорт из Notion',
   pricingWikiPremiumRestrict: 'Ограничить страницу выбранными людьми',
-  pricingWikiPremiumSignoff:
-    'Согласование: попросить назначенных людей утвердить страницу, прежде чем на неё полагаться',
+  pricingWikiFreeSignoff: 'Согласование: попросить назначенных людей утвердить страницу, прежде чем на неё полагаться',
   pricingSovereignDivider: 'Нужен цифровой суверенитет?',
   pricingSovereignBadge: 'Все премиум-функции включены, бесплатно',
   pricingSovereignTitle: 'Суверенный Thunderdome с открытым кодом',

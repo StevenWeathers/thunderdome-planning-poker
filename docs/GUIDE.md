@@ -74,6 +74,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
   - [Create a Project](#create-a-project)
   - [Project templates](#project-templates)
   - [Wiki](#wiki)
+  - [Diagrams](#diagrams)
   - [Feedback portal](#feedback-portal)
   - [Turn off features a Project doesn't use](#turn-off-features-a-project-doesnt-use)
   - [Archive a Project](#archive-a-project)
@@ -3234,7 +3235,7 @@ organization, department, team and project has one of its own. It is on unless t
   needs the right to change every page below it. Setting a restriction needs a subscription where the instance requires
   one, lifting one doesn't. Images and files are kept per wiki and are served by their unguessable address to anyone who
   can open the wiki, whichever page shows them.
-- **Sign-off** (premium) asks named people to approve a page before it is relied on, such as a runbook or a decision
+- **Sign-off** asks named people to approve a page before it is relied on, such as a runbook or a decision
   record. The page's owner, or an admin of the wiki's owner, opens **Ask for sign-off** under its title, picks up to 20 **reviewers** from the
   people who can open the wiki, and chooses whether **every reviewer** or **at least a number of them** must approve.
   The page is a **Draft** until **Ask for review** is chosen, which notifies the reviewers (and emails them where it is
@@ -3249,9 +3250,8 @@ organization, department, team and project has one of its own. It is on unless t
   approval**; the **Edits that leave decisions standing** setting lets a save that changes the text by no more than that
   many characters keep them, measured against the text of the version each was made on, so replaced text counts even
   when the length is the same (0 is any edit). Removing every reviewer ends
-  the sign-off but keeps its history. Setting reviewers, asking and deciding need a subscription where the instance
-  requires one, and reviewers who only have viewer access to the wiki can't decide. A project's webhooks can choose
-  `wiki.approval_requested` and `wiki.approval_decided`.
+  the sign-off but keeps its history. Reviewers who only have viewer access to the wiki can't decide. A
+  project's webhooks can choose `wiki.approval_requested` and `wiki.approval_decided`.
 
   ![A page in review, with who has decided](img/wiki-approval-in-review.png)
 
@@ -5715,7 +5715,52 @@ Custom fields are part of the rest of a work item too:
   field, one row for each choice in the order the field lists them, and one for the cards without a value. Both are
   kept in the address, like the board's other views.
 
-### The diagram canvas
+### Diagrams
+
+A project's **Diagrams** page holds drawings of its systems, flows and data models. Everyone who can open the project can
+read them, and everyone but viewers can create and change them. A change saves by itself, shows at once to others with
+the diagram open, and you can see where they are and **follow** one of them. An archived project's diagrams are read
+only.
+
+Start a diagram with **New diagram**, from a [template](#diagram-templates), or by
+[importing](#importing-and-exporting-diagrams) SQL, Mermaid or JSON. The list searches names, descriptions and the text
+of shapes, filters by label, and keeps your favorites first. **Details** holds a diagram's description and labels. Project
+members can create labels, admins rename and delete them.
+
+#### Shapes and connectors
+
+Pick a shape from the panel, or find one with **Search shapes**.
+
+| Group    | Shapes                                                                                                                                       |
+|----------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| Basic    | Card, rectangle, service, ellipse, decision, text, note, boundary, swimlane (column) and lane (row)                                          |
+| Software | User, web client, mobile device, function, container, document and table                                                                     |
+| Infra    | Server, database, cache, queue, object storage, API gateway, load balancer, firewall and cloud or external system                            |
+| C4       | Person, software system, container, component, database, queue, external system and boundary, with a technology or type and a description     |
+
+**Add image** puts a picture on the diagram, where the instance allows image uploads. It counts towards the project's
+image storage.
+
+- Drag a dot of one shape to another to connect them. A connector has a label and technology, runs straight or at right
+  angles, can be dashed and bent, and takes arrow, UML and crow's foot ends.
+- Select shapes to color, align, space, group, number as steps or **Lock** them. Locked ones stay as they are until
+  unlocked. **Tidy up** arranges the drawing.
+- A table has columns with types, keys and defaults, and unique constraints, indexes and checks, edited with **Edit
+  columns**.
+- A shape can be **Linked to** a work item, a service or another diagram of the project. Opening a linked diagram keeps
+  a trail back, so an overview can lead into its details.
+
+| Keys                                | Does                                          |
+|-------------------------------------|-----------------------------------------------|
+| Ctrl/Cmd + A, C, V, D               | Select all, copy, paste, duplicate            |
+| Ctrl/Cmd + G, Shift + Ctrl/Cmd + G  | Group, ungroup                                |
+| Ctrl/Cmd + Z, Ctrl/Cmd + Y          | Undo, redo                                    |
+| Arrows, with Shift                  | Move by a grid step, or by one                |
+| Page Up, Page Down                  | Select the next or previous shape             |
+| Enter, Delete                       | Edit the text, delete                         |
+| K                                   | Laser pointer                                 |
+
+#### The diagram canvas
 
 These help when working on or talking through a project's diagram:
 
@@ -5727,6 +5772,60 @@ These help when working on or talking through a project's diagram:
   and color. They are saved with the diagram, so everyone sees the same, and changes show at once. They aren't undone
   with Undo. The background is used in exports without a transparent background, and in shared and embedded diagrams. The
   grid is only shown while editing.
+
+#### History, versions and sign-off
+
+**History** records each change with who made it, and lets you view or restore how the diagram was. **Publish version**
+keeps the drawing as it is now, with an optional note. A version never changes. From **Versions** you can restore one,
+or **Compare** two, or a version with the current drawing.
+
+A published version can be signed off. Anyone who can change the diagram asks people who can open the project, up to 20,
+and chooses whether all of them or at least a number must approve. Each **Approves** or **Requests changes**, which needs
+a comment, and a request for changes holds the version back. Viewers can be asked too. Only an admin can remove someone
+who has decided. Sign-off is free.
+
+Comment on the whole diagram, a shape or a connector, reply, react and resolve threads. Viewers read comments but can't
+add them. **Watch** a diagram to be notified of its comments and published versions.
+
+#### Importing and exporting diagrams
+
+- **Import SQL** reads a PostgreSQL, MySQL or SQL Server schema of up to 2 MB into tables and connectors, for the tables
+  you choose. **Add from SQL** brings an existing diagram up to date after showing what would change, and removes
+  nothing. The script isn't stored.
+- **Export to SQL** writes PostgreSQL or MySQL statements from the table shapes, and lists what it left out.
+- **Import Mermaid** reads a `flowchart`, `graph` or `erDiagram`, and lists the lines it left out. **Add from Mermaid**
+  adds to an existing diagram. The text isn't stored. Diagrams aren't exported as Mermaid.
+- Export a drawing as **PNG**, **SVG** or **PDF**, with or without its background, or as **JSON** to **Import JSON** into
+  any project.
+
+#### Sharing diagrams
+
+- **Copy wiki block** gives a line that shows a published version in a wiki page. The page keeps that version as the
+  diagram changes.
+- Attach a diagram to a work item from the item. A shape linked to a work item shows the diagram there too.
+- **Public link** (premium), where the instance has turned it on, lets anyone with the link view a published version
+  without signing in: the one you choose, or whichever was published last. Links from shapes aren't shown. Only project
+  admins can make, replace or stop a link, and moving the diagram ends it. An app admin can lock a diagram's public sharing.
+- **Clone** copies a diagram to this or another project, without labels or links to work items and services. A project
+  admin can **Move** one, with its versions and history, which removes its links to work items and services.
+
+#### Diagram templates
+
+Every project has templates for a web architecture, a release pipeline, a data model and a C4 system context. A project
+admin can keep a diagram as the project's own with **Save as template** (premium). Removing one is free, and leaves the
+diagrams made from it.
+
+#### Diagram limits
+
+| What                                      | At most                  |
+|-------------------------------------------|--------------------------|
+| Diagrams in a project                     | 200                      |
+| Shapes, connectors in a diagram           | 500, 1,000               |
+| Bends in a connector                      | 20                       |
+| Characters in a name, a label             | 200, 2,000               |
+| Published versions of a diagram           | 100                      |
+| People asked to approve a version         | 20                       |
+| Templates a project saves                 | 50                       |
 
 ## Admin Dashboard
 
@@ -5801,7 +5900,7 @@ Turned off features are left out. Nothing is cleaned up on a schedule. The same 
 
 ### Public links
 
-Instance admins find **Public links** in the admin menu: every wiki page, storyboard and roadmap that has a public link,
+Instance admins find **Public links** in the admin menu: every wiki page, storyboard, roadmap, diagram and sketchboard that has a public link,
 every [feedback portal](#feedback-portal) that is on, and each of those whose sharing is locked, with the organization,
 department, team or user that owns it. Filter by type and by whether it is locked, and search by name. A feedback portal
 is listed by its project's name, with its title, its address, whether it requires sign in and is moderated, and how many

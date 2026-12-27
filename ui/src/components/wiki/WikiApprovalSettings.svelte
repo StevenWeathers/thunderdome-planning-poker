@@ -15,13 +15,15 @@
     /** the API of those who can open the wiki, who may be asked */
     peoplePath: string;
     approval: WikiApproval | null;
+    /** a requirement's sign-off needs a subscription, a page's is free */
+    kind: 'page' | 'requirement';
     xfetch: ApiClient;
     notifications: NotificationService;
     onSaved: () => void;
     toggleClose: () => void;
   }
 
-  let { path, peoplePath, approval, xfetch, notifications, onSaved, toggleClose }: Props = $props();
+  let { path, peoplePath, approval, kind, xfetch, notifications, onSaved, toggleClose }: Props = $props();
 
   const MAX_REVIEWERS = 20;
 
@@ -69,7 +71,7 @@
       .catch(error => {
         const status = error?.[1]?.status;
         notifications.danger(
-          status === 403 ? $LL.wikiApprovalSubscription() : $LL.wikiApprovalError({ code: String(status ?? '') }),
+          status === 403 && kind === 'requirement' ? $LL.wikiApprovalSubscription() : $LL.wikiApprovalError({ code: String(status ?? '') }),
         );
       })
       .finally(() => (saving = false));
