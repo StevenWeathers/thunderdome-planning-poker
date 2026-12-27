@@ -160,6 +160,41 @@ describe('SprintCapacity', () => {
     });
   });
 
+  it('keeps what is being typed when it reloads', async () => {
+    let data = capacity();
+    const xfetch = vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response));
+    const props = { xfetch, notifications: {} as any, projectPrefix: '/api/projects/p1', canManage: true };
+    const view = render(SprintCapacity, { ...props, sprint: sprint() });
+
+    await page.getByLabelText('Points: Alex').fill('8');
+    // someone else saves Sam's, and the page reloads
+    data = capacity({ members: [member('u1', 'Sam', { set: true, points: 30 }), member('u2', 'Alex')] });
+    await view.rerender({ ...props, sprint: { ...sprint(), updatedAt: '2027-01-02T00:00:00Z' } });
+
+    await expect.element(page.getByLabelText('Points: Sam')).toHaveValue(30);
+    await expect.element(page.getByLabelText('Points: Alex')).toHaveValue(8);
+  });
+
+  it('shows what the server kept of what was saved', async () => {
+    let data = capacity();
+    const xfetch = vi.fn((_url: string, options?: any) => {
+      if (options?.method === 'PUT') {
+        data = capacity({
+          members: [member('u1', 'Sam'), member('u2', 'Alex', { set: true, allocationPercent: 51 })],
+        });
+      }
+      return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+    });
+    const notifications = { success: vi.fn(), danger: vi.fn() } as any;
+    const props = { xfetch, notifications, projectPrefix: '/api/projects/p1', canManage: true };
+    render(SprintCapacity, { ...props, sprint: sprint() });
+
+    await page.getByLabelText('Allocation %: Alex').fill('50.6');
+    await page.getByTestId('capacity-save-u2').click();
+
+    await expect.element(page.getByLabelText('Allocation %: Alex')).toHaveValue(51);
+  });
+
   it('clears a member who was set', async () => {
     const { xfetch } = setup(capacity(), { canManage: true });
 
