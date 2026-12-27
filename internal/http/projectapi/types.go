@@ -315,8 +315,8 @@ type RoadmapDataSvc interface {
 	IsRoadmapWatched(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string) (bool, error)
 	SetRoadmapWatch(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, watching bool) error
 	ListRoadmapEvents(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapEvent, error)
-	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) ([]*thunderdome.RoadmapUpdate, error)
-	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, userID string, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
+	ListRoadmapUpdates(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer) ([]*thunderdome.RoadmapUpdate, error)
+	CreateRoadmapUpdate(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string, viewer thunderdome.ItemViewer, input thunderdome.RoadmapUpdateInput) (*thunderdome.RoadmapUpdate, error)
 	GetRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, *thunderdome.ShareLock, error)
 	CreateRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) (string, error)
 	DeleteRoadmapShare(ctx context.Context, scope thunderdome.RoadmapScope, roadmapID string) error

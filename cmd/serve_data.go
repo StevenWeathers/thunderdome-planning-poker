@@ -198,9 +198,11 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		DB: d.DB, Logger: logger, HTMLSanitizerPolicy: richTextPolicy,
 		SubscriptionsEnabled: c.Config.SubscriptionsEnabled, Storage: files.blobs, AESHashKey: d.Config.AESHashkey,
 	}
-	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger}
+	roadmapDataSvc := &roadmap.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project,
+		RisksOff: !c.Feature.Risks}
 	catalogDataSvc := &catalog.Service{DB: d.DB, Logger: logger}
-	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project}
+	objectiveDataSvc := &objective.Service{DB: d.DB, Logger: logger, ProjectsOff: !c.Feature.Project,
+		RisksOff: !c.Feature.Risks}
 	inviteMaxAttempts, _, _ := c.InviteResendLimits()
 	emailRetryDataSvc := &emailretry.Service{DB: d.DB, Logger: logger}
 	mailer := &emailRetry.Mailer{Service: emailSvc, Email: emailSvc, Queue: emailRetryDataSvc, Logger: logger}

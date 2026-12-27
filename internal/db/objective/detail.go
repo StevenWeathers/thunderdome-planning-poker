@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/riskref"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -125,7 +126,8 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 }
 
 // listUpdates gets the check-ins of an objective, the latest first
-func (s *Service) listUpdates(ctx context.Context, objectiveID string) ([]thunderdome.ObjectiveUpdate, error) {
+func (s *Service) listUpdates(ctx context.Context, objectiveID string, viewer thunderdome.ItemViewer,
+) ([]thunderdome.ObjectiveUpdate, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT u.id, COALESCE(u.user_id::text, ''), COALESCE(us.name, ''), u.status, u.note, u.progress,
 			u.key_results::text, u.created_at
@@ -152,6 +154,22 @@ func (s *Service) listUpdates(ctx context.Context, objectiveID string) ([]thunde
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list objective updates error: %w", err)
+	}
+
+	if s.RisksOff {
+		return updates, nil
+	}
+
+	ids := make([]string, 0, len(updates))
+	for _, u := range updates {
+		ids = append(ids, u.ID)
+	}
+	linked, err := riskref.List(ctx, s.DB, "objective_update_risk", "update_id", ids, s.riskFilter(viewer))
+	if err != nil {
+		return nil, err
+	}
+	for i := range updates {
+		updates[i].Risks = linked[updates[i].ID]
 	}
 
 	return updates, nil
@@ -191,7 +209,7 @@ func (s *Service) GetObjective(ctx context.Context, scope thunderdome.ObjectiveS
 	if err := s.fillProgress(ctx, s.DB, detail.Children); err != nil {
 		return nil, err
 	}
-	if detail.Updates, err = s.listUpdates(ctx, objectiveID); err != nil {
+	if detail.Updates, err = s.listUpdates(ctx, objectiveID, viewer); err != nil {
 		return nil, err
 	}
 	if detail.CanCheckIn, err = canCheckIn(ctx, s.DB, viewer, objectiveID); err != nil {
@@ -283,6 +301,20 @@ func (s *Service) CheckIn(ctx context.Context, scope thunderdome.ObjectiveScope,
 		objectiveID, viewer.UserID, checkIn.Status, checkIn.Note, update.Progress, string(values),
 	).Scan(&update.ID, &update.CreatedAt, &update.UserName); err != nil {
 		return nil, fmt.Errorf("check in to objective error: %w", err)
+	}
+	if !s.RisksOff {
+		for _, riskID := range checkIn.RiskIDs {
+			if err := riskref.Link(ctx, tx, "objective_update_risk", "update_id", update.ID, column, ownerID, riskID, true,
+				s.riskFilter(viewer)); err != nil {
+				return nil, err
+			}
+		}
+		linked, err := riskref.List(ctx, tx, "objective_update_risk", "update_id", []string{update.ID},
+			s.riskFilter(viewer))
+		if err != nil {
+			return nil, err
+		}
+		update.Risks = linked[update.ID]
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("check in to objective error: %w", err)

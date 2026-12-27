@@ -246,14 +246,14 @@ func TestRoadmapCandidates(t *testing.T) {
 	}
 }
 
-func (s *roadmapStub) CreateRoadmapUpdate(_ context.Context, scope thunderdome.RoadmapScope, _ string, _ string,
+func (s *roadmapStub) CreateRoadmapUpdate(_ context.Context, scope thunderdome.RoadmapScope, _ string, _ thunderdome.ItemViewer,
 	input thunderdome.RoadmapUpdateInput,
 ) (*thunderdome.RoadmapUpdate, error) {
 	s.scope, s.update = scope, input
 	return &thunderdome.RoadmapUpdate{}, s.err
 }
 
-func (s *roadmapStub) ListRoadmapUpdates(_ context.Context, _ thunderdome.RoadmapScope, _ string,
+func (s *roadmapStub) ListRoadmapUpdates(_ context.Context, _ thunderdome.RoadmapScope, _ string, _ thunderdome.ItemViewer,
 ) ([]*thunderdome.RoadmapUpdate, error) {
 	if s.health == "" {
 		return []*thunderdome.RoadmapUpdate{}, s.err

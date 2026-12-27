@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/google/uuid"
 )
 
 const (
@@ -296,6 +298,28 @@ type RiskRating struct {
 	UserName  string    `json:"userName"`
 	CreatedAt time.Time `json:"createdAt"`
 } //	@name	thunderdome.RiskRating
+
+// RisksPerUpdateMax is how many risks an At risk update may name
+const RisksPerUpdateMax = 20
+
+// updateRisks tidies the risks named by an update, which only an At risk one keeps
+func updateRisks(atRisk bool, ids []string) ([]string, error) {
+	if !atRisk {
+		return nil, nil
+	}
+	slices.Sort(ids)
+	ids = slices.Compact(ids)
+	if len(ids) > RisksPerUpdateMax {
+		return nil, ErrRiskLinkInvalid
+	}
+	for _, id := range ids {
+		if _, err := uuid.Parse(id); err != nil {
+			return nil, ErrRiskLinkInvalid
+		}
+	}
+
+	return ids, nil
+}
 
 // RiskRef is a risk as told of on what it is tied to
 type RiskRef struct {

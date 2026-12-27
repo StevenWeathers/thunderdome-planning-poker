@@ -19,6 +19,8 @@ type Service struct {
 	Logger *otelzap.Logger
 	// ProjectsOff is whether the instance has Projects turned off
 	ProjectsOff bool
+	// RisksOff is whether the instance has risk registers turned off
+	RisksOff bool
 }
 
 // queryer is what a query is run on, the database or a transaction
