@@ -37,7 +37,7 @@
       </HollowButton>
     {/if}
     {#if isFacilitator && turn.userId !== ''}
-      <HollowButton color="orange" onClick={() => sendSocketEvent('affinity_skip', '')} testid="affinity-skip">
+      <HollowButton color="orange" onClick={() => sendSocketEvent('affinity_skip', JSON.stringify({ userId: turn.userId }))} testid="affinity-skip">
         {$LL.affinitySkip()}
       </HollowButton>
     {/if}

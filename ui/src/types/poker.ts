@@ -90,4 +90,6 @@ export type AffinityTurn = {
   style: 'free' | 'turns';
   userId: string;
   allPassed: boolean;
+  /** grows with every change, so one arriving late can be dropped */
+  seq?: number;
 };

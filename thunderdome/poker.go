@@ -95,6 +95,8 @@ type AffinityTurn struct {
 	UserID string `json:"userId"`
 	// AllPassed is set once everyone able to take a turn has passed since a card last moved
 	AllPassed bool `json:"allPassed"`
+	// Seq grows with every change, so one arriving after a newer one can be dropped
+	Seq int64 `json:"seq"`
 }
 
 // AffinityEstimate is a story's points as confirmed from its column

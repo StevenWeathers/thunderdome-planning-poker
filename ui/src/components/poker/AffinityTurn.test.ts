@@ -40,7 +40,7 @@ describe('AffinityTurn', () => {
     render(AffinityTurn, props({ isFacilitator: true, sendSocketEvent }));
 
     await page.getByTestId('affinity-skip').click();
-    expect(sendSocketEvent).toHaveBeenCalledWith('affinity_skip', '');
+    expect(sendSocketEvent).toHaveBeenCalledWith('affinity_skip', '{"userId":"alice"}');
   });
 
   it('says so when nobody can take a turn', async () => {

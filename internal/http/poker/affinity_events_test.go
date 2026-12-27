@@ -81,8 +81,8 @@ func (s *affinityPokerStub) SetAffinityStyle(_ context.Context, _ string, style 
 	return &thunderdome.AffinityTurn{Style: style}, nil
 }
 
-func (s *affinityPokerStub) SkipAffinityTurn(_ context.Context, _ string) (*thunderdome.AffinityTurn, error) {
-	return &thunderdome.AffinityTurn{Style: "turns", UserID: "carol"}, nil
+func (s *affinityPokerStub) SkipAffinityTurn(_ context.Context, _ string, userID string) (*thunderdome.AffinityTurn, error) {
+	return &thunderdome.AffinityTurn{Style: "turns", UserID: "after " + userID}, nil
 }
 
 const affinityStoryID = "6dc12b35-5a4d-4b1e-8b0a-6e0c4a0f0a11"
@@ -239,9 +239,9 @@ func TestAffinityTurns(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "bob", turn(t, msg).UserID)
 
-	_, msg, err, _ = s.AffinitySkip(ctx, "game", "facilitator", "")
+	_, msg, err, _ = s.AffinitySkip(ctx, "game", "facilitator", `{"userId":"bob"}`)
 	require.NoError(t, err)
-	assert.Equal(t, "carol", turn(t, msg).UserID)
+	assert.Equal(t, "after bob", turn(t, msg).UserID)
 
 	_, _, err, _ = s.AffinityPass(ctx, "game", "bob", "")
 	assert.ErrorIs(t, err, thunderdome.ErrPokerNotYourTurn)

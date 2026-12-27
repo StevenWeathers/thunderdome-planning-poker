@@ -150,6 +150,7 @@
   });
   // cards others are moving
   const heldCards = new ClaimStore();
+  let refusedStyles = $state(0);
   // the card this person is dragging, whose hold isn't shown back to them
   let holding = '';
   // columns cards were in before moves the server hasn't confirmed, to put back a rejected one
@@ -339,13 +340,13 @@
         break;
       }
       case 'affinity_turn':
-        pokerGame.affinityTurn = JSON.parse(parsedEvent.value);
+        applyTurn(JSON.parse(parsedEvent.value));
         break;
       case 'affinity_updated': {
         const updated = JSON.parse(parsedEvent.value);
         pokerGame.affinityPhase = updated.affinityPhase;
         pokerGame.affinityConfirmed = updated.affinityConfirmed;
-        pokerGame.affinityTurn = updated.affinityTurn;
+        applyTurn(updated.affinityTurn);
         pendingMoves = {};
         heldCards.clear();
         updatePlans(updated.plans);
@@ -354,7 +355,7 @@
       case 'card_moved': {
         const card = JSON.parse(parsedEvent.value);
         delete pendingMoves[card.planId];
-        pokerGame.affinityTurn = card.turn ?? pokerGame.affinityTurn;
+        applyTurn(card.turn);
         heldCards.forget(card.planId);
         updatePlans(
           pokerGame.plans.map(p =>
@@ -375,6 +376,9 @@
         break;
       case 'event_error': {
         const { event, code } = JSON.parse(parsedEvent.value);
+        if (event === 'affinity_style') {
+          refusedStyles++;
+        }
         const message = affinityErrorMessage($LL, event, code);
         if (!message) {
           break;
@@ -597,6 +601,13 @@
 
     sendSocketEvent('retract_vote', pokerGame.activePlanId);
   };
+
+  // turns are told of by whoever changed them, so an older one can arrive after a newer one
+  function applyTurn(turn: PokerGame['affinityTurn']) {
+    if (turn && (turn.seq ?? 0) >= (pokerGame.affinityTurn?.seq ?? 0)) {
+      pokerGame.affinityTurn = turn;
+    }
+  }
 
   const moveCard = (planId: string, column: string) => {
     const story = pokerGame.plans.find(p => p.id === planId);
@@ -1215,6 +1226,7 @@
           <AffinityControls
             phase={pokerGame.affinityPhase}
             turn={pokerGame.affinityTurn}
+            refused={refusedStyles}
             plans={pokerGame.plans}
             {points}
             {sendSocketEvent}

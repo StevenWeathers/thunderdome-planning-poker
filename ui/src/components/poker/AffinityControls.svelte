@@ -9,11 +9,13 @@
     phase: PokerGame['affinityPhase'];
     plans: Array<PokerStory>;
     turn?: AffinityTurn;
+    /** counts refused changes of style, so the choice shown goes back to the game's */
+    refused?: number;
     points: Array<string>;
     sendSocketEvent: (type: string, value: string) => void;
   }
 
-  let { phase, plans, turn, points, sendSocketEvent }: Props = $props();
+  let { phase, plans, turn, refused = 0, points, sendSocketEvent }: Props = $props();
 
   let style = $derived(turn?.style ?? 'free');
   // turn taking is done once everyone has also passed in a row
@@ -43,6 +45,7 @@
       <p class="text-sm">{$LL.affinityNoStories()}</p>
     {/if}
   {:else if phase === 'sorting'}
+    {#key refused}
     <fieldset>
       <legend class="mb-1 text-sm font-bold">{$LL.affinityStyle()}</legend>
       {#each styles as option (option.value)}
@@ -59,6 +62,7 @@
         </label>
       {/each}
     </fieldset>
+    {/key}
     {#if done}
       <p class="text-sm font-semibold text-green-700 dark:text-lime-400" role="status" data-testid="affinity-all-sized">
         {$LL.affinityAllSized()}

@@ -218,9 +218,15 @@ func (s *Service) AffinityPass(ctx context.Context, pokerID string, userID strin
 	return nil, turnEvent(turn), nil, false
 }
 
-// AffinitySkip moves the turn on for the facilitator
-func (s *Service) AffinitySkip(ctx context.Context, pokerID string, _ string, _ string) (any, []byte, error, bool) {
-	turn, err := s.PokerService.SkipAffinityTurn(ctx, pokerID)
+// AffinitySkip moves the turn on from the user the facilitator saw on turn
+func (s *Service) AffinitySkip(ctx context.Context, pokerID string, _ string, eventValue string) (any, []byte, error, bool) {
+	var p struct {
+		UserID string `json:"userId"`
+	}
+	if err := json.Unmarshal([]byte(eventValue), &p); err != nil {
+		return nil, nil, err, false
+	}
+	turn, err := s.PokerService.SkipAffinityTurn(ctx, pokerID, p.UserID)
 	if err != nil {
 		return nil, nil, err, false
 	}
@@ -228,20 +234,14 @@ func (s *Service) AffinitySkip(ctx context.Context, pokerID string, _ string, _ 
 	return nil, turnEvent(turn), nil, false
 }
 
-// syncTurn moves the turn on when someone joining, leaving or spectating calls for it, nil when there are no turns
-func (s *Service) syncTurn(ctx context.Context, pokerID string) *thunderdome.AffinityTurn {
+// broadcastTurn moves the turn on when someone joining, leaving or spectating calls for it, and tells the room whose
+// it now is. It returns nil for a game that isn't sorting in turns.
+func (s *Service) broadcastTurn(ctx context.Context, pokerID string) *thunderdome.AffinityTurn {
 	turn, err := s.PokerService.SyncAffinityTurn(ctx, pokerID)
 	if err != nil {
 		s.logger.Ctx(ctx).Error("sync affinity turn error", zap.Error(err), zap.String("poker_id", pokerID))
 		return nil
 	}
-
-	return turn
-}
-
-// broadcastTurn tells the room whose turn it now is, when the game sorts in turns
-func (s *Service) broadcastTurn(ctx context.Context, pokerID string) *thunderdome.AffinityTurn {
-	turn := s.syncTurn(ctx, pokerID)
 	if turn != nil {
 		s.hub.Broadcast(wshub.Message{Data: turnEvent(turn), Room: pokerID})
 	}

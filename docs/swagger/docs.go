@@ -177203,6 +177203,10 @@ const docTemplate = `{
                     "description": "AllPassed is set once everyone able to take a turn has passed since a card last moved",
                     "type": "boolean"
                 },
+                "seq": {
+                    "description": "Seq grows with every change, so one arriving after a newer one can be dropped",
+                    "type": "integer"
+                },
                 "style": {
                     "type": "string"
                 },

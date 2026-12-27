@@ -369,7 +369,8 @@ func TestPokerAffinityEstimation(t *testing.T) {
 		assert.Contains(t, []string{alice, bob}, holder(t, gameID), "spectators take no turns")
 		_, err = games.SetAffinityStyle(ctx, gameID, thunderdome.PokerAffinityStyleFree)
 		require.NoError(t, err)
-		assert.Equal(t, thunderdome.AffinityTurn{Style: thunderdome.PokerAffinityStyleFree}, turn(t, gameID))
+		assert.Equal(t, thunderdome.PokerAffinityStyleFree, turn(t, gameID).Style)
+		assert.Empty(t, turn(t, gameID).UserID)
 		_, err = games.SetAffinityStyle(ctx, gameID, "random")
 		assert.ErrorIs(t, err, thunderdome.ErrPokerPhaseInvalid)
 	})
@@ -422,11 +423,16 @@ func TestPokerAffinityEstimation(t *testing.T) {
 	t.Run("the facilitator skips, and people who leave or spectate are passed over", func(t *testing.T) {
 		gameID, _ := turns(t, "a")
 		first := holder(t, gameID)
-		state, err := games.SkipAffinityTurn(ctx, gameID)
+		state, err := games.SkipAffinityTurn(ctx, gameID, first)
 		require.NoError(t, err)
 		second := state.UserID
 		assert.NotEqual(t, first, second)
 		assert.False(t, state.AllPassed)
+
+		late, err := games.SkipAffinityTurn(ctx, gameID, first)
+		require.NoError(t, err)
+		assert.Equal(t, second, late.UserID, "a repeated skip skips nobody else")
+		assert.Greater(t, late.Seq, state.Seq)
 
 		games.RetreatUser(gameID, second)
 		state, err = games.SyncAffinityTurn(ctx, gameID)
@@ -454,7 +460,7 @@ func TestPokerAffinityEstimation(t *testing.T) {
 
 		order := []string{holder(t, gameID)}
 		for range 3 {
-			state, err := games.SkipAffinityTurn(ctx, gameID)
+			state, err := games.SkipAffinityTurn(ctx, gameID, order[len(order)-1])
 			require.NoError(t, err)
 			order = append(order, state.UserID)
 		}

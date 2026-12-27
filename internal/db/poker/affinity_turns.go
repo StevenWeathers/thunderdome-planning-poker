@@ -29,6 +29,7 @@ func nextTurn(order []string, current string, eligible []string) string {
 func syncAffinityTurn(ctx context.Context, tx *sql.Tx, pokerID string, advance bool) (*thunderdome.AffinityTurn, error) {
 	var (
 		current       string
+		seq           int64
 		order, passed pgtype.Array[string]
 		scan          = pgtype.NewMap()
 	)
@@ -77,18 +78,20 @@ func syncAffinityTurn(ctx context.Context, tx *sql.Tx, pokerID string, advance b
 		next = nextTurn(turnOrder, current, eligible)
 	}
 
-	if _, err := tx.ExecContext(ctx, `
+	if err := tx.QueryRowContext(ctx, `
 		UPDATE thunderdome.poker
-		SET affinity_turn_user = NULLIF($2, '')::uuid, affinity_turn_order = $3::text[]::uuid[]
-		WHERE id = $1;`,
+		SET affinity_turn_user = NULLIF($2, '')::uuid, affinity_turn_order = $3::text[]::uuid[],
+			affinity_turn_seq = affinity_turn_seq + 1
+		WHERE id = $1 RETURNING affinity_turn_seq;`,
 		pokerID, next, turnOrder,
-	); err != nil {
+	).Scan(&seq); err != nil {
 		return nil, fmt.Errorf("affinity turn update query error: %w", err)
 	}
 
 	return &thunderdome.AffinityTurn{
 		Style:  thunderdome.PokerAffinityStyleTurns,
 		UserID: next,
+		Seq:    seq,
 		AllPassed: len(eligible) > 0 && !slices.ContainsFunc(eligible, func(userID string) bool {
 			return !slices.Contains(passed.Elements, userID)
 		}),
@@ -127,18 +130,19 @@ func (d *Service) SetAffinityStyle(ctx context.Context, pokerID string, style st
 	}
 
 	return d.inTurnTx(ctx, pokerID, func(tx *sql.Tx) (*thunderdome.AffinityTurn, error) {
-		var changed bool
+		var seq int64
 		err := tx.QueryRowContext(ctx, `
 			UPDATE thunderdome.poker p
 			SET affinity_style = $2::varchar, updated_date = NOW(), last_active = NOW(),
 				affinity_turn_user = CASE WHEN old.affinity_style = $2::varchar THEN p.affinity_turn_user END,
 				affinity_turn_order = CASE WHEN old.affinity_style = $2::varchar THEN p.affinity_turn_order ELSE '{}' END,
-				affinity_passed = CASE WHEN old.affinity_style = $2::varchar THEN p.affinity_passed ELSE '{}' END
+				affinity_passed = CASE WHEN old.affinity_style = $2::varchar THEN p.affinity_passed ELSE '{}' END,
+				affinity_turn_seq = p.affinity_turn_seq + 1
 			FROM thunderdome.poker old
 			WHERE p.id = $1 AND old.id = p.id AND p.affinity_phase = $3 AND p.end_time IS NULL
-			RETURNING true;`,
+			RETURNING p.affinity_turn_seq;`,
 			pokerID, style, thunderdome.PokerAffinityPhaseSorting,
-		).Scan(&changed)
+		).Scan(&seq)
 		if errors.Is(err, sql.ErrNoRows) {
 			return nil, thunderdome.ErrPokerPhaseInvalid
 		}
@@ -146,7 +150,7 @@ func (d *Service) SetAffinityStyle(ctx context.Context, pokerID string, style st
 			return nil, fmt.Errorf("set affinity style query error: %w", err)
 		}
 		if style == thunderdome.PokerAffinityStyleFree {
-			return &thunderdome.AffinityTurn{Style: style}, nil
+			return &thunderdome.AffinityTurn{Style: style, Seq: seq}, nil
 		}
 
 		return syncAffinityTurn(ctx, tx, pokerID, false)
@@ -162,7 +166,11 @@ func (d *Service) PassAffinityTurn(ctx context.Context, pokerID string, userID s
 		if err != nil {
 			return nil, fmt.Errorf("pass affinity turn query error: %w", err)
 		}
-		if rows, err := result.RowsAffected(); err != nil || rows == 0 {
+		rows, err := result.RowsAffected()
+		if err != nil {
+			return nil, fmt.Errorf("pass affinity turn rows error: %w", err)
+		}
+		if rows == 0 {
 			return nil, thunderdome.ErrPokerNotYourTurn
 		}
 		state, err := syncAffinityTurn(ctx, tx, pokerID, true)
@@ -174,10 +182,18 @@ func (d *Service) PassAffinityTurn(ctx context.Context, pokerID string, userID s
 	})
 }
 
-// SkipAffinityTurn moves the turn on for the facilitator, which doesn't count as a pass
-func (d *Service) SkipAffinityTurn(ctx context.Context, pokerID string) (*thunderdome.AffinityTurn, error) {
+// SkipAffinityTurn moves the turn on from the user for the facilitator, which doesn't count as a pass. It does
+// nothing but say whose turn it is once their turn is over, so a late or repeated skip can't skip someone else.
+func (d *Service) SkipAffinityTurn(ctx context.Context, pokerID string, userID string) (*thunderdome.AffinityTurn, error) {
 	return d.inTurnTx(ctx, pokerID, func(tx *sql.Tx) (*thunderdome.AffinityTurn, error) {
-		state, err := syncAffinityTurn(ctx, tx, pokerID, true)
+		var current bool
+		if err := tx.QueryRowContext(ctx, `
+			SELECT COALESCE(affinity_turn_user::text, '') = $2 FROM thunderdome.poker WHERE id = $1;`,
+			pokerID, userID,
+		).Scan(&current); err != nil {
+			return nil, fmt.Errorf("skip affinity turn query error: %w", err)
+		}
+		state, err := syncAffinityTurn(ctx, tx, pokerID, current)
 		if err == nil && state == nil {
 			return nil, thunderdome.ErrPokerPhaseInvalid
 		}
@@ -189,6 +205,18 @@ func (d *Service) SkipAffinityTurn(ctx context.Context, pokerID string) (*thunde
 // SyncAffinityTurn is called when someone joins, leaves or changes whether they spectate. It returns nil for a game
 // that isn't sorting in turns.
 func (d *Service) SyncAffinityTurn(ctx context.Context, pokerID string) (*thunderdome.AffinityTurn, error) {
+	// every game's joins and leaves come here, so only those sorting in turns take the lock
+	var inTurns bool
+	if err := d.DB.QueryRowContext(ctx, `
+		SELECT EXISTS (SELECT 1 FROM thunderdome.poker WHERE id = $1 AND affinity_style = $2);`,
+		pokerID, thunderdome.PokerAffinityStyleTurns,
+	).Scan(&inTurns); err != nil {
+		return nil, fmt.Errorf("sync affinity turn query error: %w", err)
+	}
+	if !inTurns {
+		return nil, nil
+	}
+
 	return d.inTurnTx(ctx, pokerID, func(tx *sql.Tx) (*thunderdome.AffinityTurn, error) {
 		return syncAffinityTurn(ctx, tx, pokerID, false)
 	})

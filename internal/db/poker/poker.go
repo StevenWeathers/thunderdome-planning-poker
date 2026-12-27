@@ -372,7 +372,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		b.vote_time_limit_sec, b.vote_time_auto_end, b.affinity_phase,
 		b.affinity_confirmed_date IS NOT NULL, b.affinity_style, COALESCE(b.affinity_turn_user::text, ''),
 		(SELECT COALESCE(bool_and(u.user_id = ANY(b.affinity_passed)), false) FROM thunderdome.poker_user u
-			WHERE u.poker_id = b.id AND u.active AND NOT u.abandoned AND NOT u.spectator)
+			WHERE u.poker_id = b.id AND u.active AND NOT u.abandoned AND NOT u.spectator), b.affinity_turn_seq
 		FROM thunderdome.poker b
 		LEFT JOIN thunderdome.poker_facilitator bl ON b.id = bl.poker_id
 		LEFT JOIN thunderdome.estimation_scale es ON b.estimation_scale_id = es.id
@@ -408,6 +408,7 @@ func (d *Service) GetGameByID(pokerID string, userID string) (*thunderdome.Poker
 		&turn.Style,
 		&turn.UserID,
 		&turn.AllPassed,
+		&turn.Seq,
 	)
 	if e != nil {
 		return nil, fmt.Errorf("get poker query error: %v", e)
