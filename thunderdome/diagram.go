@@ -358,7 +358,7 @@ type DiagramScope struct {
 // DiagramTarget is an owner diagrams can be put in, which are those sketchboards can
 type DiagramTarget = SketchboardTarget
 
-// Diagram is a project's drawing as it is being worked on
+// Diagram is a drawing of a project, team, department or organization as it is being worked on
 type Diagram struct {
 	ID string `json:"id"`
 	// the owner, only the one it has is set

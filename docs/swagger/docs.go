@@ -7606,7 +7606,7 @@ const docTemplate = `{
         },
         "/diagrams/{diagramId}/versions/{version}": {
             "get": {
-                "description": "get a published version by the diagram ID alone, whichever project it is in, when the user can open that project",
+                "description": "get a published version by the diagram ID alone, whatever owns it, when the user can see that owner",
                 "produces": [
                     "application/json"
                 ],
@@ -13368,7 +13368,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -13452,7 +13452,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -13510,7 +13510,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -13588,7 +13588,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -13665,7 +13665,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -14113,7 +14113,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -14168,7 +14168,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -14249,7 +14249,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -14335,7 +14335,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -14393,7 +14393,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -14451,7 +14451,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -15154,7 +15154,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -15592,7 +15592,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -15648,7 +15648,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -16164,7 +16164,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -16330,7 +16330,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -16961,7 +16961,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],
@@ -28549,7 +28549,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -28639,7 +28639,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -28703,7 +28703,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -28787,7 +28787,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -28870,7 +28870,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -29354,7 +29354,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -29415,7 +29415,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -29502,7 +29502,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -29594,7 +29594,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -29658,7 +29658,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -29722,7 +29722,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -30479,7 +30479,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -30953,7 +30953,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -31015,7 +31015,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -31573,7 +31573,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -31751,7 +31751,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -32430,7 +32430,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],
@@ -58643,7 +58643,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -58721,7 +58721,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -58773,7 +58773,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -58845,7 +58845,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -58916,7 +58916,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -59328,7 +59328,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -59377,7 +59377,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -59452,7 +59452,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -59532,7 +59532,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -59584,7 +59584,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -59636,7 +59636,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -60285,7 +60285,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -60687,7 +60687,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -60737,7 +60737,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -61211,7 +61211,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -61365,7 +61365,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -61948,7 +61948,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],
@@ -81012,7 +81012,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -81096,7 +81096,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -81154,7 +81154,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -81232,7 +81232,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -81309,7 +81309,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -81757,7 +81757,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -81812,7 +81812,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -81893,7 +81893,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -81979,7 +81979,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -82037,7 +82037,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -82095,7 +82095,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -82798,7 +82798,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -83236,7 +83236,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -83292,7 +83292,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -83808,7 +83808,7 @@ const docTemplate = `{
         },
         "/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -83974,7 +83974,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -84605,7 +84605,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],
@@ -115059,7 +115059,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -115137,7 +115137,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -115189,7 +115189,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -115261,7 +115261,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -115332,7 +115332,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -115744,7 +115744,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -115793,7 +115793,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -115868,7 +115868,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -115948,7 +115948,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -116000,7 +116000,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -116052,7 +116052,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -116701,7 +116701,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -117103,7 +117103,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -117153,7 +117153,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -117642,7 +117642,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -117796,7 +117796,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -118379,7 +118379,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],
@@ -125836,7 +125836,7 @@ const docTemplate = `{
         },
         "/projects/{projectId}/items/{itemId}/diagrams/{diagramId}": {
             "put": {
-                "description": "attach a diagram of the project to a work item",
+                "description": "attach a diagram of the project to a work item of it",
                 "produces": [
                     "application/json"
                 ],
@@ -157736,7 +157736,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagram-import": {
             "post": {
-                "description": "creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
+                "description": "creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.",
                 "produces": [
                     "application/json"
                 ],
@@ -157814,7 +157814,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagram-labels": {
             "get": {
-                "description": "get the labels of the diagrams of a project",
+                "description": "get the labels of the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -157866,7 +157866,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "add a label for the diagrams of a project",
+                "description": "add a label for the owner's diagrams",
                 "produces": [
                     "application/json"
                 ],
@@ -157938,7 +157938,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagram-labels/{labelId}": {
             "put": {
-                "description": "rename or recolor a diagram label, project admins only",
+                "description": "rename or recolor a diagram label. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -158009,7 +158009,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "delete a diagram label, taking it off its diagrams, project admins only",
+                "description": "delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.",
                 "produces": [
                     "application/json"
                 ],
@@ -158421,7 +158421,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagram-templates": {
             "get": {
-                "description": "gets the drawings the project keeps to start new diagrams from",
+                "description": "gets the drawings the owner keeps to start new diagrams from",
                 "produces": [
                     "application/json"
                 ],
@@ -158470,7 +158470,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project\nadmins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.",
+                "description": "keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's\nadmins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.",
                 "consumes": [
                     "application/json"
                 ],
@@ -158545,7 +158545,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagram-templates/{templateId}": {
             "put": {
-                "description": "renames a diagram template. Project admins only, and the project must be subscribed when subscriptions\nare on.",
+                "description": "renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions\nare on.",
                 "consumes": [
                     "application/json"
                 ],
@@ -158625,7 +158625,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
+                "description": "removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium\nfeature, so that what a subscription made can be removed after it ends.",
                 "produces": [
                     "application/json"
                 ],
@@ -158677,7 +158677,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagrams": {
             "get": {
-                "description": "get a project's diagrams, the session user's favorites first and then the last changed first",
+                "description": "get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first",
                 "produces": [
                     "application/json"
                 ],
@@ -158729,7 +158729,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "creates a diagram in the project",
+                "description": "creates a diagram for the owner",
                 "produces": [
                     "application/json"
                 ],
@@ -159378,7 +159378,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "deletes a comment and its replies, only for its author and project admins",
+                "description": "deletes a comment and its replies, only for its author and the owner's admins",
                 "produces": [
                     "application/json"
                 ],
@@ -159780,7 +159780,7 @@ const docTemplate = `{
                 ]
             },
             "put": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -159830,7 +159830,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.",
+                "description": "marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.",
                 "produces": [
                     "application/json"
                 ],
@@ -160304,7 +160304,7 @@ const docTemplate = `{
         },
         "/teams/{teamId}/diagrams/{diagramId}/share": {
             "get": {
-                "description": "gets a diagram's public link, with an empty token when it has none. Project admins only.",
+                "description": "gets a diagram's public link, with an empty token when it has none. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -160458,7 +160458,7 @@ const docTemplate = `{
                 ]
             },
             "delete": {
-                "description": "takes a diagram's public link away, so that it no longer works. Project admins only.",
+                "description": "takes a diagram's public link away, so that it no longer works. The owner's admins only.",
                 "produces": [
                     "application/json"
                 ],
@@ -161041,7 +161041,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "asks people who can open the project to approve a published version, and tells them",
+                "description": "asks people who can open the diagram to approve a published version, and tells them",
                 "produces": [
                     "application/json"
                 ],

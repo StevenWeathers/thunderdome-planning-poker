@@ -20,6 +20,8 @@ type guards struct {
 	reader, user, admin guard
 	// own guards deleting and moving, which the handler may narrow further
 	own guard
+	// labels guards renaming and deleting labels, which any member does where there are no projects' rules
+	labels guard
 	// watch and draw guard the live connection, whose checks are asked again and again, so they tell no one of changes
 	watch, draw guard
 }
@@ -32,7 +34,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, project *
 		return func(h http.HandlerFunc) http.HandlerFunc { return s.Guard.UserOnly(check(h)) }
 	}
 	owned := func(user guard, admin guard) guards {
-		return guards{reader: user, user: user, admin: admin, own: user, watch: user, draw: user}
+		return guards{reader: user, user: user, admin: admin, own: user, labels: user, watch: user, draw: user}
 	}
 
 	register := func(path string, pathName string, g guards) {
@@ -56,7 +58,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, project *
 		path := "/api/projects/{projectId}"
 		register(path, "projectId",
 			guards{
-				reader: project.Reader, user: project.User, admin: project.Admin, own: project.Admin,
+				reader: project.Reader, user: project.User, admin: project.Admin, own: project.Admin, labels: project.Admin,
 				watch: member(s.Guard.ProjectReaderOnly), draw: member(s.Guard.ProjectUserOnly),
 			})
 		// the address moves were made at before diagrams had other owners
@@ -116,8 +118,8 @@ func (s *Service) register(router *http.ServeMux, path string, pathName string, 
 	labels := path + "/diagram-labels"
 	router.Handle("GET "+labels, user(s.handleGetDiagramLabels(pathName)))
 	router.Handle("POST "+labels, user(s.handleDiagramLabelCreate(pathName)))
-	router.Handle("PUT "+labels+"/{labelId}", admin(s.handleDiagramLabelUpdate(pathName)))
-	router.Handle("DELETE "+labels+"/{labelId}", admin(s.handleDiagramLabelDelete(pathName)))
+	router.Handle("PUT "+labels+"/{labelId}", g.labels(s.handleDiagramLabelUpdate(pathName)))
+	router.Handle("DELETE "+labels+"/{labelId}", g.labels(s.handleDiagramLabelDelete(pathName)))
 
 	router.Handle("POST "+path+"/diagram-spec", user(s.handleDiagramSpecCreate(pathName)))
 	router.Handle("POST "+path+"/diagram-sql", user(s.handleDiagramSQLCreate(pathName)))

@@ -70,7 +70,7 @@ func (s *Service) handleDiagramSpecCreate(pathName string) http.HandlerFunc {
 			}
 			return
 		}
-		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), sessionUserID(r), name, data)
+		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID(r), name, data)
 		if err != nil {
 			s.diagramFailure(w, r, "create diagram from description", err)
 			return

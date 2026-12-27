@@ -48,7 +48,7 @@ func (s *Service) diagramLabelInput(w http.ResponseWriter, r *http.Request) (dia
 	return diagramLabelRequestBody{Name: name, Color: color}, true
 }
 
-// handleDiagramVersionRestore restore project diagram version
+// handleDiagramVersionRestore restore diagram version
 //
 //	@Summary		Restore Diagram Version
 //	@Description	draw a diagram as a published version has it, as a new change
@@ -94,7 +94,7 @@ func (s *Service) handleDiagramVersionRestore(pathName string) http.HandlerFunc 
 // handleGetViewableDiagramVersion get diagram version
 //
 //	@Summary		Get Diagram Version
-//	@Description	get a published version by the diagram ID alone, whichever project it is in, when the user can open that project
+//	@Description	get a published version by the diagram ID alone, whatever owns it, when the user can see that owner
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			diagramId	path		string	true	"the diagram ID"
@@ -124,7 +124,7 @@ func (s *Service) handleGetViewableDiagramVersion() http.HandlerFunc {
 	}
 }
 
-// handleDiagramDetails set project diagram details
+// handleDiagramDetails set diagram details
 //
 //	@Summary		Set Diagram Details
 //	@Description	set the description and labels of a diagram, which are not part of its drawing or versions
@@ -178,7 +178,7 @@ func (s *Service) handleDiagramDetails(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleGetDiagramHistory get project diagram history
+// handleGetDiagramHistory get diagram history
 //
 //	@Summary		Get Diagram History
 //	@Description	get who changed a diagram and when, newest first
@@ -214,7 +214,7 @@ func (s *Service) handleGetDiagramHistory(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleGetDiagramHistoryEntry get project diagram history entry
+// handleGetDiagramHistoryEntry get diagram history entry
 //
 //	@Summary		Get Diagram History Entry
 //	@Description	get a history entry with the diagram as it left it
@@ -252,7 +252,7 @@ func (s *Service) handleGetDiagramHistoryEntry(pathName string) http.HandlerFunc
 	}
 }
 
-// handleDiagramHistoryRestore restore project diagram history entry
+// handleDiagramHistoryRestore restore diagram history entry
 //
 //	@Summary		Restore Diagram History Entry
 //	@Description	draw a diagram as a history entry left it, as a new change
@@ -291,10 +291,10 @@ func (s *Service) handleDiagramHistoryRestore(pathName string) http.HandlerFunc 
 	}
 }
 
-// handleGetDiagramLabels get project diagram labels
+// handleGetDiagramLabels get diagram labels
 //
 //	@Summary		Get Diagram Labels
-//	@Description	get the labels of the diagrams of a project
+//	@Description	get the labels of the owner's diagrams
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -326,10 +326,10 @@ func (s *Service) handleGetDiagramLabels(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleDiagramLabelCreate create project diagram label
+// handleDiagramLabelCreate create diagram label
 //
 //	@Summary		Create Diagram Label
-//	@Description	add a label for the diagrams of a project
+//	@Description	add a label for the owner's diagrams
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string					false	"the project ID, for a project's diagrams"
@@ -368,10 +368,10 @@ func (s *Service) handleDiagramLabelCreate(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleDiagramLabelUpdate update project diagram label
+// handleDiagramLabelUpdate update diagram label
 //
 //	@Summary		Update Diagram Label
-//	@Description	rename or recolor a diagram label, project admins only
+//	@Description	rename or recolor a diagram label. A project's admins only, any member for another owner.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string					false	"the project ID, for a project's diagrams"
@@ -411,10 +411,10 @@ func (s *Service) handleDiagramLabelUpdate(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleDiagramLabelDelete delete project diagram label
+// handleDiagramLabelDelete delete diagram label
 //
 //	@Summary		Delete Diagram Label
-//	@Description	delete a diagram label, taking it off its diagrams, project admins only
+//	@Description	delete a diagram label, taking it off its diagrams. A project's admins only, any member for another owner.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"

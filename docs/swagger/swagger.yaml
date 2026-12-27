@@ -24438,8 +24438,8 @@ paths:
       - diagram
   /diagrams/{diagramId}/versions/{version}:
     get:
-      description: get a published version by the diagram ID alone, whichever project
-        it is in, when the user can open that project
+      description: get a published version by the diagram ID alone, whatever owns
+        it, when the user can see that owner
       parameters:
       - description: the diagram ID
         in: path
@@ -28033,7 +28033,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the department ID, for a department's diagrams
@@ -28085,7 +28085,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28119,7 +28119,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28166,8 +28166,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28203,7 +28203,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28501,7 +28502,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28536,8 +28537,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28588,7 +28589,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the department ID, for a department's diagrams
@@ -28628,7 +28629,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the department ID, for a department's diagrams
@@ -28684,8 +28685,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -28719,7 +28720,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -29114,8 +29115,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -29409,7 +29410,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the department ID, for a department's diagrams
@@ -29488,7 +29489,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the department ID, for a department's diagrams
@@ -29819,7 +29820,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -29856,7 +29857,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the department ID, for a department's diagrams
         in: path
@@ -30331,7 +30332,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the department ID, for a department's diagrams
@@ -37682,7 +37683,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -37738,7 +37739,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -37776,7 +37777,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -37827,8 +37828,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -37868,7 +37869,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -38190,7 +38192,7 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -38229,8 +38231,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -38285,7 +38287,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -38329,7 +38331,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -38389,8 +38391,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -38428,7 +38430,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -38855,8 +38857,8 @@ paths:
       - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -39174,7 +39176,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -39261,7 +39263,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -39620,7 +39622,7 @@ paths:
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -39661,7 +39663,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -40172,7 +40174,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the team ID, for a team's diagrams
@@ -57095,7 +57097,7 @@ paths:
       - diagram
   /organizations/{orgId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -57143,7 +57145,7 @@ paths:
       - diagram
   /organizations/{orgId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57173,7 +57175,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57216,8 +57218,8 @@ paths:
       - diagram
   /organizations/{orgId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57249,7 +57251,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57523,7 +57526,7 @@ paths:
       - diagram
   /organizations/{orgId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57554,8 +57557,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57602,7 +57605,7 @@ paths:
   /organizations/{orgId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -57638,7 +57641,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -57690,8 +57693,8 @@ paths:
       - diagram
   /organizations/{orgId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -57721,7 +57724,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -58084,8 +58087,8 @@ paths:
       - diagram
   /organizations/{orgId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -58355,7 +58358,7 @@ paths:
   /organizations/{orgId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -58426,7 +58429,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -58729,7 +58732,7 @@ paths:
   /organizations/{orgId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -58762,7 +58765,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the organization ID, for an organization's diagrams
         in: path
@@ -59201,7 +59204,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the organization ID, for an organization's diagrams
@@ -71266,7 +71269,7 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -71318,7 +71321,7 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71352,7 +71355,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71399,8 +71402,8 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71436,7 +71439,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71734,7 +71738,7 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71769,8 +71773,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71821,7 +71825,7 @@ paths:
   /organizations/{orgId}/teams/{teamId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -71861,7 +71865,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -71917,8 +71921,8 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -71952,7 +71956,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -72347,8 +72351,8 @@ paths:
       - diagram
   /organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -72642,7 +72646,7 @@ paths:
   /organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -72721,7 +72725,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -73052,7 +73056,7 @@ paths:
   /organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -73089,7 +73093,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -73564,7 +73568,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the team ID, for a team's diagrams
@@ -93170,7 +93174,7 @@ paths:
       - workItem
   /projects/{projectId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the project ID, for a project's diagrams
@@ -93218,7 +93222,7 @@ paths:
       - diagram
   /projects/{projectId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93248,7 +93252,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93291,8 +93295,8 @@ paths:
       - diagram
   /projects/{projectId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93324,7 +93328,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93598,7 +93603,7 @@ paths:
       - diagram
   /projects/{projectId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93629,8 +93634,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93677,7 +93682,7 @@ paths:
   /projects/{projectId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the project ID, for a project's diagrams
@@ -93713,7 +93718,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the project ID, for a project's diagrams
@@ -93765,8 +93770,8 @@ paths:
       - diagram
   /projects/{projectId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -93796,7 +93801,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -94159,8 +94164,8 @@ paths:
       - diagram
   /projects/{projectId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -94430,7 +94435,7 @@ paths:
   /projects/{projectId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the project ID, for a project's diagrams
@@ -94501,7 +94506,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the project ID, for a project's diagrams
@@ -94821,7 +94826,7 @@ paths:
   /projects/{projectId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -94854,7 +94859,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the project ID, for a project's diagrams
         in: path
@@ -95293,7 +95298,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the project ID, for a project's diagrams
@@ -100188,7 +100193,7 @@ paths:
       tags:
       - diagram
     put:
-      description: attach a diagram of the project to a work item
+      description: attach a diagram of the project to a work item of it
       parameters:
       - description: the project ID
         in: path
@@ -120599,7 +120604,7 @@ paths:
       - diagram
   /teams/{teamId}/diagram-import:
     post:
-      description: creates a diagram from a diagram JSON file. Links to what the project
+      description: creates a diagram from a diagram JSON file. Links to what the owner
         doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -120647,7 +120652,7 @@ paths:
       - diagram
   /teams/{teamId}/diagram-labels:
     get:
-      description: get the labels of the diagrams of a project
+      description: get the labels of the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -120677,7 +120682,7 @@ paths:
       tags:
       - diagram
     post:
-      description: add a label for the diagrams of a project
+      description: add a label for the owner's diagrams
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -120720,8 +120725,8 @@ paths:
       - diagram
   /teams/{teamId}/diagram-labels/{labelId}:
     delete:
-      description: delete a diagram label, taking it off its diagrams, project admins
-        only
+      description: delete a diagram label, taking it off its diagrams. A project's
+        admins only, any member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -120753,7 +120758,8 @@ paths:
       tags:
       - diagram
     put:
-      description: rename or recolor a diagram label, project admins only
+      description: rename or recolor a diagram label. A project's admins only, any
+        member for another owner.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121027,7 +121033,7 @@ paths:
       - diagram
   /teams/{teamId}/diagram-templates:
     get:
-      description: gets the drawings the project keeps to start new diagrams from
+      description: gets the drawings the owner keeps to start new diagrams from
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121058,8 +121064,8 @@ paths:
       consumes:
       - application/json
       description: |-
-        keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-        admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+        keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+        admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121106,7 +121112,7 @@ paths:
   /teams/{teamId}/diagram-templates/{templateId}:
     delete:
       description: |-
-        removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+        removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
         feature, so that what a subscription made can be removed after it ends.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -121142,7 +121148,7 @@ paths:
       consumes:
       - application/json
       description: |-
-        renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+        renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
         are on.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -121194,8 +121200,8 @@ paths:
       - diagram
   /teams/{teamId}/diagrams:
     get:
-      description: get a project's diagrams, the session user's favorites first and
-        then the last changed first
+      description: get the diagrams of a project, team, department or organization,
+        the session user's favorites first and then the last changed first
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121225,7 +121231,7 @@ paths:
       tags:
       - diagram
     post:
-      description: creates a diagram in the project
+      description: creates a diagram for the owner
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121588,8 +121594,8 @@ paths:
       - diagram
   /teams/{teamId}/diagrams/{diagramId}/comments/{commentId}:
     delete:
-      description: deletes a comment and its replies, only for its author and project
-        admins
+      description: deletes a comment and its replies, only for its author and the
+        owner's admins
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -121859,7 +121865,7 @@ paths:
   /teams/{teamId}/diagrams/{diagramId}/favorite:
     delete:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -121930,7 +121936,7 @@ paths:
       - diagram
     put:
       description: marks a diagram as a favorite of the session user, which only they
-        see and which is put first in the project's diagrams. DELETE takes it back.
+        see and which is put first in the owner's diagrams. DELETE takes it back.
         Viewers can.
       parameters:
       - description: the team ID, for a team's diagrams
@@ -122233,7 +122239,7 @@ paths:
   /teams/{teamId}/diagrams/{diagramId}/share:
     delete:
       description: takes a diagram's public link away, so that it no longer works.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -122266,7 +122272,7 @@ paths:
       - diagram
     get:
       description: gets a diagram's public link, with an empty token when it has none.
-        Project admins only.
+        The owner's admins only.
       parameters:
       - description: the team ID, for a team's diagrams
         in: path
@@ -122705,7 +122711,7 @@ paths:
       tags:
       - diagram
     post:
-      description: asks people who can open the project to approve a published version,
+      description: asks people who can open the diagram to approve a published version,
         and tells them
       parameters:
       - description: the team ID, for a team's diagrams

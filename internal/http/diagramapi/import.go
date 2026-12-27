@@ -31,7 +31,7 @@ type diagramFile struct {
 // handleDiagramImport creates a diagram from an exported file
 //
 //	@Summary		Import Diagram
-//	@Description	creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
+//	@Description	creates a diagram from a diagram JSON file. Links to what the owner doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string		false	"the project ID, for a project's diagrams"

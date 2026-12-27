@@ -123,7 +123,7 @@ func (s *Service) handleDiagramMermaidCreate(pathName string) http.HandlerFunc {
 				s.diagramFailure(w, r, "name diagram", err)
 				return
 			}
-			result.Diagram, err = s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), sessionUserID(r), name, data)
+			result.Diagram, err = s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID(r), name, data)
 			if err != nil {
 				s.diagramFailure(w, r, "create diagram from mermaid", err)
 				return

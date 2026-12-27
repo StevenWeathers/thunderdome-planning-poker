@@ -16,7 +16,7 @@
   import { matchShapes, type DiagramMatch } from './diagramSearch';
   import { withImages } from './diagramImages';
   import { diagramSvg } from './diagramRender';
-  import { diagramFilesPrefix } from './diagramScope';
+  import { diagramFilesPrefix, diagramProjectId } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -33,7 +33,7 @@
     /** the page path of its diagrams */
     route: string;
     canEdit: boolean;
-    /** manages its labels and templates */
+    /** manages its templates, and a project's labels */
     isAdmin: boolean;
     heading: Snippet;
   }
@@ -118,7 +118,7 @@
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       {@render heading()}
       <div class="flex flex-wrap items-center gap-2">
-        {#if ready && canEdit && isAdmin}
+        {#if ready && canEdit && (isAdmin || !diagramProjectId(apiPrefix))}
           <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
         {/if}
         {#if ready && canEdit}

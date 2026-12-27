@@ -37,7 +37,7 @@ func (s *Service) handleGetDiagramFavorite(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		favorite, err := s.DiagramDataSvc.IsDiagramFavorite(r.Context(), ownerScope(pathName, ids[0]), ids[1], sessionUserID(r))
+		favorite, err := s.DiagramDataSvc.IsDiagramFavorite(r.Context(), ownerScope(pathName, ids[0]), ids[1], userID(r))
 		if err != nil {
 			s.diagramFailure(w, r, "get diagram favorite", err)
 			return
@@ -50,7 +50,7 @@ func (s *Service) handleGetDiagramFavorite(pathName string) http.HandlerFunc {
 // handleDiagramFavorite marks a diagram as a favorite of the session user, or takes the mark back
 //
 //	@Summary		Favorite Diagram
-//	@Description	marks a diagram as a favorite of the session user, which only they see and which is put first in the project's diagrams. DELETE takes it back. Viewers can.
+//	@Description	marks a diagram as a favorite of the session user, which only they see and which is put first in the owner's diagrams. DELETE takes it back. Viewers can.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -80,7 +80,7 @@ func (s *Service) handleDiagramFavorite(pathName string, favorite bool) http.Han
 		if !ok {
 			return
 		}
-		if err := s.DiagramDataSvc.SetDiagramFavorite(r.Context(), ownerScope(pathName, ids[0]), ids[1], sessionUserID(r), favorite); err != nil {
+		if err := s.DiagramDataSvc.SetDiagramFavorite(r.Context(), ownerScope(pathName, ids[0]), ids[1], userID(r), favorite); err != nil {
 			s.diagramFailure(w, r, "set diagram favorite", err)
 			return
 		}

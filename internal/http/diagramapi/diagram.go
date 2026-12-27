@@ -95,10 +95,10 @@ func (s *Service) diagramInput(w http.ResponseWriter, r *http.Request) (diagramR
 	return body, true
 }
 
-// handleGetDiagrams gets a project's diagrams
+// handleGetDiagrams gets an owner's diagrams
 //
 //	@Summary		Get Diagrams
-//	@Description	get a project's diagrams, the session user's favorites first and then the last changed first
+//	@Description	get the diagrams of a project, team, department or organization, the session user's favorites first and then the last changed first
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -120,7 +120,7 @@ func (s *Service) handleGetDiagrams(pathName string) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		diagrams, err := s.DiagramDataSvc.ListDiagrams(r.Context(), ownerScope(pathName, ids[0]), sessionUserID(r))
+		diagrams, err := s.DiagramDataSvc.ListDiagrams(r.Context(), ownerScope(pathName, ids[0]), userID(r))
 		if err != nil {
 			s.diagramFailure(w, r, "list diagrams", err)
 			return
@@ -131,7 +131,7 @@ func (s *Service) handleGetDiagrams(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleGetDiagram gets one of a project's diagrams
+// handleGetDiagram gets one of an owner's diagrams
 //
 //	@Summary		Get Diagram
 //	@Description	get a diagram as it is being worked on
@@ -172,7 +172,7 @@ func (s *Service) handleGetDiagram(pathName string) http.HandlerFunc {
 // handleDiagramCreate creates a diagram
 //
 //	@Summary		Create Diagram
-//	@Description	creates a diagram in the project
+//	@Description	creates a diagram for the owner
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string				false	"the project ID, for a project's diagrams"
@@ -462,7 +462,7 @@ func (s *Service) handleGetItemDiagrams() http.HandlerFunc {
 // handleItemDiagramAttach attaches a diagram to a work item
 //
 //	@Summary		Attach Work Item Diagram
-//	@Description	attach a diagram of the project to a work item
+//	@Description	attach a diagram of the project to a work item of it
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"

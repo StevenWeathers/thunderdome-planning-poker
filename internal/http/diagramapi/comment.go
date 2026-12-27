@@ -174,7 +174,7 @@ func (s *Service) handleDiagramCommentUpdate(pathName string) http.HandlerFunc {
 // handleDiagramCommentDelete deletes a comment
 //
 //	@Summary		Delete Diagram Comment
-//	@Description	deletes a comment and its replies, only for its author and project admins
+//	@Description	deletes a comment and its replies, only for its author and the owner's admins
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"

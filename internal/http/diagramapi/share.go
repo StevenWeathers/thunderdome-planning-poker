@@ -56,7 +56,7 @@ type diagramShareRequestBody struct {
 // handleGetDiagramShare gets a diagram's public link
 //
 //	@Summary		Get Diagram Share
-//	@Description	gets a diagram's public link, with an empty token when it has none. Project admins only.
+//	@Description	gets a diagram's public link, with an empty token when it has none. The owner's admins only.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -168,7 +168,7 @@ func (s *Service) handleDiagramShareCreate(pathName string) http.HandlerFunc {
 			return
 		}
 		s.Logger.Ctx(r.Context()).Info("diagram shared by public link", zap.String("diagram_id", ids[1]),
-			zap.Int("version", body.Version), zap.String("session_user_id", sessionUserID(r)))
+			zap.Int("version", body.Version), zap.String("session_user_id", userID(r)))
 
 		w.Header().Set("Cache-Control", "no-store")
 		web.Success(w, http.StatusOK, diagramShareResponse{Token: token, Version: body.Version, CanCreate: true}, nil)
@@ -178,7 +178,7 @@ func (s *Service) handleDiagramShareCreate(pathName string) http.HandlerFunc {
 // handleDiagramShareDelete takes a diagram's public link away
 //
 //	@Summary		Stop Sharing Diagram
-//	@Description	takes a diagram's public link away, so that it no longer works. Project admins only.
+//	@Description	takes a diagram's public link away, so that it no longer works. The owner's admins only.
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -207,7 +207,7 @@ func (s *Service) handleDiagramShareDelete(pathName string) http.HandlerFunc {
 			return
 		}
 		s.Logger.Ctx(r.Context()).Info("diagram public link removed", zap.String("diagram_id", ids[1]),
-			zap.String("session_user_id", sessionUserID(r)))
+			zap.String("session_user_id", userID(r)))
 
 		web.Success(w, http.StatusOK, nil, nil)
 	}

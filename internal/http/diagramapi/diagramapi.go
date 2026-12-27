@@ -111,10 +111,6 @@ func userID(r *http.Request) string {
 	return id
 }
 
-func sessionUserID(r *http.Request) string {
-	return userID(r)
-}
-
 func userType(r *http.Request) string {
 	found, _ := r.Context().Value(web.ContextKeyUserType).(string)
 

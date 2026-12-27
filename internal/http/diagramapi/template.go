@@ -19,10 +19,10 @@ type diagramTemplateRequestBody struct {
 	DiagramID string `json:"diagramId"`
 } //	@name	http.diagramTemplateRequestBody
 
-// handleGetDiagramTemplates gets a project's diagram templates
+// handleGetDiagramTemplates gets an owner's diagram templates
 //
 //	@Summary		Get Diagram Templates
-//	@Description	gets the drawings the project keeps to start new diagrams from
+//	@Description	gets the drawings the owner keeps to start new diagrams from
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
@@ -82,8 +82,8 @@ func (s *Service) templateName(w http.ResponseWriter, r *http.Request) (diagramT
 // handleDiagramTemplateCreate keeps a diagram as a template
 //
 //	@Summary		Create Diagram Template
-//	@Description	keeps a diagram's drawing as it is as a template of the project, without its shapes' links. Project
-//	@Description	admins only, and the project must be subscribed when subscriptions are on. A project keeps up to 50.
+//	@Description	keeps a diagram's drawing as it is as a template of its owner, without its shapes' links. The owner's
+//	@Description	admins only, and the owner must be subscribed when subscriptions are on. An owner keeps up to 50.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
@@ -119,7 +119,7 @@ func (s *Service) handleDiagramTemplateCreate(pathName string) http.HandlerFunc 
 			s.diagramFailure(w, r, "create diagram template", thunderdome.ErrDiagramNotFound)
 			return
 		}
-		err := s.DiagramDataSvc.CreateDiagramTemplate(r.Context(), ownerScope(pathName, ids[0]), body.DiagramID, sessionUserID(r), body.Name)
+		err := s.DiagramDataSvc.CreateDiagramTemplate(r.Context(), ownerScope(pathName, ids[0]), body.DiagramID, userID(r), body.Name)
 		if err != nil {
 			s.diagramFailure(w, r, "create diagram template", err)
 			return
@@ -132,7 +132,7 @@ func (s *Service) handleDiagramTemplateCreate(pathName string) http.HandlerFunc 
 // handleDiagramTemplateRename renames a diagram template
 //
 //	@Summary		Rename Diagram Template
-//	@Description	renames a diagram template. Project admins only, and the project must be subscribed when subscriptions
+//	@Description	renames a diagram template. The owner's admins only, and it must be subscribed when subscriptions
 //	@Description	are on.
 //	@Tags			diagram
 //	@Accept			json
@@ -178,7 +178,7 @@ func (s *Service) handleDiagramTemplateRename(pathName string) http.HandlerFunc 
 // handleDiagramTemplateDelete removes a diagram template
 //
 //	@Summary		Delete Diagram Template
-//	@Description	removes a diagram template, leaving the diagrams made from it. Project admins only. It is not a premium
+//	@Description	removes a diagram template, leaving the diagrams made from it. The owner's admins only. It is not a premium
 //	@Description	feature, so that what a subscription made can be removed after it ends.
 //	@Tags			diagram
 //	@Produce		json

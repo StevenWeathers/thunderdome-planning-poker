@@ -155,8 +155,10 @@
         <option value="wiki_page">{$LL.publicLinkTypeWikiPage()}</option>
         <option value="storyboard">{$LL.publicLinkTypeStoryboard()}</option>
         <option value="roadmap">{$LL.publicLinkTypeRoadmap()}</option>
-        {#if AppConfig.FeatureProject}
+        {#if AppConfig.FeatureDiagram}
           <option value="diagram">{$LL.publicLinkTypeDiagram()}</option>
+        {/if}
+        {#if AppConfig.FeatureProject}
           <option value="sketchboard">{$LL.publicLinkTypeSketchboard()}</option>
         {/if}
         <option value="feedback_portal">{$LL.publicLinkTypeFeedbackPortal()}</option>

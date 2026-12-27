@@ -5727,7 +5727,7 @@ models. A change saves by itself, shows at once to others with the diagram open,
 | A team, department or organization | Everyone in it                                 | Whoever made it, and its admins |
 
 An archived project's diagrams are read only. Admins of a team, department or organization can hide **Diagrams** from its
-menus under its features. Labels and templates belong to the owner they were made in, and aren't shared with what is
+menus under its features. Any member of a team, department or organization can rename and delete its labels. Labels and templates belong to the owner they were made in, and aren't shared with what is
 above or below it. Linking shapes to work items and services, and attaching diagrams to work items, is for project
 diagrams only.
 

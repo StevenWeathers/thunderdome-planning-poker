@@ -10,7 +10,7 @@ type diagramWatchResponse struct {
 	Watching bool `json:"watching"`
 } //	@name	http.diagramWatchResponse
 
-// handleGetDiagramWatch get project diagram watch
+// handleGetDiagramWatch get diagram watch
 //
 //	@Summary		Get Diagram Watch
 //	@Description	get whether you are told of new versions of a diagram
@@ -48,7 +48,7 @@ func (s *Service) handleGetDiagramWatch(pathName string) http.HandlerFunc {
 	}
 }
 
-// handleDiagramWatch watch or stop watching a project diagram
+// handleDiagramWatch watch or stop watching a diagram
 //
 //	@Summary		Watch Diagram
 //	@Description	be told of new versions of a diagram, or stop being told

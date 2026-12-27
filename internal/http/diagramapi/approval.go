@@ -126,7 +126,7 @@ func (s *Service) handleDiagramApprovalRule(pathName string) http.HandlerFunc {
 // handleDiagramApprovalRequest asks people to approve a version of a diagram
 //
 //	@Summary		Request Diagram Approval
-//	@Description	asks people who can open the project to approve a published version, and tells them
+//	@Description	asks people who can open the diagram to approve a published version, and tells them
 //	@Tags			diagram
 //	@Produce		json
 //	@Param			projectId		path		string						false	"the project ID, for a project's diagrams"
@@ -210,7 +210,7 @@ func (s *Service) handleDiagramDecision(pathName string) http.HandlerFunc {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, thunderdome.ErrDiagramApprovalInvalid.Error()))
 			return
 		}
-		if err := s.DiagramDataSvc.DecideDiagramApproval(r.Context(), ownerScope(pathName, ids[0]), ids[1], sessionUserID(r), version,
+		if err := s.DiagramDataSvc.DecideDiagramApproval(r.Context(), ownerScope(pathName, ids[0]), ids[1], userID(r), version,
 			body.Decision, body.Note); err != nil {
 			s.diagramFailure(w, r, "decide diagram approval", err)
 			return
