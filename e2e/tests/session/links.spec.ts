@@ -62,7 +62,7 @@ test.describe("Session links", { tag: ["@retro", "@storyboard", "@poker"] }, () 
     await participant.goto(`/storyboard/${storyboard.id}`);
     await expect(participant.getByRole("heading", { name: "e2e storyboard links" })).toBeVisible();
 
-    await link(facilitator, sketchboard);
+    await addLink(facilitator, sketchboard);
 
     const seen = participant.getByTestId("session-links");
     await expect(seen).toContainText("1 link you can't open");
