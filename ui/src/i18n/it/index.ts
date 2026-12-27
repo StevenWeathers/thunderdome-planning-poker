@@ -8859,6 +8859,19 @@ const it: Translation = {
     techDebtPerSprint: 'Consegnato per ciclo',
     techDebtNoSprints: 'Nessun ciclo è stato ancora completato.',
   },
+  sessionLinks: 'Collegamenti',
+  sessionLink: 'Collega',
+  sessionLinkSearch: 'Cerca per titolo',
+  sessionLinkNone: 'Nessun elemento da collegare.',
+  sessionLinkRemove: 'Rimuovi {name:string}',
+  sessionLinksRestricted: '{count:number} {{collegamento che non puoi aprire|collegamenti che non puoi aprire}}',
+  sessionLinkWikiPage: 'Pagina wiki',
+  sessionLinkDiagram: 'Diagramma',
+  sessionLinkSketchboard: 'Lavagna per schizzi',
+  sessionLinkLoadError: 'Impossibile caricare i collegamenti.',
+  sessionLinkError: 'Impossibile collegare.',
+  sessionLinkLimit: 'Al massimo 20 collegamenti.',
+  sessionLinkRemoveError: 'Impossibile rimuovere il collegamento.',
 };
 
 export default it;

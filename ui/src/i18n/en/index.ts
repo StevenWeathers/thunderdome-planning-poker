@@ -8742,6 +8742,19 @@ const en: BaseTranslation = {
     techDebtPerSprint: 'Delivered per cycle',
     techDebtNoSprints: 'No cycle has been completed yet.',
   },
+  sessionLinks: 'Links',
+  sessionLink: 'Link',
+  sessionLinkSearch: 'Search by title',
+  sessionLinkNone: 'Nothing found to link.',
+  sessionLinkRemove: 'Remove {name:string}',
+  sessionLinksRestricted: "{count:number} link{{s}} you can't open",
+  sessionLinkWikiPage: 'Wiki page',
+  sessionLinkDiagram: 'Diagram',
+  sessionLinkSketchboard: 'Sketchboard',
+  sessionLinkLoadError: 'Failed to load links.',
+  sessionLinkError: "Couldn't link it.",
+  sessionLinkLimit: 'At most 20 links.',
+  sessionLinkRemoveError: "Couldn't remove the link.",
 };
 
 export default en;

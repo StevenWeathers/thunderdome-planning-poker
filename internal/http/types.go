@@ -21,6 +21,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/reviews"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ritualapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/scimapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sessionlinkapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
@@ -752,6 +753,9 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 
 // PublicLinkDataSvc is declared beside its handlers
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
+
+// SessionLinkDataSvc is declared beside its handlers
+type SessionLinkDataSvc = sessionlinkapi.DataSvc
 
 // DiagramDataSvc is declared beside its handlers
 type DiagramDataSvc = diagramapi.DiagramDataSvc

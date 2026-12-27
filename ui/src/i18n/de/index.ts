@@ -8915,6 +8915,19 @@ const de: Translation = {
     techDebtPerSprint: 'Geliefert pro Zyklus',
     techDebtNoSprints: 'Noch kein Zyklus wurde abgeschlossen.',
   },
+  sessionLinks: 'Verknüpfungen',
+  sessionLink: 'Verknüpfen',
+  sessionLinkSearch: 'Nach Titel suchen',
+  sessionLinkNone: 'Nichts zum Verknüpfen gefunden.',
+  sessionLinkRemove: '{name:string} entfernen',
+  sessionLinksRestricted: '{count:number} {{Verknüpfung|Verknüpfungen}} ohne Zugriff für Sie',
+  sessionLinkWikiPage: 'Wiki-Seite',
+  sessionLinkDiagram: 'Diagramm',
+  sessionLinkSketchboard: 'Skizzenboard',
+  sessionLinkLoadError: 'Verknüpfungen konnten nicht geladen werden.',
+  sessionLinkError: 'Verknüpfen nicht möglich.',
+  sessionLinkLimit: 'Höchstens 20 Verknüpfungen.',
+  sessionLinkRemoveError: 'Die Verknüpfung konnte nicht entfernt werden.',
 };
 
 export default de;

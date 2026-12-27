@@ -8718,6 +8718,19 @@ const fa: Translation = {
     techDebtPerSprint: 'تحویل‌شده در هر چرخه',
     techDebtNoSprints: 'هنوز چرخه‌ای تکمیل نشده است.',
   },
+  sessionLinks: 'پیوندها',
+  sessionLink: 'پیوند دادن',
+  sessionLinkSearch: 'جستجو بر اساس عنوان',
+  sessionLinkNone: 'چیزی برای پیوند پیدا نشد.',
+  sessionLinkRemove: 'حذف {name:string}',
+  sessionLinksRestricted: '{count:number} پیوند که نمی‌توانید باز کنید',
+  sessionLinkWikiPage: 'صفحه ویکی',
+  sessionLinkDiagram: 'نمودار',
+  sessionLinkSketchboard: 'تخته طراحی',
+  sessionLinkLoadError: 'بارگیری پیوندها ناموفق بود.',
+  sessionLinkError: 'پیوند دادن ممکن نشد.',
+  sessionLinkLimit: 'حداکثر ۲۰ پیوند.',
+  sessionLinkRemoveError: 'حذف پیوند ممکن نشد.',
 };
 
 export default fa;

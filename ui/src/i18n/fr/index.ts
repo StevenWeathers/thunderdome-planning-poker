@@ -8908,6 +8908,19 @@ const fr: Translation = {
     techDebtPerSprint: 'Livré par cycle',
     techDebtNoSprints: "Aucun cycle n'est encore terminé.",
   },
+  sessionLinks: 'Liens',
+  sessionLink: 'Lier',
+  sessionLinkSearch: 'Rechercher par titre',
+  sessionLinkNone: 'Rien à lier.',
+  sessionLinkRemove: 'Retirer {name:string}',
+  sessionLinksRestricted: '{count:number} {{lien que vous ne pouvez pas ouvrir|liens que vous ne pouvez pas ouvrir}}',
+  sessionLinkWikiPage: 'Page de wiki',
+  sessionLinkDiagram: 'Diagramme',
+  sessionLinkSketchboard: 'Tableau de croquis',
+  sessionLinkLoadError: 'Impossible de charger les liens.',
+  sessionLinkError: 'Impossible de lier cet élément.',
+  sessionLinkLimit: '20 liens au maximum.',
+  sessionLinkRemoveError: 'Impossible de retirer le lien.',
 };
 
 export default fr;

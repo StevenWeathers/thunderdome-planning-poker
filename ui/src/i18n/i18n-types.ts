@@ -34481,6 +34481,60 @@ type RootTranslation = {
 		 */
 		techDebtNoSprints: string
 	}
+	/**
+	 * L​i​n​k​s
+	 */
+	sessionLinks: string
+	/**
+	 * L​i​n​k
+	 */
+	sessionLink: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
+	 */
+	sessionLinkSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​l​i​n​k​.
+	 */
+	sessionLinkNone: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sessionLinkRemove: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
+	 * @param {number} count
+	 */
+	sessionLinksRestricted: RequiredParams<'count'>
+	/**
+	 * W​i​k​i​ ​p​a​g​e
+	 */
+	sessionLinkWikiPage: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	sessionLinkDiagram: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sessionLinkSketchboard: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​l​i​n​k​s​.
+	 */
+	sessionLinkLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​i​n​k​ ​i​t​.
+	 */
+	sessionLinkError: string
+	/**
+	 * A​t​ ​m​o​s​t​ ​2​0​ ​l​i​n​k​s​.
+	 */
+	sessionLinkLimit: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​l​i​n​k​.
+	 */
+	sessionLinkRemoveError: string
 }
 
 export type TranslationFunctions = {
@@ -67801,6 +67855,58 @@ What it does
 		 */
 		techDebtNoSprints: () => LocalizedString
 	}
+	/**
+	 * Links
+	 */
+	sessionLinks: () => LocalizedString
+	/**
+	 * Link
+	 */
+	sessionLink: () => LocalizedString
+	/**
+	 * Search by title
+	 */
+	sessionLinkSearch: () => LocalizedString
+	/**
+	 * Nothing found to link.
+	 */
+	sessionLinkNone: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	sessionLinkRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * {count} link{{s}} you can't open
+	 */
+	sessionLinksRestricted: (arg: { count: number }) => LocalizedString
+	/**
+	 * Wiki page
+	 */
+	sessionLinkWikiPage: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	sessionLinkDiagram: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sessionLinkSketchboard: () => LocalizedString
+	/**
+	 * Failed to load links.
+	 */
+	sessionLinkLoadError: () => LocalizedString
+	/**
+	 * Couldn't link it.
+	 */
+	sessionLinkError: () => LocalizedString
+	/**
+	 * At most 20 links.
+	 */
+	sessionLinkLimit: () => LocalizedString
+	/**
+	 * Couldn't remove the link.
+	 */
+	sessionLinkRemoveError: () => LocalizedString
 }
 
 export type Formatters = {}

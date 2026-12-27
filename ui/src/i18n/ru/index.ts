@@ -8791,6 +8791,19 @@ const ru: Translation = {
     techDebtPerSprint: 'Выполнено по циклам',
     techDebtNoSprints: 'Ни один цикл ещё не завершён.',
   },
+  sessionLinks: 'Ссылки',
+  sessionLink: 'Добавить ссылку',
+  sessionLinkSearch: 'Поиск по названию',
+  sessionLinkNone: 'Нечего добавить.',
+  sessionLinkRemove: 'Убрать {name:string}',
+  sessionLinksRestricted: 'Ссылок, которые вы не можете открыть: {count:number}',
+  sessionLinkWikiPage: 'Страница вики',
+  sessionLinkDiagram: 'Диаграмма',
+  sessionLinkSketchboard: 'Доска для набросков',
+  sessionLinkLoadError: 'Не удалось загрузить ссылки.',
+  sessionLinkError: 'Не удалось добавить ссылку.',
+  sessionLinkLimit: 'Не более 20 ссылок.',
+  sessionLinkRemoveError: 'Не удалось убрать ссылку.',
 };
 
 export default ru;

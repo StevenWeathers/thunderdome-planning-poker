@@ -149370,6 +149370,264 @@ const docTemplate = `{
                 }
             }
         },
+        "/retros/{retroId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Link To Session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what to link",
+                        "name": "link",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sessionLinkBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/retros/{retroId}/links/targets": {
+            "get": {
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Search Session Link Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "words of the title",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/retros/{retroId}/links/{linkId}": {
+            "delete": {
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Remove Session Link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/retros/{retroId}/mentionable": {
             "get": {
                 "description": "Gets the people who can be mentioned in a retro comment: everyone who joined the retro, whether they are there now or not, and the members of its team",
@@ -149574,7 +149832,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/wiki-page": {
             "post": {
-                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and\naction items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.",
+                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and\naction items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.",
                 "produces": [
                     "application/json"
                 ],
@@ -195087,6 +195345,11 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100
                 },
+                "linksLabel": {
+                    "description": "LinksLabel is what the links to the retro's links are headed with",
+                    "type": "string",
+                    "maxLength": 100
+                },
                 "title": {
                     "type": "string",
                     "maxLength": 255
@@ -195691,6 +195954,26 @@ const docTemplate = `{
                 "ranked": {
                     "description": "Ranked is how many items of the backlog were put in order",
                     "type": "integer"
+                }
+            }
+        },
+        "http.sessionLinkBody": {
+            "type": "object",
+            "required": [
+                "id",
+                "kind"
+            ],
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "wiki_page",
+                        "diagram",
+                        "sketchboard"
+                    ]
                 }
             }
         },
@@ -211579,6 +211862,68 @@ const docTemplate = `{
                     "additionalProperties": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "thunderdome.SessionLink": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "description": "ID is that of the link, to take it off with",
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "ownerName": {
+                    "description": "OwnerName is the project, team, department or organization it belongs to",
+                    "type": "string"
+                },
+                "path": {
+                    "description": "Path is where it is in the app",
+                    "type": "string"
+                },
+                "targetId": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.SessionLinkList": {
+            "type": "object",
+            "properties": {
+                "links": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.SessionLink"
+                    }
+                },
+                "restricted": {
+                    "description": "Restricted is how many the viewer can't open, of which nothing else is told",
+                    "type": "integer"
+                }
+            }
+        },
+        "thunderdome.SessionLinkTarget": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "near": {
+                    "description": "Near is set for those of the session's team or project, which are listed first",
+                    "type": "boolean"
+                },
+                "ownerName": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },

@@ -64,6 +64,7 @@
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import type { RetroAction } from '../../types/retro';
   import { buildTagSuggestions, setTagSuggestions } from '../../components/retro/retroTags';
+  import SessionLinks from '../../components/session/SessionLinks.svelte';
   import { claimKey } from '../../components/retro/claims';
   import { ClaimStore } from '../../claims.svelte';
 
@@ -123,6 +124,9 @@
   });
   const tagSuggestions = $derived(buildTagSuggestions(retro.tagOptions, retro.items));
   setTagSuggestions(() => tagSuggestions);
+  const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
+  // goes up when the links are to be read again
+  let linksVersion = $state(0);
   // viewers watch without taking part
   let viewOnly = $state(false);
   let watchers: Watcher[] = $state([]);
@@ -316,6 +320,9 @@
       case 'session_work_items_changed':
         issueLinks.refreshWorkItems();
         break;
+      case 'links_changed':
+        linksVersion++;
+        break;
       case 'join_code_required':
         JoinPassRequired = true;
         break;
@@ -329,6 +336,8 @@
         viewOnly = true;
         break;
       case 'init':
+        // they may have changed while the connection was down
+        linksVersion++;
         claims.clear();
         viewOnly = false;
         watchers = [];
@@ -1178,6 +1187,16 @@
     >
       {$LL.retroFacilitatorMovesOn()}
     </p>
+  {/if}
+  {#if linksEnabled && retro.id}
+    <SessionLinks
+      basePath="/api/retros/{retroId}"
+      canManage={isFacilitator}
+      version={linksVersion}
+      {xfetch}
+      {notifications}
+      class="px-6 py-2 border-b border-gray-300 dark:border-gray-700 print:hidden"
+    />
   {/if}
   {#if retro.phase === 'completed'}
     <RotiPrompt roti={retro.roti} onScore={submitRoti} />

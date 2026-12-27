@@ -8855,6 +8855,19 @@ const es: Translation = {
     techDebtPerSprint: 'Entregado por ciclo',
     techDebtNoSprints: 'Todavía no se ha completado ningún ciclo.',
   },
+  sessionLinks: 'Enlaces',
+  sessionLink: 'Enlazar',
+  sessionLinkSearch: 'Buscar por título',
+  sessionLinkNone: 'No se encontró nada que enlazar.',
+  sessionLinkRemove: 'Quitar {name:string}',
+  sessionLinksRestricted: '{count:number} {{enlace que no puedes abrir|enlaces que no puedes abrir}}',
+  sessionLinkWikiPage: 'Página de wiki',
+  sessionLinkDiagram: 'Diagrama',
+  sessionLinkSketchboard: 'Pizarra de bocetos',
+  sessionLinkLoadError: 'No se pudieron cargar los enlaces.',
+  sessionLinkError: 'No se pudo enlazar.',
+  sessionLinkLimit: 'Como máximo 20 enlaces.',
+  sessionLinkRemoveError: 'No se pudo quitar el enlace.',
 };
 
 export default es;

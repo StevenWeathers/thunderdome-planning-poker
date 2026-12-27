@@ -8824,6 +8824,19 @@ const pt: Translation = {
     techDebtPerSprint: 'Entregue por ciclo',
     techDebtNoSprints: 'Nenhum ciclo foi concluído ainda.',
   },
+  sessionLinks: 'Links',
+  sessionLink: 'Vincular',
+  sessionLinkSearch: 'Pesquisar por título',
+  sessionLinkNone: 'Nada encontrado para vincular.',
+  sessionLinkRemove: 'Remover {name:string}',
+  sessionLinksRestricted: '{count:number} {{link que você não pode abrir|links que você não pode abrir}}',
+  sessionLinkWikiPage: 'Página de wiki',
+  sessionLinkDiagram: 'Diagrama',
+  sessionLinkSketchboard: 'Quadro de esboços',
+  sessionLinkLoadError: 'Falha ao carregar os links.',
+  sessionLinkError: 'Não foi possível vincular.',
+  sessionLinkLimit: 'No máximo 20 links.',
+  sessionLinkRemoveError: 'Não foi possível remover o link.',
 };
 
 export default pt;

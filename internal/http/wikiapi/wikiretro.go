@@ -17,13 +17,15 @@ type publishRetroWikiPageBody struct {
 	Title string `json:"title" validate:"required,max=255"`
 	// ActionItemsLabel is what the action items are headed with, in the language the person reads
 	ActionItemsLabel string `json:"actionItemsLabel" validate:"required,max=100"`
+	// LinksLabel is what the links to the retro's links are headed with
+	LinksLabel string `json:"linksLabel" validate:"max=100"`
 } //	@name	http.publishRetroWikiPageBody
 
 // handlePublishRetroWikiPage adds the results of a completed retro to its team's wiki
 //
 //	@Summary		Publish Retro to Team Wiki
 //	@Description	for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-//	@Description	action items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+//	@Description	action items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
 //	@Tags			retro
 //	@Produce		json
 //	@Param			retroId	path		string						true	"the retro ID"
@@ -75,8 +77,14 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 			}
 		}
 
+		links, err := s.retroLinksHTML(r, retro.ID, body.LinksLabel)
+		if err != nil {
+			s.wikiFailure(w, r, "get retro wiki page links", err)
+			return
+		}
 		input := thunderdome.WikiPageInput{
-			Title: body.Title, BodyHTML: retroWikiHTML(retroPageSections(retro, body.ActionItemsLabel)),
+			Title:    body.Title,
+			BodyHTML: retroWikiHTML(retroPageSections(retro, body.ActionItemsLabel)) + links,
 		}
 		if err := input.Normalize(); err != nil {
 			s.wikiFailure(w, r, "validate retro wiki page", err)
@@ -102,6 +110,33 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 			zap.String("session_user_id", userID), zap.String("wiki_page_id", pageID))
 		web.Success(w, http.StatusOK, page, nil)
 	}
+}
+
+// retroLinksHTML renders links to the retro's links, leaving out those the publisher can't open
+func (s *Service) retroLinksHTML(r *http.Request, retroID string, label string) (string, error) {
+	if s.Links == nil {
+		return "", nil
+	}
+	list, err := s.Links.List(r.Context(),
+		thunderdome.LinkSession{Type: thunderdome.SessionTypeRetro, ID: retroID},
+		thunderdome.SessionLinkViewer{UserID: web.ViewerID(r), Kinds: s.SessionLinkKinds})
+	if err != nil {
+		return "", err
+	}
+
+	var links strings.Builder
+	for _, link := range list.Links {
+		links.WriteString(`<li><a href="` + html.EscapeString(s.Config.PathPrefix+link.Path) + `">` +
+			html.EscapeString(link.Title) + `</a></li>`)
+	}
+	if links.Len() == 0 {
+		return "", nil
+	}
+	if label == "" {
+		label = "Links"
+	}
+
+	return "<h2>" + html.EscapeString(label) + "</h2><ul>" + links.String() + "</ul>", nil
 }
 
 // retroWikiHTML renders a retro's results as a page's body. What people wrote is only ever text.
