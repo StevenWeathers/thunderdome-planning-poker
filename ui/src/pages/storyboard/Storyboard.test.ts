@@ -379,5 +379,10 @@ describe('Storyboard story links', () => {
     receive('links_changed', '');
 
     await expect.element(page.getByTestId('story-link-count')).not.toBeInTheDocument();
+
+    counts = { 'story-1': 1 };
+    receive('stories_restored', goals({ ...column('column-1', 'To Do'), stories: [story] as any }));
+
+    await expect.element(page.getByTestId('story-link-count')).toHaveTextContent('1');
   });
 });

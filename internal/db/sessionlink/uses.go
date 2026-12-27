@@ -10,17 +10,20 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// takingPart is the condition that the viewer, $2, has joined the session `e` of a kind, belongs to its team, or
-// administers above it. A join link they haven't used doesn't count.
+// takingPart is the condition that the viewer, $2, takes part in the session `e` of a kind, or is a global admin
 func takingPart(kind string) string {
-	user := "NULLIF($2::text, '')::uuid"
+	return `($2::text = '' OR ` + TakesPart(kind, "NULLIF($2::text, '')::uuid") + `)`
+}
 
-	return `($2::text = '' OR (NOT ` + db.SessionDisabled(kind, "e", user) + ` AND (e.owner_id = ` + user + `
+// TakesPart is the condition that the user, an SQL expression, has joined the session `e` of a kind, belongs to its
+// team, or administers above it. A join link they haven't used doesn't count.
+func TakesPart(kind string, user string) string {
+	return `(NOT ` + db.SessionDisabled(kind, "e", user) + ` AND (e.owner_id = ` + user + `
 		OR EXISTS (SELECT 1 FROM thunderdome.` + kind + `_user j WHERE j.` + kind + `_id = e.id AND j.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.` + kind + `_facilitator f
 			WHERE f.` + kind + `_id = e.id AND f.user_id = ` + user + `)
 		OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = e.team_id AND tu.user_id = ` + user + `)
-		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE))))`
+		OR COALESCE(` + db.TeamAdminCondition("e.team_id", user) + `, FALSE)))`
 }
 
 // Uses gets the sessions that something the viewer can open is linked to, of those the viewer takes part in. The

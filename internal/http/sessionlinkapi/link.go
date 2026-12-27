@@ -81,10 +81,10 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, base string, guards Guar
 	s.RegisterListRoute(router, base, guards, session)
 	manage := func(h http.HandlerFunc) http.HandlerFunc {
 		if session.ConfirmEditor != nil {
-			return only(s.editor(session, s.story(session, h)))
+			return only(s.editorOnly(session, s.shownStoryOnly(session, h)))
 		}
 
-		return only(s.facilitator(session, s.story(session, h)))
+		return only(s.facilitator(session, s.shownStoryOnly(session, h)))
 	}
 	router.Handle("GET "+base+"/links/targets", manage(s.handleTargets(session)))
 	router.Handle("POST "+base+"/links", manage(s.handleLink(session)))
@@ -97,8 +97,8 @@ func (s *Service) RegisterStoryCountsRoute(router *http.ServeMux, base string, g
 		guards.SignedIn(s.reader(session, s.handleStoryCounts(session))))
 }
 
-// editor lets only those who may edit through
-func (s *Service) editor(session Session, h http.HandlerFunc) http.HandlerFunc {
+// editorOnly lets only those who may edit through
+func (s *Service) editorOnly(session Session, h http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)
 		if !ok || !session.ConfirmEditor(w, r, asked.ID) {
@@ -109,8 +109,8 @@ func (s *Service) editor(session Session, h http.HandlerFunc) http.HandlerFunc {
 	}
 }
 
-// story turns away requests for a story that is kept from the user
-func (s *Service) story(session Session, h http.HandlerFunc) http.HandlerFunc {
+// shownStoryOnly turns away requests for a story that is kept from the user
+func (s *Service) shownStoryOnly(session Session, h http.HandlerFunc) http.HandlerFunc {
 	if session.ConfirmStory == nil {
 		return h
 	}
@@ -129,7 +129,7 @@ func (s *Service) story(session Session, h http.HandlerFunc) http.HandlerFunc {
 func (s *Service) RegisterListRoute(router *http.ServeMux, base string, guards Guards, session Session) {
 	// those watching, who aren't taking part, read them too
 	router.Handle("GET "+base+"/links",
-		guards.SignedIn(s.reader(session, s.story(session, s.handleList(session)))))
+		guards.SignedIn(s.reader(session, s.shownStoryOnly(session, s.handleList(session)))))
 }
 
 // asked is the session of the request, which fails it when an ID isn't one

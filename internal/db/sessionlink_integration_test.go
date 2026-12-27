@@ -681,5 +681,18 @@ func TestStoryboardStoryLinks(t *testing.T) {
 			"", "", 0)
 		require.NoError(t, err)
 		assert.Equal(t, []string{"Flow"}, titles(list(of(imported, stories[0].ID), f.member)))
+
+		// those who take part in the storyboard without having joined it, and global admins, get them too
+		facilitator, admin, stranger := insertUser(t, f.d), insertUser(t, f.d), insertUser(t, f.d)
+		f.exec(`INSERT INTO thunderdome.storyboard_facilitator (storyboard_id, user_id) VALUES ($1, $2)`, story.ID,
+			facilitator)
+		f.exec(`UPDATE thunderdome.users SET type = 'ADMIN' WHERE id = $1`, admin)
+		for userID, want := range map[string]int{facilitator: 1, admin: 1, stranger: 0} {
+			game := newGame()
+			stories, err := games.CreateStoryboardStory(ctx, game, story.StoryID, userID, "Sign in", "Story", "", "",
+				"", "", 0)
+			require.NoError(t, err)
+			assert.Len(t, list(of(game, stories[0].ID), f.member).Links, want)
+		}
 	})
 }

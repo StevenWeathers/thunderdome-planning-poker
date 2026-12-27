@@ -358,7 +358,8 @@ func listSelects(asked thunderdome.LinkSession, on *session) []string {
 }
 
 // StoryCounts gets how many links each story of a storyboard lists to the viewer, those they can't open
-// included, by the story's ID. Stories without any, and those hidden from the user, are left out.
+// included, by the story's ID. Stories without any, and those hidden from the user, are left out. userID is the
+// person asking, whose own hidden stories they see, while the viewer's is empty for a global admin.
 func (s *Service) StoryCounts(ctx context.Context, storyboardID string, userID string,
 	viewer thunderdome.SessionLinkViewer,
 ) (map[string]int, error) {

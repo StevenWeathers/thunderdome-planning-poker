@@ -411,6 +411,8 @@
       case 'stories_restored':
         storyboard.goals = JSON.parse(parsedEvent.value);
         archiveVersion++;
+        // archived stories aren't counted, so what comes back has to be
+        linksVersion++;
         break;
       case 'releases_updated':
         storyboard.releases = JSON.parse(parsedEvent.value);

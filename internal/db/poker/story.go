@@ -11,6 +11,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sessionlink"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 
 	"go.uber.org/zap"
@@ -197,8 +198,8 @@ func (d *Service) CreateStory(pokerID string, name string, storyType string, ref
 }
 
 // CreateStoryboardStory adds a story imported from a storyboard. When that one has a work item the user can open, the
-// new story is linked to it too. It takes that one's wiki pages, diagrams and sketchboards when the user belongs to
-// the storyboard.
+// new story is linked to it too. It takes that one's wiki pages, diagrams and sketchboards when the user takes part
+// in the storyboard.
 func (d *Service) CreateStoryboardStory(ctx context.Context, pokerID string, storyboardStoryID string, userID string, name string,
 	storyType string, referenceID string, link string, description string, acceptanceCriteria string, priority int32,
 ) ([]*thunderdome.Story, error) {
@@ -222,11 +223,10 @@ func (d *Service) CreateStoryboardStory(ctx context.Context, pokerID string, sto
 			SELECT $1, l.wiki_page_id, l.diagram_id, l.sketchboard_id, l.created_by, l.created_at
 			FROM thunderdome.session_link l
 			JOIN thunderdome.storyboard_story s ON s.id = l.storyboard_story_id
-			JOIN thunderdome.storyboard b ON b.id = s.storyboard_id
+			JOIN thunderdome.storyboard e ON e.id = s.storyboard_id
 			WHERE s.id = $2 AND (NOT s.hidden OR s.author_id = $3)
-				AND (b.owner_id = $3
-					OR EXISTS (SELECT 1 FROM thunderdome.storyboard_user u WHERE u.storyboard_id = b.id AND u.user_id = $3)
-					OR EXISTS (SELECT 1 FROM thunderdome.active_team_user tu WHERE tu.team_id = b.team_id AND tu.user_id = $3))`,
+				AND (EXISTS (SELECT 1 FROM thunderdome.users u WHERE u.id = $3 AND u.type = 'ADMIN')
+					OR `+sessionlink.TakesPart("storyboard", "$3")+`)`,
 			storyID, storyboardStoryID, userID,
 		); err != nil {
 			d.Logger.Error("copy imported storyboard story links error", zap.Error(err),
