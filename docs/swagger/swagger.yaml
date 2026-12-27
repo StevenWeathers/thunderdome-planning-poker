@@ -3305,6 +3305,10 @@ definitions:
     type: object
   http.releaseShipRequestBody:
     properties:
+      publishReleaseNotes:
+        description: PublishReleaseNotes publishes the release's notes with it, so
+          that the emails about what shipped link them
+        type: boolean
       targetReleaseId:
         description: TargetReleaseID is the upcoming release unfinished items move
           to
@@ -92926,7 +92930,8 @@ paths:
     post:
       description: |-
         marks a release released, moving its unfinished work items to another upcoming release, taking them
-        out, or keeping them. For project admins.
+        out, or keeping them. For project admins. With publishReleaseNotes the release notes are published
+        too, which is refused, leaving the release upcoming, for the reasons publishing them is.
       parameters:
       - description: the project ID
         in: path
@@ -92953,6 +92958,10 @@ paths:
             $ref: '#/definitions/http.standardJsonResponse'
         "400":
           description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "404":

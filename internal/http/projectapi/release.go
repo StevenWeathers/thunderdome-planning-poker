@@ -22,6 +22,8 @@ type releaseShipRequestBody struct {
 	Unfinished string `json:"unfinished" validate:"required,oneof=move remove keep"`
 	// TargetReleaseID is the upcoming release unfinished items move to
 	TargetReleaseID string `json:"targetReleaseId" validate:"required_if=Unfinished move,omitempty,uuid"`
+	// PublishReleaseNotes publishes the release's notes with it, so that the emails about what shipped link them
+	PublishReleaseNotes bool `json:"publishReleaseNotes"`
 } //	@name	http.releaseShipRequestBody
 
 type itemReleaseRequestBody struct {
@@ -220,7 +222,8 @@ func (s *Service) handleProjectReleaseDelete() http.HandlerFunc {
 //
 //	@Summary		Release Project Release
 //	@Description	marks a release released, moving its unfinished work items to another upcoming release, taking them
-//	@Description	out, or keeping them. For project admins.
+//	@Description	out, or keeping them. For project admins. With publishReleaseNotes the release notes are published
+//	@Description	too, which is refused, leaving the release upcoming, for the reasons publishing them is.
 //	@Tags			release
 //	@Produce		json
 //	@Param			projectId	path		string					true	"the project ID"
@@ -228,6 +231,7 @@ func (s *Service) handleProjectReleaseDelete() http.HandlerFunc {
 //	@Param			release		body		releaseShipRequestBody	true	"what happens to unfinished items"
 //	@Success		200			{object}	http.standardJsonResponse{}
 //	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		403			{object}	http.standardJsonResponse{}
 //	@Failure		404			{object}	http.standardJsonResponse{}
 //	@Failure		409			{object}	http.standardJsonResponse{}
 //	@Failure		500			{object}	http.standardJsonResponse{}
@@ -249,8 +253,12 @@ func (s *Service) handleProjectReleaseShip() http.HandlerFunc {
 		}
 		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
 
+		if body.PublishReleaseNotes && !s.confirmCanPublish(w, r, ids[0]) {
+			return
+		}
+
 		err := s.WorkItemDataSvc.ShipRelease(r.Context(), ids[0], ids[1], userID, body.Unfinished,
-			body.TargetReleaseID)
+			body.TargetReleaseID, body.PublishReleaseNotes)
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "release", err)
 			return

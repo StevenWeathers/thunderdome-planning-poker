@@ -114453,7 +114453,7 @@
         },
         "/projects/{projectId}/releases/{releaseId}/release": {
             "post": {
-                "description": "marks a release released, moving its unfinished work items to another upcoming release, taking them\nout, or keeping them. For project admins.",
+                "description": "marks a release released, moving its unfinished work items to another upcoming release, taking them\nout, or keeping them. For project admins. With publishReleaseNotes the release notes are published\ntoo, which is refused, leaving the release upcoming, for the reasons publishing them is.",
                 "produces": [
                     "application/json"
                 ],
@@ -114495,6 +114495,12 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -174254,6 +174260,10 @@
                 "unfinished"
             ],
             "properties": {
+                "publishReleaseNotes": {
+                    "description": "PublishReleaseNotes publishes the release's notes with it, so that the emails about what shipped link them",
+                    "type": "boolean"
+                },
                 "targetReleaseId": {
                     "description": "TargetReleaseID is the upcoming release unfinished items move to",
                     "type": "string"

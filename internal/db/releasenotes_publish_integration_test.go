@@ -38,11 +38,11 @@ func TestPublishedReleaseNotes(t *testing.T) {
 		require.NoError(t, err)
 	}
 	publish := func() error {
-		_, err := items.PublishReleaseNotes(ctx, project, release.ID)
+		_, err := items.PublishReleaseNotes(ctx, project, release.ID, author)
 		return err
 	}
 	ship := func() {
-		require.NoError(t, items.ShipRelease(ctx, project, release.ID, author, thunderdome.ReleaseUnfinishedKeep, ""))
+		require.NoError(t, items.ShipRelease(ctx, project, release.ID, author, thunderdome.ReleaseUnfinishedKeep, "", false))
 	}
 	shown := func() int {
 		page, err := portals.ListPublicReleaseNotes(ctx, project, 10, 0)

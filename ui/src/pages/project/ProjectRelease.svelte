@@ -59,6 +59,8 @@
   let showAdd = $state(false);
   // whether release notes are written, which deleting the release takes with it
   let hasNotes = $state(false);
+  // whether those are a draft a feedback portal can show, which releasing offers to publish
+  let publishable = $state(false);
   // the item whose removal waits on what happens to those under it
   let removing = $state<WorkItem | null>(null);
 
@@ -104,6 +106,7 @@
   const releaseErrors: Record<string, () => string> = {
     RELEASE_RELEASED: () => $LL.releaseReleasedError(),
     RELEASE_REMOVE_FORBIDDEN: () => $LL.releaseRemoveForbidden(),
+    RELEASE_NOTES_PORTAL_OFF: () => $LL.releaseNotesPublishNeedsPortal(),
   };
 
   /** runs a change to the release, then shows what it left */
@@ -120,12 +123,12 @@
       });
   }
 
-  function ship(unfinished: Unfinished, targetReleaseId: string) {
+  function ship(unfinished: Unfinished, targetReleaseId: string, publishReleaseNotes: boolean) {
     showShip = false;
     change(
       `/releases/${releaseId}/release`,
       'POST',
-      { unfinished, targetReleaseId },
+      { unfinished, targetReleaseId, publishReleaseNotes },
       $LL.releaseShipped(),
       $LL.releaseSaveError,
     );
@@ -257,7 +260,10 @@
           {releaseId}
           isAdmin={isAdmin && !meta.archivedAt}
           released={!!release.releasedAt}
-          onLoaded={notes => (hasNotes = notes.version > 0)}
+          onLoaded={notes => {
+            hasNotes = notes.version > 0;
+            publishable = hasNotes && !notes.publishedAt && !!notes.portalSlug;
+          }}
         />
       {/key}
 
@@ -334,7 +340,13 @@
       />
     {/if}
     {#if showShip && release}
-      <ShipRelease {release} {targets} toggleClose={() => (showShip = false)} onShip={ship} />
+      <ShipRelease
+        {release}
+        {targets}
+        hasDraft={publishable}
+        toggleClose={() => (showShip = false)}
+        onShip={ship}
+      />
     {/if}
     {#if showAdd}
       <AddReleaseItems

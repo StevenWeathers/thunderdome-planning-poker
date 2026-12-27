@@ -39,7 +39,7 @@ func (s *releaseNotesStub) ListReleaseNotesItems(context.Context, string, string
 	return []*thunderdome.ReleaseNotesItemGroup{}, s.err
 }
 
-func (s *releaseNotesStub) PublishReleaseNotes(context.Context, string, string) (*thunderdome.ReleaseNotes, error) {
+func (s *releaseNotesStub) PublishReleaseNotes(context.Context, string, string, string) (*thunderdome.ReleaseNotes, error) {
 	return &thunderdome.ReleaseNotes{PortalSlug: "ideas"}, s.err
 }
 

@@ -73,18 +73,20 @@ func (s *Service) SaveReleaseNotes(ctx context.Context, projectID string, releas
 
 // publishReleaseNotes makes the notes of a released release public, which needs a portal to show them. The HTTP layer
 // also asks that the project is subscribed.
-func publishReleaseNotes(ctx context.Context, tx *sql.Tx, projectID string, releaseID string) error {
+func publishReleaseNotes(ctx context.Context, tx *sql.Tx, projectID string, releaseID string, userID string) error {
 	released, err := isReleased(ctx, tx, projectID, releaseID)
 	if err != nil {
 		return err
 	}
-	var written, portal bool
+	var written, first, portal bool
 	if err := tx.QueryRowContext(ctx,
 		`SELECT EXISTS (SELECT 1 FROM thunderdome.project_release_notes WHERE project_id = $1 AND release_id = $2),
+			EXISTS (SELECT 1 FROM thunderdome.project_release_notes
+				WHERE project_id = $1 AND release_id = $2 AND first_published_at IS NULL),
 			EXISTS (SELECT 1 FROM thunderdome.feedback_portal f
 				WHERE f.project_id = $1 AND `+feedback.ReleaseNotesPortal+`)`,
 		projectID, releaseID,
-	).Scan(&written, &portal); err != nil {
+	).Scan(&written, &first, &portal); err != nil {
 		return fmt.Errorf("publish release notes error: %w", err)
 	}
 	switch {
@@ -104,14 +106,18 @@ func publishReleaseNotes(ctx context.Context, tx *sql.Tx, projectID string, rele
 		return fmt.Errorf("publish release notes error: %w", err)
 	}
 
-	return nil
+	if !first {
+		return nil
+	}
+
+	return queueReleaseNotesWebhook(ctx, tx, projectID, releaseID, userID)
 }
 
 // PublishReleaseNotes publishes a release's notes on the project's feedback portal
-func (s *Service) PublishReleaseNotes(ctx context.Context, projectID string, releaseID string,
+func (s *Service) PublishReleaseNotes(ctx context.Context, projectID string, releaseID string, userID string,
 ) (*thunderdome.ReleaseNotes, error) {
 	if err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		return publishReleaseNotes(ctx, tx, projectID, releaseID)
+		return publishReleaseNotes(ctx, tx, projectID, releaseID, userID)
 	}); err != nil {
 		return nil, err
 	}

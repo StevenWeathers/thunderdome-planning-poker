@@ -13608,6 +13608,14 @@ type RootTranslation = {
 	 */
 	releaseNotes: string
 	/**
+	 * P​u​b​l​i​s​h​ ​r​e​l​e​a​s​e​ ​n​o​t​e​s​ ​n​o​w
+	 */
+	releaseNotesPublishNow: string
+	/**
+	 * R​e​l​e​a​s​e​ ​n​o​t​e​s​ ​p​u​b​l​i​s​h​e​d
+	 */
+	projectWebhookEventReleaseNotesPublished: string
+	/**
 	 * P​u​b​l​i​s​h
 	 */
 	releaseNotesPublish: string
@@ -47388,6 +47396,14 @@ export type TranslationFunctions = {
 	 * Release notes
 	 */
 	releaseNotes: () => LocalizedString
+	/**
+	 * Publish release notes now
+	 */
+	releaseNotesPublishNow: () => LocalizedString
+	/**
+	 * Release notes published
+	 */
+	projectWebhookEventReleaseNotesPublished: () => LocalizedString
 	/**
 	 * Publish
 	 */

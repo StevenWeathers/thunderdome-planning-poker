@@ -3405,6 +3405,8 @@ const fa: Translation = {
   releaseUnfinishedKeep: 'در انتشار بمانند',
   releaseDeleteConfirm: 'این انتشار حذف شود؟ موارد آن بدون انتشار باقی می‌مانند.',
   releaseNotes: 'یادداشت‌های انتشار',
+  releaseNotesPublishNow: 'اکنون یادداشت‌های انتشار منتشر شود',
+  projectWebhookEventReleaseNotesPublished: 'یادداشت‌های انتشار منتشر شد',
   releaseNotesPublish: 'انتشار دادن',
   releaseNotesUnpublish: 'لغو انتشار',
   releaseNotesPublished: 'منتشرشده',

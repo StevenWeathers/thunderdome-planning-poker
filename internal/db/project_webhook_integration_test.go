@@ -152,7 +152,7 @@ func TestProjectWebhooks(t *testing.T) {
 		require.NoError(t, completeSprint(items, ctx, project, sprint.ID, user, thunderdome.SprintUnfinishedBacklog, ""))
 		release, err := items.CreateRelease(ctx, project, user, thunderdome.ReleaseInput{Name: "1.0"})
 		require.NoError(t, err)
-		require.NoError(t, items.ShipRelease(ctx, project, release.ID, user, thunderdome.ReleaseUnfinishedKeep, ""))
+		require.NoError(t, items.ShipRelease(ctx, project, release.ID, user, thunderdome.ReleaseUnfinishedKeep, "", false))
 
 		payloads := queued(all.ID)
 		events := eventsOf(payloads)

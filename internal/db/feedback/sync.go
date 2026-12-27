@@ -44,11 +44,18 @@ func (s *Service) queueEmails(ctx context.Context, tx *sql.Tx, postIDs []string,
 	}
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO thunderdome.feedback_notification (post_id, email, token, status)
-		SELECT s.post_id, s.email, s.token, $2 FROM thunderdome.feedback_subscriber s
+		SELECT s.post_id, s.email, s.token, $2::varchar FROM thunderdome.feedback_subscriber s
 		JOIN thunderdome.feedback_post p ON p.id = s.post_id
 		JOIN thunderdome.feedback_portal f ON f.project_id = p.project_id
 		-- followers aren't sent to a portal the public isn't served
-		WHERE s.post_id = ANY($1) AND `+s.mailablePortal()+` AND f.share_locked_at IS NULL`,
+		WHERE s.post_id = ANY($1) AND `+s.mailablePortal()+` AND f.share_locked_at IS NULL
+			-- a follower is told a post shipped once, even when its release is reopened and released again, or the
+			-- post they followed was merged into this one
+			AND ($2::varchar <> '`+thunderdome.FeedbackStatusShipped+`' OR NOT EXISTS (
+				SELECT 1 FROM thunderdome.feedback_notification told
+				JOIN thunderdome.feedback_post tp ON tp.id = told.post_id
+				WHERE (tp.id = s.post_id OR tp.merged_into_id = s.post_id) AND LOWER(told.email) = LOWER(s.email)
+					AND told.status = $2::varchar AND told.discarded_at IS NULL))`,
 		postIDs, status); err != nil {
 		return fmt.Errorf("queue feedback emails error: %w", err)
 	}
@@ -138,7 +145,12 @@ func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retr
 			)
 			RETURNING n.id, n.post_id, n.email, n.token, n.status, n.created_at
 		)
-		SELECT c.id, c.post_id, c.email, c.token, c.status, p.title, project.name, f.slug
+		SELECT c.id, c.post_id, c.email, c.token, c.status, p.title, project.name, f.slug,
+			COALESCE((SELECT n.release_id::text `+publishedNotesFrom+`
+				WHERE c.status = '`+thunderdome.FeedbackStatusShipped+`' AND n.project_id = p.project_id
+					AND `+publishedNotesWhere+`
+					AND n.release_id = COALESCE(p.release_id,
+						(SELECT i.release_id FROM thunderdome.project_item i WHERE i.id = p.item_id))), '')
 		FROM claimed c
 		JOIN thunderdome.feedback_post p ON p.id = c.post_id
 		JOIN thunderdome.project ON project.id = p.project_id
@@ -154,7 +166,7 @@ func (s *Service) ClaimFeedbackEmails(ctx context.Context, maxAttempts int, retr
 	for rows.Next() {
 		var q thunderdome.QueuedFeedbackEmail
 		if err := rows.Scan(&q.ID, &q.PostID, &q.Email, &q.Token, &q.Status, &q.PostTitle, &q.ProjectName,
-			&q.PortalSlug); err != nil {
+			&q.PortalSlug, &q.ReleaseNotesID); err != nil {
 			return nil, fmt.Errorf("scan feedback email error: %w", err)
 		}
 		queued = append(queued, q)

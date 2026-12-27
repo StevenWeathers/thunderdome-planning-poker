@@ -129,7 +129,7 @@
       <li>
         <strong>Publish them</strong> once the release is released. They appear under <em>What's new</em> on the
         project's public feedback portal, with the ideas linked to the release or its work items, and those ideas link
-        back.
+        back. Publish them as you release, and the emails telling followers their idea shipped link to the notes.
       </li>
     </ol>
     <p>

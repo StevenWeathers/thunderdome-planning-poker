@@ -248,9 +248,9 @@ func (s *Service) DeleteRelease(ctx context.Context, projectID string, releaseID
 }
 
 // ShipRelease marks a release released. Its unfinished active items are moved to another upcoming release, taken out,
-// or kept in it.
+// or kept in it. With publishNotes its release notes are published too, or neither happens.
 func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID string, userID string,
-	unfinished string, targetID string,
+	unfinished string, targetID string, publishNotes bool,
 ) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		released, err := isReleased(ctx, tx, projectID, releaseID)
@@ -294,6 +294,11 @@ func (s *Service) ShipRelease(ctx context.Context, projectID string, releaseID s
 			`UPDATE thunderdome.project_release SET released_at = NOW(), updated_at = NOW() WHERE id = $1`, releaseID,
 		); err != nil {
 			return fmt.Errorf("release error: %w", err)
+		}
+		if publishNotes {
+			if err := publishReleaseNotes(ctx, tx, projectID, releaseID, userID); err != nil {
+				return err
+			}
 		}
 
 		return queueReleaseWebhook(ctx, tx, projectID, releaseID, userID)

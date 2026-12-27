@@ -438,6 +438,8 @@ type QueuedFeedbackEmail struct {
 	ProjectName string
 	PortalSlug  string
 	PostID      string
+	// ReleaseNotesID is the release whose published notes say what shipped, set for shipped emails that have them
+	ReleaseNotesID string
 }
 
 // FeedbackStatusFor is the status of a post that follows work, given the category of its work item's status and

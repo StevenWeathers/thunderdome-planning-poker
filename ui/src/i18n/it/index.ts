@@ -3446,6 +3446,8 @@ const it: Translation = {
   releaseUnfinishedKeep: 'Lasciali nel rilascio',
   releaseDeleteConfirm: 'Eliminare questo rilascio? I suoi elementi restano, senza rilascio.',
   releaseNotes: 'Note di rilascio',
+  releaseNotesPublishNow: 'Pubblica ora le note di rilascio',
+  projectWebhookEventReleaseNotesPublished: 'Note di rilascio pubblicate',
   releaseNotesPublish: 'Pubblica',
   releaseNotesUnpublish: 'Ritira dalla pubblicazione',
   releaseNotesPublished: 'Pubblicato',

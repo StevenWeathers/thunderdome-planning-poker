@@ -172,7 +172,9 @@ func (s *Service) handleReleaseNotesPublish() http.HandlerFunc {
 			return
 		}
 
-		notes, err := s.WorkItemDataSvc.PublishReleaseNotes(r.Context(), ids[0], ids[1])
+		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
+
+		notes, err := s.WorkItemDataSvc.PublishReleaseNotes(r.Context(), ids[0], ids[1], userID)
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "publish release notes", err)
 			return

@@ -3425,6 +3425,8 @@ const ru: Translation = {
   releaseUnfinishedKeep: 'Оставить в релизе',
   releaseDeleteConfirm: 'Удалить релиз? Его элементы останутся без релиза.',
   releaseNotes: 'Заметки о релизе',
+  releaseNotesPublishNow: 'Опубликовать заметки о релизе сейчас',
+  projectWebhookEventReleaseNotesPublished: 'Заметки о релизе опубликованы',
   releaseNotesPublish: 'Опубликовать',
   releaseNotesUnpublish: 'Снять с публикации',
   releaseNotesPublished: 'Опубликовано',

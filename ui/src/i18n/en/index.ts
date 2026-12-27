@@ -3413,6 +3413,8 @@ const en: BaseTranslation = {
   releaseUnfinishedKeep: 'Leave them in the release',
   releaseDeleteConfirm: 'Delete this release? Its work items stay, in no release.',
   releaseNotes: 'Release notes',
+  releaseNotesPublishNow: 'Publish release notes now',
+  projectWebhookEventReleaseNotesPublished: 'Release notes published',
   releaseNotesPublish: 'Publish',
   releaseNotesUnpublish: 'Unpublish',
   releaseNotesPublished: 'Published',

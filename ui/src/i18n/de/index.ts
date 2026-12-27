@@ -3467,6 +3467,8 @@ const de: Translation = {
   releaseUnfinishedKeep: 'Im Release belassen',
   releaseDeleteConfirm: 'Dieses Release löschen? Seine Arbeitselemente bleiben erhalten, ohne Release.',
   releaseNotes: 'Versionshinweise',
+  releaseNotesPublishNow: 'Versionshinweise jetzt veröffentlichen',
+  projectWebhookEventReleaseNotesPublished: 'Versionshinweise veröffentlicht',
   releaseNotesPublish: 'Veröffentlichen',
   releaseNotesUnpublish: 'Veröffentlichung zurücknehmen',
   releaseNotesPublished: 'Veröffentlicht',
