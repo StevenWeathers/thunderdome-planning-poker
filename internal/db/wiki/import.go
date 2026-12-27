@@ -71,7 +71,7 @@ func (s *Service) ImportPages(ctx context.Context, wikiID string, userID string,
 		return err
 	}
 	for i, page := range pages {
-		s.saveItemLinks(ctx, page.ID, bodies[i])
+		s.saveLinks(ctx, page.ID, bodies[i])
 	}
 
 	return nil

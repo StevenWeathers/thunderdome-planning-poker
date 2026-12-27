@@ -68,12 +68,17 @@ type Guards struct {
 // RegisterRoutes adds the routes of a session's links below base
 func (s *Service) RegisterRoutes(router *http.ServeMux, base string, guards Guards, session Session) {
 	only := func(h http.HandlerFunc) http.HandlerFunc { return guards.SignedIn(guards.Member(h)) }
-	// those watching, who aren't taking part, read them too
-	router.Handle("GET "+base+"/links", guards.SignedIn(s.reader(session, s.handleList(session))))
+	s.RegisterListRoute(router, base, guards, session)
 	router.Handle("GET "+base+"/links/targets", only(s.facilitator(session, s.handleTargets(session))))
 	router.Handle("POST "+base+"/links", only(s.facilitator(session, s.handleLink(session))))
 	router.Handle("DELETE "+base+"/links/{linkId}",
 		only(s.facilitator(session, s.handleUnlink(session))))
+}
+
+// RegisterListRoute adds only the reading of what is listed, for what nothing is linked to but has pages linking it
+func (s *Service) RegisterListRoute(router *http.ServeMux, base string, guards Guards, session Session) {
+	// those watching, who aren't taking part, read them too
+	router.Handle("GET "+base+"/links", guards.SignedIn(s.reader(session, s.handleList(session))))
 }
 
 // asked is the session of the request, which fails it when an ID isn't one
@@ -163,7 +168,9 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 // handleList gets what is linked to a session
 //
 //	@Summary		Get Session Links
-//	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't
+//	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+//	@Description	Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
+//	@Description	its work item. A game as a whole lists only the wiki pages that link to it.
 //	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
@@ -178,6 +185,7 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 //	@Router			/retros/{retroId}/links [get]
 //	@Router			/storyboards/{storyboardId}/links [get]
 //	@Router			/battles/{battleId}/plans/{planId}/links [get]
+//	@Router			/battles/{battleId}/links [get]
 func (s *Service) handleList(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		asked, ok := s.asked(w, r, session)

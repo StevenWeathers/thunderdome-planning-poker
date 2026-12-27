@@ -126,6 +126,10 @@ func (s *Service) retroLinksHTML(r *http.Request, retroID string, label string) 
 
 	var links strings.Builder
 	for _, link := range list.Links {
+		// a page that only links to the retro isn't linked to it
+		if link.ID == "" {
+			continue
+		}
 		links.WriteString(`<li><a href="` + html.EscapeString(s.Config.PathPrefix+link.Path) + `">` +
 			html.EscapeString(link.Title) + `</a></li>`)
 	}

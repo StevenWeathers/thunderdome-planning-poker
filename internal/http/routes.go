@@ -181,6 +181,12 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	// Planning Poker games(s)
 	if s.Config.FeaturePoker {
 		planning.RegisterRoutes(router, prefix, live.poker)
+		s.linkAPI().RegisterListRoute(router, prefix+"/api/battles/{battleId}",
+			s.linkGuards(nil),
+			sessionlinkapi.Session{
+				Type: thunderdome.SessionTypePoker, IDParam: "battleId",
+				ConfirmReader: s.linkReader(thunderdome.SessionTypePoker),
+			})
 		s.linkAPI().RegisterRoutes(router, prefix+"/api/battles/{battleId}/plans/{planId}",
 			// every change is checked to be a facilitator's, so games need no check of their players
 			s.linkGuards(func(h http.HandlerFunc) http.HandlerFunc { return h }),

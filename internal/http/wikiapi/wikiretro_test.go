@@ -122,6 +122,8 @@ func TestPublishRetroWikiPageLinks(t *testing.T) {
 			name: "those the publisher can open are linked", userType: thunderdome.RegisteredUserType,
 			list: &thunderdome.SessionLinkList{Restricted: 2, Links: []*thunderdome.SessionLink{
 				{ID: "a1", Title: "Flow <1>", Path: "/diagrams/d1"},
+				// a page that only links to the retro
+				{Title: "Linking", Path: "/team/t/wiki/p"},
 			}},
 			viewerID: ownerUserID,
 			want:     `<h2>Linked</h2><ul><li><a href="/thunder/diagrams/d1">Flow &lt;1&gt;</a></li></ul>`,

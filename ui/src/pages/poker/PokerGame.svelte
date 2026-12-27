@@ -1330,6 +1330,17 @@
 
       <Watchers {watchers} class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg" />
 
+      <!-- the wiki pages that link to the game as a whole, shown only when there are some -->
+      {#if AppConfig.FeatureWiki && pokerGame.id}
+        <SessionLinks
+          basePath="/api/battles/{battleId}"
+          version={linksVersion}
+          {xfetch}
+          {notifications}
+          class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg"
+        />
+      {/if}
+
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />
         <div class="mt-4">

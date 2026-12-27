@@ -154,7 +154,7 @@ func (s *Service) ClonePage(ctx context.Context, wikiID string, pageID string, u
 		if err := s.DB.QueryRowContext(ctx,
 			`SELECT body_html FROM thunderdome.wiki_page WHERE wiki_id = $1 AND id = $2`, wikiID, id,
 		).Scan(&body); err == nil {
-			s.saveItemLinks(ctx, id, body)
+			s.saveLinks(ctx, id, body)
 		}
 	}
 

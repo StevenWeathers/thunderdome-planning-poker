@@ -7265,6 +7265,69 @@ const docTemplate = `{
                 }
             }
         },
+        "/battles/{battleId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Planning Poker game ID",
+                        "name": "battleId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/battles/{battleId}/plans": {
             "post": {
                 "description": "Creates a poker story",
@@ -7435,7 +7498,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
@@ -149650,7 +149713,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
@@ -153901,7 +153964,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
