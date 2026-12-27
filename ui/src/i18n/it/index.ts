@@ -8840,6 +8840,19 @@ const it: Translation = {
     techDebtPerSprint: 'Consegnato per ciclo',
     techDebtNoSprints: 'Nessun ciclo è stato ancora completato.',
   },
+  sessionAttachments: 'Allegati',
+  sessionAttach: 'Allega',
+  sessionAttachSearch: 'Cerca per titolo',
+  sessionAttachNone: 'Nessun elemento da allegare.',
+  sessionAttachmentRemove: 'Rimuovi {name:string}',
+  sessionAttachmentsRestricted: '{count:number} {{allegato che non puoi aprire|allegati che non puoi aprire}}',
+  sessionAttachmentWikiPage: 'Pagina wiki',
+  sessionAttachmentDiagram: 'Diagramma',
+  sessionAttachmentSketchboard: 'Lavagna per schizzi',
+  sessionAttachmentLoadError: 'Impossibile caricare gli allegati.',
+  sessionAttachmentError: 'Impossibile allegare.',
+  sessionAttachmentLimit: 'Al massimo 20 allegati.',
+  sessionAttachmentRemoveError: "Impossibile rimuovere l'allegato.",
 };
 
 export default it;

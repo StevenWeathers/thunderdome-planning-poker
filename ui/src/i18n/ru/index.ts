@@ -8772,6 +8772,19 @@ const ru: Translation = {
     techDebtPerSprint: 'Выполнено по циклам',
     techDebtNoSprints: 'Ни один цикл ещё не завершён.',
   },
+  sessionAttachments: 'Вложения',
+  sessionAttach: 'Прикрепить',
+  sessionAttachSearch: 'Поиск по названию',
+  sessionAttachNone: 'Нечего прикрепить.',
+  sessionAttachmentRemove: 'Открепить {name:string}',
+  sessionAttachmentsRestricted: 'Вложений, которые вы не можете открыть: {count:number}',
+  sessionAttachmentWikiPage: 'Страница вики',
+  sessionAttachmentDiagram: 'Диаграмма',
+  sessionAttachmentSketchboard: 'Доска для набросков',
+  sessionAttachmentLoadError: 'Не удалось загрузить вложения.',
+  sessionAttachmentError: 'Не удалось прикрепить.',
+  sessionAttachmentLimit: 'Не более 20 вложений.',
+  sessionAttachmentRemoveError: 'Не удалось открепить вложение.',
 };
 
 export default ru;

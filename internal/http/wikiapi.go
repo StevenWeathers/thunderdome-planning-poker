@@ -24,6 +24,8 @@ func (s *Service) wikiConfig() *wikiapi.Config {
 // wikiAPI serves wikis. Build it once New has set up live editing.
 func (s *Service) wikiAPI() *wikiapi.Service {
 	return &wikiapi.Service{
+		Attachments:         s.AttachmentDataSvc,
+		AttachmentKinds:     s.attachmentAPI().Kinds,
 		Guard:               s.guard(),
 		Config:              s.wikiConfig(),
 		Logger:              s.Logger,

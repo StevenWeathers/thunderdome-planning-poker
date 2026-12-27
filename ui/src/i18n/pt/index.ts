@@ -8805,6 +8805,19 @@ const pt: Translation = {
     techDebtPerSprint: 'Entregue por ciclo',
     techDebtNoSprints: 'Nenhum ciclo foi concluído ainda.',
   },
+  sessionAttachments: 'Anexos',
+  sessionAttach: 'Anexar',
+  sessionAttachSearch: 'Pesquisar por título',
+  sessionAttachNone: 'Nada encontrado para anexar.',
+  sessionAttachmentRemove: 'Remover {name:string}',
+  sessionAttachmentsRestricted: '{count:number} {{anexo que você não pode abrir|anexos que você não pode abrir}}',
+  sessionAttachmentWikiPage: 'Página de wiki',
+  sessionAttachmentDiagram: 'Diagrama',
+  sessionAttachmentSketchboard: 'Quadro de esboços',
+  sessionAttachmentLoadError: 'Falha ao carregar os anexos.',
+  sessionAttachmentError: 'Não foi possível anexar.',
+  sessionAttachmentLimit: 'No máximo 20 anexos.',
+  sessionAttachmentRemoveError: 'Não foi possível remover o anexo.',
 };
 
 export default pt;

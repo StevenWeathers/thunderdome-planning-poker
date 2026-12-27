@@ -8699,6 +8699,19 @@ const fa: Translation = {
     techDebtPerSprint: 'تحویل‌شده در هر چرخه',
     techDebtNoSprints: 'هنوز چرخه‌ای تکمیل نشده است.',
   },
+  sessionAttachments: 'پیوست‌ها',
+  sessionAttach: 'پیوست کردن',
+  sessionAttachSearch: 'جستجو بر اساس عنوان',
+  sessionAttachNone: 'چیزی برای پیوست پیدا نشد.',
+  sessionAttachmentRemove: 'حذف {name:string}',
+  sessionAttachmentsRestricted: '{count:number} پیوست که نمی‌توانید باز کنید',
+  sessionAttachmentWikiPage: 'صفحه ویکی',
+  sessionAttachmentDiagram: 'نمودار',
+  sessionAttachmentSketchboard: 'تخته طراحی',
+  sessionAttachmentLoadError: 'بارگیری پیوست‌ها ناموفق بود.',
+  sessionAttachmentError: 'پیوست کردن ممکن نشد.',
+  sessionAttachmentLimit: 'حداکثر ۲۰ پیوست.',
+  sessionAttachmentRemoveError: 'حذف پیوست ممکن نشد.',
 };
 
 export default fa;

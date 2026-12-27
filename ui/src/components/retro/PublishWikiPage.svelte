@@ -35,7 +35,9 @@
     }
     publishing = true;
     error = '';
-    xfetch(`/api/retros/${retroId}/wiki-page`, { body: { title, actionItemsLabel: $LL.actionItems() } })
+    xfetch(`/api/retros/${retroId}/wiki-page`, {
+      body: { title, actionItemsLabel: $LL.actionItems(), attachmentsLabel: $LL.sessionAttachments() },
+    })
       .then(res => res.json())
       .then(result => {
         published = result.data;

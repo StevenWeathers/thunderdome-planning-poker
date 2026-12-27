@@ -8836,6 +8836,19 @@ const es: Translation = {
     techDebtPerSprint: 'Entregado por ciclo',
     techDebtNoSprints: 'Todavía no se ha completado ningún ciclo.',
   },
+  sessionAttachments: 'Adjuntos',
+  sessionAttach: 'Adjuntar',
+  sessionAttachSearch: 'Buscar por título',
+  sessionAttachNone: 'No se encontró nada que adjuntar.',
+  sessionAttachmentRemove: 'Quitar {name:string}',
+  sessionAttachmentsRestricted: '{count:number} {{adjunto que no puedes abrir|adjuntos que no puedes abrir}}',
+  sessionAttachmentWikiPage: 'Página de wiki',
+  sessionAttachmentDiagram: 'Diagrama',
+  sessionAttachmentSketchboard: 'Pizarra de bocetos',
+  sessionAttachmentLoadError: 'No se pudieron cargar los adjuntos.',
+  sessionAttachmentError: 'No se pudo adjuntar.',
+  sessionAttachmentLimit: 'Como máximo 20 adjuntos.',
+  sessionAttachmentRemoveError: 'No se pudo quitar el adjunto.',
 };
 
 export default es;

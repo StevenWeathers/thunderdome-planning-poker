@@ -71,6 +71,7 @@ type SessionServices struct {
 	ColorLegendTemplateDataSvc ColorLegendTemplateDataSvc
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
+	AttachmentDataSvc          AttachmentDataSvc
 }
 
 // ProjectServices keep projects and what is planned, tracked and written for them

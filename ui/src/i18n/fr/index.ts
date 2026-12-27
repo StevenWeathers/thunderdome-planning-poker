@@ -8889,6 +8889,20 @@ const fr: Translation = {
     techDebtPerSprint: 'Livré par cycle',
     techDebtNoSprints: "Aucun cycle n'est encore terminé.",
   },
+  sessionAttachments: 'Pièces jointes',
+  sessionAttach: 'Joindre',
+  sessionAttachSearch: 'Rechercher par titre',
+  sessionAttachNone: 'Rien à joindre.',
+  sessionAttachmentRemove: 'Retirer {name:string}',
+  sessionAttachmentsRestricted:
+    '{count:number} {{pièce jointe que vous ne pouvez pas ouvrir|pièces jointes que vous ne pouvez pas ouvrir}}',
+  sessionAttachmentWikiPage: 'Page de wiki',
+  sessionAttachmentDiagram: 'Diagramme',
+  sessionAttachmentSketchboard: 'Tableau de croquis',
+  sessionAttachmentLoadError: 'Impossible de charger les pièces jointes.',
+  sessionAttachmentError: 'Impossible de joindre cet élément.',
+  sessionAttachmentLimit: '20 pièces jointes au maximum.',
+  sessionAttachmentRemoveError: 'Impossible de retirer la pièce jointe.',
 };
 
 export default fr;

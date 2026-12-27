@@ -3300,6 +3300,11 @@ definitions:
           the language the person reads
         maxLength: 100
         type: string
+      attachmentsLabel:
+        description: AttachmentsLabel is what the links to the retro's attachments
+          are headed with
+        maxLength: 100
+        type: string
       title:
         maxLength: 255
         type: string
@@ -3745,6 +3750,20 @@ definitions:
       ranked:
         description: Ranked is how many items of the backlog were put in order
         type: integer
+    type: object
+  http.sessionAttachBody:
+    properties:
+      id:
+        type: string
+      kind:
+        enum:
+        - wiki_page
+        - diagram
+        - sketchboard
+        type: string
+    required:
+    - id
+    - kind
     type: object
   http.shoutoutCreateRequestBody:
     properties:
@@ -6208,6 +6227,21 @@ definitions:
         type: integer
       workingAgreementCount:
         type: integer
+    type: object
+  thunderdome.AttachmentTarget:
+    properties:
+      id:
+        type: string
+      kind:
+        type: string
+      near:
+        description: Near is set for those of the session's team or project, which
+          are listed first
+        type: boolean
+      ownerName:
+        type: string
+      title:
+        type: string
     type: object
   thunderdome.Availability:
     properties:
@@ -15077,6 +15111,36 @@ definitions:
         description: Names are the names of the fields to make for the roles the inputs
           leave out, by role
         type: object
+    type: object
+  thunderdome.SessionAttachment:
+    properties:
+      id:
+        description: ID is that of the attachment, to take it off with
+        type: string
+      kind:
+        type: string
+      ownerName:
+        description: OwnerName is the project, team, department or organization it
+          belongs to
+        type: string
+      path:
+        description: Path is where it is in the app
+        type: string
+      targetId:
+        type: string
+      title:
+        type: string
+    type: object
+  thunderdome.SessionAttachmentList:
+    properties:
+      attachments:
+        items:
+          $ref: '#/definitions/thunderdome.SessionAttachment'
+        type: array
+      restricted:
+        description: Restricted is how many the viewer can't open, of which nothing
+          else is told
+        type: integer
     type: object
   thunderdome.SessionWorkItem:
     properties:
@@ -115356,6 +115420,168 @@ paths:
       summary: Create Session Work Item
       tags:
       - workItem
+  /retros/{retroId}/attachments:
+    get:
+      description: the wiki pages, diagrams and sketchboards attached that the user
+        can open, and how many they can't
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Session Attachments
+      tags:
+      - attachment
+    post:
+      consumes:
+      - application/json
+      description: |-
+        for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
+        Returns what is now attached.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: what to attach
+        in: body
+        name: attachment
+        required: true
+        schema:
+          $ref: '#/definitions/http.sessionAttachBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SessionAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach To Session
+      tags:
+      - attachment
+  /retros/{retroId}/attachments/{attachmentId}:
+    delete:
+      description: for facilitators, takes an attachment off. What was attached stays
+        as it is.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Detach From Session
+      tags:
+      - attachment
+  /retros/{retroId}/attachments/targets:
+    get:
+      description: for facilitators, what they can open and could attach, those of
+        the session's team and projects first
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: words of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.AttachmentTarget'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Session Attachment Targets
+      tags:
+      - attachment
   /retros/{retroId}/issue-links:
     get:
       description: the issues made in other tools from a retro's action items or a
@@ -115549,7 +115775,7 @@ paths:
     post:
       description: |-
         for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-        action items. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+        action items, with links to the attachments the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
       parameters:
       - description: the retro ID
         in: path

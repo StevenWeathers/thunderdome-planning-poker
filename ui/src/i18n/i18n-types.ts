@@ -34405,6 +34405,60 @@ type RootTranslation = {
 		 */
 		techDebtNoSprints: string
 	}
+	/**
+	 * A​t​t​a​c​h​m​e​n​t​s
+	 */
+	sessionAttachments: string
+	/**
+	 * A​t​t​a​c​h
+	 */
+	sessionAttach: string
+	/**
+	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
+	 */
+	sessionAttachSearch: string
+	/**
+	 * N​o​t​h​i​n​g​ ​f​o​u​n​d​ ​t​o​ ​a​t​t​a​c​h​.
+	 */
+	sessionAttachNone: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	sessionAttachmentRemove: RequiredParams<'name'>
+	/**
+	 * {​c​o​u​n​t​}​ ​a​t​t​a​c​h​m​e​n​t​{​{​s​}​}​ ​y​o​u​ ​c​a​n​'​t​ ​o​p​e​n
+	 * @param {number} count
+	 */
+	sessionAttachmentsRestricted: RequiredParams<'count'>
+	/**
+	 * W​i​k​i​ ​p​a​g​e
+	 */
+	sessionAttachmentWikiPage: string
+	/**
+	 * D​i​a​g​r​a​m
+	 */
+	sessionAttachmentDiagram: string
+	/**
+	 * S​k​e​t​c​h​b​o​a​r​d
+	 */
+	sessionAttachmentSketchboard: string
+	/**
+	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 */
+	sessionAttachmentLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​a​t​t​a​c​h​ ​i​t​.
+	 */
+	sessionAttachmentError: string
+	/**
+	 * A​t​ ​m​o​s​t​ ​2​0​ ​a​t​t​a​c​h​m​e​n​t​s​.
+	 */
+	sessionAttachmentLimit: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​r​e​m​o​v​e​ ​t​h​e​ ​a​t​t​a​c​h​m​e​n​t​.
+	 */
+	sessionAttachmentRemoveError: string
 }
 
 export type TranslationFunctions = {
@@ -67649,6 +67703,58 @@ What it does
 		 */
 		techDebtNoSprints: () => LocalizedString
 	}
+	/**
+	 * Attachments
+	 */
+	sessionAttachments: () => LocalizedString
+	/**
+	 * Attach
+	 */
+	sessionAttach: () => LocalizedString
+	/**
+	 * Search by title
+	 */
+	sessionAttachSearch: () => LocalizedString
+	/**
+	 * Nothing found to attach.
+	 */
+	sessionAttachNone: () => LocalizedString
+	/**
+	 * Remove {name}
+	 */
+	sessionAttachmentRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * {count} attachment{{s}} you can't open
+	 */
+	sessionAttachmentsRestricted: (arg: { count: number }) => LocalizedString
+	/**
+	 * Wiki page
+	 */
+	sessionAttachmentWikiPage: () => LocalizedString
+	/**
+	 * Diagram
+	 */
+	sessionAttachmentDiagram: () => LocalizedString
+	/**
+	 * Sketchboard
+	 */
+	sessionAttachmentSketchboard: () => LocalizedString
+	/**
+	 * Failed to load attachments.
+	 */
+	sessionAttachmentLoadError: () => LocalizedString
+	/**
+	 * Couldn't attach it.
+	 */
+	sessionAttachmentError: () => LocalizedString
+	/**
+	 * At most 20 attachments.
+	 */
+	sessionAttachmentLimit: () => LocalizedString
+	/**
+	 * Couldn't remove the attachment.
+	 */
+	sessionAttachmentRemoveError: () => LocalizedString
 }
 
 export type Formatters = {}

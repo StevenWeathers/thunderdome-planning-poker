@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/attachmentapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/workitems"
@@ -191,6 +192,12 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 	// retro(s)
 	if s.Config.FeatureRetro {
 		s.retroAPI().RegisterRoutes(router, prefix, live.retro)
+		s.attachmentAPI().RegisterRoutes(router, prefix+"/api/retros/{retroId}", s.attachmentGuards(s.retroUserOnly),
+			attachmentapi.Session{
+				Type: thunderdome.SessionTypeRetro, IDParam: "retroId",
+				ConfirmReader:      s.attachmentReader(thunderdome.SessionTypeRetro),
+				ConfirmFacilitator: s.RetroDataSvc.RetroConfirmFacilitator, Changed: live.retro.AttachmentsChanged,
+			})
 		orgs.RegisterTeamRetroRoutes(router, prefix)
 		admins.RegisterCleanRetroRoute(router, prefix)
 

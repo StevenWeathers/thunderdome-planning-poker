@@ -8896,6 +8896,19 @@ const de: Translation = {
     techDebtPerSprint: 'Geliefert pro Zyklus',
     techDebtNoSprints: 'Noch kein Zyklus wurde abgeschlossen.',
   },
+  sessionAttachments: 'Anhänge',
+  sessionAttach: 'Anhängen',
+  sessionAttachSearch: 'Nach Titel suchen',
+  sessionAttachNone: 'Nichts zum Anhängen gefunden.',
+  sessionAttachmentRemove: '{name:string} entfernen',
+  sessionAttachmentsRestricted: '{count:number} {{Anhang|Anhänge}} ohne Zugriff für Sie',
+  sessionAttachmentWikiPage: 'Wiki-Seite',
+  sessionAttachmentDiagram: 'Diagramm',
+  sessionAttachmentSketchboard: 'Skizzenboard',
+  sessionAttachmentLoadError: 'Anhänge konnten nicht geladen werden.',
+  sessionAttachmentError: 'Anhängen nicht möglich.',
+  sessionAttachmentLimit: 'Höchstens 20 Anhänge.',
+  sessionAttachmentRemoveError: 'Der Anhang konnte nicht entfernt werden.',
 };
 
 export default de;

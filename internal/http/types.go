@@ -8,6 +8,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/adminapi"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/attachmentapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/authapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/availabilityapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/diagramapi"
@@ -752,6 +753,9 @@ type InviteCodeDataSvc = orgapi.InviteCodeDataSvc
 
 // PublicLinkDataSvc is declared beside its handlers
 type PublicLinkDataSvc = adminapi.PublicLinkDataSvc
+
+// AttachmentDataSvc is declared beside its handlers
+type AttachmentDataSvc = attachmentapi.DataSvc
 
 // DiagramDataSvc is declared beside its handlers
 type DiagramDataSvc = diagramapi.DiagramDataSvc

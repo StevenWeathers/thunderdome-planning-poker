@@ -8723,6 +8723,19 @@ const en: BaseTranslation = {
     techDebtPerSprint: 'Delivered per cycle',
     techDebtNoSprints: 'No cycle has been completed yet.',
   },
+  sessionAttachments: 'Attachments',
+  sessionAttach: 'Attach',
+  sessionAttachSearch: 'Search by title',
+  sessionAttachNone: 'Nothing found to attach.',
+  sessionAttachmentRemove: 'Remove {name:string}',
+  sessionAttachmentsRestricted: "{count:number} attachment{{s}} you can't open",
+  sessionAttachmentWikiPage: 'Wiki page',
+  sessionAttachmentDiagram: 'Diagram',
+  sessionAttachmentSketchboard: 'Sketchboard',
+  sessionAttachmentLoadError: 'Failed to load attachments.',
+  sessionAttachmentError: "Couldn't attach it.",
+  sessionAttachmentLimit: 'At most 20 attachments.',
+  sessionAttachmentRemoveError: "Couldn't remove the attachment.",
 };
 
 export default en;
