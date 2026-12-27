@@ -909,6 +909,64 @@ describe('SketchboardEditor arrows', () => {
     expect(board.elements()[0].points).toBeUndefined();
   });
 
+  it('moves a stretch of an elbow arrow taken hold of anywhere along it', async () => {
+    const board = setup([arrow({ h: 100, arrowType: 'elbow' })]);
+
+    press(board, 130, 200);
+    await board.pick('Edit arrow');
+    board.drag([
+      [250, 220],
+      [300, 220],
+    ]);
+    expect(board.elements()[0]).toMatchObject({ x: 100, y: 200, points: [200, 0, 200, 100] });
+  });
+
+  it('keeps the way an elbow arrow went around a shape that is then deleted', async () => {
+    const a = rect('a', 300, 200);
+    const b = rect('b', 100, 350);
+    const board = setup([a, b, arrow({ x: 350, y: 230, w: -200, h: 150, from: 'a', to: 'b', arrowType: 'elbow' })]);
+
+    press(board, 390, 210);
+    await board.pick('Delete');
+    expect(board.elements()).toHaveLength(2);
+    expect(board.elements()[1].from).toBeUndefined();
+    expect(board.elements()[1].points?.length).toBeGreaterThan(2);
+  });
+
+  it('forgets which point was picked when it is undone', async () => {
+    const board = setup([arrow()]);
+
+    press(board, 150, 200);
+    await board.pick('Edit arrow');
+    board.drag([
+      [250, 200],
+      [250, 300],
+    ]);
+    board.drag([
+      [175, 250],
+      [175, 300],
+    ]);
+    press(board, 175, 300);
+    await board.pick('Undo');
+    key('Delete');
+    expect(board.elements()).toHaveLength(0);
+  });
+
+  it('stops editing points when something else is selected', async () => {
+    const board = setup([arrow()]);
+
+    press(board, 150, 200);
+    await board.pick('Edit arrow');
+    key('d', { ctrlKey: true });
+    press(board, 120, 200);
+    board.drag([
+      [250, 200],
+      [250, 260],
+    ]);
+    expect(board.elements()[0]).toMatchObject({ y: 260 });
+    expect(board.elements()[0].points).toBeUndefined();
+  });
+
   it('moves a stretch of an elbow arrow sideways, and goes back to its own route', async () => {
     const board = setup([arrow({ h: 100, arrowType: 'elbow' })]);
 

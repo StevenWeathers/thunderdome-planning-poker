@@ -45,6 +45,7 @@
     boxOf,
     center,
     corners,
+    distanceToSegment,
     framed,
     hitTest,
     fillTarget,
@@ -426,6 +427,8 @@
         else next.delete(c.id);
       }
       to.push(applied);
+      // the points are not the same ones after
+      pointPicked = undefined;
       set(ordered([...next.values()]));
       selected = new Set([...selected].filter(id => byId.has(id)));
       saved();
@@ -440,6 +443,7 @@
   /** takes in what others have saved, under whatever we are in the middle of */
   export function receive(news: SketchChange) {
     if (!news.upsert.length && !news.remove.length) return;
+    if (news.upsert.some(el => el.id === pointsOf)) pointPicked = undefined;
     set(merged(elements, news));
     if (gesture) {
       gesture.before = merged(gesture.before, news);
@@ -474,6 +478,11 @@
     };
     invalidate();
   }
+
+  // selecting anything else is done with the points
+  $effect(() => {
+    if (pointsOf && (selected.size !== 1 || !selected.has(pointsOf))) untrack(() => editPoints());
+  });
 
   $effect(() => {
     void version;
@@ -841,7 +850,9 @@
   function freed(el: SketchElement, keep: (shape: string) => boolean = () => true): SketchElement {
     const from = el.from && keep(el.from) ? el.from : undefined;
     const to = el.to && keep(el.to) ? el.to : undefined;
-    return { ...withPath(el, keptPath(el)), from, to };
+    // letting go of a shape keeps the way round it, which would otherwise be found afresh without it
+    const path = from === el.from && to === el.to ? keptPath(el) : arrowPath(el, byId);
+    return { ...withPath(el, path), from, to };
   }
 
   /** an end of a line taken somewhere else, its points staying where they are */
@@ -852,6 +863,13 @@
     path[end === 0 ? 0 : last] = to;
     const laid = withPath(el, el.arrowType === 'elbow' ? squared(path, ...flat) : path);
     return { ...laid, [end === 0 ? 'from' : 'to']: shapeAt(to, el.id) };
+  }
+
+  /** which stretch of a line is at a point */
+  function stretchAt(el: SketchElement, at: Point, slack: number) {
+    const path = arrowPath(el, byId);
+    const found = path.slice(1).findIndex((b, i) => distanceToSegment(at, path[i], b) <= slack);
+    return found < 0 ? undefined : found;
   }
 
   function removePoint() {
@@ -1089,10 +1107,18 @@
     } else if (corner) {
       gesture = { ...base, kind: 'resize', id: only, sx: corner.sx, sy: corner.sy };
     } else if (end >= 0) {
-      if (line) pointPicked = end === 0 ? 0 : arrowPath(line, byId).length - 1;
+      // an elbow has no points to delete, so its ends are not picked
+      if (line && line.arrowType !== 'elbow') pointPicked = end === 0 ? 0 : arrowPath(line, byId).length - 1;
       set(elements.map(el => (el.id === only ? freed(el) : el)));
       gesture = { ...base, kind: 'end', id: only, end: end as 0 | 1 };
     } else {
+      // a stretch of an elbow is taken hold of anywhere along it
+      const stretch = line?.arrowType === 'elbow' ? stretchAt(line, from, grab / 2) : undefined;
+      if (stretch !== undefined) {
+        pointPicked = undefined;
+        gesture = { ...base, kind: 'segment', id: line!.id, index: stretch, path: arrowPath(line!, byId) };
+        return lift(selected);
+      }
       const hit = hitTest(elements, from, byId, 6 / view.zoom);
       // pressing anything else is done with the points
       if (pointsOf && hit?.id !== pointsOf) editPoints();
@@ -1435,7 +1461,7 @@
     // attached arrows also carry where their ends are, for when they are pasted without their shapes
     const taken = elements
       .filter(el => ids.has(el.id))
-      .map(el => (el.type === 'arrow' ? { ...freed(el), from: el.from, to: el.to } : el));
+      .map(el => (el.type === 'arrow' ? { ...freed(el, id => ids.has(id)), from: el.from, to: el.to } : el));
     return clipboardText(taken, taken.some(el => el.image) ? images?.base : undefined);
   }
 

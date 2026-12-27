@@ -370,7 +370,7 @@ export function bounds(el: SketchElement, byId: Map<string, SketchElement>): Box
   return boxOf(isLinear(el) ? linePath(el, byId) : corners(el));
 }
 
-function distanceToSegment(p: Point, a: Point, b: Point) {
+export function distanceToSegment(p: Point, a: Point, b: Point) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = dx * dx + dy * dy;
@@ -560,14 +560,14 @@ export function moved(el: SketchElement, dx: number, dy: number): SketchElement 
 
 /** turned around a point, which for a single element is its middle and for several is the middle of them all */
 export function turned(el: SketchElement, around: Point, by: number): SketchElement {
-  // an elbow stays square: its ends go round, and the way between them is found again
+  // an elbow stays square: by quarter turns its bends go round with it, else its ends do and the way is found again
   if (el.arrowType === 'elbow') {
+    const quarter = Math.abs(Math.sin(2 * by)) < 1e-6;
     const c = center(el);
-    const [a, b] = [
-      { x: el.x, y: el.y },
-      { x: el.x + el.w, y: el.y + el.h },
-    ].map(p => rotate(rotate(p, c, el.angle), around, by));
-    return withPath(el, [a, b]);
+    const path = [{ x: 0, y: 0 }, ...pairs(el.points), { x: el.w, y: el.h }].map(p =>
+      rotate(rotate({ x: el.x + p.x, y: el.y + p.y }, c, el.angle), around, by),
+    );
+    return withPath(el, quarter ? path : [path[0], path[path.length - 1]]);
   }
   const from = center(el);
   const to = rotate(from, around, by);

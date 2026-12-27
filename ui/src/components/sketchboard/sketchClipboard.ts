@@ -10,6 +10,7 @@ import {
   MAX_POINTS,
   MAX_TEXT,
   isAppLink,
+  isLinear,
   linkFrom,
   newId,
 } from './sketchModel';
@@ -47,7 +48,7 @@ function read(value: any, z: number): SketchElement | undefined {
   const [x, y, w, h, angle] = [value?.x, value?.y, value?.w, value?.h, value?.angle].map(number);
   if (x === undefined || y === undefined || w === undefined || h === undefined || angle === undefined) return;
   if (!KINDS.includes(value.type)) return;
-  const linear = value.type === 'line' || value.type === 'arrow';
+  const linear = isLinear(value);
   let points = value.type === 'draw' || linear ? numbers(value.points) : undefined;
   if (value.type === 'draw' && !(points && points.length > 0 && points.length % 2 === 0)) return;
   if (value.type === 'draw' && points!.length > 2 * MAX_POINTS) return;

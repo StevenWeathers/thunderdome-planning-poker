@@ -147,17 +147,21 @@ describe('an elbow arrow', () => {
     expect(later.at(-1)).toEqual({ x: 296, y: 430 });
   });
 
-  it('is routed afresh, still square, when turned', () => {
-    const el = turned(
-      arrow({ h: 100, arrowType: 'elbow', points: [100, 0, 100, 100] }),
-      { x: 100, y: 50 },
-      Math.PI / 2,
-    );
+  it('keeps its own bends through a quarter turn, and when not turned at all', () => {
+    const el = arrow({ h: 100, arrowType: 'elbow', points: [150, 0, 150, 100] });
+    const around = { x: 100, y: 50 };
+
+    expect(turned(el, around, 0).points).toEqual([150, 0, 150, 100]);
+    const quarter = turned(el, around, Math.PI / 2);
+    expect(quarter.points).toHaveLength(4);
+    expect(square(arrowPath(quarter, map(quarter)))).toBe(true);
+  });
+
+  it('is routed afresh, still square, when turned aslant', () => {
+    const el = turned(arrow({ h: 100, arrowType: 'elbow', points: [100, 0, 100, 100] }), { x: 100, y: 50 }, 0.3);
 
     expect(el.angle).toBe(0);
     expect(el.points).toBeUndefined();
-    expect(el.x).toBeCloseTo(150);
-    expect(el.y).toBeCloseTo(-50);
     expect(square(arrowPath(el, map(el)))).toBe(true);
   });
 });
