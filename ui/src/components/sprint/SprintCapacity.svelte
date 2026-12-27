@@ -29,12 +29,39 @@
   let saving = $state('');
   // only the answer to the latest request is used
   let latest = 0;
+  // which sprint's capacity is shown
+  let shownSprint = '';
+  // members saved or cleared, whose inputs take what the server kept
+  const written = new Set<string>();
 
   const open = $derived(sprint.state !== 'completed');
   const canEdit = (member: SprintCapacityMember) => open && (canManage || member.user.id === $user.id);
   const anyEditable = $derived(!!capacity?.members.some(canEdit));
   const round = (value: number) => Math.round(value * 100) / 100;
   const base = '/capacity';
+
+  const valuesOf = ({ points, hours, daysOff, allocationPercent }: SprintCapacityMember): SprintCapacityValues => ({
+    points,
+    hours,
+    daysOff,
+    allocationPercent,
+  });
+
+  // the server's values, but keeping what has been typed over the last ones, so that a reload doesn't lose it
+  function draftOf(member: SprintCapacityMember, shown: SprintCapacityMember | undefined) {
+    const values = valuesOf(member);
+    const draft = drafts[member.user.id];
+    if (!draft || !shown) {
+      return values;
+    }
+    const before = valuesOf(shown);
+    for (const key of Object.keys(values) as (keyof SprintCapacityValues)[]) {
+      if (draft[key] !== before[key]) {
+        values[key] = draft[key];
+      }
+    }
+    return values;
+  }
 
   function load(sprintId: string) {
     const request = ++latest;
@@ -44,13 +71,19 @@
         if (request !== latest) {
           return;
         }
-        capacity = result.data;
+        const shown = shownSprint === sprintId ? (capacity?.members ?? []) : [];
         drafts = Object.fromEntries(
           result.data.members.map((m: SprintCapacityMember) => [
             m.user.id,
-            { points: m.points, hours: m.hours, daysOff: m.daysOff, allocationPercent: m.allocationPercent },
+            draftOf(
+              m,
+              shown.find(s => s.user.id === m.user.id && !written.has(s.user.id)),
+            ),
           ]),
         );
+        written.clear();
+        shownSprint = sprintId;
+        capacity = result.data;
       })
       .catch(() => {
         notifications.danger($PL.sprintCapacityError());
@@ -80,6 +113,7 @@
     })
       .then(() => {
         notifications.success($LL.sprintCapacitySaved());
+        written.add(member.user.id);
         load(sprint.id);
       })
       .catch(() => notifications.danger($LL.sprintCapacitySaveError()))
@@ -89,7 +123,10 @@
   function clear(member: SprintCapacityMember) {
     saving = member.user.id;
     xfetch(memberPath(member.user.id), { method: 'DELETE' })
-      .then(() => load(sprint.id))
+      .then(() => {
+        written.add(member.user.id);
+        load(sprint.id);
+      })
       .catch(() => notifications.danger($LL.sprintCapacitySaveError()))
       .finally(() => (saving = ''));
   }
