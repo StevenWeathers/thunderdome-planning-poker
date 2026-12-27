@@ -15,7 +15,7 @@
   import { registerActions } from '../work/shortcuts';
   import LL from '../../i18n/i18n-svelte';
   import {
-    Users,
+    Presentation, Users,
     User,
     Lightbulb,
     Package,
@@ -101,6 +101,7 @@
     time: 'timeTracking',
     poker: 'poker',
     retros: 'retros',
+    'sprint-reviews': 'sprintReviews',
     storyboards: 'storyboards',
     wiki: 'wiki',
     diagrams: 'diagrams',
@@ -110,7 +111,7 @@
   const pageFeature = $derived(feature ?? pageFeatures[activePage]);
   const turnedOff = $derived(pageFeature !== undefined && !on(pageFeature));
 
-  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureWiki } = AppConfig;
+  const { FeaturePoker, FeatureRetro, FeatureSprintReview, FeatureStoryboard, FeatureWiki } = AppConfig;
 
   // what other people change in the project shows up as they change it
   onMount(() => watchProject(projectId));
@@ -263,6 +264,14 @@
             path: `${appRoutes.projects}/${projectId}/retros`,
             icon: RefreshCcw,
             enabled: FeatureRetro && on('retros'),
+          },
+          {
+            name: 'sprint-reviews',
+            section: 'collaboration',
+            label: $LL.sprintReviews(),
+            path: `${appRoutes.projects}/${projectId}/sprint-reviews`,
+            icon: Presentation,
+            enabled: FeatureSprintReview && on('sprintReviews'),
           },
           {
             name: 'storyboards',

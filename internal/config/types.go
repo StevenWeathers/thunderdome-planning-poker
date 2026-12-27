@@ -165,11 +165,12 @@ type AppConfig struct {
 
 // Feature is the application feature enablement configuration
 type Feature struct {
-	Poker       bool
-	Retro       bool
-	Storyboard  bool
-	Project     bool
-	HealthCheck bool `mapstructure:"health_check"`
+	Poker        bool
+	Retro        bool
+	SprintReview bool `mapstructure:"sprint_review"`
+	Storyboard   bool
+	Project      bool
+	HealthCheck  bool `mapstructure:"health_check"`
 	// MCP serves the Model Context Protocol endpoint, for AI agents to work with what the other features have on, using
 	// an API key. It needs the external API.
 	MCP bool `mapstructure:"mcp"`

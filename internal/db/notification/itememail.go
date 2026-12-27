@@ -23,12 +23,13 @@ const wikiSaveQuietWindow = "5 minutes"
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
 	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Wiki: true,
-		WikiAutoWatch: true, Retros: true, Digests: true}
+		WikiAutoWatch: true, Retros: true, SprintReviews: true, Digests: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros, sprint_reviews FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros,
+		&prefs.SprintReviews)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
@@ -48,12 +49,14 @@ func (s *Service) SetItemEmailPreferences(
 	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
 ) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros, sprint_reviews)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
 			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, wiki = EXCLUDED.wiki,
-			wiki_auto_watch = EXCLUDED.wiki_auto_watch, retros = EXCLUDED.retros, updated_date = NOW()`,
+			wiki_auto_watch = EXCLUDED.wiki_auto_watch, retros = EXCLUDED.retros,
+			sprint_reviews = EXCLUDED.sprint_reviews, updated_date = NOW()`,
 		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Wiki, prefs.WikiAutoWatch, prefs.Retros,
+		prefs.SprintReviews,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
 	}

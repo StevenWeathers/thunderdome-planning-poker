@@ -33,6 +33,7 @@ As a new user in this realm, let this be your guide. First, we need to know who 
 - [Work Items from Retrospectives and Storyboards](#work-items-from-retrospectives-and-storyboards)
 - [Retrospectives](#retrospectives)
   - [Create a Retro](#create-a-retro)
+- [Sprint Reviews](#sprint-reviews)
 - [Story Mapping](#story-mapping)
   - [Goals](#goals)
   - [Columns](#columns)
@@ -1021,6 +1022,44 @@ A facilitator can change these, and whether voters can add more than one vote to
 time. Lowering the votes per user while voting leaves the votes already cast in place. Anyone over the new limit is told
 and can remove votes. Only a facilitator can move the retro to another phase, and going back from Vote or later to
 Group or earlier asks for confirmation first, since moving on from Group to Vote clears every vote.
+
+## Sprint Reviews
+
+A Sprint Review is a live session for showing what the team finished and collecting feedback from stakeholders. It is
+free, and it works with or without Projects. It is not one of the performance reviews.
+
+### Create a Sprint Review
+
+Create one from **Sprint Reviews** or from a team's Sprint Reviews page. Any team member who isn't a viewer can, and
+becomes its facilitator. Items can be typed by hand, picked from work items of projects you can open, or taken from a
+sprint: the items done so far of an active sprint, or the done items in the report of a completed one. Dropped items are
+left out. Items are copied into the review, so it keeps a record of what was shown.
+
+### Join
+
+Share the link. The optional join code, facilitator code and guest accounts work as they do for retros, and an instance
+with guests turned off has none. Everyone in the review sees each item's key, title, type and description. Only those
+with access to the project get a link to the work item. Comments, attachments and other project data are never shown.
+Team viewers can leave feedback, and nothing else.
+
+### Run
+
+Facilitators order the items, choose the one being presented, and mark items shown or skipped. Everyone else follows
+along, and can still open other items and comment on them. An item can have a presenter, someone who joined or a typed
+name, and a time box with a timer that never moves on by itself. Facilitators can add items, including those of the
+sprint finished since it was copied, and remove them.
+
+### Feedback
+
+Leave short feedback on an item or on the whole review, and react to what others wrote. It shows right away with your
+name, from the moment the review is created, so people can comment from the link beforehand. You can edit and delete your
+own feedback, and facilitators can delete any.
+
+### Summary
+
+A completed review is read-only, and a facilitator can reopen it. It shows the items shown and skipped, their
+presenters, the feedback with names, the attendees and the facilitator's notes. Registered attendees are emailed the
+summary, which each person can turn off under their profile's email preferences.
 
 ## Story Mapping
 

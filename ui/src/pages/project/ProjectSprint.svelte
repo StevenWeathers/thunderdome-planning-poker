@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
+  import SprintReviewList from '../../components/sprintreview/SprintReviewList.svelte';
   import ItemList from '../../components/workitem/ItemList.svelte';
   import ProgressBar from '../../components/workitem/ProgressBar.svelte';
   import HillChart from '../../components/hill/HillChart.svelte';
@@ -19,7 +20,7 @@
   import { categoryCount, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
@@ -195,6 +196,14 @@
       <div class="mb-6"><ProgressBar progress={sprint.progress} /></div>
 
       <SprintCapacity {xfetch} {notifications} {projectPrefix} {sprint} canManage={meta.canManage} />
+      {#if AppConfig.FeatureSprintReview && featureEnabled(meta.disabledFeatures, 'sprintReviews')}
+        <section class="mb-6" aria-labelledby="sprint-reviews">
+          <h2 id="sprint-reviews" class="mb-2 font-rajdhani text-xl font-semibold uppercase dark:text-white">
+            {$LL.sprintReviews()}
+          </h2>
+          <SprintReviewList {xfetch} {notifications} path="{projectPrefix}/sprint-reviews?sprintId={sprint.id}" />
+        </section>
+      {/if}
 
       {#if sprint.state !== 'completed'}
         <SkillGaps {xfetch} {notifications} {projectId} path="{projectPrefix}/sprints/{sprintId}" revision={items} />

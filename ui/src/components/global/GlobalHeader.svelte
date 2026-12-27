@@ -46,7 +46,7 @@
     setLocale(locale);
   };
 
-  const { FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, HeaderAuthEnabled, OrganizationsEnabled, SubscriptionsEnabled } = AppConfig;
+  const { FeaturePoker, FeatureRetro, FeatureSprintReview, FeatureStoryboard, FeatureProject, HeaderAuthEnabled, OrganizationsEnabled, SubscriptionsEnabled } = AppConfig;
 
   const activePageClass =
     'relative flex items-center px-4 py-3 lg:py-6 text-indigo-600 dark:text-yellow-thunder font-semibold transition-all duration-300 after:absolute after:bottom-0 after:start-0 after:w-full after:h-1 after:bg-indigo-600 after:dark:bg-yellow-thunder lg:after:h-1 after:rounded-t-md';
@@ -229,6 +229,11 @@
             {$LL.retros()}
           </a>
         {/if}
+        {#if FeatureSprintReview}
+          <a href={appRoutes.sprintReviews} class={currentPage === 'sprint-reviews' ? activePageClass : pageClass}>
+            {$LL.sprintReviews()}
+          </a>
+        {/if}
         {#if FeatureStoryboard}
           <a href={appRoutes.storyboards} class={currentPage === 'storyboards' ? activePageClass : pageClass}>
             {$LL.storyboards()}
@@ -375,6 +380,17 @@
             onclick={() => (showMobileMenu = false)}
           >
             {$LL.retros()}
+          </a>
+        {/if}
+        {#if FeatureSprintReview}
+          <a
+            href={appRoutes.sprintReviews}
+            class="{currentPage === 'sprint-reviews'
+              ? mobileActiveClass
+              : mobilePageClass} font-rajdhani uppercase tracking-wide"
+            onclick={() => (showMobileMenu = false)}
+          >
+            {$LL.sprintReviews()}
           </a>
         {/if}
         {#if FeatureStoryboard}

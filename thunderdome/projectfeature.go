@@ -18,15 +18,17 @@ const (
 	ProjectFeaturePoker        = "poker"
 	ProjectFeatureRetros       = "retros"
 	ProjectFeatureStoryboards  = "storyboards"
-	ProjectFeatureWiki         = "wiki"
-	ProjectFeatureTraceability = "traceability"
-	ProjectFeatureIncidents    = "incidents"
-	ProjectFeatureServices     = "services"
-	ProjectFeatureFeedback     = "feedback"
-	ProjectFeatureDependencies = "dependencies"
-	ProjectFeatureDiagrams     = "diagrams"
-	ProjectFeatureSketchboards = "sketchboards"
-	ProjectFeatureRisks        = "risks"
+	// ProjectFeatureSprintReviews is the project's Sprint Reviews
+	ProjectFeatureSprintReviews = "sprintReviews"
+	ProjectFeatureWiki          = "wiki"
+	ProjectFeatureTraceability  = "traceability"
+	ProjectFeatureIncidents     = "incidents"
+	ProjectFeatureServices      = "services"
+	ProjectFeatureFeedback      = "feedback"
+	ProjectFeatureDependencies  = "dependencies"
+	ProjectFeatureDiagrams      = "diagrams"
+	ProjectFeatureSketchboards  = "sketchboards"
+	ProjectFeatureRisks         = "risks"
 	// ProjectFeatureCycles calls sprints cycles, and is off unless a project asks for it
 	ProjectFeatureCycles = "cycles"
 	// ProjectFeatureCooldown leaves a gap after each sprint, and is off unless a project asks for it
@@ -40,7 +42,7 @@ const (
 var projectFeatures = []string{
 	ProjectFeatureBoard, ProjectFeatureBacklog, ProjectFeatureSprints, ProjectFeatureReleases, ProjectFeatureTimeline,
 	ProjectFeatureRoadmaps, ProjectFeatureReports, ProjectFeatureTimeTracking, ProjectFeaturePoker,
-	ProjectFeatureRetros, ProjectFeatureStoryboards, ProjectFeatureWiki,
+	ProjectFeatureRetros, ProjectFeatureSprintReviews, ProjectFeatureStoryboards, ProjectFeatureWiki,
 	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
 	ProjectFeatureDependencies, ProjectFeatureDiagrams, ProjectFeatureSketchboards, ProjectFeatureRisks, ProjectFeatureCycles, ProjectFeatureCooldown,
 	ProjectFeaturePitches, ProjectFeatureHillCharts,

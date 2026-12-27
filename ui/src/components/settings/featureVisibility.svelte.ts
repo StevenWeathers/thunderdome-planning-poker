@@ -9,6 +9,7 @@ import type { ApiClient } from '../../types/apiclient';
 export type ScopeFeature =
   | 'poker'
   | 'retro'
+  | 'sprintReview'
   | 'storyboard'
   | 'checkin'
   | 'healthCheck'
@@ -43,6 +44,7 @@ export type ScopeFeatureSettings = {
 export const scopeFeatures: ScopeFeature[] = [
   'poker',
   'retro',
+  'sprintReview',
   'storyboard',
   'checkin',
   'healthCheck',
@@ -86,6 +88,7 @@ export function instanceHasFeature(feature: ScopeFeature): boolean {
   const flags: Partial<Record<ScopeFeature, boolean | undefined>> = {
     poker: AppConfig.FeaturePoker,
     retro: AppConfig.FeatureRetro,
+    sprintReview: AppConfig.FeatureSprintReview,
     storyboard: AppConfig.FeatureStoryboard,
     healthCheck: AppConfig.FeatureHealthCheck,
     // the work item features share the projects flag

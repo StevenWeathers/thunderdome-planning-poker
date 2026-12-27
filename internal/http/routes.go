@@ -223,6 +223,15 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 		// Retro websocket
 		router.Handle(prefix+"/api/retro/{retroId}", live.retro.ServeWs())
 	}
+	// Sprint Review(s)
+	if s.Config.FeatureSprintReview {
+		var projectUser func(http.HandlerFunc) http.HandlerFunc
+		if s.Config.FeatureProject {
+			projectUser = s.projectAPI().ProjectUser
+		}
+		s.sprintReviewAPI(live.sprintReview).RegisterRoutes(router, prefix, projectUser)
+		router.Handle(prefix+"/api/sprint-review/{reviewId}", live.sprintReview.ServeWs())
+	}
 	// storyboard(s)
 	if s.Config.FeatureStoryboard {
 		s.storyboardAPI().RegisterRoutes(router, prefix, live.storyboard, live.poker)

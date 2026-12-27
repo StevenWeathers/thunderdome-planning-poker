@@ -13,6 +13,10 @@ _Avoid_: Battle
 One board of the **Story Mapping** feature, on which a team lays out its stories.
 _Avoid_: Story map
 
+**Sprint Review**:
+A live session in which a team shows finished items and stakeholders give feedback.
+_Avoid_: Performance review, demo session
+
 **Story**:
 A piece of work estimated in a **Planning Poker game**.
 _Avoid_: Plan

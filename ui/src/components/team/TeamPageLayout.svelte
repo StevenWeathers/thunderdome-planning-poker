@@ -23,6 +23,7 @@
     Dices,
     Repeat,
     Kanban,
+    Presentation,
     PartyPopper,
     ClipboardList,
     CalendarCheck,
@@ -47,6 +48,7 @@
   const pageFeatures: Record<string, ScopeFeature> = {
     games: 'poker',
     retros: 'retro',
+    'sprint-reviews': 'sprintReview',
     storyboards: 'storyboard',
     directory: 'directory',
     agreement: 'workingAgreement',
@@ -146,6 +148,14 @@
             path: `${routePrefix}/retros`,
             icon: Repeat,
             enabled: visible('retro'),
+          },
+          {
+            name: 'Sprint Reviews',
+            section: 'collaboration',
+            label: $LL.sprintReviews(),
+            path: `${routePrefix}/sprint-reviews`,
+            icon: Presentation,
+            enabled: visible('sprintReview'),
           },
           {
             name: 'Storyboards',

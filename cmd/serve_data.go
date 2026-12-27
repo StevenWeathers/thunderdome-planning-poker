@@ -61,6 +61,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sessionlink"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/shoutout"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sketchboard"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/sprintreview"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/storyboard"
 	subscriptionData "github.com/StevenWeathers/thunderdome-planning-poker/internal/db/subscription"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/team"
@@ -100,6 +101,7 @@ type dataServices struct {
 	mailer        *emailRetry.Mailer
 	retros        *retro.Service
 	retroTemplate *retrotemplate.Service
+	sprintReviews *sprintreview.Service
 	teams         *team.Service
 	checkins      *team.CheckinService
 	organizations *team.OrganizationService
@@ -115,7 +117,7 @@ type dataServices struct {
 
 // emailTypesOff are the types of queued email of the features turned off
 func emailTypesOff(c config.Config) []string {
-	return thunderdome.EmailTypesOff(c.Feature.Retro, c.Feature.HealthCheck, c.Feature.Project,
+	return thunderdome.EmailTypesOff(c.Feature.Retro, c.Feature.SprintReview, c.Feature.HealthCheck, c.Feature.Project,
 		c.Config.SubscriptionsEnabled)
 }
 
@@ -158,6 +160,9 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 	}
 	checkinService := &team.CheckinService{DB: d.DB, Logger: logger, HTMLSanitizerPolicy: d.HTMLSanitizerPolicy}
 	retroService := &retro.Service{
+		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey, HTMLSanitizerPolicy: richTextPolicy,
+	}
+	sprintReviewService := &sprintreview.Service{
 		DB: d.DB, Logger: logger, AESHashKey: d.Config.AESHashkey, HTMLSanitizerPolicy: richTextPolicy,
 	}
 	storyboardService := &storyboard.Service{
@@ -281,6 +286,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 			PokerDataSvc:               battleService,
 			CheckinDataSvc:             checkinService,
 			RetroDataSvc:               retroService,
+			SprintReviewDataSvc:        sprintReviewService,
 			StoryboardDataSvc:          storyboardService,
 			RetroTemplateDataSvc:       retroTemplateDataSvc,
 			ColorLegendTemplateDataSvc: storyboardService,
@@ -322,6 +328,7 @@ func newDataServices(c config.Config, d *db.Service, signIn signInSettings, file
 		mailer:        mailer,
 		retros:        retroService,
 		retroTemplate: retroTemplateDataSvc,
+		sprintReviews: sprintReviewService,
 		teams:         teamService,
 		checkins:      checkinService,
 		organizations: organizationService,

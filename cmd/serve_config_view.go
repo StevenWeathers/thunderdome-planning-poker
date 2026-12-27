@@ -33,6 +33,7 @@ func instanceConfig(c config.Config, signIn signInSettings, files fileSettings) 
 		{Key: thunderdome.ConfigSectionFeatures, Settings: []*thunderdome.ConfigSetting{
 			setting("feature.poker", f.Poker),
 			setting("feature.retro", f.Retro),
+			setting("feature.sprint_review", f.SprintReview),
 			setting("feature.storyboard", f.Storyboard),
 			dependent("feature.storyboard_public_links", f.StoryboardPublicLinks, f.Storyboard),
 			dependent("feature.storyboard_attachments", f.StoryboardAttachments,

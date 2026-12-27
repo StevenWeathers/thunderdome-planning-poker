@@ -52,6 +52,7 @@ type AppConfig struct {
 	OIDCProviderName              string
 	FeaturePoker                  bool
 	FeatureRetro                  bool
+	FeatureSprintReview           bool
 	FeatureStoryboard             bool
 	FeatureProject                bool
 	FeatureHealthCheck            bool

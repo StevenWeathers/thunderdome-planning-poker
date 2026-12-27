@@ -23,6 +23,7 @@
     timeTracking: () => $LL.projectFeatureTimeTracking(),
     poker: () => $LL.battles(),
     retros: () => $LL.retros(),
+    sprintReviews: () => $LL.sprintReviews(),
     storyboards: () => $LL.storyboards(),
     wiki: () => $LL.wiki(),
     traceability: () => $LL.traceability(),
