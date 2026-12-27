@@ -39,21 +39,19 @@ describe('ViewStory component', () => {
   });
 });
 
-describe('ViewStory attachments', () => {
-  it("lists the story's attachments where the game provides them", async () => {
+describe('ViewStory links', () => {
+  it("lists the story's links where the game provides them", async () => {
     const xfetch = vi.fn().mockResolvedValue({
       json: () =>
         Promise.resolve({
           data: {
-            attachments: [
-              { id: '', kind: 'diagram', targetId: 'd', title: 'Wires', ownerName: '', path: '/diagrams/d' },
-            ],
+            links: [{ id: '', kind: 'diagram', targetId: 'd', title: 'Wires', ownerName: '', path: '/diagrams/d' }],
             restricted: 0,
           },
         }),
     });
     render(Harness, {
-      attachments: {
+      links: {
         basePath: (storyId: string) => `/api/battles/g/plans/${storyId}`,
         canManage: false,
         version: 0,
@@ -64,6 +62,6 @@ describe('ViewStory attachments', () => {
     });
 
     await expect.element(page.getByRole('link', { name: 'Wires' })).toBeVisible();
-    expect(xfetch).toHaveBeenCalledWith('/api/battles/g/plans/story-1/attachments');
+    expect(xfetch).toHaveBeenCalledWith('/api/battles/g/plans/story-1/links');
   });
 });

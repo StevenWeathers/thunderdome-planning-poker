@@ -7,8 +7,8 @@
   import RoundHistory from './RoundHistory.svelte';
   import VoteReasons from './VoteReasons.svelte';
   import StoryDiscussion from './StoryDiscussion.svelte';
-  import SessionAttachments from '../session/SessionAttachments.svelte';
-  import { useStoryAttachments } from '../session/storyAttachments';
+  import SessionLinks from '../session/SessionLinks.svelte';
+  import { useStoryLinks } from '../session/storyLinks';
   import type { PokerStory, PokerUser } from '../../types/poker';
 
   interface Props {
@@ -53,7 +53,7 @@
     onSaveNeedsInfo = () => {},
   }: Props = $props();
 
-  const attachments = useStoryAttachments();
+  const links = useStoryLinks();
 
   const priorities = {
     99: {
@@ -108,13 +108,13 @@
           {@html acceptanceCriteria}
         </div>
       </div>
-      {#if storyId && attachments}
-        <SessionAttachments
-          basePath={attachments.basePath(storyId)}
-          canManage={attachments.canManage}
-          version={attachments.version}
-          xfetch={attachments.xfetch}
-          notifications={attachments.notifications}
+      {#if storyId && links}
+        <SessionLinks
+          basePath={links.basePath(storyId)}
+          canManage={links.canManage}
+          version={links.version}
+          xfetch={links.xfetch}
+          notifications={links.notifications}
         />
       {/if}
       {#if story && (editable || story.notes || story.finalRationale || story.needsInfo)}

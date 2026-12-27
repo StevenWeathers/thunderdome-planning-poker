@@ -48,8 +48,8 @@
   import Watchers from '../../components/global/Watchers.svelte';
   import ShortcutsModal from '../../components/poker/ShortcutsModal.svelte';
   import ViewStory from '../../components/poker/ViewStory.svelte';
-  import SessionAttachments from '../../components/session/SessionAttachments.svelte';
-  import { provideStoryAttachments } from '../../components/session/storyAttachments';
+  import SessionLinks from '../../components/session/SessionLinks.svelte';
+  import { provideStoryLinks } from '../../components/session/storyLinks';
   import VoteReasons from '../../components/poker/VoteReasons.svelte';
   import VoteReasonInput from '../../components/poker/VoteReasonInput.svelte';
   import StoryDiscussion from '../../components/poker/StoryDiscussion.svelte';
@@ -196,12 +196,12 @@
       case 'view_only':
         viewOnly = true;
         break;
-      case 'attachments_changed':
-        attachmentsVersion++;
+      case 'links_changed':
+        linksVersion++;
         break;
       case 'init': {
         // they may have changed while the connection was down
-        attachmentsVersion++;
+        linksVersion++;
         viewOnly = false;
         watchers = [];
         JoinPassRequired = false;
@@ -691,9 +691,9 @@
 
   let isFacilitator = $derived(!viewOnly && pokerGame.leaders.includes($user.id));
 
-  // goes up when the stories' attachments are to be read again
-  let attachmentsVersion = $state(0);
-  const storyAttachments =
+  // goes up when the stories' links are to be read again
+  let linksVersion = $state(0);
+  const storyLinks =
     AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard
       ? {
           basePath: (storyId: string) => `/api/battles/${battleId}/plans/${storyId}`,
@@ -701,7 +701,7 @@
             return isFacilitator;
           },
           get version() {
-            return attachmentsVersion;
+            return linksVersion;
           },
           get xfetch() {
             return xfetch;
@@ -711,7 +711,7 @@
           },
         }
       : undefined;
-  provideStoryAttachments(storyAttachments);
+  provideStoryLinks(storyLinks);
   // everyone but spectators moves cards while sorting, only the facilitator in review
   let inTurns = $derived(pokerGame.affinityPhase === 'sorting' && pokerGame.affinityTurn?.style === 'turns');
   let canMoveCards = $derived(
@@ -1036,11 +1036,11 @@
             {/if}
           </span>
         </h1>
-        {#if storyAttachments && currentStory.id !== ''}
-          <SessionAttachments
-            basePath={storyAttachments.basePath(currentStory.id)}
+        {#if storyLinks && currentStory.id !== ''}
+          <SessionLinks
+            basePath={storyLinks.basePath(currentStory.id)}
             canManage={isFacilitator}
-            version={attachmentsVersion}
+            version={linksVersion}
             {xfetch}
             {notifications}
             class="mt-2 justify-center md:justify-start"

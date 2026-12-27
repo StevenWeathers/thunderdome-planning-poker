@@ -1,11 +1,11 @@
 <script lang="ts">
   import ViewStory from './ViewStory.svelte';
-  import { provideStoryAttachments, type StoryAttachments } from '../session/storyAttachments';
+  import { provideStoryLinks, type StoryLinks } from '../session/storyLinks';
 
-  let { attachments, storyId }: { attachments: StoryAttachments; storyId: string } = $props();
+  let { links, storyId }: { links: StoryLinks; storyId: string } = $props();
 
   // svelte-ignore state_referenced_locally
-  provideStoryAttachments(attachments);
+  provideStoryLinks(links);
 </script>
 
 <ViewStory {storyId} />
