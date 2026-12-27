@@ -13,6 +13,7 @@ export type PokerGame = {
   plans: Array<PokerStory>;
   pointAverageRounding: string;
   pointValuesAllowed: Array<string>;
+  estimationScale?: { values: Array<string> | null };
   updatedDate: Date;
   users: Array<PokerUser>;
   votingLocked: boolean;
