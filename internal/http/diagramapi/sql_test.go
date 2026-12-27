@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"context"
@@ -22,7 +22,7 @@ type diagramSQLStub struct {
 	name    string
 }
 
-func (s *diagramSQLStub) CreateDiagram(_ context.Context, _ string, _ string, name string,
+func (s *diagramSQLStub) CreateDiagram(_ context.Context, _ thunderdome.DiagramScope, _ string, name string,
 	data thunderdome.DiagramData) (*thunderdome.Diagram, error) {
 	s.name, s.created = name, data
 
@@ -45,7 +45,7 @@ func TestHandleProjectDiagramSQL(t *testing.T) {
 	}
 
 	t.Run("lists the tables", func(t *testing.T) {
-		w := call(s.handleProjectDiagramSQLTables(), "{"+script+"}")
+		w := call(s.handleDiagramSQLTables("projectId"), "{"+script+"}")
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Contains(t, w.Body.String(), `{"name":"b","columns":1,"references":["a"]}`)
 		assert.Contains(t, w.Body.String(), `"statement":"SELECT"`)
@@ -53,14 +53,14 @@ func TestHandleProjectDiagramSQL(t *testing.T) {
 	})
 
 	t.Run("draws those chosen", func(t *testing.T) {
-		w := call(s.handleProjectDiagramSQLCreate(), `{`+script+`,"name":" Shop ","keysOnly":true}`)
+		w := call(s.handleDiagramSQLCreate("projectId"), `{`+script+`,"name":" Shop ","keysOnly":true}`)
 		assert.Equal(t, http.StatusOK, w.Code, w.Body.String())
 		assert.Equal(t, "Shop", stub.name)
 		assert.Len(t, stub.created.Nodes, 2)
 		assert.Len(t, stub.created.Edges, 1)
 		assert.Equal(t, "a\nid int PK", stub.created.Nodes[0].Text)
 
-		w = call(s.handleProjectDiagramSQLCreate(), `{`+script+`,"name":"Shop","tables":["b"]}`)
+		w = call(s.handleDiagramSQLCreate("projectId"), `{`+script+`,"name":"Shop","tables":["b"]}`)
 		assert.Equal(t, http.StatusOK, w.Code)
 		assert.Len(t, stub.created.Nodes, 1)
 	})
@@ -72,7 +72,7 @@ func TestHandleProjectDiagramSQL(t *testing.T) {
 			`{`:                             http.StatusBadRequest,
 			`{"sql":"` + strings.Repeat("a", int(diagramSQLMaxBytes)) + `"}`: http.StatusRequestEntityTooLarge,
 		} {
-			assert.Equal(t, status, call(s.handleProjectDiagramSQLCreate(), body).Code)
+			assert.Equal(t, status, call(s.handleDiagramSQLCreate("projectId"), body).Code)
 		}
 	})
 

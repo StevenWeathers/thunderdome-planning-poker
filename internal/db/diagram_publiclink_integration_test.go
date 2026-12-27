@@ -31,7 +31,7 @@ func TestDiagramPublicLinkLock(t *testing.T) {
 		VALUES ($1, $2, 'ADMIN'), ($1, $3, 'MEMBER')`, f.soloTeam, teamAdmin, member)
 	require.NoError(t, err)
 
-	made, err := diagrams.CreateDiagram(ctx, f.soloProject, teamAdmin, "Network", thunderdome.DiagramData{
+	made, err := diagrams.CreateDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, teamAdmin, "Network", thunderdome.DiagramData{
 		Nodes: []thunderdome.DiagramNode{}, Edges: []thunderdome.DiagramEdge{},
 	})
 	require.NoError(t, err)
@@ -45,9 +45,9 @@ func TestDiagramPublicLinkLock(t *testing.T) {
 	}
 	assert.Empty(t, list(), "not shared yet")
 
-	_, err = diagrams.PublishDiagram(ctx, f.soloProject, made.ID, teamAdmin, "", 1)
+	_, err = diagrams.PublishDiagram(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, made.ID, teamAdmin, "", 1)
 	require.NoError(t, err)
-	token, err := diagrams.CreateDiagramShare(ctx, f.soloProject, made.ID, 0)
+	token, err := diagrams.CreateDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, made.ID, 0)
 	require.NoError(t, err)
 	require.Len(t, list(), 1)
 	assert.Equal(t, thunderdome.PublicLink{Type: thunderdome.PublicLinkDiagram, ID: made.ID, Name: "Network",
@@ -63,7 +63,7 @@ func TestDiagramPublicLinkLock(t *testing.T) {
 	assert.ErrorIs(t, err, thunderdome.ErrDiagramNotFound)
 
 	// the lock stays when the link is taken away, and is still listed
-	require.NoError(t, diagrams.DeleteDiagramShare(ctx, f.soloProject, made.ID))
+	require.NoError(t, diagrams.DeleteDiagramShare(ctx, thunderdome.DiagramScope{ProjectID: f.soloProject}, made.ID))
 	require.Len(t, list(), 1)
 	assert.Equal(t, "spam", list()[0].Lock.Reason)
 

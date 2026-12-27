@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"errors"
@@ -30,28 +30,36 @@ type diagramChanges struct {
 	Ops []thunderdome.DiagramOp `json:"ops"`
 } //	@name	http.diagramChanges
 
-// handleProjectDiagramSQLMerge says what adding a script's tables to a diagram changes
+// handleDiagramSQLMerge says what adding a script's tables to a diagram changes
 //
-//	@Summary		Add SQL To Project Diagram
+//	@Summary		Add SQL To Diagram
 //	@Description	gives the changes that add the tables of a PostgreSQL, MySQL or SQL Server script to a diagram, without
 //	@Description	moving or removing what is drawn. Nothing is saved: the changes are made over the diagram's websocket.
 //	@Description	The script is neither stored nor logged, and the request is at most 2 MB.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string						true	"the project ID"
-//	@Param			diagramId	path		string						true	"the diagram ID"
-//	@Param			script		body		diagramSQLMergeRequestBody	true	"the script and what to add of it"
-//	@Success		200			{object}	http.standardJsonResponse{data=sqlschema.Merged}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		413			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string						false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string						false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string						false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string						false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string						true	"the diagram ID"
+//	@Param			script			body		diagramSQLMergeRequestBody	true	"the script and what to add of it"
+//	@Success		200				{object}	http.standardJsonResponse{data=sqlschema.Merged}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/sql [post]
-func (s *Service) handleProjectDiagramSQLMerge() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/sql [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/sql [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/sql [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/sql [post]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/sql [post]
+func (s *Service) handleDiagramSQLMerge(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
@@ -59,7 +67,7 @@ func (s *Service) handleProjectDiagramSQLMerge() http.HandlerFunc {
 		if !decodeDiagramSQL(w, r, &body) {
 			return
 		}
-		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ids[0], ids[1])
+		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ownerScope(pathName, ids[0]), ids[1])
 		if err != nil {
 			s.diagramFailure(w, r, "get diagram", err)
 			return
@@ -84,26 +92,34 @@ func (s *Service) handleProjectDiagramSQLMerge() http.HandlerFunc {
 	}
 }
 
-// handleProjectDiagramArrange says how a diagram's shapes would be laid out
+// handleDiagramArrange says how a diagram's shapes would be laid out
 //
-//	@Summary		Arrange Project Diagram
+//	@Summary		Arrange Diagram
 //	@Description	gives the changes that lay out a diagram's shapes by how they are connected. Nothing is saved: the
 //	@Description	changes are made over the diagram's websocket.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string						true	"the project ID"
-//	@Param			diagramId	path		string						true	"the diagram ID"
-//	@Param			shapes		body		diagramArrangeRequestBody	true	"what to arrange"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramChanges}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string						false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string						false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string						false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string						false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string						true	"the diagram ID"
+//	@Param			shapes			body		diagramArrangeRequestBody	true	"what to arrange"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramChanges}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/arrange [post]
-func (s *Service) handleProjectDiagramArrange() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/arrange [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/arrange [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/arrange [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/arrange [post]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/arrange [post]
+func (s *Service) handleDiagramArrange(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
@@ -111,7 +127,7 @@ func (s *Service) handleProjectDiagramArrange() http.HandlerFunc {
 		if !web.DecodeValid(w, r, &body) {
 			return
 		}
-		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ids[0], ids[1])
+		diagram, err := s.DiagramDataSvc.GetDiagram(r.Context(), ownerScope(pathName, ids[0]), ids[1])
 		if err != nil {
 			s.diagramFailure(w, r, "get diagram", err)
 			return

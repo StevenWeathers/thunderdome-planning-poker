@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"encoding/json"
@@ -19,17 +19,6 @@ const (
 	diagramImportLimit = 16 << 20
 )
 
-// IsDiagramImport reports whether the request imports a diagram file, which may be larger than other requests
-func IsDiagramImport(r *http.Request, prefix string) bool {
-	rest, ok := strings.CutPrefix(r.URL.Path, prefix+"/api/projects/")
-	if !ok || r.Method != http.MethodPost {
-		return false
-	}
-	parts := strings.Split(rest, "/")
-
-	return len(parts) == 2 && parts[0] != "" && parts[1] == "diagram-import"
-}
-
 // diagramFile is a diagram as downloaded from Thunderdome
 type diagramFile struct {
 	Format      string                  `json:"format"`
@@ -39,24 +28,32 @@ type diagramFile struct {
 	Data        thunderdome.DiagramData `json:"data"`
 } //	@name	http.diagramFile
 
-// handleProjectDiagramImport creates a diagram from an exported file
+// handleDiagramImport creates a diagram from an exported file
 //
-//	@Summary		Import Project Diagram
+//	@Summary		Import Diagram
 //	@Description	creates a diagram from a diagram JSON file. Links to what the project doesn't have are dropped. The reason a file is refused follows DIAGRAM_INVALID.
 //	@Tags			diagram
 //	@Produce		json
-//	@Param			projectId	path		string		true	"the project ID"
-//	@Param			diagram		body		diagramFile	true	"the file"
-//	@Success		200			{object}	http.standardJsonResponse{data=thunderdome.Diagram}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		409			{object}	http.standardJsonResponse{}
-//	@Failure		413			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string		false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string		false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string		false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string		false	"the organization ID, for an organization's diagrams"
+//	@Param			diagram			body		diagramFile	true	"the file"
+//	@Success		200				{object}	http.standardJsonResponse{data=thunderdome.Diagram}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		413				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagram-import [post]
-func (s *Service) handleProjectDiagramImport() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagram-import [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagram-import [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-import [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagram-import [post]
+//	@Router			/organizations/{orgId}/diagram-import [post]
+func (s *Service) handleDiagramImport(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId")
+		ids, ok := web.PathIDs(w, r, pathName)
 		if !ok {
 			return
 		}
@@ -97,19 +94,19 @@ func (s *Service) handleProjectDiagramImport() http.HandlerFunc {
 			refuse(http.StatusBadRequest, err.Error())
 			return
 		}
-		if err := s.DiagramDataSvc.DropForeignDiagramLinks(r.Context(), ids[0], &file.Data); err != nil {
+		if err := s.DiagramDataSvc.DropForeignDiagramLinks(r.Context(), ownerScope(pathName, ids[0]), &file.Data); err != nil {
 			s.diagramFailure(w, r, "drop diagram links", err)
 			return
 		}
 
 		userID, _ := r.Context().Value(web.ContextKeyUserID).(string)
-		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ids[0], userID, name, file.Data)
+		diagram, err := s.DiagramDataSvc.CreateDiagram(r.Context(), ownerScope(pathName, ids[0]), userID, name, file.Data)
 		if err != nil {
 			s.diagramFailure(w, r, "import diagram", err)
 			return
 		}
 		if description != "" {
-			if err := s.DiagramDataSvc.SetDiagramDetails(r.Context(), ids[0], diagram.ID, description, nil); err != nil {
+			if err := s.DiagramDataSvc.SetDiagramDetails(r.Context(), ownerScope(pathName, ids[0]), diagram.ID, description, nil); err != nil {
 				s.diagramFailure(w, r, "describe imported diagram", err)
 				return
 			}

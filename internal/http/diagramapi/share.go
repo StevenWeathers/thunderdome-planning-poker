@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"errors"
@@ -9,7 +9,6 @@ import (
 
 	"go.uber.org/zap"
 
-	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -41,7 +40,7 @@ type diagramShareResponse struct {
 	Version int `json:"version"`
 	// CanCreate is whether a link may be made, or the one there is replaced
 	CanCreate bool `json:"canCreate"`
-	// NeedsSubscription is set when a link could be made if the project were subscribed
+	// NeedsSubscription is set when a link could be made if the owner were subscribed
 	NeedsSubscription bool `json:"needsSubscription"`
 	// Locked is set while an admin has locked public sharing, when a link isn't served and none can be made
 	Locked bool `json:"locked"`
@@ -54,26 +53,34 @@ type diagramShareRequestBody struct {
 	Version int `json:"version" validate:"min=0"`
 } //	@name	http.diagramShareRequestBody
 
-// handleGetProjectDiagramShare gets a diagram's public link
+// handleGetDiagramShare gets a diagram's public link
 //
-//	@Summary		Get Project Diagram Share
+//	@Summary		Get Diagram Share
 //	@Description	gets a diagram's public link, with an empty token when it has none. Project admins only.
 //	@Tags			diagram
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			diagramId	path		string	true	"the diagram ID"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramShareResponse}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string	false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string	true	"the diagram ID"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramShareResponse}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/share [get]
-func (s *Service) handleGetProjectDiagramShare() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/share [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/share [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/share [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/share [get]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/share [get]
+func (s *Service) handleGetDiagramShare(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
-		share, err := s.DiagramDataSvc.GetDiagramShare(r.Context(), ids[0], ids[1])
+		share, err := s.DiagramDataSvc.GetDiagramShare(r.Context(), ownerScope(pathName, ids[0]), ids[1])
 		if err != nil {
 			s.diagramFailure(w, r, "get diagram share", err)
 			return
@@ -82,14 +89,14 @@ func (s *Service) handleGetProjectDiagramShare() http.HandlerFunc {
 		response := diagramShareResponse{
 			Token:     share.Token,
 			Version:   share.Version,
-			CanCreate: s.Config.FeatureDiagramPublicLinks,
+			CanCreate: s.PublicLinks,
 		}
 		if share.Lock != nil {
 			response.Locked, response.LockReason, response.CanCreate = true, share.Lock.Reason, false
 		}
 		if userType, _ := r.Context().Value(web.ContextKeyUserType).(string); response.CanCreate &&
 			userType != thunderdome.AdminUserType {
-			paid, err := s.Guard.ProjectIsPaid(r.Context(), ids[0])
+			paid, err := s.paid(r, ownerScope(pathName, ids[0]))
 			if err != nil {
 				s.diagramFailure(w, r, "check project subscription", err)
 				return
@@ -103,40 +110,48 @@ func (s *Service) handleGetProjectDiagramShare() http.HandlerFunc {
 	}
 }
 
-// handleProjectDiagramShareCreate gives a diagram a public link
+// handleDiagramShareCreate gives a diagram a public link
 //
-//	@Summary		Share Project Diagram
+//	@Summary		Share Diagram
 //	@Description	gives a diagram a view only link that anyone who has it can read, without signing in. It shows a
 //	@Description	published version, never the drawing being worked on: the one asked for, or with 0 whichever is newest
 //	@Description	when it is read. The shapes' links to work items, services and diagrams aren't served. A new link
-//	@Description	replaces the old one, and moving the diagram to another project ends it. Project admins only, and the
-//	@Description	project must be subscribed when subscriptions are on. Refused with DIAGRAM_UNPUBLISHED for a diagram
+//	@Description	replaces the old one, and moving the diagram to another owner ends it. Admins of the owner only, and the
+//	@Description	owner must be subscribed when subscriptions are on. Refused with DIAGRAM_UNPUBLISHED for a diagram
 //	@Description	with no published version, and with PUBLIC_LINK_LOCKED while an admin has locked public sharing of it.
 //	@Tags			diagram
 //	@Accept			json
 //	@Produce		json
-//	@Param			projectId	path		string					true	"the project ID"
-//	@Param			diagramId	path		string					true	"the diagram ID"
-//	@Param			share		body		diagramShareRequestBody	true	"which version the link shows"
-//	@Success		200			{object}	http.standardJsonResponse{data=diagramShareResponse}
-//	@Failure		400			{object}	http.standardJsonResponse{}
-//	@Failure		403			{object}	http.standardJsonResponse{}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		409			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string					false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string					false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string					false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string					false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string					true	"the diagram ID"
+//	@Param			share			body		diagramShareRequestBody	true	"which version the link shows"
+//	@Success		200				{object}	http.standardJsonResponse{data=diagramShareResponse}
+//	@Failure		400				{object}	http.standardJsonResponse{}
+//	@Failure		403				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		409				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/share [post]
-func (s *Service) handleProjectDiagramShareCreate() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/share [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/share [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/share [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/share [post]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/share [post]
+func (s *Service) handleDiagramShareCreate(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
-		if !s.Config.FeatureDiagramPublicLinks {
+		if !s.PublicLinks {
 			web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "DIAGRAM_SHARE_FORBIDDEN"))
 			return
 		}
-		if !s.Guard.ConfirmProjectSubscribed(w, r, ids[0]) {
+		if !s.confirmPaid(w, r, ownerScope(pathName, ids[0])) {
 			return
 		}
 		var body diagramShareRequestBody
@@ -147,7 +162,7 @@ func (s *Service) handleProjectDiagramShareCreate() http.HandlerFunc {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "INVALID_VERSION"))
 			return
 		}
-		token, err := s.DiagramDataSvc.CreateDiagramShare(r.Context(), ids[0], ids[1], body.Version)
+		token, err := s.DiagramDataSvc.CreateDiagramShare(r.Context(), ownerScope(pathName, ids[0]), ids[1], body.Version)
 		if err != nil {
 			s.diagramFailure(w, r, "share diagram", err)
 			return
@@ -160,26 +175,34 @@ func (s *Service) handleProjectDiagramShareCreate() http.HandlerFunc {
 	}
 }
 
-// handleProjectDiagramShareDelete takes a diagram's public link away
+// handleDiagramShareDelete takes a diagram's public link away
 //
-//	@Summary		Stop Sharing Project Diagram
+//	@Summary		Stop Sharing Diagram
 //	@Description	takes a diagram's public link away, so that it no longer works. Project admins only.
 //	@Tags			diagram
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			diagramId	path		string	true	"the diagram ID"
-//	@Success		200			{object}	http.standardJsonResponse{}
-//	@Failure		404			{object}	http.standardJsonResponse{}
-//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Param			projectId		path		string	false	"the project ID, for a project's diagrams"
+//	@Param			teamId			path		string	false	"the team ID, for a team's diagrams"
+//	@Param			departmentId	path		string	false	"the department ID, for a department's diagrams"
+//	@Param			orgId			path		string	false	"the organization ID, for an organization's diagrams"
+//	@Param			diagramId		path		string	true	"the diagram ID"
+//	@Success		200				{object}	http.standardJsonResponse{}
+//	@Failure		404				{object}	http.standardJsonResponse{}
+//	@Failure		500				{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/diagrams/{diagramId}/share [delete]
-func (s *Service) handleProjectDiagramShareDelete() http.HandlerFunc {
+//	@Router			/teams/{teamId}/diagrams/{diagramId}/share [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/diagrams/{diagramId}/share [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagrams/{diagramId}/share [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/diagrams/{diagramId}/share [delete]
+//	@Router			/organizations/{orgId}/diagrams/{diagramId}/share [delete]
+func (s *Service) handleDiagramShareDelete(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		ids, ok := web.PathIDs(w, r, "projectId", "diagramId")
+		ids, ok := web.PathIDs(w, r, pathName, "diagramId")
 		if !ok {
 			return
 		}
-		if err := s.DiagramDataSvc.DeleteDiagramShare(r.Context(), ids[0], ids[1]); err != nil {
+		if err := s.DiagramDataSvc.DeleteDiagramShare(r.Context(), ownerScope(pathName, ids[0]), ids[1]); err != nil {
 			s.diagramFailure(w, r, "stop sharing diagram", err)
 			return
 		}
@@ -198,7 +221,7 @@ func (s *Service) sharedDiagram(w http.ResponseWriter, r *http.Request,
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Robots-Tag", "noindex")
 
-	if limiter != nil && !limiter.Allow(ratelimit.ClientAddr(r, s.Config.TrustedProxies), time.Now()) {
+	if limiter != nil && !limiter.Allow(ratelimit.ClientAddr(r, s.TrustedProxies), time.Now()) {
 		web.Failure(w, http.StatusTooManyRequests, web.Errorf(web.EINVALID, "DIAGRAM_SHARE_RATE_LIMITED"))
 		return nil, false
 	}
@@ -274,9 +297,9 @@ func (s *Service) handleGetSharedDiagramFile() http.HandlerFunc {
 			web.Failure(w, http.StatusNotFound, web.Errorf(web.ENOTFOUND, thunderdome.ErrImageNotFound.Error()))
 			return
 		}
-		image, err := s.WorkItemDataSvc.GetImage(r.Context(), shared.ProjectID, fileID)
+		image, err := s.Images.Get(r.Context(), shared.Scope, fileID)
 		if err != nil {
-			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "get shared diagram image", err)
+			s.imageFailure(w, r, "get shared diagram image", err)
 			return
 		}
 

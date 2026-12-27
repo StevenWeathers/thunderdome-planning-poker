@@ -34,7 +34,7 @@ describe('image shapes', () => {
   });
 
   it('are copied with their image, one with an unusable ID without it', () => {
-    const origin = { projectId: 'p', diagramId: 'd' };
+    const origin = { owner: '/api/projects/p', diagramId: 'd' };
     expect(readClip(clipText(data, origin))!.data.nodes[0].image).toBe(id);
     const odd = { nodes: [{ ...node, image: '../../secrets' }], edges: [] };
     expect(readClip(clipText(odd, origin))!.data.nodes[0].image).toBeUndefined();

@@ -23,7 +23,7 @@ function show(approvers: DiagramApprover[], props: Record<string, unknown> = {})
   render(DiagramSignOff, {
     xfetch: xfetch as any,
     notifications: { success: vi.fn(), danger: vi.fn() } as any,
-    projectId: 'p',
+    apiPrefix: '/api/projects/p',
     path: '/v/1',
     userId: 'me',
     canAsk: true,

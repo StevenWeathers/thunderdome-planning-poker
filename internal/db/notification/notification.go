@@ -117,8 +117,11 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.users actor
 				WHERE actor.id = NULLIF(n.data->>'actorId', '')::uuid AND n.type IN ($23, $24, $25)
 			), '{}') || COALESCE((
-				SELECT jsonb_strip_nulls(jsonb_build_object('name', dg.name, 'projectId', dg.project_id, 'actor', actor.name))
+				SELECT jsonb_strip_nulls(jsonb_build_object('name', dg.name, 'projectId', dg.project_id,
+					'teamId', dg.team_id, 'departmentId', dg.department_id,
+					'organizationId', COALESCE(dg.organization_id, dgd.organization_id), 'actor', actor.name))
 				FROM thunderdome.diagram dg
+				LEFT JOIN thunderdome.organization_department dgd ON dgd.id = dg.department_id
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE dg.id = n.reference_id AND n.type = ANY($34::text[])
 			), '{}') || COALESCE((
@@ -148,7 +151,9 @@ func (s *Service) GetUserNotifications(
 					SELECT 1 FROM thunderdome.wiki_question wq JOIN thunderdome.wiki w ON w.id = wq.wiki_id
 					WHERE wq.id = n.reference_id AND w.project_id IS NOT NULL))
 				AND `+wikiQuestionAudience("u", "n.user_id", "n.reference_id")+`
-			WHEN n.type = ANY($34::text[]) THEN $3::boolean AND `+diagramAudience("u", "n.user_id", "n.reference_id")+`
+			WHEN n.type = ANY($34::text[]) THEN ($3::boolean OR NOT EXISTS (
+					SELECT 1 FROM thunderdome.diagram dg WHERE dg.id = n.reference_id AND dg.project_id IS NOT NULL))
+				AND `+diagramAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($35::text[]) THEN ($3::boolean OR NOT EXISTS (
 					SELECT 1 FROM thunderdome.sketchboard skb WHERE skb.id = n.reference_id AND skb.project_id IS NOT NULL))
 				AND `+sketchboardAudience("u", "n.user_id", "n.reference_id")+`

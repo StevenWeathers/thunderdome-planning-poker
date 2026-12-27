@@ -1,4 +1,4 @@
-package projectapi
+package diagramapi
 
 import (
 	"context"
@@ -22,21 +22,23 @@ func (sharedDiagramStub) GetSharedDiagram(_ context.Context, token string) (*thu
 		return nil, thunderdome.ErrDiagramNotFound
 	}
 
-	return &thunderdome.SharedDiagram{Name: "Flow", Version: 2, ProjectID: "hidden-project",
+	return &thunderdome.SharedDiagram{Name: "Flow", Version: 2, Scope: thunderdome.DiagramScope{ProjectID: "hidden-project"},
 		Data: thunderdome.DiagramData{Nodes: []thunderdome.DiagramNode{{ID: "a", Type: "image", Image: "shown"}}}}, nil
 }
 
 type sharedImageStub struct {
-	WorkItemDataSvc
+	Images
 }
 
-func (sharedImageStub) GetImage(_ context.Context, projectID string, imageID string) (*thunderdome.ProjectImage, error) {
-	return &thunderdome.ProjectImage{ContentType: "image/png", Data: []byte(projectID + "/" + imageID)}, nil
+func (sharedImageStub) Get(_ context.Context, scope thunderdome.DiagramScope,
+	imageID string,
+) (*thunderdome.ProjectImage, error) {
+	return &thunderdome.ProjectImage{ContentType: "image/png", Data: []byte(scope.ProjectID + "/" + imageID)}, nil
 }
 
 func TestSharedDiagram(t *testing.T) {
-	s := &Service{Config: &Config{FeatureDiagramPublicLinks: true}, Logger: otelzap.New(zap.NewNop()),
-		DiagramDataSvc: sharedDiagramStub{}, WorkItemDataSvc: sharedImageStub{}}
+	s := &Service{PublicLinks: true, Logger: otelzap.New(zap.NewNop()),
+		DiagramDataSvc: sharedDiagramStub{}, Images: sharedImageStub{}}
 	read := func(h http.HandlerFunc, token string, fileID string) *httptest.ResponseRecorder {
 		req := httptest.NewRequest(http.MethodGet, "/", nil)
 		req.SetPathValue("token", token)

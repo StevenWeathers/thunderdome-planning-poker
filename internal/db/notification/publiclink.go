@@ -10,7 +10,7 @@ import (
 // publicLinkManagers selects the users who manage the public sharing of what has the ID given by an SQL expression,
 // while it is locked: the admins of a wiki page's or roadmap's owner, or for a storyboard, its team admins with the
 // owner and facilitators, who on a team board must be on the team or administer it. When there are none, the admins of
-// the organization and department above are. A project's, its diagrams' and its feedback portal's, are its own admins and those of
+// the organization and department above are. A project's and its feedback portal's are its own admins and those of
 // the organization, department or team that owns it.
 func publicLinkManagers(id string) string {
 	return `WITH owned AS (
@@ -25,7 +25,7 @@ func publicLinkManagers(id string) string {
 				SELECT rm.project_id, rm.team_id, rm.department_id, rm.organization_id
 				FROM thunderdome.roadmap rm WHERE rm.id = ` + id + ` AND rm.share_locked_at IS NOT NULL
 				UNION ALL
-				SELECT dg.project_id, NULL, NULL, NULL
+				SELECT dg.project_id, dg.team_id, dg.department_id, dg.organization_id
 				FROM thunderdome.diagram dg WHERE dg.id = ` + id + ` AND dg.share_locked_at IS NOT NULL
 				UNION ALL
 				SELECT sk.project_id, sk.team_id, sk.department_id, sk.organization_id

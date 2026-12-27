@@ -14,6 +14,7 @@ import (
 type Config struct {
 	PathPrefix           string
 	FeatureProject       bool
+	FeatureDiagram       bool
 	FeatureWiki          bool
 	FeaturePoker         bool
 	FeatureRetro         bool

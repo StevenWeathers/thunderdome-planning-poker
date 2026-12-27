@@ -815,12 +815,6 @@
     router.on(`${appRoutes.projects}/:projectId/peer-reviews`, params => {
       showPage(() => import('./pages/project/ProjectPeerReviews.svelte'), params, 'project-peer-reviews');
     });
-    router.on(`${appRoutes.projects}/:projectId/diagrams`, params => {
-      showPage(() => import('./pages/project/ProjectDiagrams.svelte'), params, 'project-diagrams');
-    });
-    router.on(`${appRoutes.projects}/:projectId/diagrams/:diagramId`, params => {
-      showPage(() => import('./pages/project/ProjectDiagram.svelte'), params, 'project-diagram');
-    });
     router.on(`${appRoutes.projects}/:projectId/releases`, params => {
       showPage(() => import('./pages/project/ProjectReleases.svelte'), params, 'project-releases');
     });
@@ -854,6 +848,13 @@
         showPage(() => import('./pages/sketchboard/SharedSketchboard.svelte'), params, 'shared-sketchboard');
       });
     }
+    // a link to a diagram by its ID alone, which goes to wherever the diagram now is
+    if (AppConfig.FeatureDiagram) {
+      router.on(`${appRoutes.diagram}/:diagramId`, params => {
+        showPage(() => import('./pages/diagram/DiagramRedirect.svelte'), params, 'diagram-redirect');
+      });
+    }
+
     // a link to a board by its ID alone, which goes to wherever the board now is
     if (AppConfig.FeatureSketchboard) {
       router.on(`${appRoutes.sketchboard}/:sketchboardId`, params => {
@@ -892,6 +893,24 @@
       router.on(`${owner}/roadmaps/:roadmapId`, params => {
         showPage(() => import('./pages/roadmap/Roadmaps.svelte'), params, 'roadmap');
       });
+    }
+    // diagrams of a project, a team (on each of its paths), a department and an organization, the list and one diagram
+    if (AppConfig.FeatureDiagram) {
+      for (const owner of [
+        ...(FeatureProject ? [`${appRoutes.projects}/:projectId`] : []),
+        `${appRoutes.team}/:teamId`,
+        `${appRoutes.organization}/:organizationId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+        `${appRoutes.organization}/:organizationId/department/:departmentId`,
+        `${appRoutes.organization}/:organizationId`,
+      ]) {
+        router.on(`${owner}/diagrams`, params => {
+          showPage(() => import('./pages/diagram/Diagrams.svelte'), params, 'diagrams');
+        });
+        router.on(`${owner}/diagrams/:diagramId`, params => {
+          showPage(() => import('./pages/diagram/Diagrams.svelte'), params, 'diagram');
+        });
+      }
     }
     // sketchboards of a project, a team (on each of its paths), a department and an organization, the list and one board
     if (AppConfig.FeatureSketchboard) {

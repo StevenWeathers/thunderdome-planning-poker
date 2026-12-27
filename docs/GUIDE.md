@@ -345,9 +345,9 @@ Disconnect any you don't recognize. The name is the one the app gave itself.
 
 A connection you haven't used for 30 days ends by itself. Resetting your password ends all of them.
 
-With Projects on, an agent can draw diagrams: ask it to diagram a system or a flow, or give it a SQL schema to turn into a
-data model. It names the shapes and how they connect, and Thunderdome lays them out. It can list and read a project's
-diagrams, but not change one that exists, and it asks you before making one.
+An agent can draw diagrams: ask it to diagram a system or a flow, or give it a SQL schema to turn into a data model. It
+names the shapes and how they connect, and Thunderdome lays them out. It can list and read the diagrams of a project,
+team, department or organization, but not change one that exists, and it asks you before making one.
 
 An agent can also answer questions about the people of your organizations, such as who knows Kubernetes, who could
 mentor in it, or who reports to someone. It can find people by skill or role and show a person's title, roles, leads,
@@ -5717,10 +5717,22 @@ Custom fields are part of the rest of a work item too:
 
 ### Diagrams
 
-A project's **Diagrams** page holds drawings of its systems, flows and data models. Everyone who can open the project can
-read them, and everyone but viewers can create and change them. A change saves by itself, shows at once to others with
-the diagram open, and you can see where they are and **follow** one of them. An archived project's diagrams are read
-only.
+The **Diagrams** page of a project, team, department or organization holds drawings of its systems, flows and data
+models. A change saves by itself, shows at once to others with the diagram open, and you can see where they are and
+**follow** one of them.
+
+| Diagrams of                       | Read and change them                           | Delete and move                  |
+|-----------------------------------|------------------------------------------------|----------------------------------|
+| A project                         | Everyone who can open it; viewers only read    | Project admins                   |
+| A team, department or organization | Everyone in it                                 | Whoever made it, and its admins |
+
+An archived project's diagrams are read only. Admins of a team, department or organization can hide **Diagrams** from its
+menus under its features. Labels and templates belong to the owner they were made in, and aren't shared with what is
+above or below it. Linking shapes to work items and services, and attaching diagrams to work items, is for project
+diagrams only.
+
+In the rest of this section, what is said of a project's admins and members holds for the admins and members of whatever
+owns the diagram.
 
 Start a diagram with **New diagram**, from a [template](#diagram-templates), or by
 [importing](#importing-and-exporting-diagrams) SQL, Mermaid or JSON. The list searches names, descriptions and the text
@@ -5747,7 +5759,7 @@ image storage.
   unlocked. **Tidy up** arranges the drawing.
 - A table has columns with types, keys and defaults, and unique constraints, indexes and checks, edited with **Edit
   columns**.
-- A shape can be **Linked to** a work item, a service or another diagram of the project. Opening a linked diagram keeps
+- A shape can be **Linked to** another diagram of the same owner, and in a project to a work item or a service. Opening a linked diagram keeps
   a trail back, so an overview can lead into its details.
 
 | Keys                                | Does                                          |
@@ -5806,26 +5818,29 @@ add them. **Watch** a diagram to be notified of its comments and published versi
 - **Public link** (premium), where the instance has turned it on, lets anyone with the link view a published version
   without signing in: the one you choose, or whichever was published last. Links from shapes aren't shown. Only project
   admins can make, replace or stop a link, and moving the diagram ends it. An app admin can lock a diagram's public sharing.
-- **Clone** copies a diagram to this or another project, without labels or links to work items and services. A project
-  admin can **Move** one, with its versions and history, which removes its links to work items and services.
+- **Clone** copies a diagram, for its owner or another you can draw for. A copy made somewhere else has no labels and no
+  links on its shapes. **Move** gives one to another owner, with its versions and history, which removes the links on its
+  shapes, its public link and its work item attachments.
+- A wiki page can show the diagrams of the wiki's owner, and of the teams and projects under it, to readers who can open
+  them.
 
 #### Diagram templates
 
-Every project has templates for a web architecture, a release pipeline, a data model and a C4 system context. A project
-admin can keep a diagram as the project's own with **Save as template** (premium). Removing one is free, and leaves the
+Every owner has templates for a web architecture, a release pipeline, a data model and a C4 system context. An admin can
+keep a diagram as the owner's own with **Save as template** (premium). Removing one is free, and leaves the
 diagrams made from it.
 
 #### Diagram limits
 
 | What                                      | At most                  |
 |-------------------------------------------|--------------------------|
-| Diagrams in a project                     | 200                      |
+| Diagrams of one owner                     | 200                      |
 | Shapes, connectors in a diagram           | 500, 1,000               |
 | Bends in a connector                      | 20                       |
 | Characters in a name, a label             | 200, 2,000               |
 | Published versions of a diagram           | 100                      |
 | People asked to approve a version         | 20                       |
-| Templates a project saves                 | 50                       |
+| Templates one owner saves                 | 50                       |
 
 ## Admin Dashboard
 

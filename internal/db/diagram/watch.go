@@ -7,12 +7,13 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// IsDiagramWatched gets whether the user is told of new versions of a project's diagram
-func (s *Service) IsDiagramWatched(ctx context.Context, projectID string, diagramID string,
+// IsDiagramWatched gets whether the user is told of new versions of an owner's diagram
+func (s *Service) IsDiagramWatched(ctx context.Context, scope thunderdome.DiagramScope, diagramID string,
 	userID string) (bool, error) {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return false, err
 	}
 
@@ -27,10 +28,10 @@ func (s *Service) IsDiagramWatched(ctx context.Context, projectID string, diagra
 	return watching, nil
 }
 
-// SetDiagramWatch starts or stops telling the user of new versions of a project's diagram
-func (s *Service) SetDiagramWatch(ctx context.Context, projectID string, diagramID string, userID string,
+// SetDiagramWatch starts or stops telling the user of new versions of an owner's diagram
+func (s *Service) SetDiagramWatch(ctx context.Context, scope thunderdome.DiagramScope, diagramID string, userID string,
 	watching bool) error {
-	if _, err := s.GetDiagram(ctx, projectID, diagramID); err != nil {
+	if _, err := s.GetDiagram(ctx, scope, diagramID); err != nil {
 		return err
 	}
 

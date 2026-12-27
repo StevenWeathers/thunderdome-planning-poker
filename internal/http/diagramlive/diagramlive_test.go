@@ -12,58 +12,42 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-type stubProjects struct {
-	member   bool
-	role     string
-	archived bool
-}
-
-func (s stubProjects) IsUserProjectMember(context.Context, string, string) (bool, string, error) {
-	return s.member, s.role, nil
-}
-
-func (s stubProjects) IsProjectArchived(context.Context, string) (bool, error) {
-	return s.archived, nil
-}
-
 type stubDiagrams struct {
-	DiagramDataSvc
 	applied int
+	scope   thunderdome.DiagramScope
 }
 
-func (s *stubDiagrams) ApplyDiagramOps(_ context.Context, _ string, _ string, _ string,
+func (s *stubDiagrams) ApplyDiagramOps(_ context.Context, scope thunderdome.DiagramScope, _ string, _ string,
 	_ []thunderdome.DiagramOp) (int, error) {
 	s.applied++
+	s.scope = scope
 
 	return 7, nil
 }
 
+// seated is a service with one person at the diagram
+func seated(diagrams DiagramDataSvc, who person) *Service {
+	return &Service{diagrams: diagrams, people: map[seat]person{{"diagram", "user"}: who}}
+}
+
 func TestOps(t *testing.T) {
 	const value = `{"clientId":"c","seq":3,"ops":[{"op":"remove","id":"a"}]}`
-	for name, tc := range map[string]struct {
-		projects stubProjects
-		applied  bool
-	}{
-		"member":           {stubProjects{member: true, role: "MEMBER"}, true},
-		"viewer":           {stubProjects{member: true, role: thunderdome.EntityViewerUserType}, false},
-		"no longer in":     {stubProjects{}, false},
-		"archived project": {stubProjects{member: true, role: "ADMIN", archived: true}, false},
-	} {
+	for name, draws := range map[string]bool{"may draw": true, "may no longer draw": false} {
 		t.Run(name, func(t *testing.T) {
 			diagrams := &stubDiagrams{}
-			s := &Service{projectService: tc.projects, diagramService: diagrams}
-			s.projects.Store("diagram", "project")
-			s.people.Store("user", person{name: "Sam"})
+			scope := thunderdome.DiagramScope{TeamID: "team"}
+			s := seated(diagrams, person{name: "Sam", scope: scope, draws: func() bool { return draws }})
 
 			_, message, err, _ := s.Ops(context.Background(), "diagram", "user", value)
 
-			if !tc.applied {
+			if !draws {
 				assert.Error(t, err)
 				assert.Zero(t, diagrams.applied)
 
 				return
 			}
 			require.NoError(t, err)
+			assert.Equal(t, scope, diagrams.scope)
 			var event struct {
 				Type  string `json:"type"`
 				Value string `json:"value"`
@@ -75,9 +59,18 @@ func TestOps(t *testing.T) {
 	}
 }
 
+func TestOpsRefusesWhoeverDidNotConnect(t *testing.T) {
+	diagrams := &stubDiagrams{}
+	s := seated(diagrams, person{draws: func() bool { return true }})
+
+	_, _, err, _ := s.Ops(context.Background(), "diagram", "stranger", `{"ops":[]}`)
+
+	assert.ErrorIs(t, err, errNotAllowed)
+	assert.Zero(t, diagrams.applied)
+}
+
 func TestPresenceNamesTheSender(t *testing.T) {
-	s := &Service{}
-	s.people.Store("user", person{name: "Sam"})
+	s := seated(nil, person{name: "Sam"})
 
 	_, message, err, _ := s.Presence(context.Background(), "diagram", "user", `{"clientId":"c","name":"Someone else"}`)
 

@@ -48,8 +48,8 @@ const links = `WITH links AS (
 		FROM thunderdome.roadmap r
 		WHERE r.share_token IS NOT NULL OR r.share_locked_at IS NOT NULL
 		UNION ALL
-		SELECT '` + thunderdome.PublicLinkDiagram + `', dg.id, dg.name::text, dg.project_id, NULL::uuid, NULL::uuid,
-			NULL::uuid, NULL::uuid, dg.share_token, FALSE, dg.share_locked_at, dg.share_locked_by, dg.share_lock_reason,
+		SELECT '` + thunderdome.PublicLinkDiagram + `', dg.id, dg.name::text, dg.project_id, dg.team_id, dg.department_id,
+			dg.organization_id, NULL::uuid, dg.share_token, FALSE, dg.share_locked_at, dg.share_locked_by, dg.share_lock_reason,
 			NULL::text, FALSE, FALSE
 		FROM thunderdome.diagram dg
 		WHERE dg.share_token IS NOT NULL OR dg.share_locked_at IS NOT NULL

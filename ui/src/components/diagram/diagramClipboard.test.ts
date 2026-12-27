@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { clipText, pasteable, readClip } from './diagramClipboard';
 import type { DiagramData, DiagramNode } from '../../types/diagram';
 
-const origin = { projectId: 'p', diagramId: 'd' };
+const origin = { owner: 'p', diagramId: 'd' };
 const node = (id: string, more: Partial<DiagramNode> = {}): DiagramNode => ({
   id,
   type: 'server',
@@ -58,10 +58,10 @@ describe('diagram clipboard', () => {
 
   it('keeps links within the project, and none to the diagram itself', () => {
     const clip = readClip(clipText(data, origin))!;
-    expect(pasteable(clip, { projectId: 'p', diagramId: 'other' }).nodes[0].link).toBeDefined();
-    expect(pasteable(clip, { projectId: 'q', diagramId: 'other' }).nodes[0].link).toBeUndefined();
+    expect(pasteable(clip, { owner: 'p', diagramId: 'other' }).nodes[0].link).toBeDefined();
+    expect(pasteable(clip, { owner: 'q', diagramId: 'other' }).nodes[0].link).toBeUndefined();
 
     clip.data.nodes[0].link = { type: 'diagram', id: 'd2', label: 'Detail' };
-    expect(pasteable(clip, { projectId: 'p', diagramId: 'd2' }).nodes[0].link).toBeUndefined();
+    expect(pasteable(clip, { owner: 'p', diagramId: 'd2' }).nodes[0].link).toBeUndefined();
   });
 });

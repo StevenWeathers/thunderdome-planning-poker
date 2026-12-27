@@ -33,6 +33,7 @@ const (
 	ScopeFeatureCompetencies     = "competencies"
 	ScopeFeatureGrowth           = "growth"
 	ScopeFeatureSketchboards     = "sketchboards"
+	ScopeFeatureDiagrams         = "diagrams"
 )
 
 // ScopeFeatures are all the features that can be hidden, in the order they are listed
@@ -46,6 +47,7 @@ var ScopeFeatures = []string{
 	ScopeFeatureCompetencies,
 	ScopeFeatureGrowth,
 	ScopeFeatureSketchboards,
+	ScopeFeatureDiagrams,
 }
 
 // ErrScopeFeatureInvalid is returned when a feature to hide is not one that can be
