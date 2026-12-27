@@ -17,11 +17,11 @@ func (s *Service) RegisterUsesRoute(router *http.ServeMux, prefix string,
 
 // handleUses lists the sessions something is attached to
 //
-//	@Summary		Get Sessions Using An Attachment
+//	@Summary		Get Sessions Linking An Item
 //	@Description	the retros, storyboards and Planning Poker stories that a wiki page, diagram or sketchboard the user
-//	@Description	can open is attached to, of those the user has joined, is on the team of, or administers above.
+//	@Description	can open is linked to, of those the user has joined, is on the team of, or administers above.
 //	@Description	Others are left out without a count.
-//	@Tags			attachment
+//	@Tags			session-link
 //	@Produce		json
 //	@Param			kind		path	string	true	"what it is"	Enums(wiki_page, diagram, sketchboard)
 //	@Param			targetId	path	string	true	"the wiki page, diagram or sketchboard ID"
