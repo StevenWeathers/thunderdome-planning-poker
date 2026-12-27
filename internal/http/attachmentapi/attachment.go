@@ -167,11 +167,11 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 
 // handleList gets what is attached to a session
 //
-//	@Summary		Get Session Attachments
-//	@Description	the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.
-//	@Description	Those without an ID can't be detached: wiki pages that link to the session, and for a story what is on
+//	@Summary		Get Session Links
+//	@Description	the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.
+//	@Description	Those without an ID can't be removed: wiki pages that link to the session, and for a story what is on
 //	@Description	its work item. A game as a whole lists only the wiki pages that link to it.
-//	@Tags			attachment
+//	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
@@ -204,9 +204,9 @@ func (s *Service) handleList(session Session) http.HandlerFunc {
 
 // handleTargets searches what can be attached to a session
 //
-//	@Summary		Search Session Attachment Targets
-//	@Description	for facilitators, what they can open and could attach, those of the session's team and projects first
-//	@Tags			attachment
+//	@Summary		Search Session Link Targets
+//	@Description	for facilitators, what they can open and could link, those of the session's team and projects first
+//	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
@@ -238,17 +238,17 @@ func (s *Service) handleTargets(session Session) http.HandlerFunc {
 
 // handleAttach attaches something to a session
 //
-//	@Summary		Attach To Session
-//	@Description	for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.
-//	@Description	Returns what is now attached.
-//	@Tags			attachment
+//	@Summary		Link To Session
+//	@Description	for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.
+//	@Description	Returns what is now linked.
+//	@Tags			session-link
 //	@Accept			json
 //	@Produce		json
 //	@Param			retroId			path	string		false	"the retro ID"
 //	@Param			storyboardId	path	string		false	"the storyboard ID"
 //	@Param			battleId		path	string		false	"the Planning Poker game ID"
 //	@Param			planId			path	string		false	"the story ID"
-//	@Param			attachment		body	attachBody	true	"what to attach"
+//	@Param			attachment		body	attachBody	true	"what to link"
 //	@Success		200				object	http.standardJsonResponse{data=thunderdome.SessionAttachmentList}
 //	@Failure		400				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
@@ -291,15 +291,15 @@ func (s *Service) handleAttach(session Session) http.HandlerFunc {
 
 // handleDetach takes an attachment off a session
 //
-//	@Summary		Detach From Session
-//	@Description	for facilitators, takes an attachment off. What was attached stays as it is.
-//	@Tags			attachment
+//	@Summary		Remove Session Link
+//	@Description	for facilitators, removes a link. What was linked stays as it is.
+//	@Tags			session-link
 //	@Produce		json
 //	@Param			retroId			path	string	false	"the retro ID"
 //	@Param			storyboardId	path	string	false	"the storyboard ID"
 //	@Param			battleId		path	string	false	"the Planning Poker game ID"
 //	@Param			planId			path	string	false	"the story ID"
-//	@Param			attachmentId	path	string	true	"the attachment ID"
+//	@Param			attachmentId	path	string	true	"the link ID"
 //	@Success		200				object	http.standardJsonResponse{}
 //	@Failure		403				object	http.standardJsonResponse{}
 //	@Failure		404				object	http.standardJsonResponse{}

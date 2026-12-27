@@ -6744,14 +6744,14 @@ const docTemplate = `{
         },
         "/battles/{battleId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Get Session Attachments",
+                "summary": "Get Session Links",
                 "parameters": [
                     {
                         "type": "string",
@@ -7498,14 +7498,14 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Get Session Attachments",
+                "summary": "Get Session Links",
                 "parameters": [
                     {
                         "type": "string",
@@ -7565,7 +7565,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now attached.",
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -7573,9 +7573,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Attach To Session",
+                "summary": "Link To Session",
                 "parameters": [
                     {
                         "type": "string",
@@ -7590,7 +7590,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "what to attach",
+                        "description": "what to link",
                         "name": "attachment",
                         "in": "body",
                         "required": true,
@@ -7652,14 +7652,14 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/attachments/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could attach, those of the session's team and projects first",
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Search Session Attachment Targets",
+                "summary": "Search Session Link Targets",
                 "parameters": [
                     {
                         "type": "string",
@@ -7718,14 +7718,14 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/attachments/{attachmentId}": {
             "delete": {
-                "description": "for facilitators, takes an attachment off. What was attached stays as it is.",
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Detach From Session",
+                "summary": "Remove Session Link",
                 "parameters": [
                     {
                         "type": "string",
@@ -7741,7 +7741,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the attachment ID",
+                        "description": "the link ID",
                         "name": "attachmentId",
                         "in": "path",
                         "required": true
@@ -149621,14 +149621,14 @@ const docTemplate = `{
         },
         "/retros/{retroId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Get Session Attachments",
+                "summary": "Get Session Links",
                 "parameters": [
                     {
                         "type": "string",
@@ -149682,7 +149682,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now attached.",
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -149690,9 +149690,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Attach To Session",
+                "summary": "Link To Session",
                 "parameters": [
                     {
                         "type": "string",
@@ -149701,7 +149701,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "what to attach",
+                        "description": "what to link",
                         "name": "attachment",
                         "in": "body",
                         "required": true,
@@ -149763,14 +149763,14 @@ const docTemplate = `{
         },
         "/retros/{retroId}/attachments/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could attach, those of the session's team and projects first",
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Search Session Attachment Targets",
+                "summary": "Search Session Link Targets",
                 "parameters": [
                     {
                         "type": "string",
@@ -149823,14 +149823,14 @@ const docTemplate = `{
         },
         "/retros/{retroId}/attachments/{attachmentId}": {
             "delete": {
-                "description": "for facilitators, takes an attachment off. What was attached stays as it is.",
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Detach From Session",
+                "summary": "Remove Session Link",
                 "parameters": [
                     {
                         "type": "string",
@@ -149840,7 +149840,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the attachment ID",
+                        "description": "the link ID",
                         "name": "attachmentId",
                         "in": "path",
                         "required": true
@@ -150169,7 +150169,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/wiki-page": {
             "post": {
-                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and\naction items, with links to the attachments the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.",
+                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and\naction items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.",
                 "produces": [
                     "application/json"
                 ],
@@ -153167,14 +153167,14 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/attachments": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards attached that the user can open, and how many they can't.\nThose without an ID can't be detached: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Get Session Attachments",
+                "summary": "Get Session Links",
                 "parameters": [
                     {
                         "type": "string",
@@ -153228,7 +153228,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, attaches a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now attached.",
+                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -153236,9 +153236,9 @@ const docTemplate = `{
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Attach To Session",
+                "summary": "Link To Session",
                 "parameters": [
                     {
                         "type": "string",
@@ -153247,7 +153247,7 @@ const docTemplate = `{
                         "in": "path"
                     },
                     {
-                        "description": "what to attach",
+                        "description": "what to link",
                         "name": "attachment",
                         "in": "body",
                         "required": true,
@@ -153309,14 +153309,14 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/attachments/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could attach, those of the session's team and projects first",
+                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Search Session Attachment Targets",
+                "summary": "Search Session Link Targets",
                 "parameters": [
                     {
                         "type": "string",
@@ -153369,14 +153369,14 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/attachments/{attachmentId}": {
             "delete": {
-                "description": "for facilitators, takes an attachment off. What was attached stays as it is.",
+                "description": "for facilitators, removes a link. What was linked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
-                    "attachment"
+                    "session-link"
                 ],
-                "summary": "Detach From Session",
+                "summary": "Remove Session Link",
                 "parameters": [
                     {
                         "type": "string",
@@ -153386,7 +153386,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "the attachment ID",
+                        "description": "the link ID",
                         "name": "attachmentId",
                         "in": "path",
                         "required": true

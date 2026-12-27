@@ -25,7 +25,7 @@ type publishRetroWikiPageBody struct {
 //
 //	@Summary		Publish Retro to Team Wiki
 //	@Description	for facilitators who can edit the team's wiki, makes a page there of a completed retro's feedback and
-//	@Description	action items, with links to the attachments the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
+//	@Description	action items, with those linked on the retro that the facilitator can open. The page is made from the retro, not from what is sent, and doesn't say who wrote a card.
 //	@Tags			retro
 //	@Produce		json
 //	@Param			retroId	path		string						true	"the retro ID"
@@ -137,7 +137,7 @@ func (s *Service) retroAttachmentsHTML(r *http.Request, retroID string, label st
 		return "", nil
 	}
 	if label == "" {
-		label = "Attachments"
+		label = "Links"
 	}
 
 	return "<h2>" + html.EscapeString(label) + "</h2><ul>" + links.String() + "</ul>", nil
