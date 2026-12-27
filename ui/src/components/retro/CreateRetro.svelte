@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
 
   import SolidButton from '../global/SolidButton.svelte';
   import { user } from '../../stores';
@@ -9,6 +9,8 @@
   import GenerateCodeButton from '../forms/GenerateCodeButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import ProjectTeamSelect from '../project/ProjectTeamSelect.svelte';
+  import { applyDefaults, fetchTeam, fetchTeamDefaults, mayHaveDefaults } from '../global/teamDefaults';
+  import type { DefaultsTeam } from '../global/teamDefaults';
   import type { ProjectTeam } from '../../types/project';
   import Checkbox from '../forms/Checkbox.svelte';
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
@@ -32,16 +34,26 @@
     scope?: 'user' | 'project';
     /** project teams the user can create the retro for */
     projectTeams?: ProjectTeam[];
+    /** the team the retro is for unless another is picked: the team whose page or project this is */
+    teamId?: string;
   }
 
-  let { xfetch, notifications, router, apiPrefix = '/api', scope = 'user', projectTeams = [] }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    router,
+    apiPrefix = '/api',
+    scope = 'user',
+    projectTeams = [],
+    teamId = '',
+  }: Props = $props();
 
   let projectTeamId = $state('');
   const projectTeamQuery = () => (projectTeamId ? `?teamId=${projectTeamId}` : '');
 
   const maxPhaseTimeLimitMin = 59;
 
-  let teams = $state([]);
+  let teams = $state<DefaultsTeam[]>([]);
   let retroTemplates = $state([]);
   // ids of the templates of the user's latest retros, newest first
   let recentTemplateIds = $state<string[]>([]);
@@ -56,7 +68,6 @@
     facilitatorCode: '',
     joinCode: '',
     selectedTeam: '',
-    templateId: '',
     phaseAutoAdvance: true,
     allowCumulativeVoting: false,
     hideVotesDuringVoting: false,
@@ -65,9 +76,19 @@
     skipPrimeDirective: false,
   };
   let retroSettings = $state({ ...defaultRetroSettings });
-  let orgRetroSettings = $state({});
-  let departmentRetroSettings = $state({});
-  let teamRetroSettings = $state({});
+  // the form's settings that a team, its department or organization can set defaults for
+  const { retroName: _, selectedTeam: __, ...builtInSettings } = defaultRetroSettings;
+  let appliedSettings: Partial<typeof builtInSettings> = {};
+  // counts the teams asked for, so a late answer for an earlier one is dropped
+  let settingsRequest = 0;
+
+  // the template is the one picked, else the settings' default, else the one marked as default, of those offered
+  let pickedTemplateId = $state('');
+  let settingsTemplateId = $state('');
+  let flaggedTemplateId = $state('');
+  let templateId = $derived(
+    [pickedTemplateId, settingsTemplateId, flaggedTemplateId].find(id => retroTemplates.some(t => t.id === id)) ?? '',
+  );
 
   /** @type {TextInput} */
   let retroNameTextInput = $state();
@@ -87,7 +108,7 @@
     e.preventDefault();
     let endpoint = scope === 'project' ? `${apiPrefix}/retros${projectTeamQuery()}` : `${apiPrefix}/users/${$user.id}/retros`;
 
-    if (retroSettings.templateId === '') {
+    if (templateId === '') {
       notifications.danger('Must select a retrospective template.');
       return;
     }
@@ -114,7 +135,7 @@
       phaseTimeLimits,
       phaseAutoAdvance: retroSettings.phaseAutoAdvance,
       allowCumulativeVoting: retroSettings.allowCumulativeVoting,
-      templateId: retroSettings.templateId,
+      templateId,
       hideVotesDuringVoting: retroSettings.hideVotesDuringVoting,
       anonymousItems: retroSettings.anonymousItems,
       discussionPhase: retroSettings.discussionPhase,
@@ -147,10 +168,27 @@
       .then(function (result) {
         // sessions can't be added to a team that is only viewed
         teams = result.data.filter((team: { role?: string }) => team.role !== 'VIEWER');
+        if (teamId) {
+          selectOpenedTeam(result.data);
+        }
       })
       .catch(function () {
         notifications.danger($LL.getTeamsError());
       });
+  }
+
+  // picks the team whose page the form was opened on, including for an admin who isn't a member of it
+  async function selectOpenedTeam(memberships: DefaultsTeam[]) {
+    if (!memberships.some(t => t.id === teamId)) {
+      const team = await fetchTeam(xfetch, teamId).catch(() => undefined);
+      if (team) {
+        teams = [...teams, team];
+      }
+    }
+    if (retroSettings.selectedTeam === '' && teams.some(t => t.id === teamId)) {
+      retroSettings.selectedTeam = teamId;
+      teamSelected();
+    }
   }
 
   function getTemplatesPublic() {
@@ -168,7 +206,6 @@
   // a project offers the templates of its team and organization, including to members who belong to neither
   function getProjectRetroTemplates() {
     teamRetroTemplates = [];
-    retroSettings.templateId = '';
     combineRetroTemplates();
 
     xfetch(`${apiPrefix}/retro-templates${projectTeamQuery()}`)
@@ -182,80 +219,35 @@
       });
   }
 
-  function getCustomRetroSettings() {
-    teamRetroSettings = {};
-    departmentRetroSettings = {};
-    orgRetroSettings = {};
-    combineRetroSettings();
-
-    // don't get custom retro settings if a team isn't selected
-    if (retroSettings.selectedTeam === '') {
-      return;
-    }
-    const team = teams.find(t => t.id === retroSettings.selectedTeam);
-    // if subscriptions are enabled and the team (or its parent org) isn't subscribed
-    // don't attempt to get retro settings
-    if (AppConfig.SubscriptionsEnabled && !validateUserIsAdmin($user) && !team.subscribed) {
-      return;
-    }
-
-    xfetch(`/api/teams/${team.id}/retro-settings`)
-      .then(res => res.json())
-      .then(function (result) {
-        if (!result.data) {
-          return;
-        }
-        teamRetroSettings = result.data;
-        combineRetroSettings();
-      })
-      .catch(function () {
-        notifications.danger('Failed to get team retro settings');
-      });
-
-    if (team.organization_id !== '') {
-      xfetch(`/api/organizations/${team.organization_id}/retro-settings`)
-        .then(res => res.json())
-        .then(function (result) {
-          if (!result.data) {
-            return;
-          }
-          orgRetroSettings = result.data;
-          combineRetroSettings();
-        })
-        .catch(async function (error) {
-          if (!(await isUnsubscribedOrganization(error))) {
-            notifications.danger('Failed to get organization retro settings');
-          }
-        });
-    }
-
-    if (team.department_id !== '') {
-      xfetch(`/api/organizations/${team.organization_id}/departments/${team.department_id}/retro-settings`)
-        .then(res => res.json())
-        .then(function (result) {
-          if (!result.data) {
-            return;
-          }
-          departmentRetroSettings = result.data;
-          combineRetroSettings();
-        })
-        .catch(async function (error) {
-          if (!(await isUnsubscribedOrganization(error))) {
-            notifications.danger('Failed to get department retro settings');
-          }
-        });
-    }
+  function useSettings(next: Partial<typeof builtInSettings> & { templateId?: string }) {
+    retroSettings = applyDefaults(retroSettings, builtInSettings, appliedSettings, next);
+    appliedSettings = next;
+    settingsTemplateId = next.templateId ?? '';
   }
 
-  const combineRetroSettings = () => {
-    // settings priority order (Team -> Department -> Organization -> Default)
-    retroSettings = {
-      ...retroSettings,
-      ...orgRetroSettings,
-      ...departmentRetroSettings,
-      ...teamRetroSettings,
+  async function loadDefaultSettings(team: DefaultsTeam | string | undefined) {
+    const request = ++settingsRequest;
+    useSettings({});
+    if (!team) {
+      return;
+    }
+
+    const known = typeof team === 'string' ? await fetchTeam(xfetch, team).catch(() => undefined) : team;
+    if (!known || !mayHaveDefaults(known, validateUserIsAdmin($user))) {
+      return;
+    }
+    const messages = {
+      team: 'Failed to get team retro settings',
+      organization: 'Failed to get organization retro settings',
+      department: 'Failed to get department retro settings',
     };
-  };
+    const settings = await fetchTeamDefaults(xfetch, known, 'retro-settings', level =>
+      notifications.danger(messages[level]),
+    );
+    if (request === settingsRequest) {
+      useSettings(settings);
+    }
+  }
 
   function getPrivateRetroTemplates() {
     teamRetroTemplates = [];
@@ -301,18 +293,10 @@
   }
 
   const combineRetroTemplates = () => {
-    let defaultFound = false;
     // templates priority order (Team -> Organization -> Public)
     const prioritized = [...teamRetroTemplates, ...organizationRetroTemplates, ...publicTemplates];
     retroTemplates = orderTemplatesByRecent(prioritized, recentTemplateIds);
-
-    prioritized.map(temp => {
-      // Find default template with priority order (Team -> Organization -> Public)
-      if (!defaultFound && temp.defaultTemplate) {
-        retroSettings.templateId = temp.id;
-        defaultFound = true;
-      }
-    });
+    flaggedTemplateId = prioritized.find(temp => temp.defaultTemplate)?.id ?? '';
   };
 
   // what the user picked their templates from lately, which only reorders the list so a failure is of no matter
@@ -328,14 +312,27 @@
   }
 
   const updateSelectedTemplate = (event: Event) => {
-    retroSettings.templateId = event.detail.id;
+    pickedTemplateId = event.detail.id;
   };
 
   function teamSelected() {
-    // apply settings before templates
-    getCustomRetroSettings();
+    loadDefaultSettings(teams.find(t => t.id === retroSettings.selectedTeam));
     getPrivateRetroTemplates();
   }
+
+  const loadProjectDefaults = () => loadDefaultSettings(projectTeamId || teamId || undefined);
+
+  function handleProjectTeamChange() {
+    loadProjectDefaults();
+    getProjectRetroTemplates();
+  }
+
+  // a project's own team may only be known once the project has loaded
+  $effect(() => {
+    if (scope === 'project' && teamId) {
+      untrack(loadProjectDefaults);
+    }
+  });
 
   onMount(() => {
     if (!$user.id) {
@@ -372,7 +369,7 @@
   </div>
 
   {#if scope === 'project'}
-    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={getProjectRetroTemplates} />
+    <ProjectTeamSelect teams={projectTeams} bind:value={projectTeamId} onchange={handleProjectTeamChange} />
   {/if}
 
   {#if scope !== 'project' && $user.rank !== 'GUEST'}
@@ -404,10 +401,10 @@
       on:change={updateSelectedTemplate}
       items={retroTemplates}
       label="Select a retro template..."
-      selectedItemId={retroSettings.templateId}
+      selectedItemId={templateId}
       itemType="retro_template"
     />
-    <TemplateColumnPreview columns={retroTemplates.find(t => t.id === retroSettings.templateId)?.format?.columns} />
+    <TemplateColumnPreview columns={retroTemplates.find(t => t.id === templateId)?.format?.columns} />
   </div>
 
   <div class="mb-4">

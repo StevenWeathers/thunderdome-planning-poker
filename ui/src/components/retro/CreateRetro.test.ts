@@ -183,3 +183,91 @@ describe('CreateRetro component', () => {
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledWith('/api/users/user-1/retros?limit=20&offset=0'));
   });
 });
+
+describe('CreateRetro default settings', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const router = { route: vi.fn() };
+  const teamDefaults = { maxVotes: 7, facilitatorCode: 'LEADME', joinCode: '', templateId: 'team-template' };
+  const templates = [
+    { id: 'public-template', name: 'Public', defaultTemplate: true },
+    { id: 'team-template', name: 'Ours' },
+  ];
+  // Alpha has default settings, Beta none
+  const xfetch = vi.fn((endpoint: string) => {
+    const data: unknown = endpoint.endsWith('/teams?limit=100')
+      ? [
+          { id: 'alpha', name: 'Alpha', subscribed: true, organization_id: '', department_id: '' },
+          { id: 'beta', name: 'Beta', subscribed: true, organization_id: '', department_id: '' },
+        ]
+      : endpoint === '/api/teams/alpha'
+        ? { team: { id: 'alpha', name: 'Alpha', organization_id: '', department_id: '' } }
+        : endpoint === '/api/teams/alpha/retro-settings'
+          ? teamDefaults
+          : endpoint.endsWith('/retro-settings')
+            ? null
+            : endpoint === '/api/retro-templates/public'
+              ? templates
+              : endpoint.endsWith('/retros') && !endpoint.includes('?')
+                ? { id: 'retro-1' }
+                : [];
+    return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+  });
+
+  beforeEach(() => {
+    user.create({ id: 'user-1', name: 'Alex Doe', rank: 'WARRIOR', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+    vi.clearAllMocks();
+  });
+
+  const field = <T extends Element>(container: Element, selector: string) => container.querySelector(selector) as T;
+  const maxVotes = (c: Element) => field<HTMLInputElement>(c, 'input[name="maxVotes"]');
+  const teamSelect = (c: Element) => field<HTMLSelectElement>(c, 'select[name="selectedTeam"]');
+  const create = async (c: Element) => {
+    await userEvent.fill(field<HTMLInputElement>(c, 'input[name="retroName"]'), 'Sprint Retro');
+    await page.getByRole('button', { name: /create retro/i }).click();
+  };
+
+  it("starts a project's retro with the project team's defaults, its template included", async () => {
+    const { container } = render(CreateRetro, {
+      xfetch,
+      notifications,
+      router,
+      scope: 'project',
+      apiPrefix: '/api/projects/p1',
+      teamId: 'alpha',
+    });
+    await vi.waitFor(() => expect(maxVotes(container).value).toBe('7'));
+
+    await create(container);
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/retros', {
+      body: expect.objectContaining({ maxVotes: 7, facilitatorCode: 'LEADME', templateId: 'team-template' }),
+    });
+  });
+
+  it('starts with the defaults of the team it is opened for', async () => {
+    const { container } = render(CreateRetro, { xfetch, notifications, router, teamId: 'alpha' });
+
+    await vi.waitFor(() => expect(maxVotes(container).value).toBe('7'));
+    expect(teamSelect(container).value).toBe('alpha');
+  });
+
+  it('goes back to the built-in values for a team without defaults, keeping what was typed', async () => {
+    const { container } = render(CreateRetro, { xfetch, notifications, router });
+    await vi.waitFor(() => expect(teamSelect(container).options).toHaveLength(3));
+    await userEvent.fill(field<HTMLInputElement>(container, 'input[name="joinCode"]'), 'SECRET');
+
+    await userEvent.selectOptions(teamSelect(container), 'alpha');
+    await vi.waitFor(() => expect(maxVotes(container).value).toBe('7'));
+    await userEvent.selectOptions(teamSelect(container), 'beta');
+    await vi.waitFor(() => expect(maxVotes(container).value).toBe('3'));
+    await create(container);
+
+    expect(xfetch).toHaveBeenCalledWith('/api/teams/beta/users/user-1/retros', {
+      body: expect.objectContaining({ joinCode: 'SECRET', facilitatorCode: '', templateId: 'public-template' }),
+    });
+  });
+});

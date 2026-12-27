@@ -30,11 +30,13 @@
 
   let selected = $state<string[]>(untrack(() => initial));
   let teams = $state<ProjectTeam[]>([]);
+  let projectTeamId = $state('');
 
   // organization and department projects offer their teams when creating a session
   onMount(async () => {
     try {
       const project = (await xfetch(projectPrefix).then(res => res.json())).data;
+      projectTeamId = project.teamId ?? '';
       if (project.teamId || !(project.organizationId || project.departmentId)) {
         return;
       }
@@ -56,6 +58,7 @@
     apiPrefix={projectPrefix}
     scope="project"
     projectTeams={teams}
+    teamId={projectTeamId}
     workItemIds={selected}
     name={gameName}
     {notifications}

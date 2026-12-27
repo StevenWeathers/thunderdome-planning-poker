@@ -79,3 +79,82 @@ describe('CreatePokerGame component', () => {
     });
   });
 });
+
+describe('CreatePokerGame default settings', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const router = { route: vi.fn() };
+  const teamDefaults = {
+    votingMode: 'affinity',
+    affinitySortStyle: 'turns',
+    hideVoterIdentity: true,
+    facilitatorCode: 'LEADME',
+    joinCode: '',
+  };
+  // Alpha has default settings, Beta none
+  const xfetch = vi.fn((endpoint: string) => {
+    const data: unknown = endpoint.endsWith('/teams?limit=100')
+      ? [
+          { id: 'alpha', name: 'Alpha', subscribed: true },
+          { id: 'beta', name: 'Beta', subscribed: true },
+        ]
+      : endpoint === '/api/teams/alpha'
+        ? { team: { id: 'alpha', name: 'Alpha', organization_id: '', department_id: '' } }
+        : endpoint === '/api/teams/alpha/poker-settings'
+          ? teamDefaults
+          : endpoint.endsWith('/poker-settings')
+            ? null
+            : [];
+    return Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
+  });
+
+  beforeEach(() => {
+    user.create({ id: 'user-1', name: 'Alex Doe', rank: 'WARRIOR', locale: 'en' } as any);
+  });
+
+  afterEach(() => {
+    user.delete();
+    vi.clearAllMocks();
+  });
+
+  const field = <T extends Element>(container: Element, selector: string) => container.querySelector(selector) as T;
+  const votingMode = (c: Element) => field<HTMLSelectElement>(c, 'select[name="votingMode"]');
+  const leaderCode = (c: Element) => field<HTMLInputElement>(c, 'input[name="leaderCode"]');
+  const teamSelect = (c: Element) => field<HTMLSelectElement>(c, 'select[name="selectedTeam"]');
+
+  it("starts a project's game with the project team's defaults", async () => {
+    const { container } = render(CreatePokerGame, {
+      xfetch,
+      notifications,
+      router,
+      scope: 'project',
+      apiPrefix: '/api/projects/p1',
+      teamId: 'alpha',
+    });
+
+    await vi.waitFor(() => expect(votingMode(container).value).toBe('affinity'));
+    expect(leaderCode(container).value).toBe('LEADME');
+  });
+
+  it('starts with the defaults of the team it is opened for', async () => {
+    const { container } = render(CreatePokerGame, { xfetch, notifications, router, teamId: 'alpha' });
+
+    await vi.waitFor(() => expect(votingMode(container).value).toBe('affinity'));
+    expect(teamSelect(container).value).toBe('alpha');
+  });
+
+  it('goes back to the built-in values for a team without defaults, keeping what was typed', async () => {
+    const { container } = render(CreatePokerGame, { xfetch, notifications, router });
+    await vi.waitFor(() => expect(teamSelect(container).options).toHaveLength(3));
+    await userEvent.fill(field<HTMLInputElement>(container, 'input[name="battleName"]'), 'Sizing');
+    await userEvent.fill(field<HTMLInputElement>(container, 'input[name="joinCode"]'), 'SECRET');
+
+    await userEvent.selectOptions(teamSelect(container), 'alpha');
+    await vi.waitFor(() => expect(votingMode(container).value).toBe('affinity'));
+    await userEvent.selectOptions(teamSelect(container), 'beta');
+
+    await vi.waitFor(() => expect(votingMode(container).value).toBe('sync'));
+    expect(leaderCode(container).value).toBe('');
+    expect(field<HTMLInputElement>(container, 'input[name="battleName"]').value).toBe('Sizing');
+    expect(field<HTMLInputElement>(container, 'input[name="joinCode"]').value).toBe('SECRET');
+  });
+});
