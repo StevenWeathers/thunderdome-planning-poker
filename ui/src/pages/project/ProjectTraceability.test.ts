@@ -153,6 +153,21 @@ describe('ProjectTraceability', () => {
     expect(xfetch).toHaveBeenLastCalledWith('/api/projects/p1/traceability?releaseId=none');
   });
 
+  it('shows what the test cases of a requirement say', async () => {
+    const tested = requirement('req-1', 'Sign in', {
+      verdict: 'failed',
+      tests: [{ id: 'c1', title: 'Sign in with a passkey', status: 'passed', changedSinceRun: true }],
+    });
+    setup({ data: { ...report, requirements: [tested] } });
+
+    const cell = page.getByTestId('traceability-tests');
+    await expect.element(cell).toHaveTextContent('Failed');
+    await expect.element(cell).toHaveTextContent('Changed since run');
+    await expect
+      .element(cell.getByRole('link', { name: 'Sign in with a passkey' }))
+      .toHaveAttribute('href', '/projects/p1/tests/c1');
+  });
+
   it('exports the report as it is filtered', async () => {
     const { xfetch } = setup();
     await expect.element(page.getByTestId('traceability-requirements')).toBeVisible();

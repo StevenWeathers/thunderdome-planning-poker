@@ -18552,6 +18552,10 @@ definitions:
     properties:
       archivedAt:
         type: string
+      changedSinceRun:
+        description: ChangedSinceRun is set when the case was edited after it last
+          passed
+        type: boolean
       createdAt:
         type: string
       createdBy:
@@ -19160,10 +19164,22 @@ definitions:
         type: boolean
       status:
         $ref: '#/definitions/thunderdome.LinkedItemStatus'
+      tests:
+        description: Tests are the test cases linked to it and to the requirements
+          derived from it, none while Tests are off
+        items:
+          $ref: '#/definitions/thunderdome.TraceTestCase'
+        type: array
       title:
         type: string
+      verdict:
+        description: Verdict is passed, failed or notRun from those cases, empty without
+          any
+        type: string
       verified:
-        description: Verified is set when done work verifies it
+        description: |-
+          Verified is set when done work verifies it. A requirement with test cases, where the project's Tests are on, is
+          verified only when they all passed.
         type: boolean
       work:
         description: Work is what satisfies or verifies the requirement, with that
@@ -19177,6 +19193,19 @@ definitions:
         description: WorkTotal and WorkDone count the work that satisfies it, leaving
           out work that was not delivered
         type: integer
+    type: object
+  thunderdome.TraceTestCase:
+    properties:
+      changedSinceRun:
+        description: ChangedSinceRun is set when the case was edited after it passed
+        type: boolean
+      id:
+        type: string
+      status:
+        description: Status is the latest result that counts, empty while not run
+        type: string
+      title:
+        type: string
     type: object
   thunderdome.TraceWork:
     properties:

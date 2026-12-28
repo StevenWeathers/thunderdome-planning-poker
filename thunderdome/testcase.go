@@ -85,6 +85,8 @@ type TestCase struct {
 	// Revision goes up each time what a tester reads changes: the title, preconditions, steps or files
 	Revision  int    `json:"revision"`
 	CreatedBy string `json:"createdBy"`
+	// ChangedSinceRun is set when the case was edited after it last passed
+	ChangedSinceRun bool `json:"changedSinceRun"`
 }
 
 // TestCaseInput is what a test case is made or changed with. A change replaces all of it.

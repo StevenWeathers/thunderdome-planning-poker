@@ -10,7 +10,7 @@ import (
 )
 
 var traceabilityHeader = []string{
-	"Key", "Title", "Kind", "Status", "Release", "Work", "Work done", "Progress", "Verified", "Gap",
+	"Key", "Title", "Kind", "Status", "Release", "Work", "Work done", "Progress", "Verified", "Gap", "Test result",
 }
 
 func yesNo(value bool) string {
@@ -40,7 +40,7 @@ func WriteTraceability(w io.Writer, report *thunderdome.Traceability) error {
 		record := []string{
 			r.ItemKey, r.Title, "requirement", r.Status.Name, r.ReleaseName, strings.Join(work, listSeparator),
 			strconv.Itoa(r.WorkDone) + "/" + strconv.Itoa(r.WorkTotal), strconv.Itoa(r.Progress) + "%",
-			yesNo(r.Verified), r.Gap,
+			yesNo(r.Verified), r.Gap, testVerdictName(r.Verdict),
 		}
 		for index := range record {
 			record[index] = cell(record[index])
@@ -51,7 +51,7 @@ func WriteTraceability(w io.Writer, report *thunderdome.Traceability) error {
 	}
 	for _, item := range report.WithoutRequirement {
 		record := []string{
-			item.ItemKey, item.Title, "work", item.Status.Name, "", "", "", "", "", thunderdome.TraceGapNoRequirement,
+			item.ItemKey, item.Title, "work", item.Status.Name, "", "", "", "", "", thunderdome.TraceGapNoRequirement, "",
 		}
 		for index := range record {
 			record[index] = cell(record[index])
@@ -63,4 +63,18 @@ func WriteTraceability(w io.Writer, report *thunderdome.Traceability) error {
 	writer.Flush()
 
 	return writer.Error()
+}
+
+// testVerdictName is how the verdict of a requirement's test cases reads, empty without any
+func testVerdictName(verdict string) string {
+	switch verdict {
+	case thunderdome.TestResultPassed:
+		return "Passed"
+	case thunderdome.TestResultFailed:
+		return "Failed"
+	case thunderdome.TestVerdictNotRun:
+		return "Not run"
+	default:
+		return ""
+	}
 }

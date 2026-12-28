@@ -4,6 +4,7 @@
   import ProjectPageLayout from '../../components/project/ProjectPageLayout.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import HollowButton from '../../components/global/HollowButton.svelte';
+  import ResultBadge from '../../components/testing/ResultBadge.svelte';
   import ItemBadge from '../../components/workitem/ItemBadge.svelte';
   import WikiApprovalBadge from '../../components/wiki/WikiApprovalBadge.svelte';
   import { loadProjectItemContext } from '../../components/workitem/projectItems';
@@ -61,6 +62,9 @@
       ? (report?.requirements.filter(r => r.gap === view) ?? [])
       : (report?.requirements ?? []),
   );
+
+  // shown once any requirement has test cases
+  const tested = $derived(!!report?.requirements.some(r => r.tests?.length));
 
   const query = $derived(releaseId ? `?releaseId=${encodeURIComponent(releaseId)}` : '');
 
@@ -270,6 +274,9 @@
                     <th class={cellClass} scope="col">{$LL.workItemStatus()}</th>
                     <th class={cellClass} scope="col">{$LL.traceabilityProgress()}</th>
                     <th class={cellClass} scope="col">{$LL.traceabilityWork()}</th>
+                    {#if tested}
+                      <th class={cellClass} scope="col">{$LL.tests()}</th>
+                    {/if}
                     <th class={cellClass} scope="col">{$LL.traceabilityVerified()}</th>
                   </tr>
                 </thead>
@@ -335,6 +342,25 @@
                           {/each}
                         </ul>
                       </td>
+                      {#if tested}
+                        <td class={cellClass} data-testid="traceability-tests">
+                          {#if requirement.verdict}
+                            <ResultBadge status={requirement.verdict === 'notRun' ? '' : requirement.verdict} />
+                          {/if}
+                          <ul class="mt-1">
+                            {#each requirement.tests ?? [] as test (test.id)}
+                              <li class="break-words">
+                                <a class={linkClass} href="{appRoutes.projects}/{projectId}/tests/{test.id}">{test.title}</a>
+                                {#if test.changedSinceRun}
+                                  <span class="text-xs text-amber-700 dark:text-amber-300">
+                                    {$LL.testCaseChangedSinceRun()}
+                                  </span>
+                                {/if}
+                              </li>
+                            {/each}
+                          </ul>
+                        </td>
+                      {/if}
                       <td class={cellClass}>
                         {#if requirement.verified}
                           <Check class="h-4 w-4 text-green-600 dark:text-green-400" aria-hidden="true" />

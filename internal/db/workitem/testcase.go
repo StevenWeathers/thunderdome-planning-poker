@@ -61,10 +61,12 @@ func readTestCase(ctx context.Context, q querier, projectID string, caseID strin
 	c := &thunderdome.TestCase{}
 	var steps []byte
 	err := scanTestCaseSummary(q.QueryRowContext(ctx,
-		`SELECT `+testCaseSummaryColumns+`, c.preconditions, c.steps, c.revision, COALESCE(c.created_by::text, '')
+		`SELECT `+testCaseSummaryColumns+`, c.preconditions, c.steps, c.revision, COALESCE(c.created_by::text, ''),
+			COALESCE((SELECT r.status = 'passed' AND r.case_revision <> c.revision FROM thunderdome.test_result r
+				WHERE r.case_id = c.id ORDER BY r.created_at DESC, r.id DESC LIMIT 1), FALSE)
 		FROM thunderdome.test_case c WHERE c.project_id = $1 AND c.id = $2`,
 		projectID, caseID,
-	), &c.TestCaseSummary, &c.Preconditions, &steps, &c.Revision, &c.CreatedBy)
+	), &c.TestCaseSummary, &c.Preconditions, &steps, &c.Revision, &c.CreatedBy, &c.ChangedSinceRun)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrTestCaseNotFound
 	}

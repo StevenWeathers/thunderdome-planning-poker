@@ -439,3 +439,76 @@ func TestTestBugs(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, bugs)
 }
+
+func TestTestTraceability(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	viewer := thunderdome.ItemViewer{IsAdmin: true}
+	lookups, err := items.GetProjectItemLookups(ctx, project)
+	require.NoError(t, err)
+	var requirementType string
+	for _, lookup := range lookups.Types {
+		if lookup.IsRequirement {
+			requirementType = lookup.ID
+			break
+		}
+	}
+	require.NotEmpty(t, requirementType)
+	input := thunderdome.ItemInput{Title: "Customers can pay", TypeID: requirementType}
+	require.NoError(t, input.Normalize())
+	requirement, err := items.CreateItem(ctx, project, user, input)
+	require.NoError(t, err)
+	release := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '1.0') RETURNING id`, project)
+	other := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '2.0') RETURNING id`, project)
+	_, err = d.DB.ExecContext(ctx, `UPDATE thunderdome.project_item SET release_id = $1 WHERE id = $2`, release, requirement.ID)
+	require.NoError(t, err)
+
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+	require.NoError(t, items.LinkTestCaseItem(ctx, project, testCase.ID, requirement.ID))
+
+	trace := func(releaseID string) *thunderdome.TraceRequirement {
+		report, err := items.GetTraceability(ctx, project, releaseID, viewer)
+		require.NoError(t, err)
+		require.Len(t, report.Requirements, 1)
+		return report.Requirements[0]
+	}
+	record := func(releaseID, status string) {
+		plan, err := items.CreateTestPlan(ctx, project,
+			thunderdome.TestPlanInput{Name: status, ReleaseID: releaseID, CaseIDs: []string{testCase.ID}})
+		require.NoError(t, err)
+		run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+		require.NoError(t, err)
+		read, err := items.GetTestCase(ctx, project, testCase.ID)
+		require.NoError(t, err)
+		_, err = items.RecordTestResult(ctx, project, run.ID, testCase.ID, user,
+			thunderdome.TestResultInput{Status: status, Revision: read.Revision})
+		require.NoError(t, err)
+	}
+
+	assert.Equal(t, thunderdome.TestVerdictNotRun, trace("").Verdict)
+	record(release, "passed")
+	record(other, "failed")
+	assert.Equal(t, "failed", trace("").Verdict, "the latest of all results")
+	passed := trace(release)
+	assert.Equal(t, "passed", passed.Verdict, "another release's plans don't count")
+	assert.True(t, passed.Verified)
+
+	_, err = items.UpdateTestCase(ctx, project, testCase.ID, thunderdome.TestCaseInput{Title: "Pay by card"})
+	require.NoError(t, err)
+	assert.True(t, trace(release).Tests[0].ChangedSinceRun)
+	read, err := items.GetTestCase(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	assert.False(t, read.ChangedSinceRun, "its latest result failed")
+
+	_, err = d.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'tests') ON CONFLICT DO NOTHING`, project)
+	require.NoError(t, err)
+	off := trace("")
+	assert.Empty(t, off.Verdict)
+	assert.Empty(t, off.Tests)
+}
