@@ -57,6 +57,11 @@ func (s *Service) deactivateAll(ctx context.Context) {
 	if _, err := s.DB.ExecContext(ctx, `CALL thunderdome.users_deactivate_all();`); err != nil {
 		s.Logger.Ctx(ctx).Error("CALL thunderdome.deactivate_all_users error", zap.Error(err))
 	}
+	// the procedure predates Sprint Reviews
+	if _, err := s.DB.ExecContext(ctx,
+		`UPDATE thunderdome.sprint_review_user SET active = FALSE WHERE active`); err != nil {
+		s.Logger.Ctx(ctx).Error("deactivate sprint review users error", zap.Error(err))
+	}
 }
 
 // beat says this instance is running

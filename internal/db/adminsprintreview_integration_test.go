@@ -16,7 +16,7 @@ func TestAdminStatsCountSprintReviews(t *testing.T) {
 	ctx := context.Background()
 	exec := func(query string, args ...any) {
 		t.Helper()
-		_, err := d.DB.Exec(query, args...)
+		_, err := d.DB.ExecContext(ctx, query, args...)
 		require.NoError(t, err)
 	}
 	ada := insertID(t, d, `INSERT INTO thunderdome.users (name, type) VALUES ('ada', 'REGISTERED') RETURNING id`)

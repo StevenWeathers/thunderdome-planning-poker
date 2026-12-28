@@ -90,3 +90,28 @@ func TestStartingAnInstanceKeepsTheActivePeopleOfOthers(t *testing.T) {
 		assert.Zero(t, rows)
 	})
 }
+
+func TestStartingAnInstanceClearsTheActivePeopleOfSprintReviews(t *testing.T) {
+	config := emptyDatabase(t)
+	start := func() *db.Service {
+		c := *config
+		d := db.New("", &c, otelzap.New(zap.NewNop()), true)
+		t.Cleanup(func() { _ = d.DB.Close() })
+
+		return d
+	}
+	first := start()
+	userID := insertUser(t, first)
+	reviewID := insertID(t, first,
+		`INSERT INTO thunderdome.sprint_review (owner_id, name) VALUES ($1, 'r') RETURNING id`, userID)
+	_, err := first.DB.Exec(`INSERT INTO thunderdome.sprint_review_user (sprint_review_id, user_id, active)
+		VALUES ($1, $2, TRUE)`, reviewID, userID)
+	require.NoError(t, err)
+
+	restarted := start()
+
+	var active bool
+	require.NoError(t, restarted.DB.QueryRow(
+		`SELECT active FROM thunderdome.sprint_review_user WHERE sprint_review_id = $1`, reviewID).Scan(&active))
+	assert.False(t, active)
+}

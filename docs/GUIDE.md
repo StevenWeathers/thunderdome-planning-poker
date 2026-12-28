@@ -6235,8 +6235,8 @@ and access starts open, and each other section reads its numbers the first time 
 
 The **Trends** page in the admin navigation charts the counts recorded each day over the last 30, 90 or 365 days:
 sign-ups (registered users and guests), registered users active in the past day, 7 days and 30 days, and the new
-organizations, teams, projects, work items, games, retros, Sprint Reviews, storyboards and wiki pages. Turned off features, and guests
-when they are not allowed, are left out.
+organizations, teams, projects, work items, games, retros, Sprint Reviews, storyboards and wiki pages. Turned off
+features, and guests when they are not allowed, are left out.
 
 - Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.
   They are read from `GET /api/admin/stats/trends`, which takes `from`, `to` and `metrics`. Today's counts are updated

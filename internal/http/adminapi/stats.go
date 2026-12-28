@@ -43,7 +43,7 @@ func (s *Service) handleStatsOverview() http.HandlerFunc {
 //	@Description	Totals are cached for a minute, the sessions and users active now and the API key count are not.
 //	@Tags			admin
 //	@Produce		json
-//	@Param			area	path	string	true	"The area"	Enums(users, organizations, poker, retros, storyboards, projects, integrations)
+//	@Param			area	path	string	true	"The area"	Enums(users, organizations, poker, retros, sprint-reviews, storyboards, projects, integrations)
 //	@Success		200		object	http.standardJsonResponse{data=thunderdome.AdminStatsArea}
 //	@Failure		404		object	http.standardJsonResponse{}
 //	@Failure		500		object	http.standardJsonResponse{}

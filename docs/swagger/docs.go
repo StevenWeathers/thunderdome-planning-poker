@@ -2979,6 +2979,7 @@ const docTemplate = `{
                             "organizations",
                             "poker",
                             "retros",
+                            "sprint-reviews",
                             "storyboards",
                             "projects",
                             "integrations"

@@ -138,7 +138,7 @@ describe('Admin trends page', () => {
     expect(chart.querySelectorAll('[data-estimated="true"]').length).toBeGreaterThan(0);
   });
 
-  it('charts new Sprint Reviews only when they are on', async () => {
+  it('charts new Sprint Reviews when they are on', async () => {
     setup();
     await expect.element(page.getByRole('img', { name: 'New Sprint Reviews' })).toBeInTheDocument();
   });
