@@ -19,6 +19,10 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
     await expect(stakeholder.getByRole("heading", { level: 1 })).toHaveText("e2e sprint review");
     await expect(stakeholder.getByRole("button", { name: "Complete review" })).toHaveCount(0);
 
+    await facilitator.getByTestId("participants-toggle").click();
+    await expect(facilitator.getByTestId("participant")).toHaveCount(2);
+    await facilitator.keyboard.press("Escape");
+
     // the stakeholder follows what the facilitator presents
     await facilitator
       .getByRole("button", { name: /Dark mode/ })
@@ -43,6 +47,12 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
     await expect(stakeholder.getByTestId("sprint-review-notes")).toHaveText("Ship it next week");
     await stakeholder.getByRole("button", { name: "Close modal" }).click();
 
+    // what is not needed all the time is behind the menu
+    await facilitator.getByTestId("sprint-review-more").click();
+    await expect(facilitator.getByTestId("sprint-review-edit")).toBeVisible();
+    await expect(facilitator.getByTestId("sprint-review-delete")).toBeVisible();
+    await facilitator.getByTestId("sprint-review-more").click();
+
     // completing brings those following to the feedback on the whole review
     await facilitator.getByRole("button", { name: "Complete review" }).click();
     await expect(stakeholder.getByRole("status").filter({ hasText: "completed" })).toBeVisible();
@@ -58,5 +68,6 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
       "Easy on the eyes",
     );
     await expect(stakeholder.getByTestId("comment-add")).toHaveCount(0);
+    await expect(stakeholder.getByTestId("sprint-review-attendees")).toContainText("E2E");
   });
 });

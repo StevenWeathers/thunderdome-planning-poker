@@ -3439,7 +3439,6 @@ const fa: Translation = {
   sprintReviewNoNotes: 'هنوز یادداشتی نیست.',
   sprintReviewPresentOverall: 'نمایش بازخورد کلی به همه',
   sprintReviewAttendees: 'حاضران',
-  sprintReviewFacilitator: 'تسهیل‌گر',
   sprintReviewComplete: 'تکمیل بازبینی',
   sprintReviewReopen: 'بازگشایی بازبینی',
   sprintReviewCompleted: 'این بازبینی تکمیل شده است. این خلاصه آن است.',
