@@ -334,7 +334,6 @@ const fa: Translation = {
   registerJoinTeam: 'برای پیوستن به تیم خود',
   registerJoinOrganization: 'برای پیوستن به سازمان خود',
   projectsGetError: 'بارگذاری پروژه‌ها ممکن نشد.',
-  projectView: 'مشاهده پروژه',
   projectScopeGlobal: 'سراسری',
   subscribeBannerNew: 'جدید:',
   subscribeBannerAction: 'اکنون مشترک شوید',

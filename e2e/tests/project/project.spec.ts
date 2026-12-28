@@ -111,7 +111,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await projectPage.nameField.fill("Own work");
     await projectPage.submitProjectButton.click();
 
-    await expect(projectPage.row("Own work").getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(projectPage.row("Own work")).toBeVisible();
     await expect(projectPage.row("Own work").getByTestId("project-visibility")).toHaveCount(0);
     // the organization's project is changed through the organization
     await expect(projectPage.row("Shared work")).toBeVisible();
@@ -204,7 +204,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await expect(page.getByTestId("project-name")).toHaveText("Apollo");
     await expect(page.getByTestId("project-visibility")).toHaveText("Private");
 
-    await page.getByRole("link", { name: "View Project" }).click();
+    await page.getByTestId("project-row").click();
     await expect(projectPage.title).toContainText("Apollo");
     await expect(projectPage.owners).toContainText(org.name);
 

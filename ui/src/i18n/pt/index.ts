@@ -337,7 +337,6 @@ const pt: Translation = {
   registerJoinTeam: 'para entrar na sua equipe',
   registerJoinOrganization: 'para entrar na sua organização',
   projectsGetError: 'Não foi possível carregar os projetos.',
-  projectView: 'Ver projeto',
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'Novo:',
   subscribeBannerAction: 'Assine agora',

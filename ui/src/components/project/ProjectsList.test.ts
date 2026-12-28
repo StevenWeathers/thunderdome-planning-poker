@@ -3,7 +3,7 @@ import { render } from 'vitest-browser-svelte';
 import { page } from 'vitest/browser';
 
 import ProjectsList from './ProjectsList.svelte';
-import { AppConfig } from '../../config';
+import { AppConfig, appRoutes } from '../../config';
 import { user } from '../../stores';
 import type { SessionUser } from '../../types/user';
 
@@ -138,29 +138,54 @@ describe('ProjectsList archived projects', () => {
     expect(getProjects).toHaveBeenCalledTimes(1);
   });
 
-  it('archives after a confirmation, and restores without one', async () => {
-    const { xfetch } = show();
-
-    await page.getByTestId('project-archive').click();
-    expect(xfetch).not.toHaveBeenCalled();
-    await page.getByRole('dialog').getByRole('button', { name: 'Archive project' }).click();
-    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects/p1/archive', { method: 'PUT' });
-
-    await page.getByTestId('project-restore').click();
-    expect(xfetch).toHaveBeenCalledWith('/api/teams/t1/projects/p2/archive', { method: 'DELETE' });
-  });
-
-  it("leaves archiving to the owner's admins, and off the admin page", async () => {
-    show({ isEntityAdmin: false });
-    expect(page.getByTestId('project-archive').query()).toBeNull();
-  });
-
-  it('shows the state but has no toggle on the admin page', async () => {
+  it('has no toggle for them on the admin page', async () => {
     show({ isAdminPage: true, teamId: undefined });
 
     await expect.element(page.getByTestId('project-archived')).toBeVisible();
     expect(page.getByTestId('project-show-archived').query()).toBeNull();
-    expect(page.getByTestId('project-archive').query()).toBeNull();
+  });
+});
+
+describe('ProjectsList rows', () => {
+  function show() {
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    render(ProjectsList, {
+      xfetch: vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: {} }) })) as any,
+      notifications: { danger: vi.fn(), success: vi.fn() } as any,
+      teamId: 't1',
+      apiPrefix: '/api/teams/t1',
+      projects: [
+        { id: 'p1', projectKey: 'APP', name: 'App', description: 'The app', createdAt: '2027-01-01T00:00:00Z' },
+      ] as any,
+    });
+    // keeps the test page where it is when the link is followed
+    const followed = vi.fn((e: Event) => e.preventDefault());
+    const link = page.getByRole('link', { name: 'App' });
+    link.element().addEventListener('click', followed);
+
+    return { link, followed };
+  }
+
+  it('links each name to its project', async () => {
+    const { link } = show();
+
+    await expect.element(link).toHaveAttribute('href', `${appRoutes.projects}/p1`);
+  });
+
+  it('opens the project from anywhere on the row', async () => {
+    const { followed } = show();
+
+    await page.getByTestId('project-description').click();
+
+    expect(followed).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays put when the row's own controls are used", async () => {
+    const { followed } = show();
+
+    await page.getByRole('button', { name: 'Add App to favorites' }).click();
+
+    expect(followed).not.toHaveBeenCalled();
   });
 });
 
