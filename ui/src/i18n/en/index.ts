@@ -336,7 +336,6 @@ const en: BaseTranslation = {
   registerJoinTeam: 'to join your Team',
   registerJoinOrganization: 'to join your Organization',
   projectsGetError: "Couldn't load the projects.",
-  projectView: 'View Project',
   projectScopeGlobal: 'Global',
   subscribeBannerNew: 'New:',
   subscribeBannerAction: 'Subscribe now',

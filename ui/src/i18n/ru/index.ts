@@ -335,7 +335,6 @@ const ru: Translation = {
   registerJoinTeam: 'чтобы присоединиться к вашей команде',
   registerJoinOrganization: 'чтобы присоединиться к вашей организации',
   projectsGetError: 'Не удалось загрузить проекты.',
-  projectView: 'Открыть проект',
   projectScopeGlobal: 'Глобальный',
   subscribeBannerNew: 'Новое:',
   subscribeBannerAction: 'Оформить подписку',

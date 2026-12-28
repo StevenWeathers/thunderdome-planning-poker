@@ -1338,10 +1338,6 @@ type RootTranslation = {
 	 */
 	projectsGetError: string
 	/**
-	 * V​i​e​w​ ​P​r​o​j​e​c​t
-	 */
-	projectView: string
-	/**
 	 * G​l​o​b​a​l
 	 */
 	projectScopeGlobal: string
@@ -37649,10 +37645,6 @@ export type TranslationFunctions = {
 	 * Couldn't load the projects.
 	 */
 	projectsGetError: () => LocalizedString
-	/**
-	 * View Project
-	 */
-	projectView: () => LocalizedString
 	/**
 	 * Global
 	 */

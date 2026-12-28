@@ -7,10 +7,8 @@
   import RowCol from '../table/RowCol.svelte';
 
   import LL from '../../i18n/i18n-svelte';
-  import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import TableContainer from '../table/TableContainer.svelte';
   import TableNav from '../table/TableNav.svelte';
-  import CrudActions from '../table/CrudActions.svelte';
   import { validateUserIsAdmin } from '../../validationUtils';
   import { user } from '../../stores';
   import CreateProject from './CreateProject.svelte';
@@ -19,7 +17,6 @@
   import ProjectFavoriteButton from './ProjectFavoriteButton.svelte';
   import TableFooter from '../table/TableFooter.svelte';
   import { AppConfig, appRoutes } from '../../config';
-  import { Archive, ArchiveRestore } from '@lucide/svelte';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
@@ -65,7 +62,6 @@
     ownerName?: string;
     ownerOrganizationId?: string;
     ownerOrganizationName?: string;
-    createdAt: string;
     archivedAt?: string | null;
     health?: RoadmapHealth;
     /** whether the person marked it, which only the lists made for them say */
@@ -95,12 +91,6 @@
   }: Props = $props();
 
   let showAddProject = $state(false);
-  let showUpdateProject = $state(false);
-  let updateProject = $state<Project>({} as Project);
-  let showRemoveProject = $state(false);
-  let removeProjectId: string | null = null;
-  let showArchiveProject = $state(false);
-  let archiveProjectId: string | null = null;
 
   function handleShowArchived(e: Event) {
     showArchived = (e.currentTarget as HTMLInputElement).checked;
@@ -114,62 +104,14 @@
     getProjects();
   }
 
-  const toggleArchiveProject = (projectId: string | null) => () => {
-    showArchiveProject = !showArchiveProject;
-    archiveProjectId = projectId;
-  };
-
-  // archiving asks first, restoring only gives the project back
-  function setProjectArchived(projectId: string | null, archive: boolean) {
-    xfetch(`${apiPrefix}/projects/${projectId}/archive`, { method: archive ? 'PUT' : 'DELETE' })
-      .then(function () {
-        showArchiveProject = false;
-        notifications.success(archive ? $LL.projectArchiveSuccess() : $LL.projectRestoreSuccess());
-        getProjects();
-      })
-      .catch(function () {
-        showArchiveProject = false;
-        notifications.danger(archive ? $LL.projectArchiveError() : $LL.projectRestoreError());
-      });
-  }
-
   function handleCreateProject(_created?: unknown) {
     getProjects();
     toggleCreateProject();
   }
 
-  function handleProjectUpdate() {
-    getProjects();
-    showUpdateProject = false;
-  }
-
-  function handleProjectRemove() {
-    xfetch(`${apiPrefix}/projects/${removeProjectId}`, {
-      method: 'DELETE',
-    })
-      .then(function () {
-        toggleRemoveProject(null)();
-        notifications.success($LL.projectRemoveSuccess());
-        getProjects();
-      })
-      .catch(function () {
-        notifications.danger($LL.projectRemoveError());
-      });
-  }
-
   function toggleCreateProject() {
     showAddProject = !showAddProject;
   }
-
-  const toggleUpdateProject = (project: Project) => () => {
-    updateProject = project;
-    showUpdateProject = !showUpdateProject;
-  };
-
-  const toggleRemoveProject = (projectId: string | null) => () => {
-    showRemoveProject = !showRemoveProject;
-    removeProjectId = projectId;
-  };
 
   let isAdmin = $derived(validateUserIsAdmin($user));
 
@@ -190,9 +132,6 @@
         ? ('available' as const)
         : ('subscribe' as const),
   );
-
-  // a team page also lists the organization and department projects the team takes part in
-  const canManage = (project: Project) => (isAdmin || isEntityAdmin) && (!teamId || project.teamId === teamId);
 
   function getProjectScope(project: Project): string {
     if (project.teamId) return $LL.team();
@@ -217,9 +156,17 @@
     return null;
   }
 
-  function formatDate(dateString: string): string {
-    if (!dateString) return '';
-    return new Date(dateString).toLocaleDateString();
+  // the name is the row's link, so a click elsewhere on the row follows it and the router handles both alike
+  function openProject(e: MouseEvent) {
+    // leave the row's own controls alone, and text being selected
+    if ((e.target as Element).closest('a, button') || window.getSelection()?.toString()) return;
+
+    const link = (e.currentTarget as Element).querySelector<HTMLAnchorElement>('a[data-testid="project-name"]');
+    if (e.ctrlKey || e.metaKey) {
+      window.open(link?.href, '_blank', 'noopener');
+    } else {
+      link?.click();
+    }
   }
 </script>
 
@@ -274,16 +221,12 @@
           {#if isAdmin && !teamId && !organizationId && !departmentId}
             <HeadCol>{$LL.scope()}</HeadCol>
           {/if}
-          <HeadCol>{$LL.createdAt()}</HeadCol>
-          <HeadCol type="action">
-            <span class="sr-only">{$LL.actions()}</span>
-          </HeadCol>
         </tr>
       {/snippet}
       {#snippet body({ class: className })}
         <tbody class={className}>
           {#each projects as project, i}
-            <TableRow itemIndex={i}>
+            <TableRow itemIndex={i} testid="project-row" class="cursor-pointer" onclick={openProject}>
               <RowCol>
                 <div class="font-medium text-gray-900 dark:text-gray-200">
                   <ProjectKeyTag
@@ -305,7 +248,11 @@
                       onChange={() => getProjects()}
                     />
                   {/if}
-                  <span data-testid="project-name">{project.name}</span>
+                  <a
+                    href={`${appRoutes.projects}/${project.id}`}
+                    class="hover:text-blue-600 hover:underline dark:hover:text-sky-400"
+                    data-testid="project-name">{project.name}</a
+                  >
                   {#if project.archivedAt}
                     <Badge label={$LL.projectArchived()} color="indigo" testId="project-archived" class="ms-2" />
                   {/if}
@@ -355,43 +302,6 @@
                   {/if}
                 </RowCol>
               {/if}
-              <RowCol>
-                <span data-testid="project-created-at" class="text-sm text-gray-500 dark:text-gray-400">
-                  {formatDate(project.createdAt)}
-                </span>
-              </RowCol>
-              <RowCol type="action">
-                <CrudActions
-                  detailsLink={`${appRoutes.projects}/${project.id}`}
-                  detailsLinkText={$LL.projectView()}
-                  editBtnEnabled={canManage(project)}
-                  editBtnClickHandler={toggleUpdateProject(project)}
-                  deleteBtnEnabled={canManage(project)}
-                  deleteBtnClickHandler={toggleRemoveProject(project.id)}
-                >
-                  {#if canManage(project) && !isAdminPage}
-                    {#if project.archivedAt}
-                      <button
-                        onclick={() => setProjectArchived(project.id, false)}
-                        class="hover:text-blue-500"
-                        data-testid="project-restore"
-                      >
-                        <span class="sr-only">{$LL.projectRestore()}</span>
-                        <ArchiveRestore />
-                      </button>
-                    {:else}
-                      <button
-                        onclick={toggleArchiveProject(project.id)}
-                        class="hover:text-amber-500"
-                        data-testid="project-archive"
-                      >
-                        <span class="sr-only">{$LL.projectArchive()}</span>
-                        <Archive />
-                      </button>
-                    {/if}
-                  {/if}
-                </CrudActions>
-              </RowCol>
             </TableRow>
           {/each}
         </tbody>
@@ -418,46 +328,6 @@
       {apiPrefix}
       {xfetch}
       {notifications}
-    />
-  {/if}
-
-  {#if showUpdateProject}
-    <CreateProject
-      toggleUpdate={toggleUpdateProject({} as Project)}
-      handleUpdate={handleProjectUpdate}
-      projectId={updateProject.id}
-      projectKey={updateProject.projectKey}
-      projectName={updateProject.name}
-      color={updateProject.color}
-      description={updateProject.description}
-      organizationId={updateProject.organizationId || organizationId}
-      departmentId={updateProject.departmentId || departmentId}
-      teamId={updateProject.teamId || teamId}
-      isPublic={updateProject.isPublic}
-      {apiPrefix}
-      {xfetch}
-      {notifications}
-    />
-  {/if}
-
-  {#if showArchiveProject}
-    <DeleteConfirmation
-      toggleDelete={toggleArchiveProject(null)}
-      handleDelete={() => setProjectArchived(archiveProjectId, true)}
-      permanent={false}
-      ariaLabel={$LL.projectArchive()}
-      confirmText={$LL.projectArchiveConfirmText()}
-      confirmBtnText={$LL.projectArchive()}
-    />
-  {/if}
-
-  {#if showRemoveProject}
-    <DeleteConfirmation
-      toggleDelete={toggleRemoveProject(null)}
-      handleDelete={handleProjectRemove}
-      permanent={true}
-      confirmText={$LL.removeProjectConfirmText()}
-      confirmBtnText={$LL.removeProject()}
     />
   {/if}
 </div>
