@@ -22,7 +22,8 @@ export interface IssueLinksContext {
   /** reads them again if they have been read */
   refreshWorkItems: () => void;
   xfetch: ApiClient;
-  notifications: NotificationService;
+  /** read when used, as the app's notifications may not be there yet when the page starts */
+  notifications: () => NotificationService;
 }
 
 const key = Symbol('issueLinks');
@@ -31,7 +32,7 @@ const key = Symbol('issueLinks');
 export function provideIssueLinks(
   path: () => string,
   xfetch: ApiClient,
-  notifications: NotificationService,
+  notifications: () => NotificationService,
 ): IssueLinksContext {
   const links = writable<IssueLink[]>([]);
   const workItems = writable<SessionWorkItem[]>([]);

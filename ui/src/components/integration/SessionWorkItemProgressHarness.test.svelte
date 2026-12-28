@@ -10,7 +10,7 @@
     () => '/api/storyboards/s1',
     // the same for the life of the harness
     untrack(() => xfetch),
-    untrack(() => notifications),
+    () => notifications,
   );
   session.loadWorkItems();
 </script>

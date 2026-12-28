@@ -143,7 +143,7 @@
       })
       .then(res => res.json())
       .then(result => {
-        session!.notifications.success($LL.issueCreated({ key: result.data.key }));
+        session!.notifications().success($LL.issueCreated({ key: result.data.key }));
         open = false;
       })
       .catch(fail)
