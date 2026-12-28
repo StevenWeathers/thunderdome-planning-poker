@@ -24,6 +24,7 @@ describe('Projects Landing page', () => {
       'A Board Everyone Can Read',
       'Plan Sprints Without the Spreadsheet',
       'Work Items With the Whole Story',
+      'Test What You Are About to Ship',
       'Roadmaps You Can Drag Around',
       'Know How the Team Is Really Doing',
       'Connected to Every Ceremony',
@@ -43,6 +44,18 @@ describe('Projects Landing page', () => {
     await expect.element(page.getByText(/A sprint for each team:/)).toBeInTheDocument();
     await expect
       .element(page.getByAltText('A project wiki page with a tree of pages and the text of a decision').first())
+      .toBeInTheDocument();
+  });
+
+  it('writes up tests, and says which plans include their files', async () => {
+    render(ProjectsLanding);
+
+    await expect.element(page.getByText('From failure to bug:')).toBeInTheDocument();
+    await expect
+      .element(page.getByText(/files to cases and results \(Team and Organization plans\)/))
+      .toBeInTheDocument();
+    await expect
+      .element(page.getByAltText('A test run with its build, result counts and the result of each case').first())
       .toBeInTheDocument();
   });
 
@@ -77,6 +90,7 @@ describe('Projects landing page guides', () => {
     ['New to blameless postmortems? Read the guide', 'blameless-postmortems'],
     ['New to feedback loops? Read the guide', 'customer-feedback-loops'],
     ['New to capacity planning? Read the guide', 'capacity-planning'],
+    ['New to test management? Read the guide', 'test-management'],
     ['New to Kanban? Read the guide', 'kanban'],
     ['Scrum, Kanban or Shape Up? Compare them', 'choosing-a-way-of-working'],
   ])('links to "%s"', async (name, slug) => {

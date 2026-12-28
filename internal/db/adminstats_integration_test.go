@@ -40,6 +40,20 @@ func TestAppStatsFeatureCounts(t *testing.T) {
 			VALUES ($1, $2::varchar, $2::text, $3, 'item', $4, $5) RETURNING id`, projectID, "STA-"+string(rune('1'+i)), statusID, typeID, userID)
 	}
 
+	newCase := insertID(t, d, `INSERT INTO thunderdome.test_case (project_id, title)
+		VALUES ($1, 'new') RETURNING id`, projectID)
+	insertID(t, d, `INSERT INTO thunderdome.test_case (project_id, title, created_at)
+		VALUES ($1, 'old', NOW() - INTERVAL '31 days') RETURNING id`, projectID)
+	planID := insertID(t, d, `INSERT INTO thunderdome.test_plan (project_id, name) VALUES ($1, 'plan') RETURNING id`,
+		projectID)
+	runID := insertID(t, d, `INSERT INTO thunderdome.test_run (project_id, plan_id) VALUES ($1, $2) RETURNING id`,
+		projectID, planID)
+	for range 3 {
+		insertID(t, d, `INSERT INTO thunderdome.test_result
+			(project_id, run_id, case_id, status, title, preconditions, steps, case_revision)
+			VALUES ($1, $2, $3, 'passed', 'new', '', '[]', 1) RETURNING id`, projectID, runID, newCase)
+	}
+
 	// a fresh service has an empty cache, so it sees the new rows
 	svc := &admin.Service{DB: d.DB, Logger: d.Logger}
 	after, err := svc.GetAppStats(ctx)
@@ -51,6 +65,8 @@ func TestAppStatsFeatureCounts(t *testing.T) {
 	assert.Equal(t, map[string]int{"bug": 1}, after.WorkItemCountsByType, "custom type names are not exposed")
 	assert.Equal(t, 1, after.CustomItemTypeCount)
 	assert.Equal(t, 2, after.CustomTypeWorkItemCount)
+	assert.Equal(t, []int{2, 1, 1, 1, 3}, []int{after.TestCaseCount, after.TestCaseLast30DaysCount,
+		after.TestPlanCount, after.TestRunCount, after.TestResultCount})
 
 	_, err = d.DB.Exec(`DELETE FROM thunderdome.integration_connection`)
 	require.NoError(t, err)

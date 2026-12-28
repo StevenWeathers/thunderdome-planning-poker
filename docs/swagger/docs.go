@@ -222507,6 +222507,21 @@ const docTemplate = `{
                 "teamSubscriptionActiveCount": {
                     "type": "integer"
                 },
+                "testCaseCount": {
+                    "type": "integer"
+                },
+                "testCaseLast30DaysCount": {
+                    "type": "integer"
+                },
+                "testPlanCount": {
+                    "type": "integer"
+                },
+                "testResultCount": {
+                    "type": "integer"
+                },
+                "testRunCount": {
+                    "type": "integer"
+                },
                 "unregisteredUserCount": {
                     "type": "integer"
                 },

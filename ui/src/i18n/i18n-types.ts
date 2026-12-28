@@ -4201,6 +4201,10 @@ type RootTranslation = {
 	 */
 	capacityGuideLink: string
 	/**
+	 * N​e​w​ ​t​o​ ​t​e​s​t​ ​m​a​n​a​g​e​m​e​n​t​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
+	 */
+	testManagementGuideLink: string
+	/**
 	 * N​e​w​ ​t​o​ ​s​e​r​v​i​c​e​ ​o​w​n​e​r​s​h​i​p​?​ ​R​e​a​d​ ​t​h​e​ ​g​u​i​d​e
 	 */
 	serviceOwnershipGuideLink: string
@@ -24567,6 +24571,30 @@ type RootTranslation = {
 	 */
 	adminStatIncidents: string
 	/**
+	 * T​e​s​t​s
+	 */
+	adminStatsGroupTests: string
+	/**
+	 * T​e​s​t​ ​c​a​s​e​s
+	 */
+	adminStatTestCases: string
+	/**
+	 * T​e​s​t​ ​p​l​a​n​s
+	 */
+	adminStatTestPlans: string
+	/**
+	 * T​e​s​t​ ​r​u​n​s
+	 */
+	adminStatTestRuns: string
+	/**
+	 * T​e​s​t​ ​r​e​s​u​l​t​s
+	 */
+	adminStatTestResults: string
+	/**
+	 * N​e​w​ ​t​e​s​t​ ​c​a​s​e​s
+	 */
+	adminStatNewTestCases: string
+	/**
 	 * P​r​o​j​e​c​t​ ​W​e​b​h​o​o​k​s
 	 */
 	adminStatProjectWebhooks: string
@@ -40429,6 +40457,10 @@ export type TranslationFunctions = {
 	 * New to capacity planning? Read the guide
 	 */
 	capacityGuideLink: () => LocalizedString
+	/**
+	 * New to test management? Read the guide
+	 */
+	testManagementGuideLink: () => LocalizedString
 	/**
 	 * New to service ownership? Read the guide
 	 */
@@ -60076,6 +60108,30 @@ What it does
 	 * Incidents
 	 */
 	adminStatIncidents: () => LocalizedString
+	/**
+	 * Tests
+	 */
+	adminStatsGroupTests: () => LocalizedString
+	/**
+	 * Test cases
+	 */
+	adminStatTestCases: () => LocalizedString
+	/**
+	 * Test plans
+	 */
+	adminStatTestPlans: () => LocalizedString
+	/**
+	 * Test runs
+	 */
+	adminStatTestRuns: () => LocalizedString
+	/**
+	 * Test results
+	 */
+	adminStatTestResults: () => LocalizedString
+	/**
+	 * New test cases
+	 */
+	adminStatNewTestCases: () => LocalizedString
 	/**
 	 * Project Webhooks
 	 */

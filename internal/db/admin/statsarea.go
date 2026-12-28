@@ -161,6 +161,11 @@ var areaCounts = map[string][]statCount{
 		{"availabilityEntryCount", `SELECT COUNT(*) FROM thunderdome.user_availability`},
 		{"feedbackPostCount", `SELECT COUNT(*) FROM thunderdome.feedback_post`},
 		{"incidentCount", `SELECT COUNT(*) FROM thunderdome.project_item_incident`},
+		{"testCaseCount", `SELECT COUNT(*) FROM thunderdome.test_case`},
+		{"testCaseLast30DaysCount", `SELECT COUNT(*) FROM thunderdome.test_case WHERE created_at > NOW() - INTERVAL '30 days'`},
+		{"testPlanCount", `SELECT COUNT(*) FROM thunderdome.test_plan`},
+		{"testRunCount", `SELECT COUNT(*) FROM thunderdome.test_run`},
+		{"testResultCount", `SELECT COUNT(*) FROM thunderdome.test_result`},
 	},
 	thunderdome.AdminStatsAreaIntegrations: {
 		{"integrationConnectionCount", `SELECT COUNT(*) FROM thunderdome.integration_connection`},

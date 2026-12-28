@@ -81,7 +81,12 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
     (SELECT COUNT(*) FROM thunderdome.competency),
     (SELECT COUNT(*) FROM thunderdome.shoutout),
     (SELECT COUNT(*) FROM thunderdome.private_feedback),
-    (SELECT COUNT(*) FROM thunderdome.project_webhook WHERE people_organization_id IS NOT NULL)
+    (SELECT COUNT(*) FROM thunderdome.project_webhook WHERE people_organization_id IS NOT NULL),
+    (SELECT COUNT(*) FROM thunderdome.test_case),
+    (SELECT COUNT(*) FROM thunderdome.test_case WHERE created_at > NOW() - INTERVAL '30 days'),
+    (SELECT COUNT(*) FROM thunderdome.test_plan),
+    (SELECT COUNT(*) FROM thunderdome.test_run),
+    (SELECT COUNT(*) FROM thunderdome.test_result)
 	`).Scan(
 		&fs.RegisteredUserLast30DaysCount,
 		&fs.ProjectLast30DaysCount,
@@ -130,6 +135,11 @@ func (d *Service) addFeatureStats(ctx context.Context, appStats *thunderdome.App
 		&fs.ShoutoutCount,
 		&fs.PrivateFeedbackCount,
 		&fs.OrganizationWebhookCount,
+		&fs.TestCaseCount,
+		&fs.TestCaseLast30DaysCount,
+		&fs.TestPlanCount,
+		&fs.TestRunCount,
+		&fs.TestResultCount,
 	)
 	if err != nil {
 		return fmt.Errorf("unable to get feature stats: %w", err)
@@ -221,5 +231,10 @@ func copyFeatureStats(dst, src *thunderdome.ApplicationStats) {
 	dst.ShoutoutCount = src.ShoutoutCount
 	dst.PrivateFeedbackCount = src.PrivateFeedbackCount
 	dst.OrganizationWebhookCount = src.OrganizationWebhookCount
+	dst.TestCaseCount = src.TestCaseCount
+	dst.TestCaseLast30DaysCount = src.TestCaseLast30DaysCount
+	dst.TestPlanCount = src.TestPlanCount
+	dst.TestRunCount = src.TestRunCount
+	dst.TestResultCount = src.TestResultCount
 	dst.IntegrationConnectionsByProvider = src.IntegrationConnectionsByProvider
 }
