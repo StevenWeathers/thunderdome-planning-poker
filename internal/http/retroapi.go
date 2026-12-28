@@ -8,6 +8,7 @@ func (s *Service) retroAPI() *retroapi.Service {
 		Guard:                s.guard(),
 		Logger:               s.Logger,
 		RequireTeams:         s.Config.RequireTeams,
+		ProjectsEnabled:      s.Config.FeatureProject,
 		RetroDataSvc:         s.RetroDataSvc,
 		RetroTemplateDataSvc: s.RetroTemplateDataSvc,
 		RetroTagDataSvc:      s.RetroTagDataSvc,

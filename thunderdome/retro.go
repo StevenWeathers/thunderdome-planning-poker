@@ -133,6 +133,9 @@ type Retro struct {
 	Template       RetroTemplate `json:"template"`
 	TeamID         string        `json:"teamId" db:"team_id"`
 	TeamName       string        `json:"teamName"`
+	// SprintID and SprintName are only told in a project's list of retros, whose readers have access to the project
+	SprintID   string `json:"sprintId,omitempty"`
+	SprintName string `json:"sprintName,omitempty"`
 	// Roti is how worthwhile the team found the retro, shown once it is completed
 	Roti        RetroRoti `json:"roti"`
 	CreatedDate string    `json:"createdDate" db:"created_date"`

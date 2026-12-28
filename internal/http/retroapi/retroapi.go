@@ -14,9 +14,11 @@ var validate = validator.New()
 // Service serves the handlers
 type Service struct {
 	// Guard checks who may make each request
-	Guard                *access.Guard
-	Logger               *otelzap.Logger
-	RequireTeams         bool
+	Guard        *access.Guard
+	Logger       *otelzap.Logger
+	RequireTeams bool
+	// ProjectsEnabled is whether the instance has projects, whose sprints retros can be of
+	ProjectsEnabled      bool
 	RetroDataSvc         RetroDataSvc
 	RetroTemplateDataSvc RetroTemplateDataSvc
 	RetroTagDataSvc      RetroTagDataSvc

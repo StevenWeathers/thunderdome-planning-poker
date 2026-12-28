@@ -100,3 +100,17 @@ export type SprintDropItem = {
   itemKey: string;
   title: string;
 };
+
+/** a sprint a retro can be linked to, told with the project it is of */
+export type SprintChoice = {
+  id: string;
+  name: string;
+  projectId: string;
+  projectName: string;
+  /** the sprint's team, or else its project's */
+  teamId?: string;
+  state: SprintState;
+  startDate: string;
+  endDate: string;
+  completedAt?: string;
+};

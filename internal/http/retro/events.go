@@ -1045,3 +1045,8 @@ func (s *Service) ShowIcebreaker(ctx context.Context, RetroID string, UserID str
 
 	return nil, wshub.CreateSocketEvent("icebreaker_shown", string(shown), ""), nil, false
 }
+
+// SprintRefresh tells everyone the retro's sprint has changed, so those who may see it read it again
+func (s *Service) SprintRefresh(context.Context, string, string, string) (any, []byte, error, bool) {
+	return nil, wshub.CreateSocketEvent("sprint_changed", "", ""), nil, false
+}

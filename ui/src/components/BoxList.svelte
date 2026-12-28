@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import HollowButton from './global/HollowButton.svelte';
   import LL from '../i18n/i18n-svelte';
   import { user } from '../stores';
@@ -31,6 +32,8 @@
     facilitatorsKey?: string;
     showCompletedStories?: boolean;
     toggleRemove?: Function;
+    /** shown under an item's name */
+    detail?: Snippet<[any]>;
   }
 
   let {
@@ -47,6 +50,7 @@
     facilitatorsKey = 'facilitators',
     showCompletedStories = false,
     toggleRemove = (id: string) => () => {},
+    detail,
   }: Props = $props();
 </script>
 
@@ -74,6 +78,7 @@
         {#if item.endTime}
           <EndStatusBadge endTime={item.endTime} endReason={item.endReason || 'Ended'} class="inline-block ms-2" />
         {/if}
+        {@render detail?.(item)}
         {#if showOwnerName}
           <span class="font-semibold md:text-sm text-gray-600 dark:text-gray-400">
             {#if ownerNameField && item[ownerNameField]}

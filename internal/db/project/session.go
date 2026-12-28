@@ -41,8 +41,13 @@ func (s *Service) listSessions(ctx context.Context, query string, projectID stri
 // first, optionally limited to names containing the search text. Only these can be linked by the user.
 func (s *Service) GetLinkableSessions(ctx context.Context, kind thunderdome.ProjectSessionKind, projectID string, userID string, search string, limit int, offset int) ([]*thunderdome.ProjectSession, int, error) {
 	// the kind names the tables, so only known values may reach the query
+	// what keeps a session off the list: being on the project already, or for a sprint already having one
+	linked := "l.project_id = $1"
 	switch kind {
 	case thunderdome.ProjectSessionPoker, thunderdome.ProjectSessionRetro, thunderdome.ProjectSessionStoryboard:
+	case thunderdome.ProjectSessionSprintlessRetro:
+		// the project is named in every case, as the query is given it
+		kind, linked = thunderdome.ProjectSessionRetro, "l.sprint_id IS NOT NULL AND $1::uuid IS NOT NULL"
 	default:
 		return nil, 0, fmt.Errorf("unknown project session kind %q", kind)
 	}
@@ -50,9 +55,9 @@ func (s *Service) GetLinkableSessions(ctx context.Context, kind thunderdome.Proj
 	from := fmt.Sprintf(`FROM thunderdome.%[1]s s
 		JOIN thunderdome.%[1]s_facilitator f ON f.%[1]s_id = s.id AND f.user_id = $2
 		WHERE NOT EXISTS (
-			SELECT 1 FROM thunderdome.project_%[1]s l WHERE l.%[1]s_id = s.id AND l.project_id = $1
+			SELECT 1 FROM thunderdome.project_%[1]s l WHERE l.%[1]s_id = s.id AND %[2]s
 		) AND ($3::text = '' OR STRPOS(LOWER(s.name), LOWER($3::text)) > 0)
-		AND NOT `, kind) + db.SessionDisabled(string(kind), "s", "$2")
+		AND NOT `, kind, linked) + db.SessionDisabled(string(kind), "s", "$2")
 
 	sessions := make([]*thunderdome.ProjectSession, 0)
 	var count int

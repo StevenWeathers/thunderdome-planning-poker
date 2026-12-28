@@ -728,6 +728,7 @@ type WorkItemDataSvc interface {
 type ProjectDataSvc interface {
 	projectapi.ProjectDataSvc
 	orgapi.ProjectDataSvc
+	retroapi.ProjectDataSvc
 	wikiapi.ProjectDataSvc
 	pokerapi.ProjectDataSvc
 	userapi.ProjectDataSvc

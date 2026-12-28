@@ -199,6 +199,7 @@ func (s *Service) handleGetLinkableProjectPoker() http.HandlerFunc {
 //
 //	@Summary		Get Linkable Project Retros
 //	@Description	get the retros the session user facilitates that aren't on the project
+//	@Param			withoutSprint	query	bool	false	"instead those without a sprint, on the project or not"
 //	@Tags			project
 //	@Produce		json
 //	@Param			projectId	path		string	true	"the project ID"
@@ -210,7 +211,11 @@ func (s *Service) handleGetLinkableProjectPoker() http.HandlerFunc {
 //	@Router			/projects/{projectId}/linkable-retros [get]
 func (s *Service) handleGetLinkableProjectRetros() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		s.listLinkableSessions(w, r, thunderdome.ProjectSessionRetro)
+		kind := thunderdome.ProjectSessionRetro
+		if r.URL.Query().Get("withoutSprint") == "true" {
+			kind = thunderdome.ProjectSessionSprintlessRetro
+		}
+		s.listLinkableSessions(w, r, kind)
 	}
 }
 

@@ -5,6 +5,7 @@ import (
 	"io"
 	"net/http"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retroapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -21,6 +22,7 @@ import (
 //	@Param			projectId	path	string	true	"the project ID to get retros for"
 //	@Param			limit		query	int		false	"Max number of results to return"
 //	@Param			offset		query	int		false	"Starting point to return rows from, should be multiplied by limit or 0"
+//	@Param			sprintId	query	string	false	"only the retros of this sprint"
 //	@Success		200			object	http.standardJsonResponse{data=[]thunderdome.Retro}
 //	@Failure		403			object	http.standardJsonResponse{}
 //	@Failure		404			object	http.standardJsonResponse{}
@@ -36,8 +38,13 @@ func (s *Service) handleGetProjectRetros() http.HandlerFunc {
 			return
 		}
 		limit, offset := web.LimitOffset(r)
+		sprintID := r.URL.Query().Get("sprintId")
+		if err := validate.Var(sprintID, "omitempty,uuid"); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
 
-		retros, err := s.ProjectDataSvc.ListRetros(ctx, projectID, limit, offset)
+		retros, err := s.ProjectDataSvc.ListRetros(ctx, projectID, sprintID, limit, offset)
 		if err != nil {
 			web.Failure(w, http.StatusInternalServerError, web.Errorf(web.EINTERNAL, err.Error()))
 			return
@@ -111,6 +118,9 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 		if chosenTemplate && !s.confirmProjectRetroTemplate(w, r, scope, *nr.TemplateID) {
 			return
 		}
+		if nr.SprintID != "" && !s.confirmProjectSprint(w, r, projectID, nr.SprintID) {
+			return
+		}
 
 		// a team's retros belong to the team
 		newRetro, err := s.RetroDataSvc.CreateRetro(ctx, sessionUserID, scope.TeamID, nr.RetroName, nr.JoinCode, nr.FacilitatorCode, nr.MaxVotes, nr.BrainstormVisibility, nr.PhaseAutoAdvance, nr.AllowCumulativeVoting, nr.HideVotesDuringVoting, nr.SkipPrimeDirective, *nr.TemplateID, nr.FlowSettings())
@@ -133,9 +143,30 @@ func (s *Service) handleCreateProjectRetro() http.HandlerFunc {
 			w.WriteHeader(http.StatusInternalServerError)
 			return
 		}
+		if nr.SprintID != "" {
+			if err := s.ProjectDataSvc.SetRetroSprint(ctx, newRetro.ID, projectID, nr.SprintID); err != nil {
+				failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "set new retro sprint", err)
+				return
+			}
+		}
 
 		web.Success(w, http.StatusOK, newRetro, nil)
 	}
+}
+
+// confirmProjectSprint rejects a sprint a retro can't be linked to through this project: one of another, or one of a
+// project that has sprints or retros off. It writes the failure response.
+func (s *Service) confirmProjectSprint(w http.ResponseWriter, r *http.Request, projectID string, sprintID string) bool {
+	sprint, err := s.ProjectDataSvc.GetSprintChoice(r.Context(), sprintID)
+	if err == nil && sprint.ProjectID != projectID {
+		err = thunderdome.ErrSprintInvalid
+	}
+	if err != nil {
+		failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "get sprint", err)
+		return false
+	}
+
+	return true
 }
 
 // handleProjectRetroRemove handles removing retro from a project
@@ -213,20 +244,65 @@ func (s *Service) confirmProjectRetroTemplate(w http.ResponseWriter, r *http.Req
 //	@Description	Link a retro the session user facilitates to the project
 //	@Tags			projects,retro
 //	@Produce		json
-//	@Param			projectId	path		string	true	"the project ID"
-//	@Param			retroId		path		string	true	"the retro ID"
+//	@Param			projectId	path		string					true	"the project ID"
+//	@Param			retroId		path		string					true	"the retro ID"
+//	@Param			link		body		retroLinkRequestBody	false	"the sprint of the project the retro is of"
 //	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
 //	@Failure		403			{object}	http.standardJsonResponse{}
 //	@Security		ApiKeyAuth
 //	@Router			/projects/{projectId}/retros/{retroId} [post]
 func (s *Service) handleLinkProjectRetro() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "retroId")
+		if !ok {
+			return
+		}
+		body, err := io.ReadAll(r.Body)
+		if err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
+		var link retroLinkRequestBody
+		if len(body) > 0 {
+			if err := json.Unmarshal(body, &link); err != nil {
+				web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+				return
+			}
+		}
+		if err := validate.Struct(link); err != nil {
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
+			return
+		}
+
+		if link.SprintID != "" {
+			if !s.confirmProjectSprint(w, r, ids[0], link.SprintID) {
+				return
+			}
+			// moving the retro off a sprint of another project changes that project too
+			current, _, err := s.ProjectDataSvc.GetRetroSprint(r.Context(), ids[1])
+			if err != nil {
+				failure.Reporter{Logger: s.Logger}.Project(w, r, "get retro sprint", err, zap.String("retro_id", ids[1]))
+				return
+			}
+			if current != nil && current.ProjectID != ids[0] && !s.Guard.ConfirmProjectChange(w, r, current.ProjectID) {
+				return
+			}
+		}
+
 		s.linkProjectSession(w, r, "retroId", thunderdome.SessionTypeRetro, s.RetroDataSvc.RetroConfirmFacilitator,
 			func(projectID string, retroID string) error {
+				if link.SprintID != "" {
+					return s.ProjectDataSvc.SetRetroSprint(r.Context(), retroID, projectID, link.SprintID)
+				}
 				return s.ProjectDataSvc.AssociateRetro(r.Context(), projectID, retroID)
 			})
 	}
 }
+
+type retroLinkRequestBody struct {
+	SprintID string `json:"sprintId" validate:"omitempty,uuid"`
+} //	@name	http.retroLinkRequestBody
 
 // retroCreateRequestBody is declared beside the retro handlers
 type retroCreateRequestBody = retroapi.CreateRequestBody

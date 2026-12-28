@@ -7,6 +7,7 @@
   import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
+  import SprintRetros from '../../components/sprint/SprintRetros.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
@@ -19,7 +20,7 @@
   import { categoryCount, itemCategories, itemCategoryName } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import LL from '../../i18n/i18n-svelte';
   import { PL } from '../../components/project/projectWords';
@@ -242,6 +243,17 @@
           onChanged={loadHill}
           {xfetch}
           {notifications}
+        />
+      {/if}
+
+      {#if AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')}
+        <SprintRetros
+          {projectId}
+          {sprintId}
+          readOnly={!!meta.archivedAt || meta.role === 'VIEWER'}
+          {xfetch}
+          {notifications}
+          {router}
         />
       {/if}
 

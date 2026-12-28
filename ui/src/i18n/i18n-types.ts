@@ -34200,6 +34200,30 @@ type RootTranslation = {
 	hillSaveError: string
 	cycles: {
 		/**
+		 * C​y​c​l​e
+		 */
+		retroSprintLabel: string
+		/**
+		 * N​o​ ​c​y​c​l​e
+		 */
+		retroSprintNone: string
+		/**
+		 * C​l​e​a​r​ ​c​y​c​l​e
+		 */
+		retroSprintClear: string
+		/**
+		 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​c​y​c​l​e​s​.
+		 */
+		retroSprintLoadError: string
+		/**
+		 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​c​y​c​l​e​.
+		 */
+		retroSprintSaveError: string
+		/**
+		 * N​o​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​ ​f​o​r​ ​t​h​i​s​ ​c​y​c​l​e​ ​y​e​t​.
+		 */
+		sprintRetrosNone: string
+		/**
 		 * N​o​ ​c​y​c​l​e​s​ ​y​e​t​.
 		 */
 		sprintsNone: string
@@ -35057,6 +35081,62 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​w​h​e​r​e​ ​t​h​i​s​ ​i​s​ ​u​s​e​d
 	 */
 	sessionUsedInError: string
+	/**
+	 * S​p​r​i​n​t
+	 */
+	retroSprintLabel: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t
+	 */
+	retroSprintNone: string
+	/**
+	 * C​l​e​a​r​ ​s​p​r​i​n​t
+	 */
+	retroSprintClear: string
+	/**
+	 * P​e​o​p​l​e​ ​w​i​t​h​ ​a​c​c​e​s​s​ ​t​o​ ​t​h​e​ ​p​r​o​j​e​c​t​ ​w​i​l​l​ ​b​e​ ​a​b​l​e​ ​t​o​ ​s​e​e​ ​t​h​e​ ​r​e​t​r​o​.
+	 */
+	retroSprintHelp: string
+	/**
+	 * {​n​a​m​e​}​ ​(​{​p​r​o​j​e​c​t​}​)
+	 * @param {string} name
+	 * @param {string} project
+	 */
+	retroSprintOption: RequiredParams<'name' | 'project'>
+	/**
+	 * {​n​a​m​e​}​ ​r​e​t​r​o​s​p​e​c​t​i​v​e
+	 * @param {string} name
+	 */
+	retroSprintName: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​s​p​r​i​n​t​s​.
+	 */
+	retroSprintLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​s​p​r​i​n​t​.
+	 */
+	retroSprintSaveError: string
+	/**
+	 * N​o​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​ ​f​o​r​ ​t​h​i​s​ ​s​p​r​i​n​t​ ​y​e​t​.
+	 */
+	sprintRetrosNone: string
+	/**
+	 * S​t​a​r​t​ ​r​e​t​r​o
+	 */
+	sprintRetroStart: string
+	/**
+	 * L​i​n​k​ ​e​x​i​s​t​i​n​g​ ​r​e​t​r​o
+	 */
+	sprintRetroLink: string
+	/**
+	 * {​n​a​m​e​}​ ​i​s​ ​c​o​m​p​l​e​t​e​.​ ​S​t​a​r​t​ ​i​t​s​ ​r​e​t​r​o​?
+	 * @param {string} name
+	 */
+	sprintRetroOffer: RequiredParams<'name'>
+	/**
+	 * N​o​t​ ​n​o​w
+	 */
+	sprintRetroLater: string
 }
 
 export type TranslationFunctions = {
@@ -68105,6 +68185,30 @@ What it does
 	hillSaveError: () => LocalizedString
 	cycles: {
 		/**
+		 * Cycle
+		 */
+		retroSprintLabel: () => LocalizedString
+		/**
+		 * No cycle
+		 */
+		retroSprintNone: () => LocalizedString
+		/**
+		 * Clear cycle
+		 */
+		retroSprintClear: () => LocalizedString
+		/**
+		 * Couldn't load cycles.
+		 */
+		retroSprintLoadError: () => LocalizedString
+		/**
+		 * Couldn't save the cycle.
+		 */
+		retroSprintSaveError: () => LocalizedString
+		/**
+		 * No retrospectives for this cycle yet.
+		 */
+		sprintRetrosNone: () => LocalizedString
+		/**
 		 * No cycles yet.
 		 */
 		sprintsNone: () => LocalizedString
@@ -68917,6 +69021,58 @@ What it does
 	 * Couldn't load where this is used
 	 */
 	sessionUsedInError: () => LocalizedString
+	/**
+	 * Sprint
+	 */
+	retroSprintLabel: () => LocalizedString
+	/**
+	 * No sprint
+	 */
+	retroSprintNone: () => LocalizedString
+	/**
+	 * Clear sprint
+	 */
+	retroSprintClear: () => LocalizedString
+	/**
+	 * People with access to the project will be able to see the retro.
+	 */
+	retroSprintHelp: () => LocalizedString
+	/**
+	 * {name} ({project})
+	 */
+	retroSprintOption: (arg: { name: string, project: string }) => LocalizedString
+	/**
+	 * {name} retrospective
+	 */
+	retroSprintName: (arg: { name: string }) => LocalizedString
+	/**
+	 * Couldn't load sprints.
+	 */
+	retroSprintLoadError: () => LocalizedString
+	/**
+	 * Couldn't save the sprint.
+	 */
+	retroSprintSaveError: () => LocalizedString
+	/**
+	 * No retrospectives for this sprint yet.
+	 */
+	sprintRetrosNone: () => LocalizedString
+	/**
+	 * Start retro
+	 */
+	sprintRetroStart: () => LocalizedString
+	/**
+	 * Link existing retro
+	 */
+	sprintRetroLink: () => LocalizedString
+	/**
+	 * {name} is complete. Start its retro?
+	 */
+	sprintRetroOffer: (arg: { name: string }) => LocalizedString
+	/**
+	 * Not now
+	 */
+	sprintRetroLater: () => LocalizedString
 }
 
 export type Formatters = {}

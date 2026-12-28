@@ -8773,6 +8773,12 @@ const it: Translation = {
   hillSaveError: 'Impossibile spostare l’elemento.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Ciclo',
+    retroSprintNone: 'Nessun ciclo',
+    retroSprintClear: 'Rimuovi ciclo',
+    retroSprintLoadError: 'Impossibile caricare i cicli.',
+    retroSprintSaveError: 'Impossibile salvare il ciclo.',
+    sprintRetrosNone: 'Ancora nessuna retrospettiva per questo ciclo.',
     sprintsNone: 'Non ci sono ancora cicli.',
     sprintUnfinishedLeave: 'Toglili dal ciclo',
     sprintDeleteConfirmUnplanned:
@@ -8996,6 +9002,19 @@ const it: Translation = {
   sessionLinkRemoveError: 'Impossibile rimuovere il collegamento.',
   sessionUsedIn: 'Usato in',
   sessionUsedInError: 'Impossibile caricare dove è usato',
+  retroSprintLabel: 'Sprint',
+  retroSprintNone: 'Nessuno sprint',
+  retroSprintClear: 'Rimuovi sprint',
+  retroSprintHelp: 'Chi ha accesso al progetto potrà vedere la retrospettiva.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'Retrospettiva {name:string}',
+  retroSprintLoadError: 'Impossibile caricare gli sprint.',
+  retroSprintSaveError: 'Impossibile salvare lo sprint.',
+  sprintRetrosNone: 'Ancora nessuna retrospettiva per questo sprint.',
+  sprintRetroStart: 'Avvia retro',
+  sprintRetroLink: 'Collega una retro esistente',
+  sprintRetroOffer: '{name:string} è completato. Avviare la sua retro?',
+  sprintRetroLater: 'Non ora',
 };
 
 export default it;

@@ -48,7 +48,7 @@
   const PAGE_LIMIT = 20;
   const projectPrefix = $derived(`/api/projects/${projectId}`);
 
-  type Session = { id: string; name: string };
+  type Session = { id: string; name: string; sprintId?: string; sprintName?: string };
 
   const kinds = {
     poker: {
@@ -134,6 +134,18 @@
   onMount(() => getSessions());
 </script>
 
+{#snippet sprintLink(session: Session)}
+  {#if session.sprintId}
+    <div class="text-sm font-semibold">
+      <a
+        class="text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+        href="{appRoutes.projects}/{projectId}/sprints/{session.sprintId}"
+        data-testid="retro-list-sprint">{session.sprintName}</a
+      >
+    </div>
+  {/if}
+{/snippet}
+
 <section class="w-full mb-6 lg:mb-8" aria-labelledby="project-{kind}" data-testid="project-{kind}">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <div class="flex flex-wrap items-baseline gap-3">
@@ -176,6 +188,7 @@
       {isAdmin}
       toggleRemove={(id: string) => () => (removeId = id)}
       showOwner={kind === 'poker'}
+      detail={sprintLink}
     />
   </div>
   {#if !preview && more}
@@ -205,6 +218,7 @@
         scope={'project'}
         projectTeams={teams}
         teamId={project.teamId ?? ''}
+        {projectId}
         {notifications}
         {router}
         {xfetch}

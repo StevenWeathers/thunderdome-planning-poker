@@ -22,9 +22,12 @@
   import { isUnsubscribedOrganization } from '../subscription/orgSubscription';
   import TemplateColumnPreview from './TemplateColumnPreview.svelte';
   import { orderTemplatesByRecent } from './retroTemplateOrder';
+  import SprintPicker from './SprintPicker.svelte';
+  import { likelySprint } from './sprintSuggestion';
 
   import type { NotificationService } from '../../types/notifications';
   import type { ApiClient } from '../../types/apiclient';
+  import type { SprintChoice } from '../../types/sprint';
 
   interface Props {
     xfetch: ApiClient;
@@ -36,6 +39,10 @@
     projectTeams?: ProjectTeam[];
     /** the team the retro is for unless another is picked: the team whose page or project this is */
     teamId?: string;
+    /** the project the retro is created in, whose sprints are the ones offered */
+    projectId?: string;
+    /** the sprint to start with, that of the sprint page the form was opened on */
+    sprintId?: string;
   }
 
   let {
@@ -46,6 +53,8 @@
     scope = 'user',
     projectTeams = [],
     teamId = '',
+    projectId = '',
+    sprintId: openedSprintId = '',
   }: Props = $props();
 
   let projectTeamId = $state('');
@@ -101,6 +110,45 @@
   /** @type {TextInput} */
   let retroNameTextInput = $state();
 
+  let sprintId = $state('');
+  // the name given for the last sprint picked, which the next one may replace
+  let suggestedName = '';
+
+  const sprintTeamId = $derived(scope === 'project' ? projectTeamId : retroSettings.selectedTeam);
+  const suggestSprint = $derived.by(() => {
+    if (openedSprintId) {
+      return () => openedSprintId;
+    }
+    const team = scope === 'project' ? projectTeamId || teamId : retroSettings.selectedTeam;
+    const filtered = sprintTeamId !== '';
+
+    return (choices: SprintChoice[]) =>
+      team ? likelySprint(filtered ? choices : choices.filter(c => c.teamId === team)) : '';
+  });
+
+  function sprintPicked(sprint: SprintChoice | undefined) {
+    if (sprint) {
+      selectSprintTeam(sprint.teamId ?? '');
+    }
+    if (retroSettings.retroName === '' || retroSettings.retroName === suggestedName) {
+      suggestedName = sprint ? $LL.retroSprintName({ name: sprint.name }) : '';
+      retroSettings.retroName = suggestedName;
+    }
+  }
+
+  // picking a sprint picks its team, when none has been
+  function selectSprintTeam(sprintTeam: string) {
+    if (scope === 'project') {
+      if (!projectTeamId && sprintTeam !== teamId && projectTeams.some(t => t.id === sprintTeam && t.canUse)) {
+        projectTeamId = sprintTeam;
+        handleProjectTeamChange();
+      }
+    } else if (!retroSettings.selectedTeam && teams.some(t => t.id === sprintTeam)) {
+      retroSettings.selectedTeam = sprintTeam;
+      teamSelected();
+    }
+  }
+
   const brainstormVisibilityOptions = [
     {
       label: $LL.brainstormVisibilityLabelVisible(),
@@ -148,6 +196,7 @@
       anonymousItems: retroSettings.anonymousItems,
       discussionPhase: retroSettings.discussionPhase,
       skipPrimeDirective: retroSettings.skipPrimeDirective,
+      ...(sprintId ? { sprintId } : {}),
     };
 
     if (scope !== 'project' && retroSettings.selectedTeam !== '') {
@@ -367,6 +416,16 @@
       </SelectInput>
     </div>
   {/if}
+
+  <SprintPicker
+    bind:value={sprintId}
+    teamId={sprintTeamId}
+    {projectId}
+    suggest={suggestSprint}
+    onchange={sprintPicked}
+    {xfetch}
+    {notifications}
+  />
 
   <div class="mb-4">
     <div class="text-gray-700 dark:text-gray-400 text-sm font-bold inline-block mb-2">Retro Template</div>

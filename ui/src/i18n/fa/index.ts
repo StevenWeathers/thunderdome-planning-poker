@@ -8635,6 +8635,12 @@ const fa: Translation = {
   hillSaveError: 'جابه‌جایی مورد ناموفق بود.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'چرخه',
+    retroSprintNone: 'بدون چرخه',
+    retroSprintClear: 'حذف چرخه',
+    retroSprintLoadError: 'بارگذاری چرخه‌ها ممکن نشد.',
+    retroSprintSaveError: 'ذخیره چرخه ممکن نشد.',
+    sprintRetrosNone: 'هنوز بازنگری‌ای برای این چرخه وجود ندارد.',
     sprintsNone: 'هنوز چرخه‌ای نیست.',
     sprintUnfinishedLeave: 'خارج کردن از چرخه',
     sprintDeleteConfirmUnplanned: 'این چرخه و سابقه آن حذف شود؟ موارد کاری آن در هیچ چرخه‌ای نخواهند بود.',
@@ -8854,6 +8860,19 @@ const fa: Translation = {
   sessionLinkRemoveError: 'حذف پیوند ممکن نشد.',
   sessionUsedIn: 'استفاده‌شده در',
   sessionUsedInError: 'بارگیری محل‌های استفاده ممکن نشد',
+  retroSprintLabel: 'اسپرینت',
+  retroSprintNone: 'بدون اسپرینت',
+  retroSprintClear: 'حذف اسپرینت',
+  retroSprintHelp: 'افرادی که به پروژه دسترسی دارند می‌توانند بازنگری را ببینند.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'بازنگری {name:string}',
+  retroSprintLoadError: 'بارگذاری اسپرینت‌ها ممکن نشد.',
+  retroSprintSaveError: 'ذخیره اسپرینت ممکن نشد.',
+  sprintRetrosNone: 'هنوز بازنگری‌ای برای این اسپرینت وجود ندارد.',
+  sprintRetroStart: 'شروع بازنگری',
+  sprintRetroLink: 'پیوند دادن بازنگری موجود',
+  sprintRetroOffer: '{name:string} کامل شد. بازنگری آن را شروع می‌کنید؟',
+  sprintRetroLater: 'فعلاً نه',
 };
 
 export default fa;

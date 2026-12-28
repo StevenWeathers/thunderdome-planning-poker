@@ -207,7 +207,10 @@ type ProjectDataSvc interface {
 
 	// Project associated Retros
 	AssociateRetro(ctx context.Context, projectID string, retroID string) error
-	ListRetros(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Retro, error)
+	ListRetros(ctx context.Context, projectId string, sprintID string, limit int, offset int) ([]*thunderdome.Retro, error)
+	GetSprintChoice(ctx context.Context, sprintID string) (*thunderdome.SprintChoice, error)
+	GetRetroSprint(ctx context.Context, retroID string) (*thunderdome.SprintChoice, bool, error)
+	SetRetroSprint(ctx context.Context, retroID string, projectID string, sprintID string) error
 	RemoveRetro(ctx context.Context, projectID string, retroID string) error
 	ListPokerGames(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Poker, error)
 	RemovePokerGame(ctx context.Context, projectID string, pokerID string) error

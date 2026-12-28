@@ -68,6 +68,7 @@
   import SessionLinks from '../../components/session/SessionLinks.svelte';
   import { claimKey } from '../../components/retro/claims';
   import { ClaimStore } from '../../claims.svelte';
+  import type { SprintChoice } from '../../types/sprint';
 
   interface Props {
     retroId: any;
@@ -128,6 +129,20 @@
   const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
   // goes up when the links are to be read again
   let linksVersion = $state(0);
+
+  const sprintsEnabled = AppConfig.FeatureProject && AppConfig.FeatureRetro;
+  // the retro's sprint, which the server only tells those with access to its project
+  let retroSprint = $state<SprintChoice>();
+
+  function getSprint() {
+    if (!sprintsEnabled) {
+      return;
+    }
+    xfetch(`/api/retros/${retroId}/sprint`)
+      .then(res => res.json())
+      .then(({ data }) => (retroSprint = data?.id ? data : undefined))
+      .catch(() => (retroSprint = undefined));
+  }
   let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
 
   function addLink(toggleSubmenu: () => void) {
@@ -367,6 +382,10 @@
         }
         phaseTimeStart = new Date(retro.phase_time_start);
         getAssociatedTeam();
+        getSprint();
+        break;
+      case 'sprint_changed':
+        getSprint();
         break;
       case 'user_joined': {
         retro.users = JSON.parse(parsedEvent.value) || [];
@@ -963,9 +982,15 @@
     sendSocketEvent('auth_retro', joinPasscode);
   }
 
-  function handleRetroEdit(revisedRetro) {
+  function handleRetroEdit({ sprintId, ...revisedRetro }) {
     sendSocketEvent('edit_retro', JSON.stringify(revisedRetro));
     toggleEditRetro()();
+    // the sprint is set apart, as it takes access to its project
+    if (sprintId !== undefined) {
+      xfetch(`/api/retros/${retroId}/sprint`, { method: 'PUT', body: { sprintId } })
+        .then(getSprint)
+        .catch(() => notifications.danger($LL.retroSprintSaveError()));
+    }
   }
 
   function toggleEditRetro(toggleSubmenu?: () => void) {
@@ -1076,6 +1101,13 @@
       <h1 class="text-3xl font-bold leading-tight dark:text-gray-200">
         {retro.name}
       </h1>
+      {#if retroSprint}
+        <a
+          class="text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-sky-400 dark:hover:text-sky-600"
+          href="{appRoutes.projects}/{retroSprint.projectId}/sprints/{retroSprint.id}"
+          data-testid="retro-sprint">{retroSprint.name}</a
+        >
+      {/if}
       {#if retro.anonymousItems}
         <span
           class="text-sm font-semibold px-2 py-0.5 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300"
@@ -1095,7 +1127,7 @@
             {/if}
           </SolidButton>
           {#if isFacilitator && !viewOnly}
-            <NextRetro {retroId} retroName={retro.name} {xfetch} {notifications} {router} />
+            <NextRetro {retroId} retroName={retro.name} teamId={retro.teamId} {xfetch} {notifications} {router} />
           {/if}
         {/if}
         {#if timedPhases.includes(retro.phase) && phaseTimeLimitMin > 0}
@@ -1484,6 +1516,10 @@
     phase={retro.phase}
     phaseTimeLimits={retro.phaseTimeLimits}
     allowCumulativeVoting={retro.allowCumulativeVoting}
+    teamId={retro.teamId}
+    sprint={retroSprint}
+    {xfetch}
+    {notifications}
   />
 {/if}
 

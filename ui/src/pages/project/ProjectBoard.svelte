@@ -11,6 +11,7 @@
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import BoardSprint from '../../components/sprint/BoardSprint.svelte';
   import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
+  import SprintRetroOffer from '../../components/sprint/SprintRetroOffer.svelte';
   import { completeSprint } from '../../components/sprint/completeSprint';
   import ItemFilters, { type ItemFilterValues } from '../../components/workitem/ItemFilters.svelte';
   import {
@@ -38,7 +39,7 @@
   import { user } from '../../stores';
   import { registerAction } from '../../components/work/shortcuts';
   import { validateUserIsAdmin, validateUserIsRegistered } from '../../validationUtils';
-  import { appRoutes } from '../../config';
+  import { AppConfig, appRoutes } from '../../config';
   import { onItemsChanged } from '../../components/workitem/itemModal';
   import {
     apiErrorCode,
@@ -177,6 +178,8 @@
   // the sprint whose items the board shows, empty for all items
   let view = $state('');
   let completing = $state(false);
+  // the sprint just completed, whose retro is offered
+  let completed = $state<Sprint | null>(null);
 
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
   const shown = $derived(openSprints.find(sprint => sprint.id === view));
@@ -463,9 +466,13 @@
 
   function complete(completion: SprintCompletion) {
     completing = false;
+    const sprint = shown!;
     completeSprint(xfetch, `${projectPrefix}/sprints/${view}`, completion)
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
+        if (AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')) {
+          completed = sprint;
+        }
         if (kept.length) {
           const items = kept.map(item => item.itemKey).join(', ');
           const backlogged = featureEnabled(meta.disabledFeatures, 'backlog');
@@ -776,6 +783,10 @@
         toggleClose={() => (completing = false)}
         onComplete={complete}
       />
+    {/if}
+
+    {#if completed}
+      <SprintRetroOffer sprint={completed} toggleClose={() => (completed = null)} {xfetch} {notifications} {router} />
     {/if}
 
     <p class="mt-8 text-center">

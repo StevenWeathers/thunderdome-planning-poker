@@ -8738,6 +8738,12 @@ const pt: Translation = {
   hillSaveError: 'Falha ao mover o item.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Ciclo',
+    retroSprintNone: 'Sem ciclo',
+    retroSprintClear: 'Remover ciclo',
+    retroSprintLoadError: 'Não foi possível carregar os ciclos.',
+    retroSprintSaveError: 'Não foi possível salvar o ciclo.',
+    sprintRetrosNone: 'Ainda não há retrospectivas para este ciclo.',
     sprintsNone: 'Ainda não há ciclos.',
     sprintUnfinishedLeave: 'Tirá-los do ciclo',
     sprintDeleteConfirmUnplanned: 'Excluir este ciclo e seu registro? Os itens de trabalho dele ficarão sem ciclo.',
@@ -8961,6 +8967,19 @@ const pt: Translation = {
   sessionLinkRemoveError: 'Não foi possível remover o link.',
   sessionUsedIn: 'Usado em',
   sessionUsedInError: 'Não foi possível carregar onde é usado',
+  retroSprintLabel: 'Sprint',
+  retroSprintNone: 'Sem sprint',
+  retroSprintClear: 'Remover sprint',
+  retroSprintHelp: 'As pessoas com acesso ao projeto poderão ver a retrospectiva.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'Retrospectiva de {name:string}',
+  retroSprintLoadError: 'Não foi possível carregar os sprints.',
+  retroSprintSaveError: 'Não foi possível salvar o sprint.',
+  sprintRetrosNone: 'Ainda não há retrospectivas para este sprint.',
+  sprintRetroStart: 'Iniciar retro',
+  sprintRetroLink: 'Vincular retro existente',
+  sprintRetroOffer: '{name:string} foi concluído. Iniciar a retro?',
+  sprintRetroLater: 'Agora não',
 };
 
 export default pt;

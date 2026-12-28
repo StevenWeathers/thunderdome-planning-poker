@@ -8707,6 +8707,12 @@ const ru: Translation = {
   hillSaveError: 'Не удалось переместить элемент.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Цикл',
+    retroSprintNone: 'Без цикла',
+    retroSprintClear: 'Убрать цикл',
+    retroSprintLoadError: 'Не удалось загрузить циклы.',
+    retroSprintSaveError: 'Не удалось сохранить цикл.',
+    sprintRetrosNone: 'Для этого цикла пока нет ретроспектив.',
     sprintsNone: 'Циклов пока нет.',
     sprintUnfinishedLeave: 'Убрать из цикла',
     sprintDeleteConfirmUnplanned: 'Удалить этот цикл и его запись? Его рабочие элементы не будут ни в одном цикле.',
@@ -8927,6 +8933,19 @@ const ru: Translation = {
   sessionLinkRemoveError: 'Не удалось убрать ссылку.',
   sessionUsedIn: 'Используется в',
   sessionUsedInError: 'Не удалось загрузить места использования',
+  retroSprintLabel: 'Спринт',
+  retroSprintNone: 'Без спринта',
+  retroSprintClear: 'Убрать спринт',
+  retroSprintHelp: 'Люди с доступом к проекту смогут видеть ретроспективу.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'Ретроспектива {name:string}',
+  retroSprintLoadError: 'Не удалось загрузить спринты.',
+  retroSprintSaveError: 'Не удалось сохранить спринт.',
+  sprintRetrosNone: 'Для этого спринта пока нет ретроспектив.',
+  sprintRetroStart: 'Начать ретро',
+  sprintRetroLink: 'Привязать существующее ретро',
+  sprintRetroOffer: '{name:string} завершён. Начать ретро по нему?',
+  sprintRetroLater: 'Не сейчас',
 };
 
 export default ru;

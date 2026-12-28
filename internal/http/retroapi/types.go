@@ -17,6 +17,7 @@ type RetroDataSvc interface {
 	GetActiveRetros(limit int, offset int) ([]*thunderdome.Retro, int, error)
 	GetTeamRetroTrends(ctx context.Context, teamID string, limit int) (thunderdome.RetroTrends, error)
 	GetTeamRetroFollowThrough(ctx context.Context, teamID string, query thunderdome.RetroFollowThroughQuery) (thunderdome.RetroFollowThrough, error)
+	RetroConfirmFacilitator(retroID string, userID string) error
 	GetUserRetroActions(userID string, teamID string, limit int, offset int, completed bool) ([]*thunderdome.RetroAction, int, error)
 	RetroActionCommentAdd(retroID string, actionID string, userID string, comment string, parentID string) ([]*thunderdome.RetroAction, error)
 	RetroActionCommentEdit(retroID string, actionID string, commentID string, userID string, comment string) ([]*thunderdome.RetroAction, error)
@@ -77,6 +78,10 @@ type RetroTagDataSvc interface {
 type ProjectDataSvc interface {
 	// Project associated Retros
 	AssociateRetro(ctx context.Context, projectID string, retroID string) error
+	ListSprintChoices(ctx context.Context, viewerID string, teamID string, projectID string) ([]*thunderdome.SprintChoice, error)
+	GetSprintChoice(ctx context.Context, sprintID string) (*thunderdome.SprintChoice, error)
+	GetRetroSprint(ctx context.Context, retroID string) (*thunderdome.SprintChoice, bool, error)
+	SetRetroSprint(ctx context.Context, retroID string, projectID string, sprintID string) error
 }
 
 // TeamDataSvc is what the retro handlers need of the data service

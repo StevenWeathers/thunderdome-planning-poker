@@ -137828,6 +137828,12 @@ const docTemplate = `{
                 "summary": "Get Linkable Project Retros",
                 "parameters": [
                     {
+                        "type": "boolean",
+                        "description": "instead those without a sprint, on the project or not",
+                        "name": "withoutSprint",
+                        "in": "query"
+                    },
+                    {
                         "type": "string",
                         "description": "the project ID",
                         "name": "projectId",
@@ -140128,6 +140134,12 @@ const docTemplate = `{
                         "description": "Starting point to return rows from, should be multiplied by limit or 0",
                         "name": "offset",
                         "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the retros of this sprint",
+                        "name": "sprintId",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -140262,11 +140274,25 @@ const docTemplate = `{
                         "name": "retroId",
                         "in": "path",
                         "required": true
+                    },
+                    {
+                        "description": "the sprint of the project the retro is of",
+                        "name": "link",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/http.retroLinkRequestBody"
+                        }
                     }
                 ],
                 "responses": {
                     "200": {
                         "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -159910,7 +159936,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/next": {
             "post": {
-                "description": "for facilitators, starts a new retro from a completed one with the same team, template and settings, made\nby the user. Its feedback, votes and action items are not copied, the open action items of the team are\ncarried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.",
+                "description": "for facilitators, starts a new retro from a completed one with the same team, template and settings, made\nby the user. Its feedback, votes and action items are not copied, the open action items of the team are\ncarried over to the new retro's introduction as they are for any retro of the team. Projects are not copied,\nonly a sprint that is given links the new retro to that sprint's project.",
                 "produces": [
                     "application/json"
                 ],
@@ -160047,6 +160073,129 @@ const docTemplate = `{
                         }
                     }
                 }
+            }
+        },
+        "/retros/{retroId}/sprint": {
+            "get": {
+                "description": "get the sprint a retro is linked to, which is only told to those with access to its project. The data is\nempty when there is none to tell of.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Get Retro Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintChoice"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "put": {
+                "description": "for facilitators with write access to the project, sets the sprint a retro is of, which also links the\nretro to the sprint's project. An empty sprintId clears it, keeping the project.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Set Retro Sprint",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the retro ID",
+                        "name": "retroId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the sprint",
+                        "name": "sprint",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.retroSprintRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SprintChoice"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/retros/{retroId}/wiki-page": {
@@ -201393,6 +201542,73 @@ const docTemplate = `{
                 ]
             }
         },
+        "/users/{userId}/sprint-choices": {
+            "get": {
+                "description": "get the sprints a retro can be linked to, of the projects the user can change: the active ones, then\nthose completed, newest first, then those planned",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "retro"
+                ],
+                "summary": "Get Sprint Choices",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the user ID",
+                        "name": "userId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the sprints of this team",
+                        "name": "teamId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "only the sprints of this project",
+                        "name": "projectId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SprintChoice"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/users/{userId}/sso": {
             "get": {
                 "description": "Gets the organizations with SSO on that verified the domain of the user's email, and those the\nuser's account is linked to",
@@ -208340,7 +208556,19 @@ const docTemplate = `{
                 "skipPrimeDirective": {
                     "type": "boolean"
                 },
+                "sprintId": {
+                    "description": "SprintID is the sprint the retro is of, which links it to the sprint's project",
+                    "type": "string"
+                },
                 "templateId": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.retroLinkRequestBody": {
+            "type": "object",
+            "properties": {
+                "sprintId": {
                     "type": "string"
                 }
             }
@@ -208355,6 +208583,10 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 256,
                     "example": "sprint 11 retro"
+                },
+                "sprintId": {
+                    "description": "SprintID is the sprint the new retro is of, which links it to the sprint's project",
+                    "type": "string"
                 }
             }
         },
@@ -208412,6 +208644,15 @@ const docTemplate = `{
                     "type": "boolean"
                 },
                 "templateId": {
+                    "type": "string"
+                }
+            }
+        },
+        "http.retroSprintRequestBody": {
+            "type": "object",
+            "properties": {
+                "sprintId": {
+                    "description": "SprintID is the sprint the retro is of, empty to clear it",
                     "type": "string"
                 }
             }
@@ -222522,6 +222763,13 @@ const docTemplate = `{
                         }
                     ]
                 },
+                "sprintId": {
+                    "description": "SprintID and SprintName are only told in a project's list of retros, whose readers have access to the project",
+                    "type": "string"
+                },
+                "sprintName": {
+                    "type": "string"
+                },
                 "tagOptions": {
                     "type": "array",
                     "items": {
@@ -226870,6 +227118,39 @@ const docTemplate = `{
                 },
                 "user": {
                     "$ref": "#/definitions/thunderdome.ItemAssignee"
+                }
+            }
+        },
+        "thunderdome.SprintChoice": {
+            "type": "object",
+            "properties": {
+                "completedAt": {
+                    "type": "string"
+                },
+                "endDate": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "projectId": {
+                    "type": "string"
+                },
+                "projectName": {
+                    "type": "string"
+                },
+                "startDate": {
+                    "type": "string"
+                },
+                "state": {
+                    "type": "string"
+                },
+                "teamId": {
+                    "description": "TeamID is the sprint's team, or else its project's, empty when neither has one",
+                    "type": "string"
                 }
             }
         },

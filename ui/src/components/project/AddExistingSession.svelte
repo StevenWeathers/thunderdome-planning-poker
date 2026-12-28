@@ -20,11 +20,24 @@
     sessionsEndpoint: string;
     /** sessions are linked by posting to `${linkPrefix}/{id}` */
     linkPrefix: string;
+    /** further query parameters of the list */
+    params?: Record<string, string>;
+    /** sent with each link */
+    linkBody?: Record<string, unknown>;
     toggleClose: () => void;
     onAdded: () => void;
   }
 
-  let { xfetch, notifications, sessionsEndpoint, linkPrefix, toggleClose, onAdded }: Props = $props();
+  let {
+    xfetch,
+    notifications,
+    sessionsEndpoint,
+    linkPrefix,
+    params: listParams = {},
+    linkBody,
+    toggleClose,
+    onAdded,
+  }: Props = $props();
 
   const pageLimit = 20;
   const searchDelayMs = 300;
@@ -40,7 +53,7 @@
 
   function getSessions(offset: number) {
     const request = ++latestRequest;
-    const params = new URLSearchParams({ limit: `${pageLimit}`, offset: `${offset}` });
+    const params = new URLSearchParams({ ...listParams, limit: `${pageLimit}`, offset: `${offset}` });
     if (search.trim() !== '') {
       params.set('search', search.trim());
     }
@@ -72,7 +85,7 @@
   }
 
   function addSession(id: string) {
-    xfetch(`${linkPrefix}/${id}`, { method: 'POST' })
+    xfetch(`${linkPrefix}/${id}`, { method: 'POST', ...(linkBody ? { body: linkBody } : {}) })
       .then(function () {
         notifications.success($LL.projectSessionAdded());
         onAdded();
