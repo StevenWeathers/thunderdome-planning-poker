@@ -260,7 +260,7 @@ func attachmentsSize(ctx context.Context, tx *sql.Tx, scope thunderdome.WikiScop
 	return total, nil
 }
 
-// ProjectAttachmentsSize is how much the files of a project's work items, wiki and risks take up together
+// ProjectAttachmentsSize is how much the files of a project's work items, wiki, risks and test cases take up together
 func ProjectAttachmentsSize(ctx context.Context, db interface {
 	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
 }, projectID string) (int64, error) {
@@ -270,7 +270,8 @@ func ProjectAttachmentsSize(ctx context.Context, db interface {
 			+ (SELECT COALESCE(SUM(f.size), 0) FROM thunderdome.wiki_file f
 				JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1 AND f.kind = 'file')
 			+ (SELECT COALESCE(SUM(a.size), 0) FROM thunderdome.risk_attachment a
-				JOIN thunderdome.risk r ON r.id = a.risk_id WHERE r.project_id = $1)`, projectID,
+				JOIN thunderdome.risk r ON r.id = a.risk_id WHERE r.project_id = $1)
+			+ (SELECT COALESCE(SUM(size), 0) FROM thunderdome.test_case_attachment WHERE project_id = $1)`, projectID,
 	).Scan(&total); err != nil {
 		return 0, fmt.Errorf("get project attachments size error: %w", err)
 	}

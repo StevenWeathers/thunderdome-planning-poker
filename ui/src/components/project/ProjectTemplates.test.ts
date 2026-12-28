@@ -53,6 +53,7 @@ describe('CreateProject templates', () => {
         teamId: 't1',
         templateId: 't1',
         disabledFeatures: ['sprints', 'releases'],
+        enabledFeatures: ['tests'],
       },
     });
   });

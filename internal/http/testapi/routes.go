@@ -1,0 +1,39 @@
+package testapi
+
+import "net/http"
+
+// RegisterRoutes adds the routes of a project's tests. projectUser lets in those who may work in the project, keeping
+// viewers to reading.
+func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
+	projectUser func(http.HandlerFunc) http.HandlerFunc,
+) {
+	path := prefix + "/api/projects/{projectId}"
+
+	router.Handle("GET "+path+"/test-cases", projectUser(s.handleGetTestCases()))
+	router.Handle("POST "+path+"/test-cases", projectUser(s.handleTestCaseCreate()))
+	router.Handle("GET "+path+"/test-cases/{caseId}", projectUser(s.handleGetTestCase()))
+	router.Handle("PUT "+path+"/test-cases/{caseId}", projectUser(s.handleTestCaseUpdate()))
+	router.Handle("DELETE "+path+"/test-cases/{caseId}", projectUser(s.handleTestCaseDelete()))
+	router.Handle("PUT "+path+"/test-cases/{caseId}/archive", projectUser(s.handleTestCaseArchive(true)))
+	router.Handle("DELETE "+path+"/test-cases/{caseId}/archive", projectUser(s.handleTestCaseRestore()))
+
+	links := path + "/test-cases/{caseId}/items"
+	router.Handle("GET "+links, projectUser(s.handleGetTestCaseItems()))
+	router.Handle("POST "+links, projectUser(s.handleTestCaseItemLink()))
+	router.Handle("DELETE "+links+"/{itemId}", projectUser(s.handleTestCaseItemUnlink()))
+	router.Handle("GET "+path+"/items/{itemId}/test-cases", projectUser(s.handleGetItemTestCases()))
+
+	// files already attached stay readable and removable when files go back into the database
+	attachments := path + "/test-cases/{caseId}/attachments"
+	router.Handle("GET "+attachments, projectUser(s.handleGetAttachments()))
+	if s.AttachmentsEnabled {
+		router.Handle("POST "+attachments, projectUser(s.handleAttachmentUpload()))
+	}
+	router.Handle("GET "+attachments+"/{attachmentId}", projectUser(s.handleGetAttachment()))
+	router.Handle("DELETE "+attachments+"/{attachmentId}", projectUser(s.handleAttachmentDelete()))
+
+	router.Handle("GET "+path+"/test-folders", projectUser(s.handleGetTestFolders()))
+	router.Handle("POST "+path+"/test-folders", projectUser(s.handleTestFolderCreate()))
+	router.Handle("PUT "+path+"/test-folders/{folderId}", projectUser(s.handleTestFolderUpdate()))
+	router.Handle("DELETE "+path+"/test-folders/{folderId}", projectUser(s.handleTestFolderDelete()))
+}

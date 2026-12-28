@@ -38,6 +38,7 @@ export type ProjectFeature =
   | 'storyboards'
   | 'wiki'
   | 'traceability'
+  | 'tests'
   | 'incidents'
   | 'services'
   | 'feedback'
