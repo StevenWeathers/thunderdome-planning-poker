@@ -7267,7 +7267,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a\nwhole not what is linked to its stories.",
                 "produces": [
                     "application/json"
                 ],
@@ -7498,7 +7498,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a\nwhole not what is linked to its stories.",
                 "produces": [
                     "application/json"
                 ],
@@ -7565,7 +7565,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, links a wiki page, diagram or\nsketchboard they can open. It grants no access. Returns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -7652,7 +7652,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/links/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "description": "for facilitators, or for a storyboard story those who may edit it, what they can open and could\nlink, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
@@ -7718,7 +7718,7 @@ const docTemplate = `{
         },
         "/battles/{battleId}/plans/{planId}/links/{linkId}": {
             "delete": {
-                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, removes a link. What was\nlinked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
@@ -159595,7 +159595,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a\nwhole not what is linked to its stories.",
                 "produces": [
                     "application/json"
                 ],
@@ -159656,7 +159656,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, links a wiki page, diagram or\nsketchboard they can open. It grants no access. Returns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -159737,7 +159737,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/links/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "description": "for facilitators, or for a storyboard story those who may edit it, what they can open and could\nlink, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
@@ -159797,7 +159797,7 @@ const docTemplate = `{
         },
         "/retros/{retroId}/links/{linkId}": {
             "delete": {
-                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, removes a link. What was\nlinked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
@@ -163898,7 +163898,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/links": {
             "get": {
-                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it.",
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a\nwhole not what is linked to its stories.",
                 "produces": [
                     "application/json"
                 ],
@@ -163959,7 +163959,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "for facilitators, links a wiki page, diagram or sketchboard they can open. It grants no access.\nReturns what is now linked.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, links a wiki page, diagram or\nsketchboard they can open. It grants no access. Returns what is now linked.",
                 "consumes": [
                     "application/json"
                 ],
@@ -164040,7 +164040,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/links/targets": {
             "get": {
-                "description": "for facilitators, what they can open and could link, those of the session's team and projects first",
+                "description": "for facilitators, or for a storyboard story those who may edit it, what they can open and could\nlink, those of the session's team and projects first",
                 "produces": [
                     "application/json"
                 ],
@@ -164100,7 +164100,7 @@ const docTemplate = `{
         },
         "/storyboards/{storyboardId}/links/{linkId}": {
             "delete": {
-                "description": "for facilitators, removes a link. What was linked stays as it is.",
+                "description": "for facilitators, or for a storyboard story those who may edit it, removes a link. What was\nlinked stays as it is.",
                 "produces": [
                     "application/json"
                 ],
@@ -165777,6 +165777,284 @@ const docTemplate = `{
                 ]
             }
         },
+        "/storyboards/{storyboardId}/stories/{storyId}/links": {
+            "get": {
+                "description": "the wiki pages, diagrams and sketchboards linked that the user can open, and how many they can't.\nThose without an ID can't be removed: wiki pages that link to the session, and for a story what is on\nits work item. A game as a whole lists only the wiki pages that link to it, and a storyboard as a\nwhole not what is linked to its stories.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Session Links",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the storyboard story ID",
+                        "name": "storyId",
+                        "in": "path"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            },
+            "post": {
+                "description": "for facilitators, or for a storyboard story those who may edit it, links a wiki page, diagram or\nsketchboard they can open. It grants no access. Returns what is now linked.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Link To Session",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the storyboard story ID",
+                        "name": "storyId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "what to link",
+                        "name": "link",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.sessionLinkBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.SessionLinkList"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/stories/{storyId}/links/targets": {
+            "get": {
+                "description": "for facilitators, or for a storyboard story those who may edit it, what they can open and could\nlink, those of the session's team and projects first",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Search Session Link Targets",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the storyboard story ID",
+                        "name": "storyId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "words of the title",
+                        "name": "search",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/thunderdome.SessionLinkTarget"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/storyboards/{storyboardId}/stories/{storyId}/links/{linkId}": {
+            "delete": {
+                "description": "for facilitators, or for a storyboard story those who may edit it, removes a link. What was\nlinked stays as it is.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Remove Session Link",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the storyboard story ID",
+                        "name": "storyId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the link ID",
+                        "name": "linkId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/storyboards/{storyboardId}/stories/{storyId}/move": {
             "put": {
                 "description": "Move a story in a storyboard",
@@ -166194,6 +166472,73 @@ const docTemplate = `{
                         }
                     }
                 }
+            }
+        },
+        "/storyboards/{storyboardId}/story-link-counts": {
+            "get": {
+                "description": "how many wiki pages, diagrams and sketchboards each story lists, those the user can't open\nincluded, by the story's ID. Stories without any, and those hidden from the user, are left out.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "session-link"
+                ],
+                "summary": "Get Storyboard Story Link Counts",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the storyboard ID",
+                        "name": "storyboardId",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "additionalProperties": {
+                                                "type": "integer"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
             }
         },
         "/storyboards/{storyboardId}/transfer-targets": {

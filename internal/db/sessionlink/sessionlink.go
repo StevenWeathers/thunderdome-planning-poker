@@ -1,5 +1,5 @@
-// Package sessionlink keeps the wiki pages, diagrams and sketchboards linked to retros, storyboards and
-// Planning Poker stories. A link grants no access: what is told of it follows who can open it.
+// Package sessionlink keeps the wiki pages, diagrams and sketchboards linked to retros, storyboards and the
+// stories of storyboards and Planning Poker games. A link grants no access: what is told of it follows who can open it.
 package sessionlink
 
 import (
@@ -150,6 +150,8 @@ type sessionKind struct {
 	open string
 	// find selects the team of the session, empty for none, by the IDs given
 	find string
+	// items is the join of the work items `m` a story is of, by the ID links are kept by as $1
+	items string
 }
 
 var sessionKinds = map[thunderdome.SessionType]sessionKind{
@@ -165,10 +167,19 @@ var sessionKinds = map[thunderdome.SessionType]sessionKind{
 	},
 	thunderdome.SessionTypePoker: {
 		column: "poker_story_id", link: "poker_id", table: "thunderdome.poker_story", projects: "thunderdome.project_poker",
-		open: joinedBy("poker"),
+		items: "thunderdome.poker_story_item m ON m.story_id = $1",
+		open:  joinedBy("poker"),
 		find: `SELECT COALESCE(p.team_id::text, '') FROM thunderdome.poker p
 			JOIN thunderdome.poker_story ps ON ps.poker_id = p.id WHERE p.id = $1 AND ps.id = $2`,
 	},
+}
+
+// storyboardStory is one story of a storyboard, apart from the storyboard as a whole
+var storyboardStory = sessionKind{
+	column: "storyboard_story_id", link: "storyboard_id", table: "thunderdome.storyboard_story",
+	projects: "thunderdome.project_storyboard", items: "thunderdome.session_work_item m ON m.storyboard_story_id = $1",
+	find: `SELECT COALESCE(b.team_id::text, '') FROM thunderdome.storyboard b
+		JOIN thunderdome.storyboard_story story ON story.storyboard_id = b.id WHERE b.id = $1 AND story.id = $2`,
 }
 
 // joinedBy is the query of whether the user, $2, is in the session, $1, of a kind, or it has no join code
@@ -222,6 +233,11 @@ func (s *Service) session(ctx context.Context, asked thunderdome.LinkSession, in
 	}
 	found := &session{sessionKind: of, target: asked.ID}
 	args := []any{asked.ID}
+	if asked.Type == thunderdome.SessionTypeStoryboard && asked.StoryID != "" {
+		found.sessionKind = storyboardStory
+		found.target = asked.StoryID
+		args = append(args, asked.StoryID)
+	}
 	if asked.Type == thunderdome.SessionTypePoker {
 		if asked.StoryID == "" {
 			found.sessionKind = wholeGame
@@ -258,8 +274,8 @@ func (s *Service) session(ctx context.Context, asked thunderdome.LinkSession, in
 	return found, nil
 }
 
-// List gets what is linked to a session, as the viewer may be told of it. A Planning Poker story also has what is on
-// its work item. Retros, storyboards and games also have the wiki pages that link to them. Neither has an ID, as they
+// List gets what is linked to a session, as the viewer may be told of it. A story also has what is on its work
+// item. Retros, storyboards and games also have the wiki pages that link to them. Neither has an ID, as they
 // can't be unlinked here. Those in the trash, and kinds that are
 // turned off, are left out.
 func (s *Service) List(ctx context.Context, asked thunderdome.LinkSession, viewer thunderdome.SessionLinkViewer,
@@ -330,8 +346,8 @@ func listSelects(asked thunderdome.LinkSession, on *session) []string {
 				WHERE a.`+on.column+` = $1 AND `+k.there())
 		}
 		switch {
-		case on.column == "poker_story_id":
-			found(` JOIN thunderdome.poker_story_item m ON m.story_id = $1
+		case on.items != "":
+			found(` JOIN `+on.items+`
 				JOIN thunderdome.project_item i ON i.id = m.item_id`, k.onItem(k.openTo("$2")))
 		case k.name == thunderdome.SessionLinkWikiPage:
 			found(` JOIN thunderdome.wiki_page_session_link l ON l.page_id = wp.id`, `l.`+on.link+` = $1`)
@@ -339,6 +355,78 @@ func listSelects(asked thunderdome.LinkSession, on *session) []string {
 	}
 
 	return selects
+}
+
+// StoryCounts gets how many links each story of a storyboard lists to the viewer, those they can't open
+// included, by the story's ID. Stories without any, and those hidden from the user, are left out. userID is the
+// person asking, whose own hidden stories they see, while the viewer's is empty for a global admin.
+func (s *Service) StoryCounts(ctx context.Context, storyboardID string, userID string,
+	viewer thunderdome.SessionLinkViewer,
+) (map[string]int, error) {
+	on, err := s.session(ctx, thunderdome.LinkSession{Type: thunderdome.SessionTypeStoryboard, ID: storyboardID},
+		viewer.Kinds)
+	if err != nil {
+		return nil, err
+	}
+	counts := make(map[string]int)
+	if len(on.kinds) == 0 {
+		return counts, nil
+	}
+
+	const shown = `story.storyboard_id = $1 AND story.archived_at IS NULL
+		AND (NOT story.hidden OR story.author_id = NULLIF($3, '')::uuid)`
+	selects := make([]string, 0, 2*len(on.kinds))
+	for _, k := range on.kinds {
+		selected := `SELECT story.id::text, '` + k.name + `', ` + k.id + ` FROM ` + k.from
+		selects = append(selects, selected+`
+			JOIN thunderdome.session_link a ON a.`+k.column+` = `+k.id+`
+			JOIN thunderdome.storyboard_story story ON story.id = a.storyboard_story_id
+			WHERE `+shown+` AND `+k.there())
+
+		ofItem := selected + `
+			JOIN thunderdome.storyboard_story story ON ` + shown + `
+			JOIN thunderdome.session_work_item m ON m.storyboard_story_id = story.id
+			JOIN thunderdome.project_item i ON i.id = m.item_id
+			WHERE ` + k.onItem(k.openTo("$2")) + ` AND ` + k.there()
+		// only pages that are on or link to some work item are worth asking of for each of the board's
+		if k.name == thunderdome.SessionLinkWikiPage {
+			ofItem += ` AND wp.id IN (SELECT id FROM linking)`
+		}
+		selects = append(selects, ofItem)
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`WITH items AS (
+			SELECT m.item_id FROM thunderdome.session_work_item m
+			JOIN thunderdome.storyboard_story story ON story.id = m.storyboard_story_id
+			WHERE `+shown+`
+		), linking AS MATERIALIZED (
+			SELECT page_id AS id FROM thunderdome.wiki_page_item_link WHERE item_id IN (SELECT item_id FROM items)
+			UNION
+			SELECT id FROM thunderdome.wiki_page
+			WHERE EXISTS (SELECT 1 FROM items) AND deleted_at IS NULL AND body_html LIKE '%/items/%'
+		)
+		SELECT story, COUNT(*) FROM (`+strings.Join(selects, " UNION ")+`) found(story, kind, target)
+		WHERE $2::text IS NOT NULL GROUP BY story`,
+		storyboardID, viewer.UserID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("count story links error: %w", err)
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var storyID string
+		var count int
+		if err := rows.Scan(&storyID, &count); err != nil {
+			return nil, fmt.Errorf("scan story link count error: %w", err)
+		}
+		counts[storyID] = count
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("count story links error: %w", err)
+	}
+
+	return counts, nil
 }
 
 // Targets gets what the viewer can open and could link to the session, whose title has the search in it: those of the

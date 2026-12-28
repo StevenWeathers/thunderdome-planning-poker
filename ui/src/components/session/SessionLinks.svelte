@@ -15,7 +15,7 @@
   interface Props {
     /** the API path of what the links are on */
     basePath: string;
-    /** facilitators link and unlink */
+    /** facilitators link and unlink, or on a storyboard story those who may edit it */
     canManage?: boolean;
     /** changes when the links have, so that they are read again */
     version?: number;

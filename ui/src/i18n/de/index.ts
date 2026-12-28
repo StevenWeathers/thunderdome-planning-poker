@@ -9034,6 +9034,7 @@ const de: Translation = {
   riskImportFull: 'Das Register ist voll',
   systemJobRiskReviews: 'Erinnerungen an Risikoüberprüfungen',
   systemOffRisks: 'Das Risikoregister ist deaktiviert',
+  storyboardStoryLinkCount: '{count:number} {{Verknüpfung|Verknüpfungen}}',
   sessionLinks: 'Verknüpfungen',
   sessionLink: 'Verknüpfen',
   sessionLinkAdd: 'Verknüpfung hinzufügen',
