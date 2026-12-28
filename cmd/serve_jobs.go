@@ -95,7 +95,8 @@ func startBackgroundJobs(c config.Config, d *db.Service, files fileSettings, dat
 	emailRetrySender := &emailretry.Sender{
 		Queue: data.emailRetries, Logger: logger,
 		Subjects: data.emailRetries, Checkins: data.checkins, Digests: data.teams, Retros: data.retros,
-		Templates: data.retroTemplate, Off: emailTypesOff(c), WithProjects: c.Feature.Project,
+		SprintReviews: data.sprintReviews,
+		Templates:     data.retroTemplate, Off: emailTypesOff(c), WithProjects: c.Feature.Project,
 		MaxAttempts: thunderdome.EmailRetryMaxAttempts, RetryDelay: 5 * time.Minute, BatchSize: 10,
 	}
 	if c.Smtp.Enabled {

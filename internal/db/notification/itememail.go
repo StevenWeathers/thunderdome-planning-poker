@@ -23,12 +23,13 @@ const wikiSaveQuietWindow = "5 minutes"
 // GetItemEmailPreferences gets what the user wants emailed about work items, everything unless they chose otherwise
 func (s *Service) GetItemEmailPreferences(ctx context.Context, userID string) (thunderdome.ItemEmailPreferences, error) {
 	prefs := thunderdome.ItemEmailPreferences{Assigned: true, Mentioned: true, Watched: true, Replies: true, Roadmaps: true, Wiki: true,
-		WikiAutoWatch: true, Retros: true, Digests: true}
+		WikiAutoWatch: true, Retros: true, SprintReviews: true, Digests: true}
 
 	err := s.DB.QueryRowContext(ctx,
-		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
+		`SELECT assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros, sprint_reviews FROM thunderdome.user_item_email_preference WHERE user_id = $1`,
 		userID,
-	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros)
+	).Scan(&prefs.Assigned, &prefs.Mentioned, &prefs.Watched, &prefs.Replies, &prefs.Roadmaps, &prefs.Wiki, &prefs.WikiAutoWatch, &prefs.Retros,
+		&prefs.SprintReviews)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return prefs, fmt.Errorf("get item email preferences error: %w", err)
 	}
@@ -48,12 +49,14 @@ func (s *Service) SetItemEmailPreferences(
 	ctx context.Context, userID string, prefs thunderdome.ItemEmailPreferences,
 ) error {
 	if _, err := s.DB.ExecContext(ctx,
-		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+		`INSERT INTO thunderdome.user_item_email_preference (user_id, assigned, mentioned, watched, replies, roadmaps, wiki, wiki_auto_watch, retros, sprint_reviews)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
 		ON CONFLICT (user_id) DO UPDATE SET assigned = EXCLUDED.assigned, mentioned = EXCLUDED.mentioned,
 			watched = EXCLUDED.watched, replies = EXCLUDED.replies, roadmaps = EXCLUDED.roadmaps, wiki = EXCLUDED.wiki,
-			wiki_auto_watch = EXCLUDED.wiki_auto_watch, retros = EXCLUDED.retros, updated_date = NOW()`,
+			wiki_auto_watch = EXCLUDED.wiki_auto_watch, retros = EXCLUDED.retros,
+			sprint_reviews = EXCLUDED.sprint_reviews, updated_date = NOW()`,
 		userID, prefs.Assigned, prefs.Mentioned, prefs.Watched, prefs.Replies, prefs.Roadmaps, prefs.Wiki, prefs.WikiAutoWatch, prefs.Retros,
+		prefs.SprintReviews,
 	); err != nil {
 		return fmt.Errorf("set item email preferences error: %w", err)
 	}
@@ -110,7 +113,8 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(c.data->>'itemId', ''), COALESCE(c.data->>'actionId', ''),
 			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
 			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
-			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''), c.email_attempts,
+			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''),
+			COALESCE(sr.id::text, ''), COALESCE(sr.name, ''), COALESCE(c.data->>'itemId', ''), c.email_attempts,
 			-- whether there is still something to send, and someone to send it to
 			COALESCE(u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -126,6 +130,7 @@ func (s *Service) ItemEmailClaim(
 				OR (tm.id IS NOT NULL AND `+checkinAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
+				OR (sr.id IS NOT NULL AND `+sprintReviewAudience("u", "c.user_id", "c.reference_id")+`)
 				OR org.id IS NOT NULL), FALSE)
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
@@ -156,13 +161,15 @@ func (s *Service) ItemEmailClaim(
 			AND rc.closed_date IS NULL AND EXISTS (SELECT 1 FROM thunderdome.review_pairing rp
 				WHERE rp.cycle_id = rc.id AND rp.reviewer_id = c.user_id AND rp.submitted_date IS NULL
 					AND CASE c.type WHEN $18 THEN rp.overdue_reminded_date ELSE rp.due_reminded_date END IS NOT NULL)
+		LEFT JOIN thunderdome.sprint_review sr ON sr.id = c.reference_id AND c.type = ANY($22::text[])
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
 		append(slices.Concat(thunderdome.ItemNotificationTypes, thunderdome.StoryboardNotificationTypes,
 			thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes,
 			thunderdome.ReviewReminderNotificationTypes, thunderdome.DiagramNotificationTypes,
-			thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes),
+			thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
+			thunderdome.SprintReviewNotificationTypes),
 			thunderdome.NotificationTypeRoadmapHealth, thunderdome.NotificationTypeProjectHealth,
 			thunderdome.NotificationTypeWikiMentioned, thunderdome.NotificationTypeWikiCommentMentioned,
 			thunderdome.NotificationTypeWikiCommentReply, thunderdome.NotificationTypeWikiPageUpdated,
@@ -179,6 +186,7 @@ func (s *Service) ItemEmailClaim(
 		thunderdome.NotificationTypeOrgCredentialExpiring, thunderdome.ReviewReminderNotificationTypes,
 		thunderdome.NotificationTypeReviewOverdue, thunderdome.DiagramNotificationTypes,
 		thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
+		thunderdome.SprintReviewNotificationTypes,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -197,7 +205,7 @@ func (s *Service) ItemEmailClaim(
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.RiskID, &q.RiskTitle, &q.SketchboardID, &q.SketchboardName, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
-			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &attempts, &sendable,
+			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &q.SprintReviewID, &q.SprintReviewName, &q.SprintReviewItemID, &attempts, &sendable,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

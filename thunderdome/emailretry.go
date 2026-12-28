@@ -17,6 +17,7 @@ const (
 	EmailTypeCheckinReminder         = "CHECKIN_REMINDER"
 	EmailTypeTeamDigest              = "TEAM_DIGEST"
 	EmailTypeRetroOverview           = "RETRO_OVERVIEW"
+	EmailTypeSprintReviewSummary     = "SPRINT_REVIEW_SUMMARY"
 	EmailTypeProjectAdded            = "PROJECT_ADDED"
 	EmailTypeSupportTicketUpdate     = "SUPPORT_TICKET_UPDATE"
 	EmailTypeSupportTicketNew        = "SUPPORT_TICKET_NEW"
@@ -26,10 +27,13 @@ const (
 )
 
 // EmailTypesOff are the types of queued email of the features that are turned off, which are neither sent nor listed
-func EmailTypesOff(retro bool, healthCheck bool, project bool, subscriptions bool) []string {
+func EmailTypesOff(retro bool, sprintReview bool, healthCheck bool, project bool, subscriptions bool) []string {
 	off := make([]string, 0)
 	if !retro {
 		off = append(off, EmailTypeRetroOverview)
+	}
+	if !sprintReview {
+		off = append(off, EmailTypeSprintReviewSummary)
 	}
 	if !healthCheck {
 		off = append(off, EmailTypeHealthCheckInvite)
@@ -80,6 +84,7 @@ type EmailData struct {
 	TeamID           string `json:"teamId,omitempty"`
 	HealthCheckID    string `json:"healthCheckId,omitempty"`
 	RetroID          string `json:"retroId,omitempty"`
+	SprintReviewID   string `json:"sprintReviewId,omitempty"`
 	ProjectID        string `json:"projectId,omitempty"`
 	TicketID         string `json:"ticketId,omitempty"`
 	Resolved         bool   `json:"resolved,omitempty"`

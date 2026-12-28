@@ -22,6 +22,7 @@
     wiki: boolean;
     wikiAutoWatch: boolean;
     retros: boolean;
+    sprintReviews: boolean;
     digests: boolean;
   };
 
@@ -54,6 +55,10 @@
     {
       title: () => $LL.itemEmailGroupRetros(),
       choices: [{ key: 'retros', label: () => $LL.itemEmailRetros() }],
+    },
+    {
+      title: () => $LL.itemEmailGroupSprintReviews(),
+      choices: [{ key: 'sprintReviews', label: () => $LL.itemEmailSprintReviews() }],
     },
     {
       title: () => $LL.itemEmailGroupDigests(),

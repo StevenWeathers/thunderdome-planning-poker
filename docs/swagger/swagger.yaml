@@ -4100,6 +4100,51 @@ definitions:
     required:
     - name
     type: object
+  http.sprintReviewAddItemsRequestBody:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewItemInput'
+        type: array
+      sprint:
+        description: Sprint adds the items of the review's sprint finished since they
+          were last copied
+        type: boolean
+      workItemIds:
+        items:
+          type: string
+        type: array
+    type: object
+  http.sprintReviewCreateRequestBody:
+    properties:
+      facilitatorCode:
+        example: likeaboss
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewItemInput'
+        type: array
+      joinCode:
+        example: iammadmax
+        type: string
+      name:
+        example: Sprint 10 review
+        maxLength: 256
+        type: string
+      projectIds:
+        items:
+          type: string
+        type: array
+      sprintId:
+        description: SprintID is a sprint whose finished items are copied in
+        type: string
+      workItemIds:
+        items:
+          type: string
+        type: array
+    required:
+    - name
+    type: object
   http.sprintStartRequestBody:
     properties:
       endDate:
@@ -10237,6 +10282,10 @@ definitions:
         description: Roadmaps is the status updates of the roadmaps a person follows
           or administers
         type: boolean
+      sprintReviews:
+        description: SprintReviews is the summary emailed when a Sprint Review the
+          person joined is completed
+        type: boolean
       watched:
         type: boolean
       wiki:
@@ -15626,11 +15675,13 @@ definitions:
     - poker
     - retro
     - storyboard
+    - sprint_review
     type: string
     x-enum-varnames:
     - SessionTypePoker
     - SessionTypeRetro
     - SessionTypeStoryboard
+    - SessionTypeSprintReview
   thunderdome.SessionWorkItem:
     properties:
       item:
@@ -16834,6 +16885,169 @@ definitions:
           it had none to count
         type: number
       title:
+        type: string
+    type: object
+  thunderdome.SprintReview:
+    properties:
+      completedAt:
+        type: string
+      createdDate:
+        type: string
+      currentItemId:
+        description: CurrentItemID is the item the facilitator is showing, empty when
+          none is
+        type: string
+      currentItemStartedAt:
+        type: string
+      facilitatorCode:
+        type: string
+      facilitators:
+        items:
+          type: string
+        type: array
+      feedback:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewFeedback'
+        type: array
+      id:
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewItem'
+        type: array
+      joinCode:
+        description: JoinCode and FacilitatorCode are only given to those who may
+          see them
+        type: string
+      name:
+        type: string
+      notes:
+        description: Notes are the facilitator's overall notes
+        type: string
+      ownerId:
+        type: string
+      projectId:
+        type: string
+      sprintId:
+        description: SprintID, SprintName and ProjectID are those of the sprint the
+          review is of, empty without one
+        type: string
+      sprintName:
+        type: string
+      teamId:
+        type: string
+      teamName:
+        type: string
+      updatedDate:
+        type: string
+      users:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewUser'
+        type: array
+    type: object
+  thunderdome.SprintReviewFeedback:
+    properties:
+      content:
+        description: Content is sanitized HTML
+        type: string
+      createdDate:
+        type: string
+      id:
+        type: string
+      itemId:
+        description: ItemID is empty for feedback on the review as a whole
+        type: string
+      parentId:
+        description: ParentID is the feedback this replies to, empty for one that
+          starts a thread
+        type: string
+      reactions:
+        items:
+          $ref: '#/definitions/thunderdome.SprintReviewReaction'
+        type: array
+      updatedDate:
+        type: string
+      userId:
+        type: string
+      userName:
+        type: string
+    type: object
+  thunderdome.SprintReviewItem:
+    properties:
+      description:
+        description: Description is sanitized HTML
+        type: string
+      id:
+        type: string
+      itemKey:
+        type: string
+      presenterId:
+        description: PresenterID is someone who joined, PresenterName their name or
+          one that was typed
+        type: string
+      presenterName:
+        type: string
+      status:
+        description: Status is pending, shown or skipped
+        type: string
+      timeboxMinutes:
+        type: integer
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  thunderdome.SprintReviewItemInput:
+    properties:
+      description:
+        type: string
+      itemKey:
+        type: string
+      title:
+        type: string
+      type:
+        type: string
+    type: object
+  thunderdome.SprintReviewItemLink:
+    properties:
+      itemId:
+        type: string
+      projectId:
+        type: string
+      projectItemId:
+        type: string
+    type: object
+  thunderdome.SprintReviewMentionable:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+    type: object
+  thunderdome.SprintReviewReaction:
+    properties:
+      id:
+        type: string
+      reaction:
+        type: string
+      userId:
+        type: string
+    type: object
+  thunderdome.SprintReviewUser:
+    properties:
+      active:
+        type: boolean
+      avatar:
+        type: string
+      gravatarHash:
+        type: string
+      id:
+        type: string
+      memberDisabled:
+        type: boolean
+      name:
+        type: string
+      pictureUrl:
         type: string
     type: object
   thunderdome.SprintSettings:
@@ -50316,6 +50530,54 @@ paths:
       summary: Set Sketchboard Watch
       tags:
       - sketchboard
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/sprint-reviews:
+    get:
+      description: List a team's Sprint Reviews
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReview'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Sprint Reviews
+      tags:
+      - sprint-review
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -50736,6 +50998,63 @@ paths:
       summary: Disable or Enable Team User
       tags:
       - team
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/sprint-reviews:
+    post:
+      description: Create a Sprint Review the user facilitates, with the finished
+        items of a sprint, picked work items or typed ones
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the department ID
+        in: path
+        name: departmentId
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: new Sprint Review
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintReviewCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintReview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sprint Review
+      tags:
+      - sprint-review
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/users/{userId}/time-off:
     post:
       consumes:
@@ -87300,6 +87619,50 @@ paths:
       summary: Set Sketchboard Watch
       tags:
       - sketchboard
+  /organizations/{orgId}/teams/{teamId}/sprint-reviews:
+    get:
+      description: List a team's Sprint Reviews
+      parameters:
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReview'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Sprint Reviews
+      tags:
+      - sprint-review
   /organizations/{orgId}/teams/{teamId}/storyboard-templates:
     get:
       description: get list of storyboard templates for a team
@@ -87720,6 +88083,59 @@ paths:
       summary: Disable or Enable Team User
       tags:
       - team
+  /organizations/{orgId}/teams/{teamId}/users/{userId}/sprint-reviews:
+    post:
+      description: Create a Sprint Review the user facilitates, with the finished
+        items of a sprint, picked work items or typed ones
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the organization ID
+        in: path
+        name: orgId
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: new Sprint Review
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintReviewCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintReview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sprint Review
+      tags:
+      - sprint-review
   /organizations/{orgId}/teams/{teamId}/users/{userId}/time-off:
     post:
       consumes:
@@ -117006,6 +117422,50 @@ paths:
       summary: Set Sketchboard Watch
       tags:
       - sketchboard
+  /projects/{projectId}/sprint-reviews:
+    get:
+      description: List a project's Sprint Reviews, or those of one of its sprints
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: only those of this sprint
+        in: query
+        name: sprintId
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReview'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Project Sprint Reviews
+      tags:
+      - sprint-review
   /projects/{projectId}/sprint-settings:
     put:
       consumes:
@@ -126577,6 +127037,182 @@ paths:
       summary: Get Sketchboard Location
       tags:
       - sketchboard
+  /sprint-reviews/{reviewId}:
+    delete:
+      description: Delete a Sprint Review
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Sprint Review
+      tags:
+      - sprint-review
+    get:
+      description: Get a Sprint Review, which is its summary once completed
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintReview'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Review
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/item-links:
+    get:
+      description: Get the work items of a Sprint Review's items that the user can
+        open
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReviewItemLink'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Review Item Links
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/items:
+    post:
+      description: Add typed items, work items or the sprint's newly finished items
+        to a Sprint Review the user facilitates
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      - description: items to add
+        in: body
+        name: items
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintReviewAddItemsRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Add Sprint Review Items
+      tags:
+      - sprint-review
+  /sprint-reviews/{reviewId}/mentionable:
+    get:
+      description: Gets those who joined the review and, when it has no join code,
+        its team members
+      parameters:
+      - description: the Sprint Review ID
+        in: path
+        name: reviewId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReviewMentionable'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Review Mentionable People
+      tags:
+      - sprint-review
   /storyboard-templates:
     get:
       description: get the storyboard templates everyone can start a storyboard from
@@ -142995,6 +143631,46 @@ paths:
       summary: Set Sketchboard Watch
       tags:
       - sketchboard
+  /teams/{teamId}/sprint-reviews:
+    get:
+      description: List a team's Sprint Reviews
+      parameters:
+      - description: the team ID
+        in: path
+        name: teamId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReview'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Team Sprint Reviews
+      tags:
+      - sprint-review
   /teams/{teamId}/sprint-summary:
     get:
       description: |-
@@ -143810,6 +144486,55 @@ paths:
       summary: Create Retro
       tags:
       - retro
+  /teams/{teamId}/users/{userId}/sprint-reviews:
+    post:
+      description: Create a Sprint Review the user facilitates, with the finished
+        items of a sprint, picked work items or typed ones
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: the team ID
+        in: path
+        name: teamId
+        type: string
+      - description: new Sprint Review
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintReviewCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintReview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sprint Review
+      tags:
+      - sprint-review
   /teams/{teamId}/users/{userId}/storyboards:
     post:
       description: Create a storyboard associated to the user
@@ -151737,6 +152462,90 @@ paths:
       summary: Create Retro
       tags:
       - retro
+  /users/{userId}/sprint-reviews:
+    get:
+      description: List the Sprint Reviews the user joined and those of their teams
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Max number of results to return
+        in: query
+        name: limit
+        type: integer
+      - description: Starting point to return rows from
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintReview'
+                  type: array
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get User Sprint Reviews
+      tags:
+      - sprint-review
+    post:
+      description: Create a Sprint Review the user facilitates, with the finished
+        items of a sprint, picked work items or typed ones
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: new Sprint Review
+        in: body
+        name: review
+        required: true
+        schema:
+          $ref: '#/definitions/http.sprintReviewCreateRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintReview'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Sprint Review
+      tags:
+      - sprint-review
   /users/{userId}/sso:
     get:
       description: |-

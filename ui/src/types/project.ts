@@ -34,6 +34,7 @@ export type ProjectFeature =
   | 'timeTracking'
   | 'poker'
   | 'retros'
+  | 'sprintReviews'
   | 'storyboards'
   | 'wiki'
   | 'traceability'

@@ -38,6 +38,7 @@ type Email interface {
 	SendTeamDigest(d *thunderdome.TeamDigest, userName string, userEmail string) error
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string,
 		userEmail string) error
+	SendSprintReviewSummary(review *thunderdome.SprintReview, userName string, userEmail string) error
 	SendProjectAdded(projectName string, userEmail string, projectID string) error
 	SendSupportTicketUpdate(userEmail string, ticketID string, resolved bool) error
 	SendNewTicketToAdmins(adminUser thunderdome.User, ticketID string) error
@@ -177,11 +178,12 @@ type Sender struct {
 	Email  Email
 	Logger *otelzap.Logger
 	// what the emails are about is read from these, to write them as things are when they are tried again
-	Subjects  Subjects
-	Checkins  Checkins
-	Digests   Digests
-	Retros    Retros
-	Templates Templates
+	Subjects      Subjects
+	Checkins      Checkins
+	Digests       Digests
+	Retros        Retros
+	Templates     Templates
+	SprintReviews SprintReviews
 	// Off are the types of email of the features that are turned off, which are left queued
 	Off []string
 	// WithProjects is whether the work in the teams' projects is in the digests, which it is where Projects are on

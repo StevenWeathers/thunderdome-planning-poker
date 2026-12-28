@@ -30,6 +30,7 @@ export function offeredFeatures(): ProjectFeature[] {
   const instance: Partial<Record<ProjectFeature, boolean>> = {
     poker: AppConfig.FeaturePoker,
     retros: AppConfig.FeatureRetro,
+    sprintReviews: AppConfig.FeatureSprintReview,
     storyboards: AppConfig.FeatureStoryboard,
     // off unless the instance says it has one
     wiki: !!AppConfig.FeatureWiki,
@@ -47,6 +48,7 @@ export function offeredFeatures(): ProjectFeature[] {
     'timeTracking',
     'poker',
     'retros',
+    'sprintReviews',
     'storyboards',
     'wiki',
     'traceability',

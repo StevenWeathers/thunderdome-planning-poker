@@ -48,6 +48,12 @@ type Retros interface {
 	RetroGetByID(retroID string, userID string) (*thunderdome.Retro, error)
 }
 
+// SprintReviews reads a completed Sprint Review and who is emailed its summary, nobody once it is deleted
+type SprintReviews interface {
+	CompletedEmailUsers(ctx context.Context, reviewID string) ([]*thunderdome.SprintReviewUser, error)
+	Get(ctx context.Context, reviewID string, userID string) (*thunderdome.SprintReview, error)
+}
+
 // Templates reads the templates of retros
 type Templates interface {
 	GetTemplateByID(ctx context.Context, templateID string) (*thunderdome.RetroTemplate, error)
@@ -98,6 +104,16 @@ func (m *Mailer) SendRetroOverview(
 	return m.queueIfFailed(err, thunderdome.QueuedEmail{
 		Type: thunderdome.EmailTypeRetroOverview, Recipient: userEmail,
 		Data: thunderdome.EmailData{RetroID: retro.ID},
+	})
+}
+
+// SendSprintReviewSummary sends the summary of a Sprint Review to an attendee
+func (m *Mailer) SendSprintReviewSummary(review *thunderdome.SprintReview, userName string, userEmail string) error {
+	err := m.Email.SendSprintReviewSummary(review, userName, userEmail)
+
+	return m.queueIfFailed(err, thunderdome.QueuedEmail{
+		Type: thunderdome.EmailTypeSprintReviewSummary, Recipient: userEmail,
+		Data: thunderdome.EmailData{SprintReviewID: review.ID},
 	})
 }
 
@@ -199,6 +215,8 @@ func (s *Sender) prepare(ctx context.Context, q thunderdome.QueuedEmail) (func()
 		return s.prepareTeamDigest(ctx, q)
 	case thunderdome.EmailTypeRetroOverview:
 		return s.prepareRetroOverview(ctx, q)
+	case thunderdome.EmailTypeSprintReviewSummary:
+		return s.prepareSprintReviewSummary(ctx, q)
 	case thunderdome.EmailTypeProjectAdded:
 		name, err := s.Subjects.EmailRetryProject(ctx, d.ProjectID, q.Recipient)
 		if err != nil || name == "" {
@@ -332,6 +350,29 @@ func (s *Sender) prepareTeamDigest(ctx context.Context, q thunderdome.QueuedEmai
 		}
 
 		return nil
+	}, nil
+}
+
+// prepareSprintReviewSummary writes the summary of a review that is still completed, for whoever is still emailed it.
+// Reopening it drops the email, as completing it again sends another.
+func (s *Sender) prepareSprintReviewSummary(ctx context.Context, q thunderdome.QueuedEmail) (func() error, error) {
+	users, err := s.SprintReviews.CompletedEmailUsers(ctx, q.Data.SprintReviewID)
+	if err != nil {
+		return nil, err
+	}
+	i := slices.IndexFunc(users, func(u *thunderdome.SprintReviewUser) bool {
+		return strings.EqualFold(u.Email, q.Recipient)
+	})
+	if i < 0 {
+		return nil, nil
+	}
+	review, err := s.SprintReviews.Get(ctx, q.Data.SprintReviewID, users[i].ID)
+	if err != nil || review.CompletedAt == nil {
+		return nil, err
+	}
+
+	return func() error {
+		return s.Email.SendSprintReviewSummary(review, users[i].Name, q.Recipient)
 	}, nil
 }
 
