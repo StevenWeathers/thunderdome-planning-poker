@@ -9067,6 +9067,8 @@ const fa: Translation = {
   projectWebhookEventTestRunCreated: 'اجرای آزمون آغاز شد',
   projectWebhookEventTestRunClosed: 'اجرای آزمون بسته شد',
   projectWebhookEventTestResultRecorded: 'نتیجه آزمون ثبت شد',
+  testCaseInClosedRun:
+    'یک اجرای بسته‌شده این مورد آزمون را دارد، بنابراین نگه داشته می‌شود. به جای حذف، آن را بایگانی کنید',
   appSubtitleReviews: 'پلنینگ پوکر، رتروسپکتیوها، بازبینی‌های اسپرینت و استوری‌مپینگ متن‌باز',
   paidPlansNote: ' (طرح‌های پولی)',
   sprintReviewLandingHeroTitle: 'بازبینی اسپرینتی که ذی‌نفعان در آن مشارکت می‌کنند',

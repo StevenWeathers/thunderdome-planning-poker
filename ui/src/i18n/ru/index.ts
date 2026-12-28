@@ -9140,6 +9140,7 @@ const ru: Translation = {
   projectWebhookEventTestRunCreated: 'Прогон тестов начат',
   projectWebhookEventTestRunClosed: 'Прогон тестов закрыт',
   projectWebhookEventTestResultRecorded: 'Результат теста записан',
+  testCaseInClosedRun: 'Этот тест-кейс входит в закрытый прогон и сохраняется. Вместо удаления архивируйте его',
   appSubtitleReviews: 'Planning Poker, ретроспективы, обзоры спринта и Story Mapping с открытым кодом',
   paidPlansNote: ' (на платных тарифах)',
   sprintReviewLandingHeroTitle: 'Обзоры спринта, в которых участвуют заинтересованные стороны',

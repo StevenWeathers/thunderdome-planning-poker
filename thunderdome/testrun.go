@@ -48,6 +48,8 @@ var (
 	ErrTestRunCaseNotFound = errors.New("TEST_RUN_CASE_NOT_FOUND")
 	// ErrTestHasResults is returned when removing a case, run or plan that results were recorded for
 	ErrTestHasResults = errors.New("TEST_HAS_RESULTS")
+	// ErrTestCaseInClosedRun is returned when removing a case that a closed run lists, which is locked
+	ErrTestCaseInClosedRun = errors.New("TEST_CASE_IN_CLOSED_RUN")
 	// ErrTestResultNotFound is returned when the run has no such result
 	ErrTestResultNotFound = errors.New("TEST_RESULT_NOT_FOUND")
 	// ErrTestResultInvalid is returned when a result lacks a status or its note is too large
@@ -100,6 +102,10 @@ func (i *TestPlanInput) Normalize() error {
 	i.Name = strings.TrimSpace(i.Name)
 	if i.Name == "" || utf8.RuneCountInString(i.Name) > TestPlanNameMaxLength || (i.ReleaseID != "" && i.SprintID != "") {
 		return ErrTestPlanInvalid
+	}
+	// never nil, which the database would take as unknown rather than none
+	if i.CaseIDs == nil {
+		i.CaseIDs = []string{}
 	}
 	slices.Sort(i.CaseIDs)
 	i.CaseIDs = slices.Compact(i.CaseIDs)

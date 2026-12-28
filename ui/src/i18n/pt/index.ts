@@ -9175,6 +9175,7 @@ const pt: Translation = {
   projectWebhookEventTestRunCreated: 'Execução de testes iniciada',
   projectWebhookEventTestRunClosed: 'Execução de testes encerrada',
   projectWebhookEventTestResultRecorded: 'Resultado de teste registrado',
+  testCaseInClosedRun: 'Uma execução encerrada inclui este caso, por isso ele é mantido. Arquive-o',
   appSubtitleReviews: 'Planning Poker, retrospectivas, Sprint Reviews e Story Mapping de código aberto',
   paidPlansNote: ' (planos pagos)',
   sprintReviewLandingHeroTitle: 'Sprint Reviews em que os stakeholders participam',

@@ -181,8 +181,8 @@ func (s *Service) UpdateTestRun(ctx context.Context, projectID string, runID str
 			return err
 		}
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.test_run SET build = $2, environment = $3 WHERE id = $1`,
-			runID, input.Build, input.Environment,
+			`UPDATE thunderdome.test_run SET build = $3, environment = $4 WHERE project_id = $1 AND id = $2`,
+			projectID, runID, input.Build, input.Environment,
 		); err != nil {
 			return fmt.Errorf("update test run error: %w", err)
 		}
@@ -209,7 +209,8 @@ func (s *Service) SetTestRunClosed(ctx context.Context, projectID string, runID 
 			return nil
 		}
 		if _, err := tx.ExecContext(ctx,
-			`UPDATE thunderdome.test_run SET closed_at = CASE WHEN $2 THEN NOW() END WHERE id = $1`, runID, closed,
+			`UPDATE thunderdome.test_run SET closed_at = CASE WHEN $3 THEN NOW() END
+			WHERE project_id = $1 AND id = $2`, projectID, runID, closed,
 		); err != nil {
 			return fmt.Errorf("close test run error: %w", err)
 		}

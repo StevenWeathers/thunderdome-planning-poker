@@ -9267,6 +9267,8 @@ const de: Translation = {
   projectWebhookEventTestRunCreated: 'Testlauf gestartet',
   projectWebhookEventTestRunClosed: 'Testlauf geschlossen',
   projectWebhookEventTestResultRecorded: 'Testergebnis erfasst',
+  testCaseInClosedRun:
+    'Dieser Testfall gehört zu einem geschlossenen Lauf und bleibt erhalten. Archivieren Sie ihn stattdessen.',
   appSubtitleReviews: 'Open-Source Planning Poker, Retrospektiven, Sprint Reviews & Story Mapping',
   paidPlansNote: ' (in Bezahltarifen)',
   sprintReviewLandingHeroTitle: 'Sprint Reviews, an denen sich deine Stakeholder beteiligen',

@@ -9091,6 +9091,7 @@ const en: BaseTranslation = {
   projectWebhookEventTestRunCreated: 'Test run started',
   projectWebhookEventTestRunClosed: 'Test run closed',
   projectWebhookEventTestResultRecorded: 'Test result recorded',
+  testCaseInClosedRun: 'A closed run lists this case, so it is kept. Archive it instead',
   appSubtitleReviews: 'Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping',
   paidPlansNote: ' (paid plans)',
   sprintReviewLandingHeroTitle: 'Sprint Reviews your stakeholders can take part in',

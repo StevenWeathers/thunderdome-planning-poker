@@ -9210,6 +9210,7 @@ const it: Translation = {
   projectWebhookEventTestRunCreated: 'Esecuzione dei test avviata',
   projectWebhookEventTestRunClosed: 'Esecuzione dei test chiusa',
   projectWebhookEventTestResultRecorded: 'Risultato di test registrato',
+  testCaseInClosedRun: "Un'esecuzione chiusa include questo caso, quindi viene conservato. Archivialo",
   appSubtitleReviews: 'Planning Poker, retrospettive, Sprint Review e Story Mapping open source',
   paidPlansNote: ' (piani a pagamento)',
   sprintReviewLandingHeroTitle: 'Sprint Review a cui partecipano gli stakeholder',

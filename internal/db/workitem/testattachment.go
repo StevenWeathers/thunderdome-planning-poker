@@ -33,9 +33,10 @@ func ensureTestCase(ctx context.Context, q querier, projectID string, caseID str
 }
 
 // reviseTestCase marks that what a tester reads of a case has changed, as its files have
-func reviseTestCase(ctx context.Context, tx *sql.Tx, caseID string) error {
+func reviseTestCase(ctx context.Context, tx *sql.Tx, projectID string, caseID string) error {
 	if _, err := tx.ExecContext(ctx,
-		`UPDATE thunderdome.test_case SET revision = revision + 1, updated_at = NOW() WHERE id = $1`, caseID,
+		`UPDATE thunderdome.test_case SET revision = revision + 1, updated_at = NOW() WHERE project_id = $1 AND id = $2`,
+		projectID, caseID,
 	); err != nil {
 		return fmt.Errorf("revise test case error: %w", err)
 	}
@@ -176,7 +177,7 @@ func (s *Service) keepTestAttachment(ctx context.Context, projectID string, user
 			return nil
 		}
 
-		return reviseTestCase(ctx, tx, caseID)
+		return reviseTestCase(ctx, tx, projectID, caseID)
 	})
 	if err != nil {
 		s.forgetAttachment(ctx, backend, key)
@@ -260,20 +261,20 @@ func (s *Service) DeleteTestCaseAttachment(ctx context.Context, projectID string
 		if closed {
 			return thunderdome.ErrTestRunClosed
 		}
-		change := `DELETE FROM thunderdome.test_case_attachment WHERE id = $1`
+		change := `DELETE FROM thunderdome.test_case_attachment WHERE id = $1 AND project_id = $2`
 		if shown {
 			// its bytes stay, for the results that show it
-			change = `UPDATE thunderdome.test_case_attachment SET removed_at = NOW() WHERE id = $1`
+			change = `UPDATE thunderdome.test_case_attachment SET removed_at = NOW() WHERE id = $1 AND project_id = $2`
 			key = ""
 		}
-		if _, err := tx.ExecContext(ctx, change, attachmentID); err != nil {
+		if _, err := tx.ExecContext(ctx, change, attachmentID, projectID); err != nil {
 			return fmt.Errorf("delete test case attachment error: %w", err)
 		}
 		if ofResult {
 			return nil
 		}
 
-		return reviseTestCase(ctx, tx, caseID)
+		return reviseTestCase(ctx, tx, projectID, caseID)
 	})
 	if err != nil || key == "" {
 		return err

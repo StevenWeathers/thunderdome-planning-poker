@@ -224,6 +224,17 @@ func (s *Service) DeleteTestCase(ctx context.Context, projectID string, caseID s
 		if err := ensureNoResults(ctx, tx, `case_id = $1 AND project_id = $2`, caseID, projectID); err != nil {
 			return err
 		}
+		var locked bool
+		if err := tx.QueryRowContext(ctx,
+			`SELECT EXISTS (SELECT 1 FROM thunderdome.test_run_case rc
+				JOIN thunderdome.test_run r ON r.id = rc.run_id
+				WHERE rc.case_id = $1 AND r.project_id = $2 AND r.closed_at IS NOT NULL)`, caseID, projectID,
+		).Scan(&locked); err != nil {
+			return fmt.Errorf("find closed test runs error: %w", err)
+		}
+		if locked {
+			return thunderdome.ErrTestCaseInClosedRun
+		}
 
 		return requireRow(tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.test_case WHERE project_id = $1 AND id = $2`, projectID, caseID,

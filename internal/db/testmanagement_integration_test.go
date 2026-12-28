@@ -656,3 +656,45 @@ func TestTestWebhooks(t *testing.T) {
 	require.Len(t, payloads[thunderdome.WebhookEventTestRunClosed], 1)
 	assert.Contains(t, payloads[thunderdome.WebhookEventTestRunClosed][0], `"failed": 1`)
 }
+
+func TestTestLockedRunsAndSummaryCases(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	release := insertID(t, d,
+		`INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '2.4') RETURNING id`, project)
+	newCase := func(title string) *thunderdome.TestCase {
+		c, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: title})
+		require.NoError(t, err)
+		return c
+	}
+	planned, added := newCase("Planned"), newCase("Added to the run")
+
+	plan, err := items.CreateTestPlan(ctx, project,
+		thunderdome.TestPlanInput{Name: "Smoke", ReleaseID: release, CaseIDs: []string{planned.ID}})
+	require.NoError(t, err)
+	run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+	require.NoError(t, err)
+	require.NoError(t, items.AddTestRunCases(ctx, project, run.ID, []string{added.ID}))
+	counts := func() thunderdome.TestCounts {
+		summary, err := items.GetTestSummary(ctx, project, release, "")
+		require.NoError(t, err)
+		return summary.Counts
+	}
+	assert.Equal(t, thunderdome.TestCounts{NotRun: 2}, counts(), "a case added to an open run counts")
+
+	_, err = items.RecordTestResult(ctx, project, run.ID, added.ID, user,
+		thunderdome.TestResultInput{Status: "failed", Revision: added.Revision})
+	require.NoError(t, err)
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, user, true))
+	assert.Equal(t, thunderdome.TestCounts{Failed: 1, NotRun: 1}, counts(), "and its result stays counted")
+
+	assert.ErrorIs(t, items.DeleteTestCase(ctx, project, planned.ID), thunderdome.ErrTestCaseInClosedRun)
+
+	_, err = items.UpdateTestPlan(ctx, project, plan.ID,
+		thunderdome.TestPlanInput{Name: "Smoke", ReleaseID: release})
+	assert.NoError(t, err, "no case list means none")
+}

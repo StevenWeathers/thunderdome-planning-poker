@@ -4,7 +4,6 @@ import (
 	"net/http"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
-	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 	"github.com/google/uuid"
 )
 
@@ -31,7 +30,7 @@ func (s *Service) handleGetTestSummary() http.HandlerFunc {
 		releaseID, sprintID := r.URL.Query().Get("releaseId"), r.URL.Query().Get("sprintId")
 		id := releaseID + sprintID
 		if (releaseID == "") == (sprintID == "") || uuid.Validate(id) != nil {
-			s.failed(w, r, "get test summary", thunderdome.ErrTestPlanInvalid)
+			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, "TEST_SUMMARY_SCOPE_INVALID"))
 			return
 		}
 		summary, err := s.Data.GetTestSummary(r.Context(), ids[0], releaseID, sprintID)
