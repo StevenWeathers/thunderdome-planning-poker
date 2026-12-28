@@ -888,3 +888,38 @@ test("one-on-one guide", async () => {
   });
   await capture(page, "one_on_one_guide", { height: 900 });
 });
+
+test("test management guide", async () => {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "PASS",
+    name: "Passkeys",
+    enabledFeatures: ["tests"],
+  });
+  const base = `/api/projects/${project.id}`;
+  const cases = [];
+  for (const title of [
+    "Sign in with a registered passkey",
+    "Reject an unknown passkey",
+    "Remove a passkey",
+    "Add a second passkey",
+  ]) {
+    cases.push(await api(facilitator, "POST", `${base}/test-cases`, { title }));
+  }
+  const plan = await api(facilitator, "POST", `${base}/test-plans`, {
+    name: "Release smoke test",
+    caseIds: cases.map((c) => c.id),
+  });
+  const run = await api(facilitator, "POST", `${base}/test-plans/${plan.id}/runs`, {
+    build: "2.4.0-rc1",
+    environment: "Staging",
+  });
+  for (const [index, status] of ["passed", "failed", "passed"].entries()) {
+    const { id, revision } = cases[index];
+    await api(facilitator, "POST", `${base}/test-runs/${run.id}/cases/${id}/results`, {
+      status,
+      revision,
+    });
+  }
+  await facilitator.page.goto(`/projects/${project.id}/tests/runs/${run.id}`);
+  await captureFrom("test-counts", "test_management_guide", 720, 150);
+});

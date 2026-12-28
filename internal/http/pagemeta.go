@@ -145,6 +145,11 @@ var publicPages = map[string]publicPage{
 		description: "Learn release planning: slicing releases, forecasting from throughput, confidence levels, roadmaps and changes of plan.",
 		enabled:     always,
 	},
+	"/guides/test-management": {
+		title:       "Test Management Guide | Thunderdome",
+		description: "Learn test management: test cases, plans and runs, recording results, raising bugs and proving requirements.",
+		enabled:     always,
+	},
 	"/guides/prioritization": {
 		title:       "Prioritization Techniques Guide | Thunderdome",
 		description: "Learn prioritization: value against effort, RICE, WSJF, MoSCoW, cost of delay, who decides and how to say no.",

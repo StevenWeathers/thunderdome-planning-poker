@@ -201,6 +201,14 @@ export const guides: Guide[] = [
     load: () => import('../../pages/guides/DecisionRecordsGuide.svelte'),
   },
   {
+    slug: 'test-management',
+    category: 'project-management',
+    title: 'Test Management',
+    summary: 'Write checks once, run them on each release and see which requirements are proven.',
+    picture: 'test_management_guide_tile',
+    load: () => import('../../pages/guides/TestManagementGuide.svelte'),
+  },
+  {
     slug: 'capacity-planning',
     category: 'project-management',
     title: 'Capacity Planning',

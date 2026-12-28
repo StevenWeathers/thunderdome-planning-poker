@@ -53,6 +53,8 @@ export const previewStamps: Record<string, string> = {
   project_diagram: '20261224',
   sketchboard: '20261226',
   poker_affinity: '20261227',
+  test_management_guide: '20261227',
+  test_management_guide_tile: '20261227',
 };
 
 export interface Shot {
