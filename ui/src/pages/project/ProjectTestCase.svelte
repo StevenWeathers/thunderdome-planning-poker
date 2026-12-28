@@ -185,6 +185,9 @@
       {#if testCase.labels.length}
         <span>{$LL.workItemLabels()}: {testCase.labels.join(', ')}</span>
       {/if}
+      {#if testCase.changedSinceRun}
+        <span class="text-amber-700 dark:text-amber-300">{$LL.testCaseChangedSinceRun()}</span>
+      {/if}
       {#if testCase.archivedAt}
         <span class="font-semibold">{$LL.testCaseArchived()}</span>
       {/if}

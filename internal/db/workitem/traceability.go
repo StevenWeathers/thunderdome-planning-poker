@@ -91,6 +91,16 @@ func (s *Service) GetTraceability(ctx context.Context, projectID string, release
 		return nil, err
 	}
 	rollUp(all, own, parents)
+	// the coverage of each release is by every result, a release filter narrows only what it lists
+	if err := s.traceTests(ctx, projectID, "", all, parents); err != nil {
+		return nil, err
+	}
+	releases := releaseCoverage(all)
+	if releaseID != "" {
+		if err := s.traceTests(ctx, projectID, releaseID, all, parents); err != nil {
+			return nil, err
+		}
+	}
 
 	requirements := make([]*thunderdome.TraceRequirement, 0, len(all))
 	for _, r := range all {
@@ -115,7 +125,7 @@ func (s *Service) GetTraceability(ctx context.Context, projectID string, release
 
 	return &thunderdome.Traceability{
 		Coverage:                    coverOf(requirements),
-		Releases:                    releaseCoverage(all),
+		Releases:                    releases,
 		Requirements:                requirements,
 		WithoutRequirement:          without,
 		WithoutRequirementTruncated: truncated,
@@ -252,6 +262,7 @@ func rollUp(all []*thunderdome.TraceRequirement, own map[string][]*thunderdome.T
 			}
 		}
 		r.Progress = percent(r.WorkDone, r.WorkTotal)
+		r.VerifiedByWork = r.Verified
 		switch {
 		case r.WorkTotal == 0:
 			r.Gap = thunderdome.TraceGapNoWork

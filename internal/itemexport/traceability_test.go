@@ -23,7 +23,7 @@ func TestWriteTraceability(t *testing.T) {
 				Progress: 50, Verified: true, Gap: thunderdome.TraceGapWorkNotDone,
 				Work: []*thunderdome.TraceWork{{LinkedItem: item("APP-1", "", "")}, {LinkedItem: item("APP-2", "", "")}},
 			},
-			{LinkedItem: item("REQ-2", "Export", "Draft"), Gap: thunderdome.TraceGapNoWork},
+			{LinkedItem: item("REQ-2", "Export", "Draft"), Gap: thunderdome.TraceGapNoWork, Verdict: thunderdome.TestVerdictNotRun},
 		},
 		WithoutRequirement: []*thunderdome.LinkedItem{{ItemKey: "APP-3", Title: "Tidy up", Status: thunderdome.LinkedItemStatus{Name: "To do"}}},
 	}
@@ -36,9 +36,9 @@ func TestWriteTraceability(t *testing.T) {
 
 	assert.Equal(t, traceabilityHeader, rows[0])
 	assert.Equal(t, []string{"REQ-1", "'=Sign in", "requirement", "Approved", "1.0", "APP-1; APP-2", "1/2", "50%", "yes",
-		thunderdome.TraceGapWorkNotDone}, rows[1], "formulas are defused")
+		thunderdome.TraceGapWorkNotDone, ""}, rows[1], "formulas are defused")
 	assert.Equal(t, []string{"REQ-2", "Export", "requirement", "Draft", "", "", "0/0", "0%", "",
-		thunderdome.TraceGapNoWork}, rows[2])
-	assert.Equal(t, []string{"APP-3", "Tidy up", "work", "To do", "", "", "", "", "", thunderdome.TraceGapNoRequirement},
+		thunderdome.TraceGapNoWork, "Not run"}, rows[2])
+	assert.Equal(t, []string{"APP-3", "Tidy up", "work", "To do", "", "", "", "", "", thunderdome.TraceGapNoRequirement, ""},
 		rows[3])
 }

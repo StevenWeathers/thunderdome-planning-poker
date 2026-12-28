@@ -24,6 +24,7 @@ export type TestCase = TestCaseSummary & {
   steps: TestStep[];
   revision: number;
   createdBy: string;
+  changedSinceRun?: boolean;
 };
 
 export type TestLinkedItem = {
