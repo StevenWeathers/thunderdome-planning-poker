@@ -38,12 +38,15 @@ const (
 	NotificationTypeSupportTicketAnswered = "SUPPORT_TICKET_ANSWERED"
 	NotificationTypeSupportTicketResolved = "SUPPORT_TICKET_RESOLVED"
 	NotificationTypeItemAssigned          = "ITEM_ASSIGNED"
-	NotificationTypeItemMentioned         = "ITEM_MENTIONED"
-	NotificationTypeItemReply             = "ITEM_REPLY"
-	NotificationTypeItemComment           = "ITEM_COMMENT"
-	NotificationTypeItemStatus            = "ITEM_STATUS"
-	NotificationTypeItemArchived          = "ITEM_ARCHIVED"
-	NotificationTypeItemRestored          = "ITEM_RESTORED"
+	// NotificationTypeTestCaseAssigned tells a person a case of a test run is theirs to run, the run being the
+	// reference and the case the target
+	NotificationTypeTestCaseAssigned = "TEST_CASE_ASSIGNED"
+	NotificationTypeItemMentioned    = "ITEM_MENTIONED"
+	NotificationTypeItemReply        = "ITEM_REPLY"
+	NotificationTypeItemComment      = "ITEM_COMMENT"
+	NotificationTypeItemStatus       = "ITEM_STATUS"
+	NotificationTypeItemArchived     = "ITEM_ARCHIVED"
+	NotificationTypeItemRestored     = "ITEM_RESTORED"
 	// NotificationTypeItemApprovalRequested asks a reviewer to sign off a requirement, and
 	// NotificationTypeItemApprovalDecided tells those who asked of a decision, which its data says
 	NotificationTypeItemApprovalRequested = "ITEM_APPROVAL_REQUESTED"
@@ -233,7 +236,8 @@ func ItemEmailGroup(notificationType string) string {
 		return ""
 	case NotificationTypeItemAssigned, NotificationTypeCheckinParkingAssigned, NotificationTypeItemApprovalRequested,
 		NotificationTypeDiagramApprovalRequested, NotificationTypeSketchboardApprovalRequested, NotificationTypeAgreementAcknowledge, NotificationTypeAgreementReviewDue, NotificationTypeReviewDue,
-		NotificationTypeReviewOverdue, NotificationTypeRiskAssigned, NotificationTypeRiskReviewDue:
+		NotificationTypeReviewOverdue, NotificationTypeRiskAssigned, NotificationTypeRiskReviewDue,
+		NotificationTypeTestCaseAssigned:
 		return ItemEmailAssigned
 	case NotificationTypeItemMentioned, NotificationTypeStoryboardMentioned, NotificationTypeCheckinMentioned,
 		NotificationTypeRetroMentioned, NotificationTypeWikiMentioned, NotificationTypeWikiCommentMentioned,
@@ -316,6 +320,8 @@ type QueuedItemEmail struct {
 	CredentialName, CredentialExpiry, OrganizationName, ProfileUserID string
 	// RiskID and RiskTitle are of a risk, whose owner IDs say where it is
 	RiskID, RiskTitle string
+	// TestCaseTitle and TestCaseID are of a test case assigned in a run, whose ID is TestRunID
+	TestRunID, TestCaseID, TestCaseTitle string
 	// ReviewCycleName is of a reminder of reviews to write
 	ReviewCycleName string
 	// SprintReviewID and SprintReviewName are of Sprint Review feedback, SprintReviewItemID the item it is on

@@ -204,6 +204,39 @@ func (s *Service) sendRiskNotification(n thunderdome.QueuedItemEmail) error {
 	return s.send(n.UserName, n.UserEmail, n.RiskTitle, emailBody)
 }
 
+// sendTestCaseNotification emails a person about a case of a test run that is theirs to run
+func (s *Service) sendTestCaseNotification(n thunderdome.QueuedItemEmail) error {
+	actor := n.Actor
+	if actor == "" {
+		actor = "Someone"
+	}
+	emailBody, err := s.generateBody(
+		hermes.Body{
+			Name:   n.UserName,
+			Intros: []string{fmt.Sprintf("%s assigned you to run the test case %s.", actor, n.TestCaseTitle)},
+			Actions: []hermes.Action{
+				{
+					Instructions: "Open the test case to record its result.",
+					Button: hermes.Button{
+						Color: "#22BC66",
+						Text:  "View Test Case",
+						Link:  s.Config.AppURL + "projects/" + n.ProjectID + "/tests/runs/" + n.TestRunID + "/cases/" + n.TestCaseID,
+					},
+				},
+			},
+			Outros: []string{
+				"You get this email because of your Thunderdome notification settings. " +
+					"Choose what you are emailed about on your profile: " + s.Config.AppURL + notificationSettingsPath,
+			},
+		},
+	)
+	if err != nil {
+		return fmt.Errorf("generate test case email error: %w", err)
+	}
+
+	return s.send(n.UserName, n.UserEmail, n.TestCaseTitle, emailBody)
+}
+
 // sendRoadmapNotification emails a person about a status update on a roadmap
 func (s *Service) sendRoadmapNotification(n thunderdome.QueuedItemEmail) error {
 	actor := n.Actor
@@ -441,6 +474,9 @@ func (s *Service) SendItemNotification(n thunderdome.QueuedItemEmail) error {
 	}
 	if slices.Contains(thunderdome.RiskNotificationTypes, n.Type) {
 		return s.sendRiskNotification(n)
+	}
+	if n.Type == thunderdome.NotificationTypeTestCaseAssigned {
+		return s.sendTestCaseNotification(n)
 	}
 	if n.Type == thunderdome.NotificationTypeProjectHealth {
 		return s.sendProjectNotification(n)

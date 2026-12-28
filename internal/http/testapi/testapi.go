@@ -25,6 +25,25 @@ type DataSvc interface {
 	ListItemTestCases(ctx context.Context, projectID string, itemID string) ([]*thunderdome.TestCaseSummary, error)
 	LinkTestCaseItem(ctx context.Context, projectID string, caseID string, itemID string) error
 	UnlinkTestCaseItem(ctx context.Context, projectID string, caseID string, itemID string) error
+	ListTestPlans(ctx context.Context, projectID string) ([]*thunderdome.TestPlan, error)
+	GetTestPlan(ctx context.Context, projectID string, planID string) (*thunderdome.TestPlanDetail, error)
+	CreateTestPlan(ctx context.Context, projectID string, input thunderdome.TestPlanInput) (*thunderdome.TestPlanDetail, error)
+	UpdateTestPlan(ctx context.Context, projectID string, planID string, input thunderdome.TestPlanInput) (*thunderdome.TestPlanDetail, error)
+	DeleteTestPlan(ctx context.Context, projectID string, planID string) error
+	CreateTestRun(ctx context.Context, projectID string, planID string, userID string, input thunderdome.TestRunInput) (*thunderdome.TestRunDetail, error)
+	GetTestRun(ctx context.Context, projectID string, runID string) (*thunderdome.TestRunDetail, error)
+	UpdateTestRun(ctx context.Context, projectID string, runID string, input thunderdome.TestRunInput) error
+	SetTestRunClosed(ctx context.Context, projectID string, runID string, closed bool) error
+	DeleteTestRun(ctx context.Context, projectID string, runID string) error
+	AddTestRunCases(ctx context.Context, projectID string, runID string, caseIDs []string) error
+	RemoveTestRunCase(ctx context.Context, projectID string, runID string, caseID string) error
+	GetTestRunCase(ctx context.Context, projectID string, runID string, caseID string) (*thunderdome.TestRunCaseDetail, error)
+	RecordTestResult(ctx context.Context, projectID string, runID string, caseID string, userID string, input thunderdome.TestResultInput) (*thunderdome.TestResult, error)
+	CreateTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
+	ListTestResultAttachments(ctx context.Context, projectID string, runID string, resultID string) ([]*thunderdome.ItemAttachment, int64, error)
+	GetTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
+	DeleteTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string, attachmentID string, userID string, isAdmin bool) error
+	AssignTestRunCase(ctx context.Context, projectID string, runID string, caseID string, assigneeID string, actorID string) error
 	ListTestFolders(ctx context.Context, projectID string) ([]*thunderdome.TestFolder, error)
 	CreateTestFolder(ctx context.Context, projectID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	UpdateTestFolder(ctx context.Context, projectID string, folderID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)

@@ -9,6 +9,7 @@
   import ItemAttachments from '../../components/workitem/ItemAttachments.svelte';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import { priorityName } from '../../components/testing/testing';
+  import { apiErrorCode } from '../../components/workitem/itemLookups';
   import { user } from '../../stores';
   import { validateUserIsRegistered } from '../../validationUtils';
   import { appRoutes } from '../../config';
@@ -96,7 +97,11 @@
     deleting = false;
     xfetch(`${projectPrefix}/test-cases/${caseId}`, { method: 'DELETE' })
       .then(() => router.route(testsPath))
-      .catch(() => notifications.danger($LL.testCaseSaveError()));
+      .catch(async error =>
+        notifications.danger(
+          (await apiErrorCode(error)) === 'TEST_HAS_RESULTS' ? $LL.testHasResults() : $LL.testCaseSaveError(),
+        ),
+      );
   }
 
   onMount(() => {

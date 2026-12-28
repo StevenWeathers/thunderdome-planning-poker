@@ -340,6 +340,12 @@ export const notificationTypes: Record<string, NotificationType> = {
   SKETCHBOARD_CHANGES_REQUESTED: sketchboardSignOff((LL, actor, version) =>
     LL.notificationSketchboardChangesRequested({ actor, version }),
   ),
+  TEST_CASE_ASSIGNED: {
+    message: (LL, _, data) =>
+      LL.notificationTestCaseAssigned({ actor: data.actor || LL.commentDeletedUser(), name: data.name }),
+    href: ({ referenceId, data }) =>
+      `${appRoutes.projects}/${data.projectId}/tests/runs/${referenceId}/cases/${data.caseId}`,
+  },
   RISK_ASSIGNED: riskNotice((LL, actor, name) => LL.notificationRiskAssigned({ actor, name })),
   RISK_REVIEW_DUE: riskNotice((LL, _, name) => LL.notificationRiskReviewDue({ name })),
   RISK_COMMENTED: riskNotice((LL, actor, name) => LL.notificationRiskCommented({ actor, name })),
