@@ -4729,7 +4729,7 @@ const pt: Translation = {
   projectTemplateDeleteConfirm: 'Excluir o modelo {name}? Os projetos criados a partir dele não mudam.',
   projectTemplateSaveTitle: 'Salvar como modelo',
   projectTemplateSaveHint:
-    'Salva os recursos, as configurações do quadro, a automação, os rótulos, as configurações de itens de trabalho e os itens de exemplo deste projeto para que novos projetos comecem com eles. Pessoas, sprints, comentários, anexos e integrações ficam de fora.',
+    'Salva os recursos, as configurações do quadro, a automação, os rótulos, as configurações de itens de trabalho e os itens de exemplo deste projeto para que novos projetos comecem com eles. Pessoas, sprints, comentários, anexos e integrações ficam de fora. Os casos de teste são guardados como texto, sem imagens nem arquivos.',
   projectTemplateName: 'Nome do modelo',
   projectTemplateSave: 'Salvar como modelo',
   projectTemplateSaved: 'O modelo foi salvo',
@@ -8883,7 +8883,7 @@ const pt: Translation = {
     wikiItemsCurrentSprint: 'O ciclo em andamento',
     projectFeatureSprints: 'Ciclos',
     projectTemplateSaveHint:
-      'Salva os recursos, as configurações do quadro, a automação, os rótulos, as configurações de itens de trabalho e os itens de exemplo deste projeto para que novos projetos comecem com eles. Pessoas, ciclos, comentários, anexos e integrações ficam de fora.',
+      'Salva os recursos, as configurações do quadro, a automação, os rótulos, as configurações de itens de trabalho e os itens de exemplo deste projeto para que novos projetos comecem com eles. Pessoas, ciclos, comentários, anexos e integrações ficam de fora. Os casos de teste são guardados como texto, sem imagens nem arquivos.',
     reportTotal: 'Total no ciclo',
     reportNoVelocity: 'Conclua um ciclo para ver a velocidade.',
     reportAverage: 'Média concluída, {count:number} {{último ciclo|últimos ciclos}}: {value:number}',

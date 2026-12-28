@@ -1,6 +1,7 @@
 package db_test
 
 import (
+	"bytes"
 	"context"
 	"slices"
 	"strings"
@@ -549,4 +550,67 @@ func TestTestSummary(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, thunderdome.TestCounts{Passed: 1, NotRun: 1}, summary.Counts)
 	assert.Len(t, summary.Runs, 2)
+}
+
+func TestTestCopies(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	files, err := storage.NewFilesystem(storage.FilesystemConfig{Path: t.TempDir()})
+	require.NoError(t, err)
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(),
+		Storage: storage.NewWithBackends(storage.Filesystem, files)}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+
+	parent, err := items.CreateTestFolder(ctx, project, thunderdome.TestFolderInput{Name: "Zebra"})
+	require.NoError(t, err)
+	child, err := items.CreateTestFolder(ctx, project, thunderdome.TestFolderInput{Name: "Apple", ParentID: parent.ID})
+	require.NoError(t, err)
+	image := `<img src="/api/projects/` + project + `/images/00000000-0000-0000-0000-000000000001">`
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{
+		Title: "Pay", FolderID: child.ID, Labels: []string{"smoke"},
+		Steps: []thunderdome.TestStep{{Action: "<p>Pay</p>" + image}},
+	})
+	require.NoError(t, err)
+	attached, err := items.CreateTestCaseAttachment(ctx, project, testCase.ID, user,
+		thunderdome.ItemAttachmentFile{Name: "card.txt", ContentType: "text/plain", Data: []byte("4242")}, 1000)
+	require.NoError(t, err)
+
+	t.Run("a template keeps folders and case text, without images and files", func(t *testing.T) {
+		template, err := items.CreateProjectTemplate(ctx, project, user, thunderdome.ProjectTemplateInput{Name: "Tested"})
+		require.NoError(t, err)
+		made := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
+		require.NoError(t, items.CreateProjectFromTemplate(ctx, made, template.ID, user, true))
+
+		folders, err := items.ListTestFolders(ctx, made.ID)
+		require.NoError(t, err)
+		require.Len(t, folders, 2)
+		byName := map[string]*thunderdome.TestFolder{folders[0].Name: folders[0], folders[1].Name: folders[1]}
+		assert.Equal(t, byName["Zebra"].ID, byName["Apple"].ParentID)
+
+		var id, steps string
+		require.NoError(t, d.DB.QueryRowContext(ctx,
+			`SELECT id, steps::text FROM thunderdome.test_case WHERE project_id = $1`, made.ID).Scan(&id, &steps))
+		assert.NotContains(t, steps, "<img")
+		copied, err := items.GetTestCase(ctx, made.ID, id)
+		require.NoError(t, err)
+		assert.Equal(t, byName["Apple"].ID, copied.FolderID)
+		assert.Equal(t, []string{"smoke"}, copied.Labels)
+		left, _, err := items.ListTestCaseAttachments(ctx, made.ID, id)
+		require.NoError(t, err)
+		assert.Empty(t, left)
+	})
+
+	t.Run("an export holds the tests and their files", func(t *testing.T) {
+		var out bytes.Buffer
+		require.NoError(t, items.ExportProject(ctx, project, &out))
+		exported := readExport(t, out.Bytes())
+
+		assert.Len(t, jsonLines(t, exported["data/test_folders.jsonl"]), 2)
+		assert.Len(t, jsonLines(t, exported["data/test_cases.jsonl"]), 1)
+		assert.NotContains(t, string(exported["data/test_attachments.jsonl"]), "storage")
+		assert.Equal(t, []byte("4242"), exported["test-attachments/"+attached.ID+"/card.txt"])
+		assert.Contains(t, exported, "data/test_results.jsonl")
+	})
 }

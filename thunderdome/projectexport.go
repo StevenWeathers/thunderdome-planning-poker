@@ -31,6 +31,8 @@ type ProjectExportManifest struct {
 	// Attachments and Images are the files written, and the IDs of those whose bytes could not be found
 	Attachments ProjectExportFiles `json:"attachments"`
 	Images      ProjectExportFiles `json:"images"`
+	// TestAttachments are the files of test cases and results
+	TestAttachments ProjectExportFiles `json:"testAttachments"`
 }
 
 // ProjectExportFiles counts the files of one kind in an export

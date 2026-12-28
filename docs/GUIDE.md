@@ -3195,9 +3195,10 @@ project's **Settings**, name it and save. Saving needs a subscription of the tea
 - It holds the features that are on, the backlog statuses and board limits, [automation](#automation), labels,
   [item templates](#item-templates), the types, statuses and priorities the project made for itself and the ones it
   hides, workflow rules, and sample work items with their description, type, status, priority, story points, original
-  estimate, labels and hierarchy.
+  estimate, labels and hierarchy. Test folders and the text of test cases that aren't archived are kept too.
 - It leaves out people, sprints, releases, roadmaps, capacity and dates, comments, history, attachments, images, work
-  logs, links, webhooks, connections, intake forms and sessions. Sample work items start unassigned.
+  logs, links, webhooks, connections, intake forms, sessions and test plans, runs and results. Test cases lose their
+  images and files. Sample work items start unassigned.
 - A template holds at most 100 sample work items. Saving a project with more asks which to keep, and keeps the parents
   of the ones chosen.
 - Choose **Replace** beside a template to save the project over it, keeping its name. Admins of the owner can rename
@@ -4363,6 +4364,7 @@ attachments/<attachment id>/<file name>
 images/<image id>.<extension>
 wiki/files/<file id>.<extension>
 wiki/attachments/<file id>/<file name>
+test-attachments/<attachment id>/<file name>
 ```
 
 - **What is in it.** The work items, archived ones too, with their comments and reactions, links to other items, web links, commits and
@@ -4371,6 +4373,8 @@ wiki/attachments/<file id>/<file name>
   fields, templates and intake forms, webhooks, status updates, members, and the sessions linked to the project.
 - **Project time.** Time categories and the time logged against them, scheduled ceremonies with their attendees,
   called-off days, answers and capacity setting, and which suggested time was confirmed or dismissed.
+- **Tests.** Test folders, cases and the work items they check, plans, runs, results with the bugs linked to them, and
+  the files of cases and results under `test-attachments/`.
 - **The wiki.** The pages of the project's wiki, those in the trash too, with every saved version of each, and their
   pictures and files under `wiki/`. Wikis of its team, department or organization are not part of it.
 - **Rows keep the database's columns** and refer to each other by id, so a work item's comments are the rows of

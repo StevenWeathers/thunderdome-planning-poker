@@ -4767,7 +4767,7 @@ const fr: Translation = {
   projectTemplateDeleteConfirm: 'Supprimer le modèle {name} ? Les projets créés à partir de celui-ci ne changent pas.',
   projectTemplateSaveTitle: 'Enregistrer comme modèle',
   projectTemplateSaveHint:
-    'Enregistre les fonctionnalités, les paramètres du tableau, l’automatisation, les étiquettes, les paramètres des éléments de travail et les éléments d’exemple de ce projet pour que les nouveaux projets en partent. Les personnes, sprints, commentaires, pièces jointes et intégrations sont exclus.',
+    'Enregistre les fonctionnalités, les paramètres du tableau, l’automatisation, les étiquettes, les paramètres des éléments de travail et les éléments d’exemple de ce projet pour que les nouveaux projets en partent. Les personnes, sprints, commentaires, pièces jointes et intégrations sont exclus. Les cas de test sont conservés sous forme de texte, sans images ni fichiers.',
   projectTemplateName: 'Nom du modèle',
   projectTemplateSave: 'Enregistrer comme modèle',
   projectTemplateSaved: 'Le modèle a été enregistré',
@@ -8967,7 +8967,7 @@ const fr: Translation = {
     wikiItemsCurrentSprint: 'Le cycle en cours',
     projectFeatureSprints: 'Cycles',
     projectTemplateSaveHint:
-      'Enregistre les fonctionnalités, les paramètres du tableau, l’automatisation, les étiquettes, les paramètres des éléments de travail et les éléments d’exemple de ce projet pour que les nouveaux projets en partent. Les personnes, cycles, commentaires, pièces jointes et intégrations sont exclus.',
+      'Enregistre les fonctionnalités, les paramètres du tableau, l’automatisation, les étiquettes, les paramètres des éléments de travail et les éléments d’exemple de ce projet pour que les nouveaux projets en partent. Les personnes, cycles, commentaires, pièces jointes et intégrations sont exclus. Les cas de test sont conservés sous forme de texte, sans images ni fichiers.',
     reportTotal: 'Total du cycle',
     reportNoVelocity: 'Terminez un cycle pour voir la vélocité.',
     reportAverage: 'Moyenne terminée, {count:number} {{dernier cycle|derniers cycles}} : {value:number}',

@@ -38,6 +38,12 @@ Everything in this file is the project's own data, in open formats.
   dismissed.
 - attachments/<attachment id>/<file name>: the files attached to work items. data/attachments.jsonl says which item
   and who attached each.
+- data/test_folders.jsonl, data/test_cases.jsonl (preconditions and steps are HTML) and data/test_case_items.jsonl,
+  the work items each case checks. data/test_plans.jsonl and data/test_plan_cases.jsonl say what was to be run,
+  data/test_runs.jsonl and data/test_run_cases.jsonl what was, and data/test_results.jsonl what came of it, each with
+  the case as it read then. data/test_result_files.jsonl and data/test_result_bugs.jsonl belong to the results.
+- test-attachments/<attachment id>/<file name>: the files of test cases and results, listed in
+  data/test_attachments.jsonl.
 - data/release_notes.jsonl: what was written about each release, drafts too. The body is HTML.
 - images/<image id>.<extension>: the pictures in descriptions, comments and release notes. Their HTML points at
   /api/projects/<project id>/images/<image id>.
@@ -160,6 +166,24 @@ var exportQueries = []exportQuery{
 		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
 	{"wiki_files", `SELECT to_jsonb(t) - 'data' - 'storage' - 'storage_key' FROM thunderdome.wiki_file t
 		JOIN thunderdome.wiki w ON w.id = t.wiki_id WHERE w.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_folders", `SELECT to_jsonb(t) FROM thunderdome.test_folder t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_cases", `SELECT to_jsonb(t) FROM thunderdome.test_case t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_case_items", `SELECT to_jsonb(t) FROM thunderdome.test_case_item t
+		JOIN thunderdome.test_case c ON c.id = t.case_id WHERE c.project_id = $1 ORDER BY t.case_id, t.item_id`},
+	{"test_plans", `SELECT to_jsonb(t) FROM thunderdome.test_plan t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_plan_cases", `SELECT to_jsonb(t) FROM thunderdome.test_plan_case t
+		JOIN thunderdome.test_plan p ON p.id = t.plan_id WHERE p.project_id = $1 ORDER BY t.plan_id, t.case_id`},
+	{"test_runs", `SELECT to_jsonb(t) FROM thunderdome.test_run t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_run_cases", `SELECT to_jsonb(t) FROM thunderdome.test_run_case t
+		JOIN thunderdome.test_run r ON r.id = t.run_id WHERE r.project_id = $1 ORDER BY t.run_id, t.case_id`},
+	{"test_results", `SELECT to_jsonb(t) FROM thunderdome.test_result t WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
+	{"test_result_files", `SELECT to_jsonb(t) FROM thunderdome.test_result_file t
+		JOIN thunderdome.test_result r ON r.id = t.result_id WHERE r.project_id = $1
+		ORDER BY t.result_id, t.attachment_id`},
+	{"test_result_bugs", `SELECT to_jsonb(t) FROM thunderdome.test_result_bug t
+		JOIN thunderdome.test_result r ON r.id = t.result_id WHERE r.project_id = $1 ORDER BY t.result_id, t.item_id`},
+	{"test_attachments", `SELECT to_jsonb(t) - 'storage' - 'storage_key' FROM thunderdome.test_case_attachment t
+		WHERE t.project_id = $1 ORDER BY t.created_at, t.id`},
 	// only the names of those who took part, which is the only thing of a person the export holds
 	{"people", `SELECT jsonb_build_object('id', u.id, 'name', u.name) FROM thunderdome.users u WHERE u.id IN (
 			SELECT user_id FROM thunderdome.project_user WHERE project_id = $1
@@ -207,6 +231,12 @@ var exportQueries = []exportQuery{
 				JOIN thunderdome.wiki w ON w.id = p.wiki_id WHERE w.project_id = $1
 			UNION SELECT f.created_by FROM thunderdome.wiki_file f
 				JOIN thunderdome.wiki w ON w.id = f.wiki_id WHERE w.project_id = $1
+			UNION SELECT created_by FROM thunderdome.test_case WHERE project_id = $1
+			UNION SELECT created_by FROM thunderdome.test_run WHERE project_id = $1
+			UNION SELECT recorded_by FROM thunderdome.test_result WHERE project_id = $1
+			UNION SELECT created_by FROM thunderdome.test_case_attachment WHERE project_id = $1
+			UNION SELECT c.assignee_id FROM thunderdome.test_run_case c
+				JOIN thunderdome.test_run r ON r.id = c.run_id WHERE r.project_id = $1
 		) ORDER BY u.name, u.id`},
 }
 
@@ -373,6 +403,12 @@ func (s *Service) ExportProject(ctx context.Context, projectID string, w io.Writ
 	if err != nil {
 		return err
 	}
+	testFiles, err := listExportFiles(ctx, tx,
+		`SELECT id, case_id, name FROM thunderdome.test_case_attachment WHERE project_id = $1 ORDER BY created_at, id`,
+		projectID, true)
+	if err != nil {
+		return err
+	}
 	wikiFiles, err := listWikiExportFiles(ctx, tx, projectID)
 	if err != nil {
 		return err
@@ -410,6 +446,22 @@ func (s *Service) ExportProject(ctx context.Context, projectID string, w io.Writ
 			return err
 		}
 		manifest.Images.Exported++
+	}
+
+	manifest.TestAttachments.Missing = []string{}
+	for _, file := range testFiles {
+		attachment, data, err := s.GetTestCaseAttachment(ctx, projectID, file.itemID, file.id)
+		if errors.Is(err, thunderdome.ErrAttachmentNotFound) {
+			manifest.TestAttachments.Missing = append(manifest.TestAttachments.Missing, file.id)
+			continue
+		}
+		if err != nil {
+			return err
+		}
+		if err := out.writeFile("test-attachments/"+file.id+"/"+exportFileName(attachment.Name), data); err != nil {
+			return err
+		}
+		manifest.TestAttachments.Exported++
 	}
 
 	if err := s.exportWikiFiles(ctx, out, &manifest, wikiFiles); err != nil {

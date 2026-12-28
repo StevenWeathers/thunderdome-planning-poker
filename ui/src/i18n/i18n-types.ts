@@ -18797,7 +18797,7 @@ type RootTranslation = {
 	 */
 	projectTemplateSaveTitle: string
 	/**
-	 * S​a​v​e​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​f​e​a​t​u​r​e​s​,​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s​,​ ​a​u​t​o​m​a​t​i​o​n​,​ ​l​a​b​e​l​s​,​ ​w​o​r​k​ ​i​t​e​m​ ​s​e​t​t​i​n​g​s​ ​a​n​d​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​f​o​r​ ​n​e​w​ ​p​r​o​j​e​c​t​s​ ​t​o​ ​s​t​a​r​t​ ​f​r​o​m​.​ ​P​e​o​p​l​e​,​ ​s​p​r​i​n​t​s​,​ ​c​o​m​m​e​n​t​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​i​n​t​e​g​r​a​t​i​o​n​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.
+	 * S​a​v​e​s​ ​t​h​i​s​ ​p​r​o​j​e​c​t​'​s​ ​f​e​a​t​u​r​e​s​,​ ​b​o​a​r​d​ ​s​e​t​t​i​n​g​s​,​ ​a​u​t​o​m​a​t​i​o​n​,​ ​l​a​b​e​l​s​,​ ​w​o​r​k​ ​i​t​e​m​ ​s​e​t​t​i​n​g​s​ ​a​n​d​ ​s​a​m​p​l​e​ ​w​o​r​k​ ​i​t​e​m​s​,​ ​f​o​r​ ​n​e​w​ ​p​r​o​j​e​c​t​s​ ​t​o​ ​s​t​a​r​t​ ​f​r​o​m​.​ ​P​e​o​p​l​e​,​ ​s​p​r​i​n​t​s​,​ ​c​o​m​m​e​n​t​s​,​ ​a​t​t​a​c​h​m​e​n​t​s​ ​a​n​d​ ​i​n​t​e​g​r​a​t​i​o​n​s​ ​a​r​e​ ​l​e​f​t​ ​o​u​t​.​ ​T​e​s​t​ ​c​a​s​e​s​ ​a​r​e​ ​k​e​p​t​ ​a​s​ ​t​e​x​t​,​ ​w​i​t​h​o​u​t​ ​i​m​a​g​e​s​ ​a​n​d​ ​f​i​l​e​s​.
 	 */
 	projectTemplateSaveHint: string
 	/**
@@ -54103,7 +54103,7 @@ What it does
 	 */
 	projectTemplateSaveTitle: () => LocalizedString
 	/**
-	 * Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, sprints, comments, attachments and integrations are left out.
+	 * Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, sprints, comments, attachments and integrations are left out. Test cases are kept as text, without images and files.
 	 */
 	projectTemplateSaveHint: () => LocalizedString
 	/**
