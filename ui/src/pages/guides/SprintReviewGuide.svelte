@@ -129,7 +129,8 @@
       </li>
       <li>
         <strong>Run it</strong> by presenting one item at a time, with a presenter and a time box if you like. Everyone
-        follows along and comments, with their name shown.
+        follows along and comments, with their name shown, and can @mention others. Take notes as you go, and ask for
+        feedback on the whole review after the last item.
       </li>
       <li>
         <strong>Follow up</strong> on feedback by turning it into an action item for the team, a work item, or a Jira
