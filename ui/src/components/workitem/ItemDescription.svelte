@@ -45,11 +45,7 @@
   const heading = $derived(title ?? $LL.description());
   const editorId = $derived(`item${name.charAt(0).toUpperCase()}${name.slice(1)}`);
 
-  const uploadImage = projectImageUploader(
-    untrack(() => xfetch),
-    untrack(() => notifications),
-    untrack(() => projectPrefix),
-  );
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
   let editing = $state(false);
   let initial = $state('');

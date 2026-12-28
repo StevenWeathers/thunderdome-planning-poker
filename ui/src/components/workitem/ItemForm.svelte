@@ -143,11 +143,7 @@
   const featureOn = useProjectFeatures();
   const cooldowns = untrack(() => openCooldowns(sprints, featureOn('cooldown')));
 
-  const uploadImage = projectImageUploader(
-    untrack(() => xfetch),
-    untrack(() => notifications),
-    untrack(() => projectPrefix),
-  );
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
   let focusInput: any;
 

@@ -38,6 +38,7 @@
   const {
     FeaturePoker,
     FeatureRetro,
+    FeatureSprintReview,
     FeatureStoryboard,
     FeatureProject,
     FeatureHealthCheck,
@@ -639,6 +640,35 @@
     router.on(`${appRoutes.adminEstimationScales}`, () => {
       showPage(() => import('./pages/admin/poker/EstimationScales.svelte'), {}, 'admin-estimation-scales');
     });
+  }
+
+  if (FeatureSprintReview) {
+    router.on(appRoutes.sprintReviews, () => {
+      showPage(() => import('./pages/sprintreview/SprintReviews.svelte'), {}, 'sprint-reviews');
+    });
+    router.on(`${appRoutes.sprintReview}/:reviewId`, params => {
+      showPage(() => import('./pages/sprintreview/SprintReview.svelte'), params, 'sprint-review');
+    });
+    router.on(`${appRoutes.register}/sprint-review/:reviewId`, params => {
+      showPage(() => import('./pages/user/Register.svelte'), params, 'register');
+    });
+    router.on(`${appRoutes.login}/sprint-review/:reviewId`, params => {
+      showPage(() => import('./pages/user/Login.svelte'), params, 'login');
+    });
+    for (const teamPath of [
+      `${appRoutes.team}/:teamId`,
+      `${appRoutes.organization}/:organizationId/team/:teamId`,
+      `${appRoutes.organization}/:organizationId/department/:departmentId/team/:teamId`,
+    ]) {
+      router.on(`${teamPath}/sprint-reviews`, params => {
+        showPage(() => import('./pages/team/TeamSprintReviews.svelte'), params, 'team-sprint-reviews');
+      });
+    }
+    if (FeatureProject) {
+      router.on(`${appRoutes.projects}/:projectId/sprint-reviews`, params => {
+        showPage(() => import('./pages/project/ProjectSprintReviews.svelte'), params, 'project-sprint-reviews');
+      });
+    }
   }
 
   if (FeatureRetro) {

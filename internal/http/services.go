@@ -72,6 +72,7 @@ type SessionServices struct {
 	PersonaTemplateDataSvc     PersonaTemplateDataSvc
 	StoryboardTemplateDataSvc  StoryboardTemplateDataSvc
 	SessionLinkDataSvc         SessionLinkDataSvc
+	SprintReviewDataSvc        SprintReviewDataSvc
 }
 
 // ProjectServices keep projects and what is planned, tracked and written for them

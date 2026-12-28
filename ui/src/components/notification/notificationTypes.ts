@@ -93,6 +93,14 @@ const storyboardComment = (message: (LL: TranslationFunctions, actor: string) =>
     `${appRoutes.storyboard}/${referenceId}${data.storyId ? `?story=${data.storyId}` : ''}`,
 });
 
+// about feedback or notes of a Sprint Review, which opens on what they are on
+const sprintReviewFeedback = (message: (LL: TranslationFunctions, actor: string) => string) => ({
+  message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
+    message(LL, data.actor || LL.commentDeletedUser()),
+  href: ({ referenceId, data }: UserNotification) =>
+    `${appRoutes.sprintReview}/${referenceId}${data.itemId ? `?item=${data.itemId}` : ''}`,
+});
+
 // about a comment on a team's check-ins, whose reference is the team
 const checkinComment = (message: (LL: TranslationFunctions, actor: string) => string) => ({
   message: (LL: TranslationFunctions, _: string, data: Record<string, string>) =>
@@ -283,6 +291,9 @@ export const notificationTypes: Record<string, NotificationType> = {
   // about a comment on a storyboard story, whose name is shown below the message
   STORYBOARD_MENTIONED: storyboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   STORYBOARD_REPLY: storyboardComment((LL, actor) => LL.notificationItemReply({ actor })),
+  // about feedback in a Sprint Review, whose name is shown below the message
+  SPRINT_REVIEW_MENTIONED: sprintReviewFeedback((LL, actor) => LL.notificationItemMentioned({ actor })),
+  SPRINT_REVIEW_REPLY: sprintReviewFeedback((LL, actor) => LL.notificationItemReply({ actor })),
   // about a comment on a team's check-ins, whose name is shown below the message
   CHECKIN_MENTIONED: checkinComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   CHECKIN_REPLY: checkinComment((LL, actor) => LL.notificationItemReply({ actor })),

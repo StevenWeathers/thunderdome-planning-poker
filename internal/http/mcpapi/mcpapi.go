@@ -20,6 +20,7 @@ type Config struct {
 	FeatureRisks         bool
 	FeaturePoker         bool
 	FeatureRetro         bool
+	FeatureSprintReview  bool
 	FeatureStoryboard    bool
 	FeatureHealthCheck   bool
 	OrganizationsEnabled bool

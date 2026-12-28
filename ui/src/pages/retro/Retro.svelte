@@ -179,11 +179,11 @@
       untrack(getMentionable);
     }
   });
-  // xfetch and the others are the same for the life of the page
+  // xfetch is the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/retros/${retroId}`,
     untrack(() => xfetch),
-    untrack(() => notifications),
+    () => notifications,
   );
   provideRiskCapture(
     'retro',

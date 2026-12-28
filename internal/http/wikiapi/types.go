@@ -214,6 +214,12 @@ type ProjectDataSvc interface {
 	IsUserProjectMember(ctx context.Context, userID, projectID string) (bool, string, error)
 }
 
+// SprintReviewDataSvc is what wikis need of it
+type SprintReviewDataSvc interface {
+	Get(ctx context.Context, reviewID string, userID string) (*thunderdome.SprintReview, error)
+	ActionRights(ctx context.Context, reviewID string, userID string) (facilitator bool, member bool, err error)
+}
+
 // RetroDataSvc is what wikis need of it
 type RetroDataSvc interface {
 	RetroGetByID(retroID string, userID string) (*thunderdome.Retro, error)

@@ -12,6 +12,7 @@ import (
 const (
 	ScopeFeaturePoker            = "poker"
 	ScopeFeatureRetro            = "retro"
+	ScopeFeatureSprintReview     = "sprintReview"
 	ScopeFeatureStoryboard       = "storyboard"
 	ScopeFeatureCheckin          = "checkin"
 	ScopeFeatureHealthCheck      = "healthCheck"
@@ -39,7 +40,7 @@ const (
 
 // ScopeFeatures are all the features that can be hidden, in the order they are listed
 var ScopeFeatures = []string{
-	ScopeFeaturePoker, ScopeFeatureRetro, ScopeFeatureStoryboard, ScopeFeatureCheckin, ScopeFeatureHealthCheck,
+	ScopeFeaturePoker, ScopeFeatureRetro, ScopeFeatureSprintReview, ScopeFeatureStoryboard, ScopeFeatureCheckin, ScopeFeatureHealthCheck,
 	ScopeFeatureWorkingAgreement, ScopeFeatureDirectory, ScopeFeatureAvailability, ScopeFeatureRoadmaps,
 	ScopeFeatureServices, ScopeFeatureInitiatives, ScopeFeatureObjectives, ScopeFeatureWiki, ScopeFeatureProjects,
 	ScopeFeatureShoutouts, ScopeFeaturePrivateFeedback, ScopeFeatureReviews,

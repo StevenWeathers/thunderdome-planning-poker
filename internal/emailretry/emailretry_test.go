@@ -80,6 +80,10 @@ func (f *fakeEmail) SendRetroOverview(
 	return f.record("retro", retro.ID, template.ID, name, email)
 }
 
+func (f *fakeEmail) SendSprintReviewSummary(review *thunderdome.SprintReview, name, email string) error {
+	return f.record("sprintReview", review.ID, name, email)
+}
+
 func (f *fakeEmail) SendProjectAdded(project, email, projectID string) error {
 	return f.record("project added", project, email, projectID)
 }

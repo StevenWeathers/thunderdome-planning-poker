@@ -16,6 +16,9 @@ var sessionTables = map[thunderdome.SessionType]struct{ session, facilitator, pr
 	thunderdome.SessionTypePoker:      {"poker", "poker_facilitator", "project_poker", "poker_id"},
 	thunderdome.SessionTypeRetro:      {"retro", "retro_facilitator", "project_retro", "retro_id"},
 	thunderdome.SessionTypeStoryboard: {"storyboard", "storyboard_facilitator", "project_storyboard", "storyboard_id"},
+	thunderdome.SessionTypeSprintReview: {
+		"sprint_review", "sprint_review_facilitator", "project_sprint_review", "sprint_review_id",
+	},
 }
 
 // ViewerSessionScope gets what decides whether the user may take part in a session. It returns nil when nothing could

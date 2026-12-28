@@ -20,6 +20,7 @@
   import { validateUserIsRegistered } from '../../validationUtils';
   import Modal from '../../components/global/Modal.svelte';
   import ActionItemEdit from '../../components/retro/ActionItemEdit.svelte';
+  import { actionPath, assigneeBody } from '../../components/retro/actionPaths';
   import ActionItemMeta from '../../components/retro/ActionItemMeta.svelte';
   import SolidButton from '../../components/global/SolidButton.svelte';
   import BoxList from '../../components/BoxList.svelte';
@@ -359,7 +360,7 @@
   };
 
   function handleRetroActionEdit(action: RetroAction) {
-    xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, {
+    xfetch(actionPath(action), {
       method: 'PUT',
       body: {
         content: action.content,
@@ -379,7 +380,7 @@
 
   function handleRetroActionDelete(action: RetroAction) {
     return () => {
-      xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, {
+      xfetch(actionPath(action), {
         method: 'DELETE',
       })
         .then(function () {
@@ -393,24 +394,20 @@
     };
   }
 
-  function handleRetroActionAssigneeAdd(retroId: string, actionId: string, userId: string) {
-    xfetch(`/api/retros/${retroId}/actions/${actionId}/assignees`, {
+  function handleRetroActionAssigneeAdd(_retroId: string, _actionId: string, userId: string, action: RetroAction) {
+    xfetch(`${actionPath(action)}/assignees`, {
       method: 'POST',
-      body: {
-        user_id: userId,
-      },
+      body: assigneeBody(action, userId),
     }).then(function () {
       getRetrosActions();
     });
   }
 
-  function handleRetroActionAssigneeRemove(retroId: string, actionId: string, userId: string) {
+  function handleRetroActionAssigneeRemove(_retroId: string, _actionId: string, userId: string, action: RetroAction) {
     return () => {
-      xfetch(`/api/retros/${retroId}/actions/${actionId}/assignees`, {
+      xfetch(`${actionPath(action)}/assignees`, {
         method: 'DELETE',
-        body: {
-          user_id: userId,
-        },
+        body: assigneeBody(action, userId),
       }).then(function () {
         getRetrosActions();
       });
@@ -567,7 +564,10 @@
                 <span class="whitespace-pre-wrap break-words {item.completed ? 'line-through opacity-70' : ''}"
                   >{item.content}</span
                 >
-                <ActionItemMeta action={item} onComments={toggleRetroActionComments(item.id)} />
+                <ActionItemMeta
+                  action={item}
+                  onComments={item.sprintReviewId ? undefined : toggleRetroActionComments(item.id)}
+                />
               </div>
             </div>
             {#if item.completed}

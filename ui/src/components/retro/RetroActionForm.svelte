@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import UserAvatar from '../user/UserAvatar.svelte';
+  import SolidButton from '../global/SolidButton.svelte';
 
   interface Props {
     onsubmit?: (content: string, options: { dueDate: string; groupId: string; assignees: string[] }) => void;
@@ -15,9 +16,11 @@
     groups?: Array<{ id: string; name: string }>;
     // the people an action item can be given to as it is made
     users?: Array<{ id: string; name: string; avatar?: string; gravatarHash?: string }>;
+    // shows a button to send with, where pressing Enter isn't enough to go by
+    submitLabel?: string;
   }
 
-  let { onsubmit, draft = null, groups = [], users = [] }: Props = $props();
+  let { onsubmit, draft = null, groups = [], users = [], submitLabel }: Props = $props();
 
   let actionItem = $state('');
   let dueDate = $state('');
@@ -119,7 +122,13 @@
           </ul>
         </div>
       {/if}
-      <button type="submit" class="hidden">submit</button>
+      {#if submitLabel}
+        <div class="mt-3 flex justify-end">
+          <SolidButton type="submit" testid="action-form-submit">{submitLabel}</SolidButton>
+        </div>
+      {:else}
+        <button type="submit" class="hidden">submit</button>
+      {/if}
     </form>
   </div>
 </div>

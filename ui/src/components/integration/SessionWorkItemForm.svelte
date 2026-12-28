@@ -16,7 +16,7 @@
 
   interface Props {
     /** which of the session's records, as its API path names them */
-    records: 'actions' | 'stories';
+    records: 'actions' | 'stories' | 'feedback';
     recordId: string;
   }
 
@@ -76,7 +76,7 @@
       })
       .catch(() => {
         open = false;
-        session!.notifications.danger($LL.myProjectsError());
+        session!.notifications().danger($LL.myProjectsError());
       });
   }
 
@@ -98,11 +98,11 @@
       .then(result => {
         remember(projectId);
         open = false;
-        session!.notifications.success($LL.sessionWorkItemCreated({ key: result.data.item.itemKey }));
+        session!.notifications().success($LL.sessionWorkItemCreated({ key: result.data.item.itemKey }));
       })
       .catch(async error => {
         const message = failures[await apiErrorCode(error)];
-        session!.notifications.danger(message ? message() : $LL.sessionWorkItemCreateError());
+        session!.notifications().danger(message ? message() : $LL.sessionWorkItemCreateError());
       })
       .finally(() => {
         saving = false;
@@ -113,8 +113,8 @@
   function unlink() {
     session!
       .xfetch(path, { method: 'DELETE' })
-      .then(() => session!.notifications.success($LL.sessionWorkItemUnlinked()))
-      .catch(() => session!.notifications.danger($LL.sessionWorkItemUnlinkError()))
+      .then(() => session!.notifications().success($LL.sessionWorkItemUnlinked()))
+      .catch(() => session!.notifications().danger($LL.sessionWorkItemUnlinkError()))
       .finally(() => session!.loadWorkItems());
   }
 </script>

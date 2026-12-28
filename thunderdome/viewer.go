@@ -25,9 +25,10 @@ type Watcher struct {
 type SessionType string
 
 const (
-	SessionTypePoker      SessionType = "poker"
-	SessionTypeRetro      SessionType = "retro"
-	SessionTypeStoryboard SessionType = "storyboard"
+	SessionTypePoker        SessionType = "poker"
+	SessionTypeRetro        SessionType = "retro"
+	SessionTypeStoryboard   SessionType = "storyboard"
+	SessionTypeSprintReview SessionType = "sprint_review"
 )
 
 // SessionScope is what decides whether a user may take part in a session

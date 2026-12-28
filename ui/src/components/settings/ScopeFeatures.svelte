@@ -35,6 +35,7 @@
   const labels = $derived<Record<ScopeFeature, string>>({
     poker: $LL.scopeFeaturesPoker(),
     retro: $LL.retros(),
+    sprintReview: $LL.sprintReviews(),
     storyboard: $LL.storyboards(),
     checkin: $LL.checkins(),
     healthCheck: $LL.healthChecks(),

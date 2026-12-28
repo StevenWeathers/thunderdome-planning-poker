@@ -16,6 +16,7 @@
     notifications: NotificationService;
     battleId: any;
     retroId: any;
+    reviewId?: string;
     storyboardId: any;
     orgInviteId: any;
     teamInviteId: any;
@@ -30,6 +31,7 @@
     notifications,
     battleId,
     retroId,
+    reviewId,
     storyboardId,
     orgInviteId,
     teamInviteId,
@@ -74,6 +76,10 @@
 
     if (retroId) {
       tp = `${appRoutes.retro}/${retroId}`;
+    }
+
+    if (reviewId) {
+      tp = `${appRoutes.sprintReview}/${reviewId}`;
     }
 
     if (storyboardId) {
@@ -215,6 +221,11 @@
           loginOpen: `<a href="${appRoutes.login}/retro/${retroId}" class="${loginLinkClasses}">`,
           loginClose: `</a>`,
         })}
+      </div>
+    {/if}
+    {#if reviewId}
+      <div class={loginLinkContextClasses}>
+        <a href="{appRoutes.login}/sprint-review/{reviewId}" class={loginLinkClasses}>{$LL.sprintReviewSignIn()}</a>
       </div>
     {/if}
     {#if storyboardId}

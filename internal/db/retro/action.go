@@ -33,10 +33,16 @@ const retroActionDetailSQL = `COALESCE(to_char(ra.due_date, 'YYYY-MM-DD'), ''), 
 
 const retroActionGroupJoinSQL = `LEFT JOIN thunderdome.retro_group rg ON rg.id = ra.group_id`
 
+// teamActionSQL is a condition that the action ra is one of the team $1: made in one of its retros or Sprint Reviews
+const teamActionSQL = `(ra.retro_id IN (SELECT id FROM thunderdome.retro WHERE team_id = $1)
+	OR ra.sprint_review_id IN (SELECT id FROM thunderdome.sprint_review WHERE team_id = $1))`
+
 // retroAssigneesSQL is the assignees u of the action ra, saying who is disabled where its retro belongs
 var retroAssigneesSQL = `COALESCE(json_agg(json_build_object('id', u.id, 'name', u.name, 'email', COALESCE(u.email, ''),
 		'avatar', u.avatar, 'memberDisabled', EXISTS (SELECT 1 FROM thunderdome.retro dr
-			WHERE dr.id = ra.retro_id AND ` + db.SessionDisabled("retro", "dr", "u.id") + `)))
+			WHERE dr.id = ra.retro_id AND ` + db.SessionDisabled("retro", "dr", "u.id") + `)
+			OR EXISTS (SELECT 1 FROM thunderdome.sprint_review ds
+			WHERE ds.id = ra.sprint_review_id AND ` + db.SessionDisabled("sprint_review", "ds", "u.id") + `)))
 	FILTER (WHERE u.id IS NOT NULL), '[]') AS assignees`
 
 // retroActionAssigneeAddSQL gives an action to a user, if they could take part in the retro: $1 is the action, $2 the
@@ -196,9 +202,8 @@ func (d *Service) GetTeamRetroActions(teamID string, limit int, offset int, comp
 	var count int
 
 	e := d.DB.QueryRow(
-		`SELECT COUNT(ra.*) FROM thunderdome.retro tr
-				LEFT JOIN thunderdome.retro_action ra ON ra.retro_id = tr.id
-				WHERE tr.team_id = $1 AND ra.completed = $2 AND ($3 = '' OR ra.retro_id::text <> $3);`,
+		`SELECT COUNT(*) FROM thunderdome.retro_action ra
+				WHERE `+teamActionSQL+` AND ra.completed = $2 AND ($3 = '' OR ra.retro_id::text IS DISTINCT FROM $3);`,
 		teamID,
 		completed,
 		excludeRetroID,
@@ -210,15 +215,16 @@ func (d *Service) GetTeamRetroActions(teamID string, limit int, offset int, comp
 	}
 
 	actionRows, err := d.DB.Query(
-		`SELECT ra.id, ra.content, ra.completed, ra.retro_id, `+retroActionDetailSQL+`,
+		`SELECT ra.id, ra.content, ra.completed, COALESCE(ra.retro_id::text, ''),
+				COALESCE(ra.sprint_review_id::text, ''), `+retroActionDetailSQL+`,
 				`+retroActionCommentsSQL+` AS comments,
 				`+retroAssigneesSQL+`
 				FROM thunderdome.retro_action ra
 				`+retroActionGroupJoinSQL+`
 				LEFT JOIN thunderdome.retro_action_assignee as t ON t.action_id = ra.id
 				LEFT JOIN thunderdome.users u ON t.user_id = u.id
-				WHERE ra.retro_id IN (SELECT id FROM thunderdome.retro WHERE team_id = $1) AND ra.completed = $2
-				AND ($5 = '' OR ra.retro_id::text <> $5)
+				WHERE `+teamActionSQL+` AND ra.completed = $2
+				AND ($5 = '' OR ra.retro_id::text IS DISTINCT FROM $5)
 				GROUP BY ra.id, ra.created_date, rg.id
 				ORDER BY ra.created_date DESC
 				LIMIT $3 OFFSET $4;`,
@@ -237,7 +243,8 @@ func (d *Service) GetTeamRetroActions(teamID string, limit int, offset int, comp
 			}
 			var comments string
 			var assignees string
-			if err := actionRows.Scan(&ri.ID, &ri.Content, &ri.Completed, &ri.RetroID, &ri.DueDate, &ri.GroupID, &ri.GroupName, &comments, &assignees); err != nil {
+			if err := actionRows.Scan(&ri.ID, &ri.Content, &ri.Completed, &ri.RetroID, &ri.SprintReviewID, &ri.DueDate, &ri.GroupID,
+				&ri.GroupName, &comments, &assignees); err != nil {
 				d.Logger.Error("get retro actions error", zap.Error(err))
 			} else {
 				jsonErr := json.Unmarshal([]byte(comments), &ri.Comments)
@@ -284,8 +291,9 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 			)
 			SELECT COUNT(DISTINCT ra.id)
 			FROM thunderdome.retro_action ra
-			JOIN thunderdome.retro r ON r.id = ra.retro_id
-			JOIN filtered_teams ft ON ft.id = r.team_id
+			LEFT JOIN thunderdome.retro r ON r.id = ra.retro_id
+			LEFT JOIN thunderdome.sprint_review sr ON sr.id = ra.sprint_review_id
+			JOIN filtered_teams ft ON ft.id = COALESCE(r.team_id, sr.team_id)
 			JOIN thunderdome.retro_action_assignee raa ON raa.action_id = ra.id
 			WHERE raa.user_id = $1 AND ra.completed = $3;`,
 		userID,
@@ -310,18 +318,20 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 				FROM user_teams
 				WHERE $2 = '' OR id = $2::uuid
 			)
-			SELECT ra.id, ra.content, ra.completed, ra.retro_id, `+retroActionDetailSQL+`, r.team_id, ft.name,
+			SELECT ra.id, ra.content, ra.completed, COALESCE(ra.retro_id::text, ''),
+				COALESCE(ra.sprint_review_id::text, ''), `+retroActionDetailSQL+`, ft.id, ft.name,
 				`+retroActionCommentsSQL+` AS comments,
 				`+retroAssigneesSQL+`
 			FROM thunderdome.retro_action ra
-			JOIN thunderdome.retro r ON r.id = ra.retro_id
+			LEFT JOIN thunderdome.retro r ON r.id = ra.retro_id
+			LEFT JOIN thunderdome.sprint_review sr ON sr.id = ra.sprint_review_id
 			`+retroActionGroupJoinSQL+`
-			JOIN filtered_teams ft ON ft.id = r.team_id
+			JOIN filtered_teams ft ON ft.id = COALESCE(r.team_id, sr.team_id)
 			JOIN thunderdome.retro_action_assignee current_assignee ON current_assignee.action_id = ra.id AND current_assignee.user_id = $1
 			LEFT JOIN thunderdome.retro_action_assignee t ON t.action_id = ra.id
 			LEFT JOIN thunderdome.users u ON t.user_id = u.id
 			WHERE ra.completed = $3
-			GROUP BY ra.id, ra.created_date, r.team_id, ft.name, rg.id
+			GROUP BY ra.id, ra.created_date, ft.id, ft.name, rg.id
 			ORDER BY ra.created_date DESC
 			LIMIT $4 OFFSET $5;`,
 		userID,
@@ -339,7 +349,8 @@ func (d *Service) GetUserRetroActions(userID string, teamID string, limit int, o
 			}
 			var comments string
 			var assignees string
-			if err := actionRows.Scan(&ri.ID, &ri.Content, &ri.Completed, &ri.RetroID, &ri.DueDate, &ri.GroupID, &ri.GroupName, &ri.TeamID, &ri.TeamName, &comments, &assignees); err != nil {
+			if err := actionRows.Scan(&ri.ID, &ri.Content, &ri.Completed, &ri.RetroID, &ri.SprintReviewID, &ri.DueDate, &ri.GroupID,
+				&ri.GroupName, &ri.TeamID, &ri.TeamName, &comments, &assignees); err != nil {
 				d.Logger.Error("get user retro actions error", zap.Error(err))
 			} else {
 				jsonErr := json.Unmarshal([]byte(comments), &ri.Comments)

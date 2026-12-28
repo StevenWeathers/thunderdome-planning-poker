@@ -12,6 +12,7 @@
     notifications: NotificationService;
     battleId: any;
     retroId: any;
+    reviewId?: string;
     storyboardId: any;
     healthCheckTeamId?: string;
     healthCheckId?: string;
@@ -30,6 +31,7 @@
     notifications,
     battleId,
     retroId,
+    reviewId,
     storyboardId,
     healthCheckTeamId,
     healthCheckId,
@@ -69,6 +71,9 @@
     if (retroId) {
       base = `${base}/retro/${retroId}`;
     }
+    if (reviewId) {
+      base = `${base}/sprint-review/${reviewId}`;
+    }
     if (storyboardId) {
       base = `${base}/storyboard/${storyboardId}`;
     }
@@ -101,6 +106,9 @@
     }
     if (retroId) {
       next = `${appRoutes.retro}/${retroId}`;
+    }
+    if (reviewId) {
+      next = `${appRoutes.sprintReview}/${reviewId}`;
     }
     if (storyboardId) {
       next = `${appRoutes.storyboard}/${storyboardId}`;

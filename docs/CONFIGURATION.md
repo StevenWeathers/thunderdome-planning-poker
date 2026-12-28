@@ -807,6 +807,7 @@ needs.
 | `config.storyboard_history_days`        | CONFIG_STORYBOARD_HISTORY_DAYS        | How many days the activity log of a storyboard is kept. 0 or less turns the log off; snapshots and the archive are not affected. | 30                                                        |
 | `feature.poker`                         | FEATURE_POKER                         | Enable or Disable Agile Story Pointing (Poker) feature                                                                                   | true                                                      |
 | `feature.retro`                         | FEATURE_RETRO                         | Enable or Disable Agile Retrospectives feature                                                                                           | true                                                      |
+| `feature.sprint_review`                 | FEATURE_SPRINT_REVIEW                 | Enable or Disable live Sprint Reviews                                                                                                    | true                                                      |
 | `feature.storyboard`                    | FEATURE_STORYBOARD                    | Enable or Disable Agile Storyboard feature                                                                                               | true                                                      |
 | `feature.project`                       | FEATURE_PROJECT                       | Enable or Disable the Projects feature                                                                                                   | true                                                      |
 | `feature.health_check`                  | FEATURE_HEALTH_CHECK                  | Enable or Disable Team Health Checks feature                                                                                             | true                                                      |
@@ -916,14 +917,15 @@ Which tools there are follows the features that are on:
 | `list_risks`, `get_risk`, `add_risk`, `update_risk`, `close_risk`, `reopen_risk` (the risk register, with the same permissions as the app)                     | `feature.risks`       |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
+| `list_sprint_reviews`, `get_sprint_review`                                                                     | `feature.sprint_review` |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |
 | `get_session_links` (the wiki pages, diagrams and sketchboards of a retro, storyboard, storyboard story or poker story), read only| any of the sessions, and `feature.wiki`, `feature.diagram` or `feature.sketchboard` |
 | `list_team_health_checks`, `get_team_health_check`                                                             | `feature.health_check` |
 | `search_wiki`, `list_wiki_pages`, `get_wiki_page`, `create_wiki_page`, `update_wiki_page`                      | `feature.wiki`        |
 
 Only the work item and wiki page tools change anything, and neither work items nor wiki pages can be deleted or moved.
-The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retrospectives and
-storyboards take a `teamId` to show only one team's.
+The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retrospectives, Sprint
+Reviews and storyboards take a `teamId` to show only one team's.
 
 Agents write the wikis the person can write, so not those they only view:
 

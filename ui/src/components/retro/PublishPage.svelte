@@ -16,15 +16,20 @@
   import type { Connection, IssueContainer, PageParent, PublishedPage } from '../../types/integration';
 
   interface Props {
-    retroId: string;
+    /** the session's API path */
+    path: string;
+    /** the headings of the page, in the language the person reads */
+    labels: () => Record<string, string>;
+    /** says what the page will hold */
+    notice: string;
     /** what the page starts out titled, which the person can change */
-    retroName: string;
+    name: string;
     xfetch: ApiClient;
     notifications: NotificationService;
     closeModal: () => void;
   }
 
-  let { retroId, retroName, xfetch, notifications, closeModal }: Props = $props();
+  let { path: sessionPath, labels, notice, name, xfetch, notifications, closeModal }: Props = $props();
 
   let connections = $state<Connection[]>([]);
   let loaded = $state(false);
@@ -36,7 +41,7 @@
   let pageQuery = $state('');
   let pages = $state<PageParent[]>([]);
   let parentId = $state('');
-  let title = $state(untrack(() => retroName.slice(0, 255)));
+  let title = $state(untrack(() => name.slice(0, 255)));
   let publishing = $state(false);
   let published = $state<PublishedPage | null>(null);
   let error = $state('');
@@ -104,8 +109,8 @@
   function publish() {
     publishing = true;
     error = '';
-    xfetch(`/api/retros/${retroId}/pages`, {
-      body: { connectionId, spaceKey, parentId, title, actionItemsLabel: $LL.actionItems() },
+    xfetch(`${sessionPath}/pages`, {
+      body: { connectionId, spaceKey, parentId, title, ...labels() },
     })
       .then(res => res.json())
       .then(result => {
@@ -223,7 +228,7 @@
         {/if}
 
         <TextInput aria-label={$LL.retroPublishPageTitle()} bind:value={title} maxlength={255} />
-        <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.retroPublishNotice()}</p>
+        <p class="text-sm text-gray-600 dark:text-gray-400">{notice}</p>
       {/if}
 
       {#if error !== ''}

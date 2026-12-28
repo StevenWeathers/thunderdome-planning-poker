@@ -41,6 +41,7 @@
   let editAction = $state({
     id: '',
     retroId: '',
+    sprintReviewId: '' as string | undefined,
     content: '',
     completed: false,
     dueDate: '',
@@ -51,6 +52,7 @@
   $effect(() => {
     editAction.id = resolvedAction.id;
     editAction.retroId = resolvedAction.retroId;
+    editAction.sprintReviewId = resolvedAction.sprintReviewId;
     editAction.content = resolvedAction.content;
     editAction.completed = resolvedAction.completed;
     editAction.dueDate = resolvedAction.dueDate ?? '';
@@ -117,14 +119,16 @@
   </form>
 
   <!-- shown only within a retro, and outside the form so that nothing here saves the action item -->
-  <div class="mt-4">
-    <IssueLinks
-      records="actions"
-      recordId={resolvedAction.id}
-      draft={() => ({ title: editAction.content.split('\n')[0], description: editAction.content })}
-    />
-  </div>
-  <div class="mt-4">
-    <SessionWorkItemForm records="actions" recordId={resolvedAction.id} />
-  </div>
+  {#if !resolvedAction.sprintReviewId}
+    <div class="mt-4">
+      <IssueLinks
+        records="actions"
+        recordId={resolvedAction.id}
+        draft={() => ({ title: editAction.content.split('\n')[0], description: editAction.content })}
+      />
+    </div>
+    <div class="mt-4">
+      <SessionWorkItemForm records="actions" recordId={resolvedAction.id} />
+    </div>
+  {/if}
 </Modal>

@@ -17,7 +17,7 @@
 
   interface Props {
     /** which of the session's records, as its API path names them */
-    records: 'actions' | 'stories';
+    records: 'actions' | 'stories' | 'feedback';
     recordId: string;
     /** what the form starts with, which the person can change before it is sent */
     draft: () => { title: string; description: string };
@@ -143,7 +143,7 @@
       })
       .then(res => res.json())
       .then(result => {
-        session!.notifications.success($LL.issueCreated({ key: result.data.key }));
+        session!.notifications().success($LL.issueCreated({ key: result.data.key }));
         open = false;
       })
       .catch(fail)

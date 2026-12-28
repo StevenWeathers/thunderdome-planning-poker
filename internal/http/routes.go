@@ -169,6 +169,22 @@ func (s *Service) registerWorkRoutes(router *http.ServeMux, prefix string, live 
 	workItemRoutes(prefix+"/api/storyboards/{storyboardId}", "/stories/{storyId}", s.Config.FeatureStoryboard,
 		s.storyboardUserOnly, storyboardSession)
 
+	if s.Config.FeatureSprintReview {
+		reviewSession := workitems.Session{
+			Kind: thunderdome.IssueTargetSprintReviewFeedback, SessionID: "reviewId", RecordID: "feedbackId",
+			Notifier: live.sprintReview, RouteTitle: "sprint review",
+		}
+		followUps := s.sprintReviewAPI(live.sprintReview).FollowUpGuard
+		base := prefix + "/api/sprint-reviews/{reviewId}"
+		issueRoutes(base, "/feedback/{feedbackId}", true, followUps, reviewSession)
+		workItemRoutes(base, "/feedback/{feedbackId}", true, followUps, reviewSession)
+		// a completed review published as a page of a wiki, by a facilitator
+		wikis.RegisterSprintReviewPageRoute(router, prefix, connections)
+		if s.Config.FeatureWiki {
+			wikis.RegisterSprintReviewRoutes(router, prefix)
+		}
+	}
+
 	if s.Config.FeaturePoker {
 		items.RegisterPokerImportRoute(router, prefix, live.poker)
 		planning.RegisterEstimateRoutes(router, prefix, connections, live.poker)
@@ -222,6 +238,16 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 
 		// Retro websocket
 		router.Handle(prefix+"/api/retro/{retroId}", live.retro.ServeWs())
+	}
+	// Sprint Review(s)
+	if s.Config.FeatureSprintReview {
+		var projectUser func(http.HandlerFunc) http.HandlerFunc
+		if s.Config.FeatureProject {
+			projectUser = s.projectAPI().ProjectUser
+		}
+		s.sprintReviewAPI(live.sprintReview).RegisterRoutes(router, prefix, projectUser)
+		s.workItems().RegisterSprintReviewImportRoute(router, prefix, live.sprintReview)
+		router.Handle(prefix+"/api/sprint-review/{reviewId}", live.sprintReview.ServeWs())
 	}
 	// storyboard(s)
 	if s.Config.FeatureStoryboard {

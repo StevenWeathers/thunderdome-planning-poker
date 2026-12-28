@@ -13,6 +13,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/ratelimit"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardlive"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sprintreview"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboard"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikilive"
@@ -72,11 +73,13 @@ func (s *Service) securityHeaders() *secure.Secure {
 
 // liveServices are the websocket services
 type liveServices struct {
-	poker       *poker.Service
-	retro       *retro.Service
-	storyboard  *storyboard.Service
-	checkin     *checkin.Service
-	projectLive *projectlive.Service
+	poker      *poker.Service
+	retro      *retro.Service
+	storyboard *storyboard.Service
+	// sprintReview is nil when Sprint Reviews are turned off
+	sprintReview *sprintreview.Service
+	checkin      *checkin.Service
+	projectLive  *projectlive.Service
 }
 
 // startLiveServices makes the websocket services, and notes whose sockets to close when access ends
@@ -124,6 +127,11 @@ func (s *Service) startLiveServices() liveServices {
 		pokerSvc.Hub(), retroSvc.Hub(), storyboardSvc.Hub(), checkinSvc.Hub(), projectLiveSvc.Hub(),
 	}
 	s.teamSockets = []membershipRevoker{checkinSvc.Hub(), projectLiveSvc.Hub()}
+	var sprintReviewSvc *sprintreview.Service
+	if s.Config.FeatureSprintReview {
+		sprintReviewSvc = s.newSprintReviews(transport)
+		s.userSockets = append(s.userSockets, sprintReviewSvc.Hub())
+	}
 	s.projectLive = projectLiveSvc
 	s.projectDrags = projectLiveSvc
 	if s.Config.FeatureWiki {
@@ -149,5 +157,6 @@ func (s *Service) startLiveServices() liveServices {
 
 	return liveServices{
 		poker: pokerSvc, retro: retroSvc, storyboard: storyboardSvc, checkin: checkinSvc, projectLive: projectLiveSvc,
+		sprintReview: sprintReviewSvc,
 	}
 }

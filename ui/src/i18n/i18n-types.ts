@@ -13569,6 +13569,287 @@ type RootTranslation = {
 	 */
 	itemEmailRoadmaps: string
 	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w
+	 */
+	sprintReview: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	sprintReviews: string
+	/**
+	 * S​h​o​w​ ​w​h​a​t​ ​t​h​e​ ​t​e​a​m​ ​f​i​n​i​s​h​e​d​ ​a​n​d​ ​c​o​l​l​e​c​t​ ​f​e​e​d​b​a​c​k​ ​f​r​o​m​ ​s​t​a​k​e​h​o​l​d​e​r​s​.
+	 */
+	sprintReviewDescription: string
+	/**
+	 * C​r​e​a​t​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w
+	 */
+	sprintReviewCreate: string
+	/**
+	 * R​e​v​i​e​w​ ​n​a​m​e
+	 */
+	sprintReviewName: string
+	/**
+	 * S​p​r​i​n​t
+	 */
+	sprintReviewSprint: string
+	/**
+	 * N​o​ ​s​p​r​i​n​t
+	 */
+	sprintReviewNoSprint: string
+	/**
+	 * T​h​e​ ​f​i​n​i​s​h​e​d​ ​i​t​e​m​s​ ​o​f​ ​t​h​e​ ​s​p​r​i​n​t​ ​a​r​e​ ​c​o​p​i​e​d​ ​i​n​t​o​ ​t​h​e​ ​r​e​v​i​e​w​.
+	 */
+	sprintReviewSprintHelp: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​ ​b​y​ ​h​a​n​d​,​ ​o​n​e​ ​t​i​t​l​e​ ​p​e​r​ ​l​i​n​e
+	 */
+	sprintReviewTypedItems: string
+	/**
+	 * A​d​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	sprintReviewWorkItems: string
+	/**
+	 * N​o​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​y​e​t​.
+	 */
+	sprintReviewNone: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​.
+	 */
+	sprintReviewGetError: string
+	/**
+	 * T​h​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​r​e​a​t​e​d​.
+	 */
+	sprintReviewCreateError: string
+	/**
+	 * J​o​i​n​ ​r​e​v​i​e​w
+	 */
+	sprintReviewJoin: string
+	/**
+	 * A​l​r​e​a​d​y​ ​h​a​v​e​ ​a​n​ ​a​c​c​o​u​n​t​?​ ​S​i​g​n​ ​i​n​ ​t​o​ ​j​o​i​n​ ​t​h​e​ ​r​e​v​i​e​w
+	 */
+	sprintReviewSignIn: string
+	/**
+	 * I​t​e​m​s
+	 */
+	sprintReviewItems: string
+	/**
+	 * N​o​ ​i​t​e​m​s​ ​y​e​t​.
+	 */
+	sprintReviewNoItems: string
+	/**
+	 * P​r​e​s​e​n​t​i​n​g​ ​n​o​w
+	 */
+	sprintReviewPresenting: string
+	/**
+	 * P​r​e​s​e​n​t​ ​t​h​i​s​ ​i​t​e​m
+	 */
+	sprintReviewPresent: string
+	/**
+	 * G​o​ ​t​o​ ​t​h​e​ ​i​t​e​m​ ​b​e​i​n​g​ ​p​r​e​s​e​n​t​e​d
+	 */
+	sprintReviewBackToCurrent: string
+	/**
+	 * S​h​o​w​n
+	 */
+	sprintReviewShown: string
+	/**
+	 * S​k​i​p​p​e​d
+	 */
+	sprintReviewSkipped: string
+	/**
+	 * N​o​t​ ​s​h​o​w​n​ ​y​e​t
+	 */
+	sprintReviewPending: string
+	/**
+	 * M​o​v​e​ ​u​p
+	 */
+	sprintReviewMoveUp: string
+	/**
+	 * M​o​v​e​ ​d​o​w​n
+	 */
+	sprintReviewMoveDown: string
+	/**
+	 * R​e​m​o​v​e​ ​i​t​e​m
+	 */
+	sprintReviewRemoveItem: string
+	/**
+	 * A​d​d​ ​i​t​e​m​s
+	 */
+	sprintReviewAddItems: string
+	/**
+	 * A​d​d​ ​n​e​w​l​y​ ​f​i​n​i​s​h​e​d​ ​s​p​r​i​n​t​ ​i​t​e​m​s
+	 */
+	sprintReviewAddSprintItems: string
+	/**
+	 * P​r​e​s​e​n​t​e​r
+	 */
+	sprintReviewPresenter: string
+	/**
+	 * N​o​b​o​d​y​,​ ​o​r​ ​a​ ​t​y​p​e​d​ ​n​a​m​e
+	 */
+	sprintReviewPresenterTyped: string
+	/**
+	 * T​y​p​e​d​ ​n​a​m​e
+	 */
+	sprintReviewPresenterName: string
+	/**
+	 * T​i​m​e​ ​b​o​x​ ​(​m​i​n​u​t​e​s​)
+	 */
+	sprintReviewTimebox: string
+	/**
+	 * T​i​m​e​ ​l​e​f​t
+	 */
+	sprintReviewTimeLeft: string
+	/**
+	 * O​v​e​r​ ​t​i​m​e
+	 */
+	sprintReviewTimeOver: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​o​n​ ​t​h​i​s​ ​i​t​e​m
+	 */
+	sprintReviewFeedback: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​o​n​ ​t​h​e​ ​w​h​o​l​e​ ​r​e​v​i​e​w
+	 */
+	sprintReviewGeneralFeedback: string
+	/**
+	 * F​o​l​l​o​w​ ​u​p
+	 */
+	sprintReviewFollowUp: string
+	/**
+	 * A​d​d​ ​a​c​t​i​o​n​ ​i​t​e​m
+	 */
+	sprintReviewActionAdd: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​a​d​d​e​d
+	 */
+	sprintReviewActionAdded: string
+	/**
+	 * T​h​e​ ​a​c​t​i​o​n​ ​i​t​e​m​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​a​d​d​e​d
+	 */
+	sprintReviewActionError: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	sprintReviewActionCount: RequiredParams<'count'>
+	/**
+	 * W​h​a​t​ ​w​a​s​ ​s​h​o​w​n​,​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​w​i​t​h​ ​n​a​m​e​s​,​ ​n​o​t​e​s​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​a​t​t​e​n​d​e​e​s​ ​a​r​e​ ​s​e​n​t​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​/​G​i​t​L​a​b​ ​W​i​k​i​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e​.
+	 */
+	sprintReviewPublishNotice: string
+	/**
+	 * A​d​d​s​ ​a​ ​p​a​g​e​ ​o​f​ ​w​h​a​t​ ​w​a​s​ ​s​h​o​w​n​,​ ​t​h​e​ ​f​e​e​d​b​a​c​k​ ​w​i​t​h​ ​n​a​m​e​s​,​ ​n​o​t​e​s​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​a​t​t​e​n​d​e​e​s​ ​t​o​ ​t​h​e​ ​t​e​a​m​'​s​ ​w​i​k​i​.
+	 */
+	sprintReviewPublishWikiNotice: string
+	/**
+	 * N​o​ ​f​e​e​d​b​a​c​k​ ​y​e​t​.
+	 */
+	sprintReviewNoFeedback: string
+	/**
+	 * N​o​t​e​s
+	 */
+	sprintReviewNotes: string
+	/**
+	 * N​o​ ​n​o​t​e​s​ ​y​e​t​.
+	 */
+	sprintReviewNoNotes: string
+	/**
+	 * S​h​o​w​ ​o​v​e​r​a​l​l​ ​f​e​e​d​b​a​c​k​ ​t​o​ ​e​v​e​r​y​o​n​e
+	 */
+	sprintReviewPresentOverall: string
+	/**
+	 * A​t​t​e​n​d​e​e​s
+	 */
+	sprintReviewAttendees: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​r​e​v​i​e​w
+	 */
+	sprintReviewComplete: string
+	/**
+	 * R​e​o​p​e​n​ ​r​e​v​i​e​w
+	 */
+	sprintReviewReopen: string
+	/**
+	 * T​h​i​s​ ​r​e​v​i​e​w​ ​i​s​ ​c​o​m​p​l​e​t​e​d​.​ ​T​h​i​s​ ​i​s​ ​i​t​s​ ​s​u​m​m​a​r​y​.
+	 */
+	sprintReviewCompleted: string
+	/**
+	 * D​e​l​e​t​e​ ​r​e​v​i​e​w
+	 */
+	sprintReviewDelete: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​a​n​d​ ​a​l​l​ ​i​t​s​ ​f​e​e​d​b​a​c​k​?
+	 */
+	sprintReviewDeleteConfirm: string
+	/**
+	 * T​h​i​s​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​w​a​s​ ​d​e​l​e​t​e​d​.
+	 */
+	sprintReviewDeleted: string
+	/**
+	 * L​e​a​v​e​ ​r​e​v​i​e​w
+	 */
+	sprintReviewLeave: string
+	/**
+	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	sprintReviewCopyLink: string
+	/**
+	 * E​d​i​t​ ​r​e​v​i​e​w
+	 */
+	sprintReviewEdit: string
+	/**
+	 * O​p​e​n​ ​w​o​r​k​ ​i​t​e​m
+	 */
+	sprintReviewOpenWorkItem: string
+	/**
+	 * T​h​a​t​ ​d​i​d​n​’​t​ ​w​o​r​k​.
+	 */
+	sprintReviewEventError: string
+	/**
+	 * N​o​t​ ​c​o​n​n​e​c​t​e​d​.​ ​T​r​y​ ​a​g​a​i​n​.
+	 */
+	sprintReviewNotConnected: string
+	/**
+	 * Y​o​u​ ​a​l​r​e​a​d​y​ ​h​a​v​e​ ​t​h​i​s​ ​r​e​v​i​e​w​ ​o​p​e​n​.
+	 */
+	sprintReviewDuplicateSession: string
+	/**
+	 * L​o​a​d​i​n​g​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​…
+	 */
+	sprintReviewLoading: string
+	/**
+	 * R​e​c​o​n​n​e​c​t​i​n​g​…
+	 */
+	sprintReviewReconnecting: string
+	/**
+	 * E​r​r​o​r​ ​j​o​i​n​i​n​g​ ​t​h​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​.
+	 */
+	sprintReviewJoinError: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	itemEmailGroupSprintReviews: string
+	/**
+	 * W​h​e​n​ ​a​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​I​ ​j​o​i​n​e​d​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​w​i​t​h​ ​i​t​s​ ​s​u​m​m​a​r​y
+	 */
+	itemEmailSprintReviews: string
+	/**
+	 * I​m​p​o​r​t​ ​i​t​e​m​s
+	 */
+	sprintReviewImport: string
+	/**
+	 * C​h​o​o​s​e​ ​w​h​e​r​e​ ​t​h​e​ ​i​t​e​m​s​ ​c​o​m​e​ ​f​r​o​m​.
+	 */
+	sprintReviewImportIntro: string
+	/**
+	 * T​h​e​ ​i​t​e​m​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	sprintReviewImportError: string
+	/**
+	 * O​p​e​n​ ​t​h​e​ ​o​r​i​g​i​n​a​l
+	 */
+	sprintReviewOpenSource: string
+	/**
 	 * W​h​e​n​ ​a​ ​r​e​t​r​o​ ​I​ ​j​o​i​n​e​d​ ​i​s​ ​c​o​m​p​l​e​t​e​d​,​ ​w​i​t​h​ ​i​t​s​ ​i​t​e​m​s​ ​a​n​d​ ​a​c​t​i​o​n​s
 	 */
 	itemEmailRetros: string
@@ -48381,6 +48662,286 @@ export type TranslationFunctions = {
 	 * Status updates on roadmaps I follow or administer
 	 */
 	itemEmailRoadmaps: () => LocalizedString
+	/**
+	 * Sprint Review
+	 */
+	sprintReview: () => LocalizedString
+	/**
+	 * Sprint Reviews
+	 */
+	sprintReviews: () => LocalizedString
+	/**
+	 * Show what the team finished and collect feedback from stakeholders.
+	 */
+	sprintReviewDescription: () => LocalizedString
+	/**
+	 * Create Sprint Review
+	 */
+	sprintReviewCreate: () => LocalizedString
+	/**
+	 * Review name
+	 */
+	sprintReviewName: () => LocalizedString
+	/**
+	 * Sprint
+	 */
+	sprintReviewSprint: () => LocalizedString
+	/**
+	 * No sprint
+	 */
+	sprintReviewNoSprint: () => LocalizedString
+	/**
+	 * The finished items of the sprint are copied into the review.
+	 */
+	sprintReviewSprintHelp: () => LocalizedString
+	/**
+	 * Items typed by hand, one title per line
+	 */
+	sprintReviewTypedItems: () => LocalizedString
+	/**
+	 * Add work items
+	 */
+	sprintReviewWorkItems: () => LocalizedString
+	/**
+	 * No Sprint Reviews yet.
+	 */
+	sprintReviewNone: () => LocalizedString
+	/**
+	 * Sprint Reviews could not be loaded.
+	 */
+	sprintReviewGetError: () => LocalizedString
+	/**
+	 * The Sprint Review could not be created.
+	 */
+	sprintReviewCreateError: () => LocalizedString
+	/**
+	 * Join review
+	 */
+	sprintReviewJoin: () => LocalizedString
+	/**
+	 * Already have an account? Sign in to join the review
+	 */
+	sprintReviewSignIn: () => LocalizedString
+	/**
+	 * Items
+	 */
+	sprintReviewItems: () => LocalizedString
+	/**
+	 * No items yet.
+	 */
+	sprintReviewNoItems: () => LocalizedString
+	/**
+	 * Presenting now
+	 */
+	sprintReviewPresenting: () => LocalizedString
+	/**
+	 * Present this item
+	 */
+	sprintReviewPresent: () => LocalizedString
+	/**
+	 * Go to the item being presented
+	 */
+	sprintReviewBackToCurrent: () => LocalizedString
+	/**
+	 * Shown
+	 */
+	sprintReviewShown: () => LocalizedString
+	/**
+	 * Skipped
+	 */
+	sprintReviewSkipped: () => LocalizedString
+	/**
+	 * Not shown yet
+	 */
+	sprintReviewPending: () => LocalizedString
+	/**
+	 * Move up
+	 */
+	sprintReviewMoveUp: () => LocalizedString
+	/**
+	 * Move down
+	 */
+	sprintReviewMoveDown: () => LocalizedString
+	/**
+	 * Remove item
+	 */
+	sprintReviewRemoveItem: () => LocalizedString
+	/**
+	 * Add items
+	 */
+	sprintReviewAddItems: () => LocalizedString
+	/**
+	 * Add newly finished sprint items
+	 */
+	sprintReviewAddSprintItems: () => LocalizedString
+	/**
+	 * Presenter
+	 */
+	sprintReviewPresenter: () => LocalizedString
+	/**
+	 * Nobody, or a typed name
+	 */
+	sprintReviewPresenterTyped: () => LocalizedString
+	/**
+	 * Typed name
+	 */
+	sprintReviewPresenterName: () => LocalizedString
+	/**
+	 * Time box (minutes)
+	 */
+	sprintReviewTimebox: () => LocalizedString
+	/**
+	 * Time left
+	 */
+	sprintReviewTimeLeft: () => LocalizedString
+	/**
+	 * Over time
+	 */
+	sprintReviewTimeOver: () => LocalizedString
+	/**
+	 * Feedback on this item
+	 */
+	sprintReviewFeedback: () => LocalizedString
+	/**
+	 * Feedback on the whole review
+	 */
+	sprintReviewGeneralFeedback: () => LocalizedString
+	/**
+	 * Follow up
+	 */
+	sprintReviewFollowUp: () => LocalizedString
+	/**
+	 * Add action item
+	 */
+	sprintReviewActionAdd: () => LocalizedString
+	/**
+	 * Action item added
+	 */
+	sprintReviewActionAdded: () => LocalizedString
+	/**
+	 * The action item could not be added
+	 */
+	sprintReviewActionError: () => LocalizedString
+	/**
+	 * Action items: {count}
+	 */
+	sprintReviewActionCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * What was shown, the feedback with names, notes, action items and attendees are sent to Confluence/GitLab Wiki as a new page.
+	 */
+	sprintReviewPublishNotice: () => LocalizedString
+	/**
+	 * Adds a page of what was shown, the feedback with names, notes, action items and attendees to the team's wiki.
+	 */
+	sprintReviewPublishWikiNotice: () => LocalizedString
+	/**
+	 * No feedback yet.
+	 */
+	sprintReviewNoFeedback: () => LocalizedString
+	/**
+	 * Notes
+	 */
+	sprintReviewNotes: () => LocalizedString
+	/**
+	 * No notes yet.
+	 */
+	sprintReviewNoNotes: () => LocalizedString
+	/**
+	 * Show overall feedback to everyone
+	 */
+	sprintReviewPresentOverall: () => LocalizedString
+	/**
+	 * Attendees
+	 */
+	sprintReviewAttendees: () => LocalizedString
+	/**
+	 * Complete review
+	 */
+	sprintReviewComplete: () => LocalizedString
+	/**
+	 * Reopen review
+	 */
+	sprintReviewReopen: () => LocalizedString
+	/**
+	 * This review is completed. This is its summary.
+	 */
+	sprintReviewCompleted: () => LocalizedString
+	/**
+	 * Delete review
+	 */
+	sprintReviewDelete: () => LocalizedString
+	/**
+	 * Delete this Sprint Review and all its feedback?
+	 */
+	sprintReviewDeleteConfirm: () => LocalizedString
+	/**
+	 * This Sprint Review was deleted.
+	 */
+	sprintReviewDeleted: () => LocalizedString
+	/**
+	 * Leave review
+	 */
+	sprintReviewLeave: () => LocalizedString
+	/**
+	 * Copy invite link
+	 */
+	sprintReviewCopyLink: () => LocalizedString
+	/**
+	 * Edit review
+	 */
+	sprintReviewEdit: () => LocalizedString
+	/**
+	 * Open work item
+	 */
+	sprintReviewOpenWorkItem: () => LocalizedString
+	/**
+	 * That didn’t work.
+	 */
+	sprintReviewEventError: () => LocalizedString
+	/**
+	 * Not connected. Try again.
+	 */
+	sprintReviewNotConnected: () => LocalizedString
+	/**
+	 * You already have this review open.
+	 */
+	sprintReviewDuplicateSession: () => LocalizedString
+	/**
+	 * Loading Sprint Review…
+	 */
+	sprintReviewLoading: () => LocalizedString
+	/**
+	 * Reconnecting…
+	 */
+	sprintReviewReconnecting: () => LocalizedString
+	/**
+	 * Error joining the Sprint Review.
+	 */
+	sprintReviewJoinError: () => LocalizedString
+	/**
+	 * Sprint Reviews
+	 */
+	itemEmailGroupSprintReviews: () => LocalizedString
+	/**
+	 * When a Sprint Review I joined is completed, with its summary
+	 */
+	itemEmailSprintReviews: () => LocalizedString
+	/**
+	 * Import items
+	 */
+	sprintReviewImport: () => LocalizedString
+	/**
+	 * Choose where the items come from.
+	 */
+	sprintReviewImportIntro: () => LocalizedString
+	/**
+	 * The items could not be imported.
+	 */
+	sprintReviewImportError: () => LocalizedString
+	/**
+	 * Open the original
+	 */
+	sprintReviewOpenSource: () => LocalizedString
 	/**
 	 * When a retro I joined is completed, with its items and actions
 	 */

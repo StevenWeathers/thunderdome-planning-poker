@@ -13,7 +13,7 @@
     () => '/api/storyboards/sb1',
     // the same for the life of the harness
     untrack(() => xfetch),
-    untrack(() => notifications),
+    () => notifications,
   );
   provideReleases(() => releases);
   provideStoryData({

@@ -137,6 +137,8 @@ type Config struct {
 	FeaturePoker bool
 	// Feature flag for Retrospectives
 	FeatureRetro bool
+	// Feature flag for Sprint Reviews
+	FeatureSprintReview bool
 	// Feature flag for Storyboards
 	FeatureStoryboard bool
 	// Enable or Disable Team Health Checks
@@ -711,6 +713,8 @@ type EmailService interface {
 	authapi.EmailService
 	// SendRetroOverview sends the retro overview (items, action items) email to attendees
 	SendRetroOverview(retro *thunderdome.Retro, template *thunderdome.RetroTemplate, userName string, userEmail string) error
+	// SendSprintReviewSummary sends the summary of a completed Sprint Review to attendees
+	SendSprintReviewSummary(review *thunderdome.SprintReview, userName string, userEmail string) error
 }
 
 // WorkItemDataSvc represents the interface for work items and the values they pick from

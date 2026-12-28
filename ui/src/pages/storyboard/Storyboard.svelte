@@ -229,11 +229,11 @@
       return story ? relationOf(storyMap.get(hovered), story) : null;
     },
   });
-  // xfetch and the others are the same for the life of the page
+  // xfetch is the same for the life of the page
   const issueLinks = provideIssueLinks(
     () => `/api/storyboards/${storyboardId}`,
     untrack(() => xfetch),
-    untrack(() => notifications),
+    () => notifications,
   );
   provideRiskCapture(
     'storyboard',

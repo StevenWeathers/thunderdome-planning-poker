@@ -50,6 +50,8 @@ const appRoutes = {
   game: `${PathPrefix}/game`,
   retros: `${PathPrefix}/retros`,
   retro: `${PathPrefix}/retro`,
+  sprintReviews: `${PathPrefix}/sprint-reviews`,
+  sprintReview: `${PathPrefix}/sprint-review`,
   storyboards: `${PathPrefix}/storyboards`,
   storyboard: `${PathPrefix}/storyboard`,
   teams: `${PathPrefix}/teams`,
