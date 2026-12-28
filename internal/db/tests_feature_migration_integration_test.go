@@ -12,16 +12,17 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
-// the version before the projects that predate tests had them turned on
+// the version before tests were turned on by default
 const beforeTestsEnabled = 20270406125000
 
-func TestExistingProjectsHaveTestsTurnedOn(t *testing.T) {
+func TestTestsAreTurnedOnByTheMigration(t *testing.T) {
 	d := testDB(t)
 	ctx := context.Background()
 	projects := &project.Service{DB: d.DB, Logger: d.Logger}
 	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
-	// a new project starts with tests off, as the earlier migration left existing ones
-	p := &thunderdome.Project{ProjectKey: "OLD", Name: "Old", TeamID: &f.team}
+	// as the earlier migration left the projects that existed before tests
+	p := &thunderdome.Project{ProjectKey: "OLD", Name: "Old", TeamID: &f.team,
+		DisabledFeatures: []string{thunderdome.ProjectFeatureTests}}
 	require.NoError(t, projects.CreateProject(ctx, p))
 	disabled := func() []string {
 		rows, err := d.DB.QueryContext(ctx,
@@ -39,6 +40,8 @@ func TestExistingProjectsHaveTestsTurnedOn(t *testing.T) {
 	}
 	before := disabled()
 	require.Contains(t, before, thunderdome.ProjectFeatureTests)
+	template := insertID(t, d, `INSERT INTO thunderdome.project_template (team_id, name, content)
+		VALUES ($1, 'Old', '{"disabledFeatures": ["wiki", "tests"]}') RETURNING id`, f.team)
 
 	require.NoError(t, goose.DownTo(d.DB, "migrations", beforeTestsEnabled))
 	require.NoError(t, goose.Up(d.DB, "migrations", goose.WithAllowMissing()))
@@ -46,4 +49,8 @@ func TestExistingProjectsHaveTestsTurnedOn(t *testing.T) {
 	after := disabled()
 	assert.NotContains(t, after, thunderdome.ProjectFeatureTests)
 	assert.Len(t, after, len(before)-1, "the other features are left alone")
+	var content string
+	require.NoError(t, d.DB.QueryRowContext(ctx,
+		`SELECT content->>'disabledFeatures' FROM thunderdome.project_template WHERE id = $1`, template).Scan(&content))
+	assert.JSONEq(t, `["wiki"]`, content)
 }

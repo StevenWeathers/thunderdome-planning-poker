@@ -37,7 +37,7 @@ const (
 	ProjectFeaturePitches = "pitches"
 	// ProjectFeatureHillCharts shows how far along work is on a hill chart, and is off unless a project asks for it
 	ProjectFeatureHillCharts = "hillCharts"
-	// ProjectFeatureTests is the project's test cases, plans and runs, and is off unless a project asks for it
+	// ProjectFeatureTests is the project's test cases, plans and runs
 	ProjectFeatureTests = "tests"
 )
 
