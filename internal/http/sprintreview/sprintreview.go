@@ -240,6 +240,28 @@ func (s *Service) CanImport(ctx context.Context, reviewID string, userID string)
 	return nil
 }
 
+// Refresh tells those in a review how it stands, after a change made through the API
+func (s *Service) Refresh(ctx context.Context, reviewID string) {
+	_, msg, err, _ := s.updated(ctx, reviewID, nil)
+	if err != nil {
+		s.logger.Ctx(ctx).Warn("refresh sprint review error", zap.Error(err), zap.String("sprint_review_id", reviewID))
+		return
+	}
+	s.hub.Broadcast(wshub.Message{Data: msg, Room: reviewID})
+}
+
+// IssueLinksChanged tells everyone in the review to read its issues again
+func (s *Service) IssueLinksChanged(reviewID string) {
+	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("issue_links_changed", "", ""), Room: reviewID})
+}
+
+// SessionWorkItemsChanged tells everyone in the review to read its work items again
+func (s *Service) SessionWorkItemsChanged(reviewID string) {
+	s.hub.Broadcast(wshub.Message{
+		Data: wshub.CreateSocketEvent("session_work_items_changed", "", ""), Room: reviewID,
+	})
+}
+
 // Deleted tells those in a review that it is gone
 func (s *Service) Deleted(reviewID string) {
 	s.hub.Broadcast(wshub.Message{Data: wshub.CreateSocketEvent("conceded", "", ""), Room: reviewID})

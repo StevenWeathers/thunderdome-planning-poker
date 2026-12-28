@@ -1,3 +1,5 @@
+import type { RetroAction } from './retro';
+
 export type SprintReviewItemStatus = 'pending' | 'shown' | 'skipped';
 
 export type SprintReviewItem = {
@@ -64,6 +66,8 @@ export type SprintReview = {
   items: SprintReviewItem[];
   feedback: SprintReviewFeedback[];
   users: SprintReviewUser[];
+  /** the action items made from the feedback */
+  actions: RetroAction[];
   facilitators: string[];
   createdDate: string;
   updatedDate: string;

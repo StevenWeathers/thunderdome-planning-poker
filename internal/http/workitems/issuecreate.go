@@ -112,6 +112,7 @@ func (s *Service) handleGetConnectionIssueTypes() http.HandlerFunc {
 //	@Failure		403		object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/issue-links [get]
 //	@Router			/storyboards/{storyboardId}/issue-links [get]
+//	@Router			/sprint-reviews/{reviewId}/issue-links [get]
 func (s *Service) handleGetSessionIssueLinks(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.validIDs(w, r, session.SessionID) {
@@ -143,6 +144,7 @@ func (s *Service) handleGetSessionIssueLinks(session Session) http.HandlerFunc {
 //	@Failure		409			object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/actions/{actionId}/issues [post]
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/issues [post]
+//	@Router			/sprint-reviews/{reviewId}/feedback/{feedbackId}/issues [post]
 func (s *Service) handleCreateSessionIssue(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		var body createIssueRequestBody
@@ -184,6 +186,7 @@ func (s *Service) handleCreateSessionIssue(session Session) http.HandlerFunc {
 //	@Failure		404		object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/issue-links/{linkId} [delete]
 //	@Router			/storyboards/{storyboardId}/issue-links/{linkId} [delete]
+//	@Router			/sprint-reviews/{reviewId}/issue-links/{linkId} [delete]
 func (s *Service) handleDismissSessionIssueLink(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.validIDs(w, r, session.SessionID, "linkId") {

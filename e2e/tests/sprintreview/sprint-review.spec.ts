@@ -39,6 +39,12 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
       "Easy on the eyes",
     );
 
+    // the facilitator makes an action item of the feedback, which everyone sees
+    await facilitator.getByTestId("sprint-review-follow-up").click();
+    await facilitator.getByRole("button", { name: "Add action item" }).click();
+    await facilitator.getByRole("button", { name: "Close", exact: true }).last().click();
+    await expect(stakeholder.getByTestId("sprint-review-action")).toContainText("Easy on the eyes");
+
     await facilitator.getByTestId("sprint-review-notes-open").click();
     const notes = facilitator.getByRole("dialog", { name: "Notes" });
     await notes.getByRole("textbox").fill("Ship it next week");

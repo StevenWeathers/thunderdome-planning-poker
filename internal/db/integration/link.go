@@ -25,6 +25,9 @@ var targetTables = map[string]targetTable{
 	thunderdome.IssueTargetStoryboardStory: {
 		table: "thunderdome.storyboard_story", session: "storyboard_id", column: "storyboard_story_id",
 	},
+	thunderdome.IssueTargetSprintReviewFeedback: {
+		table: "thunderdome.sprint_review_feedback", session: "sprint_review_id", column: "sprint_review_feedback_id",
+	},
 }
 
 // longer than a call to a tool can take, so a creation older than this was interrupted

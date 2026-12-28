@@ -1,4 +1,6 @@
 <script lang="ts">
+  import type { Snippet } from 'svelte';
+
   import ThreadedComments from '../comments/ThreadedComments.svelte';
   import { provideViewOnly } from '../global/viewOnly';
   import LL from '../../i18n/i18n-svelte';
@@ -22,9 +24,22 @@
     readOnly: boolean;
     /** returns false when it could not be sent, so what was typed is kept */
     send: (type: string, value: object) => boolean;
+    /** what was made of an entry, and the way to make more */
+    followUp?: Snippet<[SprintReviewFeedback]>;
   }
 
-  let { title, itemId, feedback, users = [], people = [], findLinks, facilitator, readOnly, send }: Props = $props();
+  let {
+    title,
+    itemId,
+    feedback,
+    users = [],
+    people = [],
+    findLinks,
+    facilitator,
+    readOnly,
+    send,
+    followUp,
+  }: Props = $props();
 
   // a completed review takes no changes at all
   provideViewOnly(() => readOnly);
@@ -80,5 +95,14 @@
     onEdit={(feedbackId, content) => sent('feedback_edit', { feedbackId, content })}
     onDelete={feedbackId => send('feedback_delete', { feedbackId })}
     onReaction={react}
+    footer={followUp ? footer : undefined}
   />
 </section>
+
+{#snippet footer(comment: { id: string })}
+  {@const entry = entries.find(candidate => candidate.id === comment.id)}
+  {#if entry}
+    {@render followUp?.(entry)}
+  {/if}
+{/snippet}
+

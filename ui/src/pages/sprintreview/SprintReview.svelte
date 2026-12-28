@@ -19,6 +19,9 @@
   import Feedback from '../../components/sprintreview/Feedback.svelte';
   import ItemTimer from '../../components/sprintreview/ItemTimer.svelte';
   import ItemSources from '../../components/sprintreview/ItemSources.svelte';
+  import ActionItems from '../../components/sprintreview/ActionItems.svelte';
+  import FollowUp from '../../components/sprintreview/FollowUp.svelte';
+  import { provideIssueLinks } from '../../components/integration/issueLinks';
   import ImportModal from '../../components/poker/ImportModal.svelte';
   import Notes from '../../components/sprintreview/Notes.svelte';
   import { linkFinder } from '../../components/forms/linkTargets';
@@ -33,6 +36,7 @@
   import type { NotificationService } from '../../types/notifications';
   import type {
     SprintReview,
+    SprintReviewFeedback,
     SprintReviewItem,
     SprintReviewItemLink,
     SprintReviewItemStatus,
@@ -46,6 +50,12 @@
   }
 
   let { reviewId, notifications, router, xfetch }: Props = $props();
+
+  const issueLinks = provideIssueLinks(
+    () => `/api/sprint-reviews/${reviewId}`,
+    untrack(() => xfetch),
+    untrack(() => notifications),
+  );
 
   // what stands for the feedback on the whole review, which comes after the items
   const OVERALL = 'overall';
@@ -179,9 +189,18 @@
       case 'init':
         joinCodeRequired = false;
         show(JSON.parse(event.value));
+        // read once the person is in, as they are refused before
+        issueLinks.load();
+        issueLinks.loadWorkItems();
         break;
       case 'review_updated':
         show(JSON.parse(event.value));
+        break;
+      case 'issue_links_changed':
+        issueLinks.refresh();
+        break;
+      case 'session_work_items_changed':
+        issueLinks.refreshWorkItems();
         break;
       case 'user_joined':
       case 'user_left':
@@ -510,7 +529,7 @@
         {/if}
       </nav>
 
-      <div class="space-y-4 lg:col-span-3">
+      <div class="space-y-4 {review.actions.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}">
         {#if selected}
           <div class="{panelClass} space-y-3">
             <div class="flex flex-wrap items-start gap-3">
@@ -617,6 +636,7 @@
                 {facilitator}
                 readOnly={completed}
                 {send}
+                {followUp}
               />
             {/key}
           </div>
@@ -640,14 +660,28 @@
               {facilitator}
               readOnly={completed}
               {send}
+              {followUp}
             />
           </div>
         {/if}
       </div>
 
+      {#if review.actions.length > 0}
+        <div class="lg:col-span-1">
+          <div class={panelClass}>
+            <ActionItems {review} {facilitator} {xfetch} {notifications} />
+          </div>
+        </div>
+      {/if}
     </div>
   </PageLayout>
 {/if}
+
+{#snippet followUp(entry: SprintReviewFeedback)}
+  {#if review}
+    <FollowUp {review} {entry} {facilitator} {xfetch} {notifications} />
+  {/if}
+{/snippet}
 
 {#if showNotes && review && !joinCodeRequired}
   <Notes

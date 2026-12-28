@@ -6,6 +6,7 @@
   import ActionItemAssignees from './ActionItemAssignees.svelte';
   import ActionItemEdit from './ActionItemEdit.svelte';
   import ActionItemMeta from './ActionItemMeta.svelte';
+  import { actionPath, assigneeBody } from './actionPaths';
   import ActionsMenu from '../global/ActionsMenu.svelte';
   import { provideViewOnly } from '../global/viewOnly';
   import { user } from '../../stores';
@@ -82,7 +83,7 @@
   }
 
   function handleEdit(action: RetroAction) {
-    xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, {
+    xfetch(actionPath(action), {
       method: 'PUT',
       body: {
         content: action.content,
@@ -102,7 +103,7 @@
 
   function handleDelete(action: RetroAction) {
     return () => {
-      xfetch(`/api/retros/${action.retroId}/actions/${action.id}`, { method: 'DELETE' })
+      xfetch(actionPath(action), { method: 'DELETE' })
         .then(() => {
           getActions();
           toggleEdit(null);
@@ -114,10 +115,10 @@
     };
   }
 
-  function handleAssigneeAdd(retroId: string, actionId: string, userId: string) {
-    xfetch(`/api/retros/${retroId}/actions/${actionId}/assignees`, {
+  function handleAssigneeAdd(_retroId: string, _actionId: string, userId: string, action: RetroAction) {
+    xfetch(`${actionPath(action)}/assignees`, {
       method: 'POST',
-      body: { user_id: userId },
+      body: assigneeBody(action, userId),
     })
       .then(getActions)
       .catch(() => {
@@ -125,11 +126,11 @@
       });
   }
 
-  function handleAssigneeRemove(retroId: string, actionId: string, userId: string) {
+  function handleAssigneeRemove(_retroId: string, _actionId: string, userId: string, action: RetroAction) {
     return () => {
-      xfetch(`/api/retros/${retroId}/actions/${actionId}/assignees`, {
+      xfetch(`${actionPath(action)}/assignees`, {
         method: 'DELETE',
-        body: { user_id: userId },
+        body: assigneeBody(action, userId),
       })
         .then(getActions)
         .catch(() => {
@@ -178,8 +179,10 @@
                 {action.teamName || $LL.team()}
               </span>
               <div class="flex items-center gap-2">
+                <!-- action items of Sprint Reviews have no comments -->
                 <button
                   type="button"
+                  hidden={!!action.sprintReviewId}
                   class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-sky-700 dark:hover:bg-sky-950/40 dark:hover:text-sky-300"
                   onclick={() => toggleComments(action.id)}
                   aria-label={$LL.retroActionsMineComments({ content: action.content })}

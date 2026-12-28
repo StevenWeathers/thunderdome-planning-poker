@@ -22,8 +22,11 @@ const (
 
 type stubData struct {
 	DataSvc
-	allowed bool
-	deleted string
+	allowed     bool
+	deleted     string
+	facilitator bool
+	member      bool
+	created     string
 }
 
 func (s *stubData) CanDelete(context.Context, string, string) (bool, error) { return s.allowed, nil }
@@ -39,7 +42,10 @@ type stubLive struct {
 	event       string
 	value       string
 	toldDeleted string
+	refreshed   string
 }
+
+func (s *stubLive) Refresh(_ context.Context, id string) { s.refreshed = id }
 
 func (s *stubLive) APIEvent(_ context.Context, _ string, _ string, event string, value string) (any, error) {
 	s.event, s.value = event, value
@@ -105,6 +111,56 @@ func TestSprintReviewAddItems(t *testing.T) {
 			s.handleAddItems()(rec, request(http.MethodPost, tc.body, thunderdome.RegisteredUserType))
 
 			assert.Equal(t, tc.code, rec.Code)
+		})
+	}
+}
+
+func (s *stubData) ActionRights(context.Context, string, string) (bool, bool, error) {
+	return s.facilitator, s.member, nil
+}
+
+func (s *stubData) CreateAction(_ context.Context, _ string, _ string, content string, _ string, _ []string) error {
+	s.created = content
+
+	return nil
+}
+
+func (s *stubData) DeleteAction(_ context.Context, _ string, actionID string) error {
+	s.deleted = actionID
+
+	return nil
+}
+
+func TestSprintReviewActionRights(t *testing.T) {
+	const otherID = "9a1d2c3b-4e5f-4a6b-8c7d-0e1f2a3b4c5d"
+	tests := []struct {
+		name                string
+		facilitator, member bool
+		create, delete      int
+	}{
+		{"a facilitator", true, false, http.StatusOK, http.StatusOK},
+		{"a team member changes but doesn't make them", false, true, http.StatusForbidden, http.StatusOK},
+		{"anyone else", false, false, http.StatusForbidden, http.StatusForbidden},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			data, live := &stubData{facilitator: tc.facilitator, member: tc.member}, &stubLive{}
+			s := &Service{Logger: otelzap.New(zap.NewNop()), Data: data, Live: live}
+
+			rec := httptest.NewRecorder()
+			r := request(http.MethodPost, `{"content":"Speed up"}`, thunderdome.RegisteredUserType)
+			r.SetPathValue("feedbackId", otherID)
+			s.handleActionCreate()(rec, r)
+			assert.Equal(t, tc.create, rec.Code)
+			assert.Equal(t, tc.create == http.StatusOK, data.created == "Speed up")
+			assert.Equal(t, tc.create == http.StatusOK, live.refreshed == reviewID)
+
+			rec = httptest.NewRecorder()
+			r = request(http.MethodDelete, "", thunderdome.RegisteredUserType)
+			r.SetPathValue("actionId", otherID)
+			s.handleActionDelete()(rec, r)
+			assert.Equal(t, tc.delete, rec.Code)
+			assert.Equal(t, tc.delete == http.StatusOK, data.deleted == otherID)
 		})
 	}
 }

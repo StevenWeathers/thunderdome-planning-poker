@@ -22,6 +22,7 @@ import (
 //	@Failure		500		object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/work-items [get]
 //	@Router			/storyboards/{storyboardId}/work-items [get]
+//	@Router			/sprint-reviews/{reviewId}/work-items [get]
 func (s *Service) handleGetSessionWorkItems(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.validIDs(w, r, session.SessionID) {
@@ -58,6 +59,7 @@ func (s *Service) handleGetSessionWorkItems(session Session) http.HandlerFunc {
 //	@Failure		409			object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/actions/{actionId}/work-item [post]
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/work-item [post]
+//	@Router			/sprint-reviews/{reviewId}/feedback/{feedbackId}/work-item [post]
 func (s *Service) handleCreateSessionWorkItem(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.validIDs(w, r, session.SessionID, session.RecordID) {
@@ -101,6 +103,7 @@ func (s *Service) handleCreateSessionWorkItem(session Session) http.HandlerFunc 
 //	@Failure		404			object	http.standardJsonResponse{}
 //	@Router			/retros/{retroId}/actions/{actionId}/work-item [delete]
 //	@Router			/storyboards/{storyboardId}/stories/{storyId}/work-item [delete]
+//	@Router			/sprint-reviews/{reviewId}/feedback/{feedbackId}/work-item [delete]
 func (s *Service) handleUnlinkSessionWorkItem(session Session) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if !s.validIDs(w, r, session.SessionID, session.RecordID) {

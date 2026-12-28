@@ -93,6 +93,25 @@ func sprintReviewMarkdown(review *thunderdome.SprintReview) string {
 	b.WriteString("\n## Feedback on the review\n\n")
 	feedbackOf("")
 
+	if len(review.Actions) > 0 {
+		b.WriteString("## Action items\n\n")
+		for _, action := range review.Actions {
+			fmt.Fprintf(&b, "- %s", mdText(action.Content))
+			names := make([]string, 0, len(action.Assignees))
+			for _, user := range action.Assignees {
+				names = append(names, mdText(user.Name))
+			}
+			if len(names) > 0 {
+				fmt.Fprintf(&b, " (%s)", strings.Join(names, ", "))
+			}
+			if action.DueDate != "" {
+				fmt.Fprintf(&b, ", due %s", mdText(action.DueDate))
+			}
+			b.WriteString("\n")
+		}
+		b.WriteString("\n")
+	}
+
 	if notes := strings.TrimSpace(htmlToText(review.Notes)); notes != "" {
 		fmt.Fprintf(&b, "## Notes\n\n%s\n\n", mdText(notes))
 	}

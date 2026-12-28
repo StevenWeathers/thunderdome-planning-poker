@@ -25,6 +25,14 @@ type DataSvc interface {
 	Get(ctx context.Context, reviewID string, userID string) (*thunderdome.SprintReview, error)
 	Delete(ctx context.Context, reviewID string) error
 	CanDelete(ctx context.Context, reviewID string, userID string) (bool, error)
+	ActionRights(ctx context.Context, reviewID string, userID string) (facilitator bool, member bool, err error)
+	CreateAction(ctx context.Context, reviewID string, feedbackID string, content string, dueDate string,
+		assigneeIDs []string) error
+	UpdateAction(ctx context.Context, reviewID string, actionID string, content string, completed bool,
+		dueDate *string) error
+	DeleteAction(ctx context.Context, reviewID string, actionID string) error
+	AddActionAssignee(ctx context.Context, reviewID string, actionID string, userID string) error
+	RemoveActionAssignee(ctx context.Context, reviewID string, actionID string, userID string) error
 	ActiveStatus(ctx context.Context, reviewID string, userID string) error
 	SprintProjectID(ctx context.Context, sprintID string) (string, error)
 	ItemLinks(ctx context.Context, reviewID string, userID string) ([]*thunderdome.SprintReviewItemLink, error)
@@ -36,6 +44,8 @@ type DataSvc interface {
 
 // Live is the running reviews
 type Live interface {
+	// Refresh tells those in a review how it stands
+	Refresh(ctx context.Context, reviewID string)
 	APIEvent(ctx context.Context, reviewID string, userID string, eventType string, value string) (any, error)
 	// Deleted tells those in a review that it is gone
 	Deleted(reviewID string)
@@ -84,7 +94,9 @@ func (s *Service) fail(w http.ResponseWriter, r *http.Request, action string, er
 	case errors.Is(err, thunderdome.ErrSprintReviewInvalid), errors.Is(err, thunderdome.ErrSprintReviewItemInvalid),
 		errors.Is(err, thunderdome.ErrSprintReviewTooManyItems),
 		errors.Is(err, thunderdome.ErrSprintReviewSprintInvalid),
-		errors.Is(err, thunderdome.ErrSprintReviewFeedbackInvalid):
+		errors.Is(err, thunderdome.ErrSprintReviewActionInvalid),
+		errors.Is(err, thunderdome.ErrSprintReviewFeedbackInvalid),
+		errors.Is(err, thunderdome.ErrRetroActionDueDateInvalid):
 		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 	default:
 		s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err),
@@ -499,6 +511,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("POST "+prefix+"/api/sprint-reviews/{reviewId}/items", s.Guard.UserOnly(s.handleAddItems()))
 	router.Handle("GET "+prefix+"/api/sprint-reviews/{reviewId}/item-links", s.Guard.UserOnly(s.handleItemLinks()))
 	router.Handle("GET "+prefix+"/api/sprint-reviews/{reviewId}/mentionable", s.Guard.UserOnly(s.handleMentionable()))
+	s.followUpRoutes(router, prefix)
 	if projectUser != nil {
 		router.Handle("GET "+prefix+"/api/projects/{projectId}/sprint-reviews", projectUser(s.handleListByProject()))
 	}

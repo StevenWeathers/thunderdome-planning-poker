@@ -20,6 +20,9 @@ func TestSprintReviewMarkdown(t *testing.T) {
 			{ID: "f3", ParentID: "f1", ItemID: "1", UserName: "Di", Content: "<p>a reply</p>"},
 			{ID: "f2", UserName: "Cy", Content: "<p>good [link](http://x)</p>"},
 		},
+		Actions: []*thunderdome.RetroAction{{
+			Content: "Speed up", DueDate: "2027-01-15", Assignees: []*thunderdome.User{{Name: "Bo"}},
+		}},
 		Users: []*thunderdome.SprintReviewUser{{Name: "Ana"}, {Name: "Bo"}},
 	})
 
@@ -29,5 +32,6 @@ func TestSprintReviewMarkdown(t *testing.T) {
 	assert.Contains(t, got, "## Skipped\n\n### Search")
 	assert.Contains(t, got, `- Cy: good \[link\](http://x)`)
 	assert.Contains(t, got, "## Notes\n\nShip it")
+	assert.Contains(t, got, "## Action items\n\n- Speed up (Bo), due 2027-01-15")
 	assert.Contains(t, got, "Ana, Bo")
 }
