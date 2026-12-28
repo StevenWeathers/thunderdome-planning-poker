@@ -86,7 +86,7 @@
   {#snippet inThunderdome()}
     <ul>
       <li>
-        A project admin turns on <strong>Tests</strong> among the features in the project's settings. It is off until then.
+        <strong>Tests</strong> is on for a project unless a project admin turns it off among the features in its settings.
       </li>
       <li>
         <strong>Cases</strong> have preconditions, steps with expected results, a priority and labels, and are kept in

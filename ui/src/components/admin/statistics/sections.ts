@@ -248,6 +248,15 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
           ],
         },
         {
+          title: LL.adminStatsGroupTests(),
+          stats: [
+            { key: 'testCaseCount', label: LL.adminStatTestCases() },
+            { key: 'testPlanCount', label: LL.adminStatTestPlans() },
+            { key: 'testRunCount', label: LL.adminStatTestRuns() },
+            { key: 'testResultCount', label: LL.adminStatTestResults() },
+          ],
+        },
+        {
           title: LL.adminStatsGroupAttachments(),
           stats: [
             { key: 'attachmentCount', label: LL.adminStatAttachments() },
@@ -285,6 +294,7 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
           stats: [
             { key: 'projectLast30DaysCount', label: LL.adminStatNewProjects() },
             { key: 'workItemLast30DaysCount', label: LL.adminStatNewWorkItems() },
+            { key: 'testCaseLast30DaysCount', label: LL.adminStatNewTestCases() },
             { key: 'wikiPageLast30DaysCount', label: LL.adminStatNewWikiPages() },
             { key: 'diagramLast30DaysCount', label: LL.adminStatNewDiagrams() },
           ],

@@ -1512,6 +1512,41 @@ test("projects", async () => {
   await shoot("/backlog", "project_backlog", "Gift cards at checkout");
   await shoot("/timeline", "project_timeline", "Faster, calmer checkout", 720);
 
+  // a test run part way through, with a failure to act on
+  const cases: any[] = [];
+  for (const title of [
+    "Pay with a saved card",
+    "Decline an expired card",
+    "Remove a saved card",
+    "Save a card after paying",
+    "Pay with a new card",
+    "Keep the basket when payment fails",
+  ]) {
+    cases.push(await api(facilitator, "POST", `${base}/test-cases`, { title }));
+  }
+  const plan = await api(facilitator, "POST", `${base}/test-plans`, {
+    name: "Checkout 2.0 regression",
+    caseIds: cases.map((c) => c.id),
+  });
+  const run = await api(facilitator, "POST", `${base}/test-plans/${plan.id}/runs`, {
+    build: "2.0.0-rc1",
+    environment: "Staging",
+  });
+  for (const [title, status, who] of [
+    ["Pay with a saved card", "passed", "jordan"],
+    ["Decline an expired card", "failed", "sam"],
+    ["Remove a saved card", "passed", "taylor"],
+    ["Save a card after paying", "passed", "riley"],
+    ["Pay with a new card", "blocked", "morgan"],
+    ["Keep the basket when payment fails", "", "sam"],
+  ] as const) {
+    const { id, revision } = cases.find((c) => c.title === title);
+    const runCase = `${base}/test-runs/${run.id}/cases/${id}`;
+    await api(facilitator, "PUT", `${runCase}/assignee`, { userId: p(who).id });
+    if (status) await api(facilitator, "POST", `${runCase}/results`, { status, revision });
+  }
+  await shoot(`/tests/runs/${run.id}`, "project_tests", "Decline an expired card", 720);
+
   // a burndown of a sprint that began days ago is a short line, so show the velocity of the sprints before it
   await page.goto(`/projects/${project.id}/reports`);
   const velocity = page.getByRole("heading", { name: "Velocity" }).first();

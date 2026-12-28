@@ -19,7 +19,7 @@
   const heroData = {
     title: `Keep the Work Your Team Plans Moving with <span class="bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span> Projects`,
     subtitle:
-      'Boards, sprints, releases and reports for the work itself, in the same place as the games, retrospectives and storyboards that shape it.',
+      'Boards, sprints, releases, tests and reports for the work itself, in the same place as the games, retrospectives and storyboards that shape it.',
     primaryCta: 'Start Your First Project',
     secondaryCta: 'See What You Get',
     highlights: ['Free to start', 'Live for everyone on the board', 'Connected to your ceremonies'],
@@ -103,6 +103,19 @@
       : []),
     diagramFeature($LL),
     {
+      title: 'Test What You Are About to Ship',
+      description:
+        'Keep test cases, plans and results beside the work they check, and decide on a release with the evidence in front of you.',
+      features: [
+        '<strong>Cases worth reusing:</strong> Preconditions, steps with expected results, priorities and labels, kept in folders',
+        '<strong>Plans and runs:</strong> Plan the checks for a release or sprint, run them on a named build and assign cases to people',
+        '<strong>From failure to bug:</strong> Raise a bug from a failed result, or link one you already have',
+        '<strong>See what is proven:</strong> Link cases to work items and see which requirements passed, and which changed since',
+        `<strong>Evidence attached:</strong> Add screenshots and files to cases and results${planNote}`,
+      ],
+      shot: { name: 'project_tests', alt: 'A test run with its build, result counts and the result of each case' },
+    },
+    {
       title: 'Roadmaps You Can Drag Around',
       description: 'Show stakeholders what is coming, and change the plan by moving a bar.',
       features: [
@@ -179,6 +192,7 @@
     { slug: 'blameless-postmortems', label: $LL.postmortemGuideLink() },
     { slug: 'customer-feedback-loops', label: $LL.feedbackLoopsGuideLink() },
     { slug: 'capacity-planning', label: $LL.capacityGuideLink() },
+    { slug: 'test-management', label: $LL.testManagementGuideLink() },
     { slug: 'scrum', label: $LL.scrumGuideLink() },
     { slug: 'kanban', label: $LL.kanbanGuideLink() },
     { slug: 'shape-up', label: $LL.shapeUpGuideLink() },

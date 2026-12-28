@@ -27,7 +27,15 @@ vi.mock('../../config', async importOriginal => {
 const areas: Record<string, unknown> = {
   users: { counts: { registeredUserCount: 1234, unregisteredUserCount: 5, apikeyCount: 9 }, breakdowns: {} },
   projects: {
-    counts: { projectCount: 3, attachmentStorageBytes: 5 * 1024 * 1024 },
+    counts: {
+      projectCount: 3,
+      attachmentStorageBytes: 5 * 1024 * 1024,
+      testCaseCount: 21,
+      testPlanCount: 4,
+      testRunCount: 8,
+      testResultCount: 1500,
+      testCaseLast30DaysCount: 6,
+    },
     breakdowns: { workItemCountsByType: { bug: 101, story: 202 } },
   },
   integrations: {
@@ -117,6 +125,11 @@ describe('Admin statistics page', () => {
     await expect.element(stat('workItemCountsByType-bug')).toHaveTextContent(/bug\s*101/);
     await expect.element(stat('workItemCountsByType-story')).toHaveTextContent(/story\s*202/);
     await expect.element(stat('attachmentStorageBytes')).toHaveTextContent('5 MB');
+    await expect.element(stat('testCaseCount')).toHaveTextContent(/Test cases\s*21/);
+    await expect.element(stat('testPlanCount')).toHaveTextContent(/Test plans\s*4/);
+    await expect.element(stat('testRunCount')).toHaveTextContent(/Test runs\s*8/);
+    await expect.element(stat('testResultCount')).toHaveTextContent(/Test results\s*1,500/);
+    await expect.element(stat('testCaseLast30DaysCount')).toHaveTextContent(/New test cases\s*6/);
 
     await section('Integrations').click();
     await expect.element(stat('integrationConnectionsByProvider-jira_cloud')).toHaveTextContent(/Jira Cloud\s*2/);

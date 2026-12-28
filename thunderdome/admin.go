@@ -121,6 +121,11 @@ type ApplicationStats struct {
 	ShoutoutCount                 int            `json:"shoutoutCount"`
 	PrivateFeedbackCount          int            `json:"privateFeedbackCount"`
 	OrganizationWebhookCount      int            `json:"organizationWebhookCount"`
+	TestCaseCount                 int            `json:"testCaseCount"`
+	TestCaseLast30DaysCount       int            `json:"testCaseLast30DaysCount"`
+	TestPlanCount                 int            `json:"testPlanCount"`
+	TestRunCount                  int            `json:"testRunCount"`
+	TestResultCount               int            `json:"testResultCount"`
 	// IntegrationConnectionsByProvider is keyed by provider, e.g. "jira_cloud", "linear"
 	IntegrationConnectionsByProvider map[string]int `json:"integrationConnectionsByProvider"`
 }

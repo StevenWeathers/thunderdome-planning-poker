@@ -61,6 +61,7 @@ export const previewStamps: Record<string, string> = {
   sprint_review_summary: '20261228',
   test_management_guide: '20261227',
   test_management_guide_tile: '20261227',
+  project_tests: '20261228',
 };
 
 export interface Shot {
