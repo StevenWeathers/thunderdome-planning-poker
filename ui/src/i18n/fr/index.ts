@@ -9251,6 +9251,9 @@ const fr: Translation = {
   testUnassigned: 'Non attribué',
   testAssignee: 'Qui exécute {name:string}',
   notificationTestCaseAssigned: '{actor:string} vous a demandé de tester {name:string}',
+  testBugs: 'Bogues',
+  testBugCreate: 'Créer un bogue',
+  testBugLink: 'Lier un bogue existant',
 };
 
 export default fr;

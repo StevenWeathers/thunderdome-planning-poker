@@ -9202,6 +9202,9 @@ const it: Translation = {
   testUnassigned: 'Non assegnato',
   testAssignee: 'Chi esegue {name:string}',
   notificationTestCaseAssigned: '{actor:string} ti ha assegnato il test {name:string}',
+  testBugs: 'Bug',
+  testBugCreate: 'Crea bug',
+  testBugLink: 'Collega un bug esistente',
 };
 
 export default it;

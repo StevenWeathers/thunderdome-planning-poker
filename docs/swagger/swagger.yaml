@@ -18755,6 +18755,11 @@ definitions:
     type: object
   thunderdome.TestResult:
     properties:
+      bugs:
+        description: Bugs are the work items linked to a failure
+        items:
+          $ref: '#/definitions/thunderdome.TestLinkedItem'
+        type: array
       caseFiles:
         description: CaseFiles are the case's files as they were, Files those of the
           result itself
@@ -18787,6 +18792,13 @@ definitions:
         type: array
       title:
         type: string
+    type: object
+  thunderdome.TestResultBugInput:
+    properties:
+      itemId:
+        type: string
+    required:
+    - itemId
     type: object
   thunderdome.TestResultInput:
     properties:
@@ -18845,12 +18857,18 @@ definitions:
     properties:
       case:
         $ref: '#/definitions/thunderdome.TestCase'
+      releaseId:
+        description: ReleaseID and SprintID are the plan's, which a bug raised from
+          a result starts with
+        type: string
       results:
         items:
           $ref: '#/definitions/thunderdome.TestResult'
         type: array
       run:
         $ref: '#/definitions/thunderdome.TestRun'
+      sprintId:
+        type: string
     type: object
   thunderdome.TestRunCasesInput:
     properties:
@@ -119584,6 +119602,47 @@ paths:
       summary: Download Test Case Attachment
       tags:
       - test
+  /projects/{projectId}/test-cases/{caseId}/bugs:
+    get:
+      description: get the bugs linked to any result of a test case
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TestLinkedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Case Bugs
+      tags:
+      - test
   /projects/{projectId}/test-cases/{caseId}/items:
     get:
       description: get the work items a test case is linked to
@@ -120788,6 +120847,110 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Test Result Attachment
+      tags:
+      - test
+  /projects/{projectId}/test-runs/{runId}/results/{resultId}/bugs:
+    post:
+      consumes:
+      - application/json
+      description: links a work item to a failed result of an open run, and relates
+        it to the work items of the result's case
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test run ID
+        in: path
+        name: runId
+        required: true
+        type: string
+      - description: the result ID
+        in: path
+        name: resultId
+        required: true
+        type: string
+      - description: the bug
+        in: body
+        name: bug
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestResultBugInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Bug To Test Result
+      tags:
+      - test
+  /projects/{projectId}/test-runs/{runId}/results/{resultId}/bugs/{itemId}:
+    delete:
+      description: takes a bug off a failed result of an open run
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test run ID
+        in: path
+        name: runId
+        required: true
+        type: string
+      - description: the result ID
+        in: path
+        name: resultId
+        required: true
+        type: string
+      - description: the bug's item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Bug From Test Result
       tags:
       - test
   /projects/{projectId}/time-categories:

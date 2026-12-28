@@ -9132,6 +9132,9 @@ const ru: Translation = {
   testUnassigned: 'Не назначен',
   testAssignee: 'Кто выполняет {name:string}',
   notificationTestCaseAssigned: '{actor:string} назначил вам проверить {name:string}',
+  testBugs: 'Ошибки',
+  testBugCreate: 'Создать ошибку',
+  testBugLink: 'Связать существующую ошибку',
 };
 
 export default ru;

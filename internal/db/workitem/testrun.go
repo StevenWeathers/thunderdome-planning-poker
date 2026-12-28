@@ -294,7 +294,15 @@ func (s *Service) GetTestRunCase(ctx context.Context, projectID string, runID st
 		return nil, err
 	}
 
-	return &thunderdome.TestRunCaseDetail{Run: *run, Case: testCase, Results: results}, nil
+	detail := &thunderdome.TestRunCaseDetail{Run: *run, Case: testCase, Results: results}
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT COALESCE(release_id::text, ''), COALESCE(sprint_id::text, '') FROM thunderdome.test_plan WHERE id = $1`,
+		run.PlanID,
+	).Scan(&detail.ReleaseID, &detail.SprintID); err != nil {
+		return nil, fmt.Errorf("get test plan scope error: %w", err)
+	}
+
+	return detail, nil
 }
 
 // listTestResults reads the results matching the condition over tr, newest first, with their files
@@ -306,7 +314,11 @@ func listTestResults(ctx context.Context, q querier, condition string, args ...a
 				FROM thunderdome.test_result_file f
 				JOIN thunderdome.test_case_attachment a ON a.id = f.attachment_id WHERE f.result_id = tr.id), '[]'),
 			COALESCE((SELECT json_agg(json_build_object('id', a.id, 'name', a.name, 'size', a.size) ORDER BY a.created_at)
-				FROM thunderdome.test_case_attachment a WHERE a.result_id = tr.id), '[]')
+				FROM thunderdome.test_case_attachment a WHERE a.result_id = tr.id), '[]'),
+			COALESCE((SELECT json_agg(json_build_object('id', i.id, 'itemKey', COALESCE(i.item_key, ''), 'title', i.title)
+					ORDER BY i.item_key)
+				FROM thunderdome.test_result_bug b
+				JOIN thunderdome.project_item i ON i.id = b.item_id WHERE b.result_id = tr.id), '[]')
 		FROM thunderdome.test_result tr
 		LEFT JOIN thunderdome.users u ON u.id = tr.recorded_by
 		WHERE `+condition+`
@@ -319,13 +331,13 @@ func listTestResults(ctx context.Context, q querier, condition string, args ...a
 	results := make([]*thunderdome.TestResult, 0)
 	for rows.Next() {
 		r := &thunderdome.TestResult{}
-		var steps, caseFiles, files []byte
+		var steps, caseFiles, files, bugs []byte
 		if err := rows.Scan(&r.ID, &r.Status, &r.Note, &r.Title, &r.Preconditions, &steps, &r.CaseRevision,
-			&r.RecordedBy, &r.RecordedByName, &r.CreatedAt, &caseFiles, &files); err != nil {
+			&r.RecordedBy, &r.RecordedByName, &r.CreatedAt, &caseFiles, &files, &bugs); err != nil {
 			return nil, fmt.Errorf("scan test result error: %w", err)
 		}
 		if err := errors.Join(json.Unmarshal(steps, &r.Steps), json.Unmarshal(caseFiles, &r.CaseFiles),
-			json.Unmarshal(files, &r.Files)); err != nil {
+			json.Unmarshal(files, &r.Files), json.Unmarshal(bugs, &r.Bugs)); err != nil {
 			return nil, fmt.Errorf("read test result error: %w", err)
 		}
 		results = append(results, r)

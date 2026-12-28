@@ -9083,6 +9083,9 @@ const en: BaseTranslation = {
   testUnassigned: 'Unassigned',
   testAssignee: 'Who runs {name:string}',
   notificationTestCaseAssigned: '{actor:string} assigned you to test {name:string}',
+  testBugs: 'Bugs',
+  testBugCreate: 'Create bug',
+  testBugLink: 'Link existing bug',
 };
 
 export default en;

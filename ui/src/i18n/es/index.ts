@@ -9198,6 +9198,9 @@ const es: Translation = {
   testUnassigned: 'Sin asignar',
   testAssignee: 'Quién ejecuta {name:string}',
   notificationTestCaseAssigned: '{actor:string} te asignó probar {name:string}',
+  testBugs: 'Errores',
+  testBugCreate: 'Crear error',
+  testBugLink: 'Vincular un error existente',
 };
 
 export default es;

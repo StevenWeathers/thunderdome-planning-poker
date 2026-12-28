@@ -103,6 +103,36 @@ describe('test plans and runs', () => {
     });
   });
 
+  it('links an existing bug to a failure', async () => {
+    const result = {
+      id: 'res1',
+      status: 'failed',
+      note: '',
+      title: 'Sign in',
+      preconditions: '',
+      steps: [],
+      caseRevision: 3,
+      recordedByName: 'Tess',
+      createdAt: '2026-01-01T00:00:00Z',
+      caseFiles: [],
+      files: [],
+      bugs: [],
+    };
+    const xfetch = server({
+      '/test-runs/r1/cases/c1': { run, case: testCase, results: [result], releaseId: '', sprintId: '' },
+      '/items?search=blank&limit=20': [{ id: 'i9', itemKey: 'SHOP-9', title: 'Blank page' }],
+    });
+    render(ProjectTestRunCase, { ...props(xfetch), runId: 'r1', caseId: 'c1' });
+
+    await page.getByLabelText('Link existing bug').fill('blank');
+    await page.getByTestId('test-item-option').click();
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/test-runs/r1/results/res1/bugs', {
+      method: 'POST',
+      body: { itemId: 'i9' },
+    });
+  });
+
   it('can’t record in a closed run', async () => {
     const closed = { ...run, closedAt: '2026-01-02T00:00:00Z' };
     const xfetch = server({ '/test-runs/r1/cases/c1': { run: closed, case: testCase, results: [] } });
