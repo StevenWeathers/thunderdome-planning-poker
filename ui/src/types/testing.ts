@@ -24,6 +24,7 @@ export type TestCase = TestCaseSummary & {
   steps: TestStep[];
   revision: number;
   createdBy: string;
+  changedSinceRun?: boolean;
 };
 
 export type TestLinkedItem = {
@@ -100,3 +101,5 @@ export type TestFolder = {
   name: string;
   caseCount: number;
 };
+
+export type TestSummary = { counts: TestCounts; runs: TestRun[] };

@@ -3429,6 +3429,7 @@ const en: BaseTranslation = {
   sprintReviewNoItems: 'No items yet.',
   sprintReviewPresenting: 'Presenting now',
   sprintReviewPresent: 'Present this item',
+  sprintReviewMarkPresented: 'Mark as presented',
   sprintReviewBackToCurrent: 'Go to the item being presented',
   sprintReviewShown: 'Shown',
   sprintReviewSkipped: 'Skipped',
@@ -4698,7 +4699,7 @@ const en: BaseTranslation = {
   projectTemplateDeleteConfirm: 'Delete the template {name}? Projects made from it are not changed.',
   projectTemplateSaveTitle: 'Save as template',
   projectTemplateSaveHint:
-    "Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, sprints, comments, attachments and integrations are left out.",
+    "Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, sprints, comments, attachments and integrations are left out. Test cases are kept as text, without images and files.",
   projectTemplateName: 'Template name',
   projectTemplateSave: 'Save as template',
   projectTemplateSaved: 'The template was saved',
@@ -8800,7 +8801,7 @@ const en: BaseTranslation = {
     wikiItemsCurrentSprint: 'The running cycle',
     projectFeatureSprints: 'Cycles',
     projectTemplateSaveHint:
-      "Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, cycles, comments, attachments and integrations are left out.",
+      "Saves this project's features, board settings, automation, labels, work item settings and sample work items, for new projects to start from. People, cycles, comments, attachments and integrations are left out. Test cases are kept as text, without images and files.",
     reportTotal: 'Total in cycle',
     reportNoVelocity: 'Complete a cycle to see velocity.',
     reportAverage: 'Average completed, last {count:number} {{cycle|cycles}}: {value:number}',
@@ -9086,6 +9087,7 @@ const en: BaseTranslation = {
   testBugs: 'Bugs',
   testBugCreate: 'Create bug',
   testBugLink: 'Link existing bug',
+  testSummary: 'Test results',
   appSubtitleReviews: 'Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping',
   paidPlansNote: ' (paid plans)',
   sprintReviewLandingHeroTitle: 'Sprint Reviews your stakeholders can take part in',

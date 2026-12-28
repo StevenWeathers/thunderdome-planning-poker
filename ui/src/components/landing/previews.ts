@@ -33,10 +33,10 @@ export const previewStamps: Record<string, string> = {
   daily_standup_guide_tile: '20261221',
   sprint_planning_guide: '20261221',
   sprint_planning_guide_tile: '20261221',
-  sprint_review_guide: '20261227',
-  sprint_review_guide_follow_ups: '20261227',
-  sprint_review_guide_summary: '20261227',
-  sprint_review_guide_tile: '20261227',
+  sprint_review_guide: '20261228',
+  sprint_review_guide_follow_ups: '20261228',
+  sprint_review_guide_summary: '20261228',
+  sprint_review_guide_tile: '20261228',
   backlog_refinement_guide: '20261221',
   backlog_refinement_guide_tile: '20261221',
   planning_poker_guide: '20261221',
@@ -59,6 +59,8 @@ export const previewStamps: Record<string, string> = {
   sprint_review_present: '20261228',
   sprint_review_follow_up: '20261228',
   sprint_review_summary: '20261228',
+  test_management_guide: '20261227',
+  test_management_guide_tile: '20261227',
 };
 
 export interface Shot {

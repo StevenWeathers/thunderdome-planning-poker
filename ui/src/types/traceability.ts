@@ -1,5 +1,6 @@
 import type { WikiApprovalStatus } from './wiki';
 import type { LinkedItem } from './workitem';
+import type { TestResultStatus } from './testing';
 
 export type TraceWork = LinkedItem & {
   /** whether it builds the requirement or proves it is met */
@@ -29,6 +30,9 @@ export type TraceRequirement = LinkedItem & {
   workDone: number;
   progress: number;
   verified: boolean;
+  tests?: { id: string; title: string; status: TestResultStatus | ''; changedSinceRun: boolean }[];
+  /** what those cases say together, empty without any */
+  verdict?: '' | 'passed' | 'failed' | 'notRun';
   /** where its sign-off is, empty without reviewers */
   approvalStatus?: WikiApprovalStatus;
   /** requirements derived from it */

@@ -1,7 +1,9 @@
 package db_test
 
 import (
+	"bytes"
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -438,4 +440,177 @@ func TestTestBugs(t *testing.T) {
 	bugs, err = items.ListTestCaseBugs(ctx, project, testCase.ID)
 	require.NoError(t, err)
 	assert.Empty(t, bugs)
+}
+
+func TestTestTraceability(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	viewer := thunderdome.ItemViewer{IsAdmin: true}
+	lookups, err := items.GetProjectItemLookups(ctx, project)
+	require.NoError(t, err)
+	var requirementType string
+	for _, lookup := range lookups.Types {
+		if lookup.IsRequirement {
+			requirementType = lookup.ID
+			break
+		}
+	}
+	require.NotEmpty(t, requirementType)
+	input := thunderdome.ItemInput{Title: "Customers can pay", TypeID: requirementType}
+	require.NoError(t, input.Normalize())
+	requirement, err := items.CreateItem(ctx, project, user, input)
+	require.NoError(t, err)
+	release := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '1.0') RETURNING id`, project)
+	other := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '2.0') RETURNING id`, project)
+	_, err = d.DB.ExecContext(ctx, `UPDATE thunderdome.project_item SET release_id = $1 WHERE id = $2`, release, requirement.ID)
+	require.NoError(t, err)
+
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+	require.NoError(t, items.LinkTestCaseItem(ctx, project, testCase.ID, requirement.ID))
+
+	trace := func(releaseID string) *thunderdome.TraceRequirement {
+		report, err := items.GetTraceability(ctx, project, releaseID, viewer)
+		require.NoError(t, err)
+		require.Len(t, report.Requirements, 1)
+		return report.Requirements[0]
+	}
+	record := func(releaseID, status string) {
+		plan, err := items.CreateTestPlan(ctx, project,
+			thunderdome.TestPlanInput{Name: status, ReleaseID: releaseID, CaseIDs: []string{testCase.ID}})
+		require.NoError(t, err)
+		run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+		require.NoError(t, err)
+		read, err := items.GetTestCase(ctx, project, testCase.ID)
+		require.NoError(t, err)
+		_, err = items.RecordTestResult(ctx, project, run.ID, testCase.ID, user,
+			thunderdome.TestResultInput{Status: status, Revision: read.Revision})
+		require.NoError(t, err)
+	}
+
+	assert.Equal(t, thunderdome.TestVerdictNotRun, trace("").Verdict)
+	record(release, "passed")
+	record(other, "failed")
+	assert.Equal(t, "failed", trace("").Verdict, "the latest of all results")
+	passed := trace(release)
+	assert.Equal(t, "passed", passed.Verdict, "another release's plans don't count")
+	assert.True(t, passed.Verified)
+
+	_, err = items.UpdateTestCase(ctx, project, testCase.ID, thunderdome.TestCaseInput{Title: "Pay by card"})
+	require.NoError(t, err)
+	assert.True(t, trace(release).Tests[0].ChangedSinceRun)
+	read, err := items.GetTestCase(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	assert.False(t, read.ChangedSinceRun, "its latest result failed")
+
+	_, err = d.DB.ExecContext(ctx,
+		`INSERT INTO thunderdome.project_disabled_feature (project_id, feature) VALUES ($1, 'tests') ON CONFLICT DO NOTHING`, project)
+	require.NoError(t, err)
+	off := trace("")
+	assert.Empty(t, off.Verdict)
+	assert.Empty(t, off.Tests)
+}
+
+func TestTestSummary(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	release := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '1.0') RETURNING id`, project)
+	var caseIDs []string
+	for _, title := range []string{"Pay", "Refund"} {
+		c, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: title})
+		require.NoError(t, err)
+		caseIDs = append(caseIDs, c.ID)
+	}
+	plan, err := items.CreateTestPlan(ctx, project,
+		thunderdome.TestPlanInput{Name: "Smoke", ReleaseID: release, CaseIDs: slices.Clone(caseIDs)})
+	require.NoError(t, err)
+
+	summary, err := items.GetTestSummary(ctx, project, release, "")
+	require.NoError(t, err)
+	assert.Equal(t, thunderdome.TestCounts{NotRun: 2}, summary.Counts, "planned but never run")
+	assert.Empty(t, summary.Runs)
+
+	// a later run's result stands over an earlier one's
+	for _, status := range []string{"failed", "passed"} {
+		run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+		require.NoError(t, err)
+		_, err = items.RecordTestResult(ctx, project, run.ID, caseIDs[0], user,
+			thunderdome.TestResultInput{Status: status, Revision: 1})
+		require.NoError(t, err)
+	}
+	summary, err = items.GetTestSummary(ctx, project, release, "")
+	require.NoError(t, err)
+	assert.Equal(t, thunderdome.TestCounts{Passed: 1, NotRun: 1}, summary.Counts)
+	assert.Len(t, summary.Runs, 2)
+}
+
+func TestTestCopies(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	files, err := storage.NewFilesystem(storage.FilesystemConfig{Path: t.TempDir()})
+	require.NoError(t, err)
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(),
+		Storage: storage.NewWithBackends(storage.Filesystem, files)}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+
+	parent, err := items.CreateTestFolder(ctx, project, thunderdome.TestFolderInput{Name: "Zebra"})
+	require.NoError(t, err)
+	child, err := items.CreateTestFolder(ctx, project, thunderdome.TestFolderInput{Name: "Apple", ParentID: parent.ID})
+	require.NoError(t, err)
+	image := `<img src="/api/projects/` + project + `/images/00000000-0000-0000-0000-000000000001">`
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{
+		Title: "Pay", FolderID: child.ID, Labels: []string{"smoke"},
+		Steps: []thunderdome.TestStep{{Action: "<p>Pay</p>" + image}},
+	})
+	require.NoError(t, err)
+	attached, err := items.CreateTestCaseAttachment(ctx, project, testCase.ID, user,
+		thunderdome.ItemAttachmentFile{Name: "card.txt", ContentType: "text/plain", Data: []byte("4242")}, 1000)
+	require.NoError(t, err)
+
+	t.Run("a template keeps folders and case text, without images and files", func(t *testing.T) {
+		template, err := items.CreateProjectTemplate(ctx, project, user, thunderdome.ProjectTemplateInput{Name: "Tested"})
+		require.NoError(t, err)
+		made := &thunderdome.Project{ProjectKey: "CPY", Name: "copy", TeamID: &f.team}
+		require.NoError(t, items.CreateProjectFromTemplate(ctx, made, template.ID, user, true))
+
+		folders, err := items.ListTestFolders(ctx, made.ID)
+		require.NoError(t, err)
+		require.Len(t, folders, 2)
+		byName := map[string]*thunderdome.TestFolder{folders[0].Name: folders[0], folders[1].Name: folders[1]}
+		assert.Equal(t, byName["Zebra"].ID, byName["Apple"].ParentID)
+
+		var id, steps string
+		require.NoError(t, d.DB.QueryRowContext(ctx,
+			`SELECT id, steps::text FROM thunderdome.test_case WHERE project_id = $1`, made.ID).Scan(&id, &steps))
+		assert.NotContains(t, steps, "<img")
+		copied, err := items.GetTestCase(ctx, made.ID, id)
+		require.NoError(t, err)
+		assert.Equal(t, byName["Apple"].ID, copied.FolderID)
+		assert.Equal(t, []string{"smoke"}, copied.Labels)
+		left, _, err := items.ListTestCaseAttachments(ctx, made.ID, id)
+		require.NoError(t, err)
+		assert.Empty(t, left)
+	})
+
+	t.Run("an export holds the tests and their files", func(t *testing.T) {
+		var out bytes.Buffer
+		require.NoError(t, items.ExportProject(ctx, project, &out))
+		exported := readExport(t, out.Bytes())
+
+		assert.Len(t, jsonLines(t, exported["data/test_folders.jsonl"]), 2)
+		assert.Len(t, jsonLines(t, exported["data/test_cases.jsonl"]), 1)
+		assert.NotContains(t, string(exported["data/test_attachments.jsonl"]), "storage")
+		assert.Equal(t, []byte("4242"), exported["test-attachments/"+attached.ID+"/card.txt"])
+		assert.Contains(t, exported, "data/test_results.jsonl")
+	})
 }

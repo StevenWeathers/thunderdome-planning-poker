@@ -402,6 +402,11 @@ func (s *Service) snapshotProject(ctx context.Context, projectID string, itemIDs
 	}
 	content.Items = items
 
+	content.TestFolders, content.TestCases, err = s.snapshotTests(ctx, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+
 	return content, len(items), nil
 }
 
@@ -646,6 +651,9 @@ func (s *Service) applyTemplate(ctx context.Context, tx *sql.Tx, projectID strin
 		return err
 	}
 	if err := s.applyTemplateItems(ctx, tx, projectID, userID, content, ids); err != nil {
+		return err
+	}
+	if err := applyTemplateTests(ctx, tx, projectID, userID, content); err != nil {
 		return err
 	}
 	if custom {

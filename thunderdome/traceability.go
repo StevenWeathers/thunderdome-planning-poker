@@ -55,8 +55,15 @@ type TraceRequirement struct {
 	Progress int `json:"progress"`
 	// ApprovalStatus is where its sign off is, empty without reviewers
 	ApprovalStatus string `json:"approvalStatus"`
-	// Verified is set when done work verifies it
+	// Verified is set when done work verifies it. A requirement with test cases, where the project's Tests are on, is
+	// verified only when they all passed.
 	Verified bool `json:"verified"`
+	// Tests are the test cases linked to it and to the requirements derived from it, none while Tests are off
+	Tests []*TraceTestCase `json:"tests"`
+	// Verdict is passed, failed or notRun from those cases, empty without any
+	Verdict string `json:"verdict"`
+	// VerifiedByWork is what done work says, whatever the tests say
+	VerifiedByWork bool `json:"-"`
 	// Children is how many requirements derive from it
 	Children int `json:"children"`
 	// Gap is TraceGapNoWork, TraceGapWorkNotDone or empty
@@ -76,3 +83,36 @@ type Traceability struct {
 
 // TraceabilityWithoutRequirementLimit is the most work without a requirement the report lists
 const TraceabilityWithoutRequirementLimit = 500
+
+// TestVerdictNotRun is the verdict of cases that haven't all passed, none of which failed
+const TestVerdictNotRun = "notRun"
+
+// TraceTestCase is a test case checking a requirement, with its latest result
+type TraceTestCase struct {
+	ID    string `json:"id"`
+	Title string `json:"title"`
+	// Status is the latest result that counts, empty while not run
+	Status string `json:"status"`
+	// ChangedSinceRun is set when the case was edited after it passed
+	ChangedSinceRun bool `json:"changedSinceRun"`
+}
+
+// TestVerdict is what the latest results of cases say together: failed if any failed, passed if all passed, otherwise
+// not run, which covers blocked and skipped ones. Empty without cases.
+func TestVerdict(cases []*TraceTestCase) string {
+	if len(cases) == 0 {
+		return ""
+	}
+	verdict := TestResultPassed
+	for _, c := range cases {
+		switch c.Status {
+		case TestResultFailed:
+			return TestResultFailed
+		case TestResultPassed:
+		default:
+			verdict = TestVerdictNotRun
+		}
+	}
+
+	return verdict
+}

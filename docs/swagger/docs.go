@@ -156290,6 +156290,76 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/test-summary": {
+            "get": {
+                "description": "counts where the cases of the test plans of a release or a sprint stand, and lists their runs",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "test"
+                ],
+                "summary": "Get Test Summary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release, when not asking for a sprint",
+                        "name": "releaseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint, when not asking for a release",
+                        "name": "sprintId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.TestSummary"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/time-categories": {
             "get": {
                 "description": "get the categories time that isn't on a work item is logged against, in order",
@@ -238769,6 +238839,10 @@ const docTemplate = `{
                 "archivedAt": {
                     "type": "string"
                 },
+                "changedSinceRun": {
+                    "description": "ChangedSinceRun is set when the case was edited after it last passed",
+                    "type": "boolean"
+                },
                 "createdAt": {
                     "type": "string"
                 },
@@ -239313,6 +239387,20 @@ const docTemplate = `{
                 }
             }
         },
+        "thunderdome.TestSummary": {
+            "type": "object",
+            "properties": {
+                "counts": {
+                    "$ref": "#/definitions/thunderdome.TestCounts"
+                },
+                "runs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TestRun"
+                    }
+                }
+            }
+        },
         "thunderdome.TimeCategory": {
             "type": "object",
             "properties": {
@@ -239654,11 +239742,22 @@ const docTemplate = `{
                 "status": {
                     "$ref": "#/definitions/thunderdome.LinkedItemStatus"
                 },
+                "tests": {
+                    "description": "Tests are the test cases linked to it and to the requirements derived from it, none while Tests are off",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TraceTestCase"
+                    }
+                },
                 "title": {
                     "type": "string"
                 },
+                "verdict": {
+                    "description": "Verdict is passed, failed or notRun from those cases, empty without any",
+                    "type": "string"
+                },
                 "verified": {
-                    "description": "Verified is set when done work verifies it",
+                    "description": "Verified is set when done work verifies it. A requirement with test cases, where the project's Tests are on, is\nverified only when they all passed.",
                     "type": "boolean"
                 },
                 "work": {
@@ -239674,6 +239773,25 @@ const docTemplate = `{
                 "workTotal": {
                     "description": "WorkTotal and WorkDone count the work that satisfies it, leaving out work that was not delivered",
                     "type": "integer"
+                }
+            }
+        },
+        "thunderdome.TraceTestCase": {
+            "type": "object",
+            "properties": {
+                "changedSinceRun": {
+                    "description": "ChangedSinceRun is set when the case was edited after it passed",
+                    "type": "boolean"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "status": {
+                    "description": "Status is the latest result that counts, empty while not run",
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
                 }
             }
         },

@@ -23,6 +23,8 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("DELETE "+links+"/{itemId}", projectUser(s.handleTestCaseItemUnlink()))
 	router.Handle("GET "+path+"/items/{itemId}/test-cases", projectUser(s.handleGetItemTestCases()))
 
+	router.Handle("GET "+path+"/test-summary", projectUser(s.handleGetTestSummary()))
+
 	plans := path + "/test-plans"
 	router.Handle("GET "+plans, projectUser(s.handleGetTestPlans()))
 	router.Handle("POST "+plans, projectUser(s.handleTestPlanCreate()))

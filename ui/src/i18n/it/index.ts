@@ -3463,6 +3463,7 @@ const it: Translation = {
   sprintReviewNoItems: 'Ancora nessun elemento.',
   sprintReviewPresenting: 'In presentazione',
   sprintReviewPresent: 'Presenta questo elemento',
+  sprintReviewMarkPresented: 'Segna come presentato',
   sprintReviewBackToCurrent: 'Vai all’elemento in presentazione',
   sprintReviewShown: 'Mostrato',
   sprintReviewSkipped: 'Saltato',
@@ -4743,7 +4744,7 @@ const it: Translation = {
   projectTemplateDeleteConfirm: 'Eliminare il modello {name}? I progetti creati da esso non cambiano.',
   projectTemplateSaveTitle: 'Salva come modello',
   projectTemplateSaveHint:
-    'Salva le funzionalità, le impostazioni della bacheca, l’automazione, le etichette, le impostazioni degli elementi di lavoro e gli elementi di esempio di questo progetto, perché i nuovi progetti partano da essi. Persone, sprint, commenti, allegati e integrazioni sono esclusi.',
+    'Salva le funzionalità, le impostazioni della bacheca, l’automazione, le etichette, le impostazioni degli elementi di lavoro e gli elementi di esempio di questo progetto, perché i nuovi progetti partano da essi. Persone, sprint, commenti, allegati e integrazioni sono esclusi. I casi di test sono conservati come testo, senza immagini né file.',
   projectTemplateName: 'Nome del modello',
   projectTemplateSave: 'Salva come modello',
   projectTemplateSaved: 'Il modello è stato salvato',
@@ -8917,7 +8918,7 @@ const it: Translation = {
     wikiItemsCurrentSprint: 'Il ciclo in corso',
     projectFeatureSprints: 'Cicli',
     projectTemplateSaveHint:
-      'Salva le funzionalità, le impostazioni della bacheca, l’automazione, le etichette, le impostazioni degli elementi di lavoro e gli elementi di esempio di questo progetto, perché i nuovi progetti partano da essi. Persone, cicli, commenti, allegati e integrazioni sono esclusi.',
+      'Salva le funzionalità, le impostazioni della bacheca, l’automazione, le etichette, le impostazioni degli elementi di lavoro e gli elementi di esempio di questo progetto, perché i nuovi progetti partano da essi. Persone, cicli, commenti, allegati e integrazioni sono esclusi. I casi di test sono conservati come testo, senza immagini né file.',
     reportTotal: 'Totale nel ciclo',
     reportNoVelocity: 'Completa un ciclo per vedere la velocità.',
     reportAverage: 'Media completata, {count:number} {{ultimo ciclo|ultimi cicli}}: {value:number}',
@@ -9205,6 +9206,7 @@ const it: Translation = {
   testBugs: 'Bug',
   testBugCreate: 'Crea bug',
   testBugLink: 'Collega un bug esistente',
+  testSummary: 'Risultati dei test',
   appSubtitleReviews: 'Planning Poker, retrospettive, Sprint Review e Story Mapping open source',
   paidPlansNote: ' (piani a pagamento)',
   sprintReviewLandingHeroTitle: 'Sprint Review a cui partecipano gli stakeholder',

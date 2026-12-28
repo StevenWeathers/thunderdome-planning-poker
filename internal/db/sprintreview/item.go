@@ -298,26 +298,17 @@ func (s *Service) SetItemStatus(ctx context.Context, reviewID string, itemID str
 	})
 }
 
-// SetCurrentItem is the item the facilitator is showing, which is then shown, or none when itemID is empty. Its time
-// box starts again.
+// SetCurrentItem is the item the facilitator is showing, or none when itemID is empty. Its time box starts again. It
+// counts as shown only once marked so.
 func (s *Service) SetCurrentItem(ctx context.Context, reviewID string, itemID string) error {
 	return s.change(ctx, reviewID, "current item", func(tx *sql.Tx) error {
-		if itemID != "" {
-			result, err := tx.ExecContext(ctx,
-				`UPDATE thunderdome.sprint_review_item SET status = $3 WHERE sprint_review_id = $1 AND id = $2`,
-				reviewID, itemID, thunderdome.SprintReviewItemShown)
-			if err := requireRow(result, err, "current item", thunderdome.ErrSprintReviewItemInvalid); err != nil {
-				return err
-			}
-		}
-		if _, err := tx.ExecContext(ctx,
+		result, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.sprint_review SET current_item_id = NULLIF($2, '')::uuid,
 				current_item_started_at = CASE WHEN $2 = '' THEN NULL ELSE NOW() END
-			WHERE id = $1`, reviewID, itemID); err != nil {
-			return fmt.Errorf("sprint review current item error: %w", err)
-		}
+			WHERE id = $1 AND ($2 = '' OR EXISTS (SELECT 1 FROM thunderdome.sprint_review_item i
+				WHERE i.sprint_review_id = $1 AND i.id::text = $2))`, reviewID, itemID)
 
-		return nil
+		return requireRow(result, err, "current item", thunderdome.ErrSprintReviewItemInvalid)
 	})
 }
 

@@ -3461,6 +3461,7 @@ const es: Translation = {
   sprintReviewNoItems: 'Todavía no hay elementos.',
   sprintReviewPresenting: 'Presentándose ahora',
   sprintReviewPresent: 'Presentar este elemento',
+  sprintReviewMarkPresented: 'Marcar como presentado',
   sprintReviewBackToCurrent: 'Ir al elemento que se presenta',
   sprintReviewShown: 'Mostrado',
   sprintReviewSkipped: 'Omitido',
@@ -4737,7 +4738,7 @@ const es: Translation = {
   projectTemplateDeleteConfirm: '¿Eliminar la plantilla {name}? Los proyectos creados con ella no cambian.',
   projectTemplateSaveTitle: 'Guardar como plantilla',
   projectTemplateSaveHint:
-    'Guarda las funciones, los ajustes del tablero, la automatización, las etiquetas, los ajustes de elementos de trabajo y los elementos de ejemplo de este proyecto para que los proyectos nuevos empiecen con ellos. Las personas, sprints, comentarios, adjuntos e integraciones no se incluyen.',
+    'Guarda las funciones, los ajustes del tablero, la automatización, las etiquetas, los ajustes de elementos de trabajo y los elementos de ejemplo de este proyecto para que los proyectos nuevos empiecen con ellos. Las personas, sprints, comentarios, adjuntos e integraciones no se incluyen. Los casos de prueba se guardan como texto, sin imágenes ni archivos.',
   projectTemplateName: 'Nombre de la plantilla',
   projectTemplateSave: 'Guardar como plantilla',
   projectTemplateSaved: 'Se guardó la plantilla',
@@ -8913,7 +8914,7 @@ const es: Translation = {
     wikiItemsCurrentSprint: 'El ciclo en curso',
     projectFeatureSprints: 'Ciclos',
     projectTemplateSaveHint:
-      'Guarda las funciones, los ajustes del tablero, la automatización, las etiquetas, los ajustes de elementos de trabajo y los elementos de ejemplo de este proyecto para que los proyectos nuevos empiecen con ellos. Las personas, ciclos, comentarios, adjuntos e integraciones no se incluyen.',
+      'Guarda las funciones, los ajustes del tablero, la automatización, las etiquetas, los ajustes de elementos de trabajo y los elementos de ejemplo de este proyecto para que los proyectos nuevos empiecen con ellos. Las personas, ciclos, comentarios, adjuntos e integraciones no se incluyen. Los casos de prueba se guardan como texto, sin imágenes ni archivos.',
     reportTotal: 'Total en el ciclo',
     reportNoVelocity: 'Complete un ciclo para ver la velocidad.',
     reportAverage: 'Media completada, {count:number} {{último ciclo|últimos ciclos}}: {value:number}',
@@ -9201,6 +9202,7 @@ const es: Translation = {
   testBugs: 'Errores',
   testBugCreate: 'Crear error',
   testBugLink: 'Vincular un error existente',
+  testSummary: 'Resultados de las pruebas',
   appSubtitleReviews: 'Planning Poker, retrospectivas, Sprint Reviews y Story Mapping de código abierto',
   paidPlansNote: ' (planes de pago)',
   sprintReviewLandingHeroTitle: 'Sprint Reviews en las que participan las partes interesadas',

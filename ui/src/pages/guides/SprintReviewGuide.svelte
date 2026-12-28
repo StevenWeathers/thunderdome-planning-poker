@@ -175,13 +175,19 @@
         never moves on by itself.
       </li>
       <li>
-        <strong>They mark items</strong> shown or skipped, and presenting one marks it shown. They can add and remove items
-        as they
+        <strong>When an item is done with,</strong> choose Mark as presented. It is marked shown, and everyone following
+        moves to the next item not yet shown, or to the feedback on the whole review when none is left. Choosing Skipped
+        moves on the same way, and either stops the item's timer. Presenting an item doesn't mark it shown by itself.
+      </li>
+      <li>
+        <strong>They can also mark</strong> an item shown or skipped without presenting it, and add and remove items as they
         go{projectsEnabled ? ', including those of the sprint finished since it was copied' : ''}.
       </li>
       <li>
         <strong>Collect feedback</strong> on an item, or on the review as a whole, which comes after the items. It shows
-        right away with the person's name, takes replies and reactions, and can @mention others.
+        right away with the person's name, takes replies and reactions, and can @mention others. Anyone writing
+        a comment isn't moved when the facilitator moves on: they choose the item marked Presenting now when they are
+        ready. What is typed stays with its item as long as the page stays open.
       </li>
       <li><strong>Take notes</strong> that everyone can read and facilitators write.</li>
     </ul>
@@ -201,8 +207,8 @@
       </li>
       <li>
         <strong>A facilitator completes the review</strong> to keep a read-only summary: what was shown and skipped, who presented, the
-        feedback and what was made of it, who attended and the notes. Anything not marked counts as skipped. Registered
-        attendees are emailed it unless they turned that off, and a facilitator can reopen the review. Follow-ups can still be made.
+        feedback and what was made of it, who attended and the notes. Anything not marked counts as skipped, including an item
+        still being presented. Registered attendees are emailed it unless they turned that off, and a facilitator can reopen the review. Follow-ups can still be made.
       </li>
       <li>
         <strong>A facilitator can publish it</strong>
@@ -248,7 +254,7 @@
   <p>
     Avery creates the review
     {projectsEnabled ? 'from Sprint 24, which copies in its four finished items,' : 'and types in the four finished items,'}
-    and shares the link. In the meeting each is presented by the person who built it. While Sam shows paying with a
+    and shares the link. In the meeting each is presented by the person who built it, and Avery marks it as presented to move on. While Sam shows paying with a
     saved card, Riley from customer support tries it on a phone and asks what a customer sees when their card has
     expired. Nobody has an answer.
   </p>

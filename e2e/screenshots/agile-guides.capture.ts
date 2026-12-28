@@ -466,6 +466,10 @@ test("sprint review guide", async () => {
     });
   }
   await send(facilitator, "current_item", { itemId: item("Save a card at checkout") });
+  await send(facilitator, "item_status", {
+    itemId: item("Save a card at checkout"),
+    status: "shown",
+  });
   const paying = item("Pay with a saved card");
   await send(facilitator, "current_item", { itemId: paying });
   const say = (person: Person, itemId: string, content: string) =>
@@ -481,7 +485,7 @@ test("sprint review guide", async () => {
   const heading = async () =>
     (await viewer.getByRole("heading", { name: "Sprint 24 review" }).boundingBox())!;
   const bottomOf = async (testId: string) => {
-    const box = (await viewer.getByTestId(testId).boundingBox())!;
+    const box = (await viewer.getByTestId(testId).filter({ visible: true }).boundingBox())!;
     return box.y + box.height;
   };
   const shot = async (name: string) => {
@@ -506,6 +510,7 @@ test("sprint review guide", async () => {
   await api(facilitator, "POST", `${path}/feedback/${asked}/work-item`, { projectId: project.id });
   // asked for over the API, so the page hears of it when the review is next sent
   await send(facilitator, "item_status", { itemId: paying, status: "shown" });
+  await send(facilitator, "current_item", { itemId: item("Record payment errors") });
   await viewer.reload();
   await viewer.getByRole("button", { name: /Pay with a saved card/ }).click();
   await expect(viewer.getByTestId("sprint-review-action")).toBeVisible();
@@ -515,6 +520,7 @@ test("sprint review guide", async () => {
 
   for (const title of ["Record payment errors", "Show the card's brand and last four digits"]) {
     await send(facilitator, "current_item", { itemId: item(title) });
+    await send(facilitator, "item_status", { itemId: item(title), status: "shown" });
   }
   await send(facilitator, "current_item", { itemId: "" });
   await say(crew.riley, "", "Removing a saved card is what support expects to be asked for next.");
@@ -964,4 +970,39 @@ test("one-on-one guide", async () => {
     clip: { x: Math.max(first.x - 60, 0), y: Math.max(first.y - 110, 0), width: 720, height: 405 },
   });
   await capture(page, "one_on_one_guide", { height: 900 });
+});
+
+test("test management guide", async () => {
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "PASS",
+    name: "Passkeys",
+    enabledFeatures: ["tests"],
+  });
+  const base = `/api/projects/${project.id}`;
+  const cases = [];
+  for (const title of [
+    "Sign in with a registered passkey",
+    "Reject an unknown passkey",
+    "Remove a passkey",
+    "Add a second passkey",
+  ]) {
+    cases.push(await api(facilitator, "POST", `${base}/test-cases`, { title }));
+  }
+  const plan = await api(facilitator, "POST", `${base}/test-plans`, {
+    name: "Release smoke test",
+    caseIds: cases.map((c) => c.id),
+  });
+  const run = await api(facilitator, "POST", `${base}/test-plans/${plan.id}/runs`, {
+    build: "2.4.0-rc1",
+    environment: "Staging",
+  });
+  for (const [index, status] of ["passed", "failed", "passed"].entries()) {
+    const { id, revision } = cases[index];
+    await api(facilitator, "POST", `${base}/test-runs/${run.id}/cases/${id}/results`, {
+      status,
+      revision,
+    });
+  }
+  await facilitator.page.goto(`/projects/${project.id}/tests/runs/${run.id}`);
+  await captureFrom("test-counts", "test_management_guide", 720, 150);
 });
