@@ -168,11 +168,16 @@ test.describe("Project time that isn't on a work item", { tag: ["@project"] }, (
     const { pool } = testDatabase;
     const run = `ps${uniqueSuffix()}`;
     const { sam, projectId, categories } = await seedProject(testDatabase, run);
+    // the time page lists this week, so a game never starts before Monday, whenever this runs
+    const monday = new Date();
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
     const game = async (name: string, minutes: number) => {
+      const start = Math.max(Date.now() - (minutes + 60) * 60_000, monday.getTime());
       const { rows } = await pool.query(
         `INSERT INTO thunderdome.poker (owner_id, name, created_date, end_time)
-         VALUES ($1, $2, NOW() - make_interval(mins => $3 + 60), NOW() - interval '1 hour') RETURNING id`,
-        [sam.id, name, minutes],
+         VALUES ($1, $2, $3, $4) RETURNING id`,
+        [sam.id, name, new Date(start), new Date(start + minutes * 60_000)],
       );
       await pool.query(
         "INSERT INTO thunderdome.project_poker (poker_id, project_id) VALUES ($1, $2)",

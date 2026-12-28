@@ -89,6 +89,11 @@ func (s *Service) RegisterPlanningRoutes(router *http.ServeMux, prefix string) {
 		router.Handle("DELETE "+path+"/{initiativeId}/items/{itemId}", admin(s.handleInitiativeItemRemove(pathName)))
 		router.Handle("PUT "+path+"/{initiativeId}/teams/{planTeamId}", paid(s.handleInitiativeTeamPlace(pathName)))
 		router.Handle("DELETE "+path+"/{initiativeId}/teams/{planTeamId}", admin(s.handleInitiativeTeamRemove(pathName)))
+		if s.Risks {
+			router.Handle("GET "+path+"/{initiativeId}/risks", read(s.handleGetInitiativeRisks(pathName)))
+			router.Handle("POST "+path+"/{initiativeId}/risks", paid(s.handleInitiativeRiskAdd(pathName)))
+			router.Handle("DELETE "+path+"/{initiativeId}/risks/{riskId}", admin(s.handleInitiativeRiskRemove(pathName)))
+		}
 	}
 	initiativePlanRoute := func(path string, pathName string, read func(http.HandlerFunc) http.HandlerFunc) {
 		router.Handle("GET "+path, read(s.handleGetInitiativePlan(pathName)))

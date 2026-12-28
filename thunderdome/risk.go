@@ -6,6 +6,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/google/uuid"
 )
 
 const (
@@ -58,6 +60,8 @@ var (
 	ErrRiskItemInvalid = errors.New("RISK_ITEM_INVALID")
 	// ErrRiskLimitReached is a risk more than an owner registers
 	ErrRiskLimitReached = errors.New("RISK_LIMIT_REACHED")
+	// ErrRiskLinkInvalid is a risk, or what to tie one to, that may not be tied
+	ErrRiskLinkInvalid = errors.New("RISK_LINK_INVALID")
 	// ErrRiskOriginInvalid is an item that isn't in a session the person can open
 	ErrRiskOriginInvalid = errors.New("RISK_ORIGIN_INVALID")
 	// ErrRiskMoveInvalid is a move to where the risk already is, outside its organization or to what takes no changes
@@ -105,6 +109,8 @@ type RiskSource struct {
 	LinksRemoved int `json:"linksRemoved,omitempty"`
 	// LabelsRemoved is how many of its labels moving there would remove
 	LabelsRemoved int `json:"labelsRemoved,omitempty"`
+	// InitiativesRemoved is how many of its initiative links moving there would remove
+	InitiativesRemoved int `json:"initiativesRemoved,omitempty"`
 } //	@name	thunderdome.RiskSource
 
 // RiskItem is a work item that reduces a risk
@@ -281,6 +287,71 @@ type RiskList struct {
 	// CanManageLabels is whether they may change the register's own labels
 	CanManageLabels bool `json:"canManageLabels"`
 } //	@name	thunderdome.RiskList
+
+// RiskRating is a likelihood and impact a risk has had
+type RiskRating struct {
+	Likelihood int    `json:"likelihood"`
+	Impact     int    `json:"impact"`
+	Score      int    `json:"score"`
+	Band       string `json:"band"`
+	// UserName is who set it, empty for the rating a risk had when history began and for those since deleted
+	UserName  string    `json:"userName"`
+	CreatedAt time.Time `json:"createdAt"`
+} //	@name	thunderdome.RiskRating
+
+// RisksPerUpdateMax is how many risks an At risk update may name
+const RisksPerUpdateMax = 20
+
+// updateRisks tidies the risks named by an update, which only an At risk one keeps
+func updateRisks(atRisk bool, ids []string) ([]string, error) {
+	if !atRisk {
+		return nil, nil
+	}
+	slices.Sort(ids)
+	ids = slices.Compact(ids)
+	if len(ids) > RisksPerUpdateMax {
+		return nil, ErrRiskLinkInvalid
+	}
+	for _, id := range ids {
+		if _, err := uuid.Parse(id); err != nil {
+			return nil, ErrRiskLinkInvalid
+		}
+	}
+
+	return ids, nil
+}
+
+// RiskRef is a risk as told of on what it is tied to
+type RiskRef struct {
+	ID         string     `json:"id"`
+	Title      string     `json:"title"`
+	Likelihood int        `json:"likelihood"`
+	Impact     int        `json:"impact"`
+	Score      int        `json:"score"`
+	Band       string     `json:"band"`
+	Closed     bool       `json:"closed"`
+	Source     RiskSource `json:"source"`
+} //	@name	thunderdome.RiskRef
+
+// RiskInitiative is an initiative a risk is linked to
+type RiskInitiative struct {
+	ID     string `json:"id"`
+	Title  string `json:"title"`
+	Status string `json:"status"`
+	// the scope that owns it, to link to it
+	TeamID         string `json:"teamId,omitempty"`
+	DepartmentID   string `json:"departmentId,omitempty"`
+	OrganizationID string `json:"organizationId,omitempty"`
+} //	@name	thunderdome.RiskInitiative
+
+// RiskInitiatives is the initiatives a risk is linked to that the person asking can view
+type RiskInitiatives struct {
+	Items []*RiskInitiative `json:"items"`
+	// HiddenCount is how many more it is linked to
+	HiddenCount int `json:"hiddenCount"`
+	// CanLink is whether the person asking may link and unlink
+	CanLink bool `json:"canLink"`
+} //	@name	thunderdome.RiskInitiatives
 
 // RiskOwner is someone who may own a risk
 type RiskOwner struct {

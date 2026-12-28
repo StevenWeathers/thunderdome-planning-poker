@@ -194,6 +194,7 @@ func InitConfig(logger *otelzap.Logger) Config {
 	viper.SetDefault("feature.diagram", true)
 	viper.SetDefault("feature.sketchboard", true)
 	viper.SetDefault("feature.risks", true)
+	viper.SetDefault("feature.risk_attachments", false)
 	viper.SetDefault("feature.wiki_public_links", true)
 	viper.SetDefault("feature.diagram_public_links", true)
 	viper.SetDefault("feature.sketchboard_public_links", true)

@@ -7,11 +7,13 @@
   import SelectInput from '../forms/SelectInput.svelte';
   import InitiativeForm from './InitiativeForm.svelte';
   import InitiativeProgress from './InitiativeProgress.svelte';
+  import InitiativeRisks from './InitiativeRisks.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { initiativeErrorKey } from './initiativeLabels';
   import { initiativeItemHref } from './initiativeScope';
   import { objectiveHref } from '../objective/objectiveScope';
+  import { AppConfig } from '../../config';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -246,6 +248,12 @@
         </p>
       {/if}
     </section>
+
+    {#if AppConfig.FeatureRisks}
+      {#key initiative.updatedAt}
+        <InitiativeRisks {xfetch} {notifications} {apiPrefix} {initiativeId} {canManage} />
+      {/key}
+    {/if}
 
     {#if initiative.objectives.length > 0}
       <section aria-labelledby="initiative-objectives-heading" data-testid="initiative-objectives">

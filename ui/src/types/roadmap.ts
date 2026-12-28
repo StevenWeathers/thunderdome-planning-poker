@@ -1,3 +1,4 @@
+import type { RiskRef } from './risk';
 export type Roadmap = {
   id: string;
   name: string;
@@ -75,6 +76,8 @@ export const roadmapHealths: RoadmapHealth[] = [
 ];
 
 export type RoadmapUpdate = {
+  /** those behind an At risk update that the viewer can view */
+  risks?: RiskRef[];
   id: string;
   health: RoadmapHealth;
   body: string;

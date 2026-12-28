@@ -470,6 +470,8 @@ func (s *Service) handleGetRoadmapCandidates(pathName string) http.HandlerFunc {
 type roadmapUpdateRequestBody struct {
 	Health string `json:"health" validate:"required"`
 	Body   string `json:"body"`
+	// RiskIDs are the open risks behind an At risk update
+	RiskIDs []string `json:"riskIds"`
 } //	@name	http.roadmapUpdateRequestBody
 
 // handleGetRoadmapUpdates gets the status updates of a roadmap
@@ -501,7 +503,7 @@ func (s *Service) handleGetRoadmapUpdates(pathName string) http.HandlerFunc {
 			return
 		}
 
-		updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0])
+		updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0], access.ItemViewer(r))
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "list roadmap updates", err)
 			return
@@ -701,7 +703,7 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 			web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
 			return
 		}
-		input := thunderdome.RoadmapUpdateInput{Health: strings.TrimSpace(body.Health), Body: body.Body}
+		input := thunderdome.RoadmapUpdateInput{Health: strings.TrimSpace(body.Health), Body: body.Body, RiskIDs: body.RiskIDs}
 		if err := input.Normalize(); err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "validate roadmap update", err)
 			return
@@ -710,11 +712,11 @@ func (s *Service) handleRoadmapUpdatePost(pathName string) http.HandlerFunc {
 
 		// the health before, to tell the admins only when it changes
 		before := ""
-		if updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0]); err == nil && len(updates) > 0 {
+		if updates, err := s.RoadmapDataSvc.ListRoadmapUpdates(r.Context(), scope, ids[0], access.ItemViewer(r)); err == nil && len(updates) > 0 {
 			before = updates[0].Health
 		}
 
-		update, err := s.RoadmapDataSvc.CreateRoadmapUpdate(r.Context(), scope, ids[0], userID, input)
+		update, err := s.RoadmapDataSvc.CreateRoadmapUpdate(r.Context(), scope, ids[0], access.ItemViewer(r), input)
 		if err != nil {
 			failure.Reporter{Logger: s.Logger}.WorkItem(w, r, "post roadmap update", err)
 			return

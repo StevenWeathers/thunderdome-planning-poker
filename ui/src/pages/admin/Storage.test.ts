@@ -16,6 +16,7 @@ const byKind = (overrides: Record<string, number> = {}) => ({
   wiki_file: 0,
   item_attachment: 0,
   story_attachment: 0,
+  risk_attachment: 0,
   poker_image: 0,
   entity_logo: 0,
   user_avatar: 0,

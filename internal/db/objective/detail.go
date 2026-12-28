@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/riskref"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -78,7 +79,7 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
 			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
 			` + initiativeWork + `
-			WHERE l.key_result_id = $2 AND ` + readable("o", "$1") + `
+			WHERE l.key_result_id = $2 AND ` + Readable("o", "$1") + `
 			ORDER BY LOWER(o.title), o.id`
 	case thunderdome.ObjectiveRelatedItems:
 		query = `SELECT i.id, i.title, COALESCE(i.item_key, ''), project.name, project.id::text,
@@ -125,7 +126,8 @@ func (s *Service) listLinked(ctx context.Context, k *thunderdome.ObjectiveKeyRes
 }
 
 // listUpdates gets the check-ins of an objective, the latest first
-func (s *Service) listUpdates(ctx context.Context, objectiveID string) ([]thunderdome.ObjectiveUpdate, error) {
+func (s *Service) listUpdates(ctx context.Context, objectiveID string, viewer thunderdome.ItemViewer,
+) ([]thunderdome.ObjectiveUpdate, error) {
 	rows, err := s.DB.QueryContext(ctx,
 		`SELECT u.id, COALESCE(u.user_id::text, ''), COALESCE(us.name, ''), u.status, u.note, u.progress,
 			u.key_results::text, u.created_at
@@ -152,6 +154,22 @@ func (s *Service) listUpdates(ctx context.Context, objectiveID string) ([]thunde
 	}
 	if err := rows.Err(); err != nil {
 		return nil, fmt.Errorf("list objective updates error: %w", err)
+	}
+
+	if s.RisksOff {
+		return updates, nil
+	}
+
+	ids := make([]string, 0, len(updates))
+	for _, u := range updates {
+		ids = append(ids, u.ID)
+	}
+	linked, err := riskref.List(ctx, s.DB, "objective_update_risk", "update_id", ids, s.riskFilter(viewer))
+	if err != nil {
+		return nil, err
+	}
+	for i := range updates {
+		updates[i].Risks = linked[updates[i].ID]
 	}
 
 	return updates, nil
@@ -184,14 +202,14 @@ func (s *Service) GetObjective(ctx context.Context, scope thunderdome.ObjectiveS
 	}
 
 	if detail.Children, err = queryObjectives(ctx, s.DB, "list objective children", selectObjectives(
-		`o.parent_id = $2 AND `+readable("o", "$1"), `ORDER BY LOWER(o.title), o.id`),
+		`o.parent_id = $2 AND `+Readable("o", "$1"), `ORDER BY LOWER(o.title), o.id`),
 		viewerParam(viewer), objectiveID); err != nil {
 		return nil, err
 	}
 	if err := s.fillProgress(ctx, s.DB, detail.Children); err != nil {
 		return nil, err
 	}
-	if detail.Updates, err = s.listUpdates(ctx, objectiveID); err != nil {
+	if detail.Updates, err = s.listUpdates(ctx, objectiveID, viewer); err != nil {
 		return nil, err
 	}
 	if detail.CanCheckIn, err = canCheckIn(ctx, s.DB, viewer, objectiveID); err != nil {
@@ -283,6 +301,12 @@ func (s *Service) CheckIn(ctx context.Context, scope thunderdome.ObjectiveScope,
 		objectiveID, viewer.UserID, checkIn.Status, checkIn.Note, update.Progress, string(values),
 	).Scan(&update.ID, &update.CreatedAt, &update.UserName); err != nil {
 		return nil, fmt.Errorf("check in to objective error: %w", err)
+	}
+	if !s.RisksOff {
+		if update.Risks, err = riskref.TieUpdate(ctx, tx, "objective_update_risk", update.ID, column, ownerID,
+			checkIn.RiskIDs, s.riskFilter(viewer)); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("check in to objective error: %w", err)
@@ -457,7 +481,7 @@ func candidates(source string, column string) (string, error) {
 			LEFT JOIN thunderdome.team t ON t.id = o.team_id
 			LEFT JOIN thunderdome.organization_department d ON d.id = o.department_id
 			LEFT JOIN thunderdome.organization org ON org.id = o.organization_id
-			WHERE ` + inScope(column, "$1::uuid") + ` AND ` + readable("o", "$2") + `
+			WHERE ` + inScope(column, "$1::uuid") + ` AND ` + Readable("o", "$2") + `
 				AND ($3::text = '' OR strpos(lower(o.title), $3::text) > 0)`, nil
 	}
 
@@ -634,7 +658,7 @@ func (s *Service) ListItemObjectives(ctx context.Context, projectID string, item
 	viewer thunderdome.ItemViewer,
 ) ([]*thunderdome.Objective, error) {
 	objectives, err := queryObjectives(ctx, s.DB, "list item objectives", selectObjectives(
-		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
+		Readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
 				WHERE it.id = $2 AND it.project_id = $3)
 			AND EXISTS (SELECT 1 FROM thunderdome.objective_key_result k WHERE k.objective_id = o.id AND (
 				EXISTS (SELECT 1 FROM thunderdome.objective_key_result_item l WHERE l.key_result_id = k.id
