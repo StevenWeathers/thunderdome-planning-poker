@@ -38,6 +38,7 @@
     cooldown: () => $LL.projectFeatureCooldown(),
     pitches: () => $LL.projectFeaturePitches(),
     hillCharts: () => $LL.projectFeatureHillCharts(),
+    tests: () => $LL.tests(),
   };
 
   // some can't be on without another, such as cooldown without sprints

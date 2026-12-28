@@ -3824,7 +3824,7 @@ definitions:
         type: array
       enabledFeatures:
         description: |-
-          EnabledFeatures starts a new project with these opt in features turned on: cycles, cooldown, pitches and hillCharts. They are off otherwise,
+          EnabledFeatures starts a new project with these opt in features turned on: cycles, cooldown, pitches, hillCharts and tests. They are off otherwise,
           unless a template the project starts from has them on and disabledFeatures is left out. Only used when creating.
         items:
           type: string
@@ -18534,6 +18534,116 @@ definitions:
       id:
         type: string
       name:
+        type: string
+    type: object
+  thunderdome.TestCase:
+    properties:
+      archivedAt:
+        type: string
+      createdAt:
+        type: string
+      createdBy:
+        type: string
+      folderId:
+        description: FolderID is empty for a case at the top level
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      preconditions:
+        description: Preconditions is sanitized HTML of what has to be true before
+          the steps
+        type: string
+      priority:
+        type: string
+      projectId:
+        type: string
+      revision:
+        description: 'Revision goes up each time what a tester reads changes: the
+          title, preconditions, steps or files'
+        type: integer
+      steps:
+        items:
+          $ref: '#/definitions/thunderdome.TestStep'
+        type: array
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.TestCaseInput:
+    properties:
+      folderId:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      preconditions:
+        type: string
+      priority:
+        description: Priority is low, medium, high or critical, medium when empty
+        type: string
+      steps:
+        items:
+          $ref: '#/definitions/thunderdome.TestStep'
+        type: array
+      title:
+        type: string
+    type: object
+  thunderdome.TestCaseSummary:
+    properties:
+      archivedAt:
+        type: string
+      createdAt:
+        type: string
+      folderId:
+        description: FolderID is empty for a case at the top level
+        type: string
+      id:
+        type: string
+      labels:
+        items:
+          type: string
+        type: array
+      priority:
+        type: string
+      projectId:
+        type: string
+      title:
+        type: string
+      updatedAt:
+        type: string
+    type: object
+  thunderdome.TestFolder:
+    properties:
+      caseCount:
+        description: CaseCount is how many cases that aren't archived are directly
+          in the folder
+        type: integer
+      id:
+        type: string
+      name:
+        type: string
+      parentId:
+        description: ParentID is empty for a folder at the top level
+        type: string
+    type: object
+  thunderdome.TestFolderInput:
+    properties:
+      name:
+        type: string
+      parentId:
+        type: string
+    type: object
+  thunderdome.TestStep:
+    properties:
+      action:
+        type: string
+      expected:
         type: string
     type: object
   thunderdome.TimeCategory:
@@ -104160,7 +104270,7 @@ paths:
       description: |-
         sets which features are turned off for the project: board, backlog, sprints, releases, timeline,
         roadmaps, reports, timeTracking, poker, retros, storyboards, wiki, traceability, incidents, services, feedback,
-        dependencies, cycles and cooldown. Turning off backlog turns off sprints, turning off sprints turns off
+        dependencies, cycles, cooldown and tests. Turning off backlog turns off sprints, turning off sprints turns off
         cycles and cooldown, and turning off reports turns off traceability and incidents.
         This only hides them from the app, their data is kept and their endpoints keep working. The current
         list is in meta.disabledFeatures of the project. Project admins only.
@@ -118691,6 +118801,463 @@ paths:
       summary: Get Project Tech Debt Report
       tags:
       - report
+  /projects/{projectId}/test-cases:
+    get:
+      description: get the project's test cases by title, without their text
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the archived cases instead of those in use
+        in: query
+        name: archived
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TestCaseSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Cases
+      tags:
+      - test
+    post:
+      consumes:
+      - application/json
+      description: |-
+        adds a test case. The preconditions and steps are HTML, which is sanitized. A label the project
+        doesn't have yet is added to it.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case
+        in: body
+        name: testCase
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestCaseInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestCase'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Test Case
+      tags:
+      - test
+  /projects/{projectId}/test-cases/{caseId}:
+    delete:
+      description: removes a test case for good
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Test Case
+      tags:
+      - test
+    get:
+      description: get a test case with its preconditions and steps
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestCase'
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Case
+      tags:
+      - test
+    put:
+      consumes:
+      - application/json
+      description: replaces everything a test case says
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      - description: the test case
+        in: body
+        name: testCase
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestCaseInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestCase'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Test Case
+      tags:
+      - test
+  /projects/{projectId}/test-cases/{caseId}/archive:
+    delete:
+      description: puts an archived test case back in use
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Restore Test Case
+      tags:
+      - test
+    put:
+      description: takes a test case out of use, keeping it
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Archive Test Case
+      tags:
+      - test
+  /projects/{projectId}/test-folders:
+    get:
+      description: get the folders of the project's test cases
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TestFolder'
+                  type: array
+              type: object
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Folders
+      tags:
+      - test
+    post:
+      consumes:
+      - application/json
+      description: adds a folder for test cases. Folders nest up to 5 levels.
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the folder
+        in: body
+        name: folder
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestFolderInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestFolder'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Test Folder
+      tags:
+      - test
+  /projects/{projectId}/test-folders/{folderId}:
+    delete:
+      description: removes a folder, moving its cases and folders up to where it was
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the folder ID
+        in: path
+        name: folderId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Delete Test Folder
+      tags:
+      - test
+    put:
+      consumes:
+      - application/json
+      description: renames a folder, or moves it and what is in it
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the folder ID
+        in: path
+        name: folderId
+        required: true
+        type: string
+      - description: the folder
+        in: body
+        name: folder
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestFolderInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestFolder'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Update Test Folder
+      tags:
+      - test
   /projects/{projectId}/time-categories:
     get:
       description: get the categories time that isn't on a work item is logged against,

@@ -268,6 +268,13 @@ var workItemErrors = []struct {
 	{thunderdome.ErrInitiativeTeamInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrRiskLinkInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrInitiativeItemsFull, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrTestCaseNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrTestCaseInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrTestCaseLimitReached, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrTestFolderNotFound, http.StatusNotFound, web.ENOTFOUND},
+	{thunderdome.ErrTestFolderInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrTestFolderTooDeep, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrTestFolderLimitReached, http.StatusConflict, web.ECONFLICT},
 }
 
 // WorkItem writes the response matching a work item data service error, logging unexpected ones

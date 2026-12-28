@@ -23,10 +23,10 @@ single page app (Vite, Tailwind CSS **3**), built with Node 26 and shipped insid
 - `internal/db/<domain>/`: data services (SQL). `internal/db/migrations/`: Goose migrations.
 - `internal/http/`: REST handlers, routes (`routes.go` and each sub package), middleware, service interfaces (`types.go`).
 - `internal/http/{poker,retro,storyboard,checkin}/`: websocket services, built on `internal/wshub/`.
-- `internal/http/{authapi,orgapi,adminapi,integrationapi,reportapi,feedbackapi,availabilityapi,strategy,reviews,retroapi,storyboardapi,pokerapi,ritualapi,userapi,wikiapi,workitems,projectapi,mcpapi,scimapi}/`:
+- `internal/http/{authapi,testapi,orgapi,adminapi,integrationapi,reportapi,feedbackapi,availabilityapi,strategy,reviews,retroapi,storyboardapi,pokerapi,ritualapi,userapi,wikiapi,workitems,projectapi,mcpapi,scimapi}/`:
   REST handlers and routes of signing in; of organizations, departments, teams and their members; of app
   administration; of connections to other tools; of project reports; of feedback portals; of availability and workload;
-  of goals and objectives; of reviews and growth; of Retrospectives; of Story Mapping; of Planning Poker; of team rituals
+  of projects' tests; of goals and objectives; of reviews and growth; of Retrospectives; of Story Mapping; of Planning Poker; of team rituals
   (check-ins, health checks, shoutouts and the like); of user accounts; of wikis; of work items; of
   projects, sprints, releases and roadmaps; of the MCP endpoint; and of SCIM provisioning. New feature handlers that fit this shape go in
   packages like them, which import the shared packages below and never `internal/http`.

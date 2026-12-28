@@ -3,6 +3,7 @@ package workitem
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"slices"
@@ -355,16 +356,7 @@ func relabelItems(ctx context.Context, tx *sql.Tx, projectID string, userID stri
 		if err != nil {
 			return err
 		}
-		labels := make([]string, 0, len(stored))
-		for _, label := range stored {
-			if slices.Contains(lowered, strings.ToLower(label)) {
-				if to == "" || slices.ContainsFunc(labels, func(kept string) bool { return strings.EqualFold(kept, to) }) {
-					continue
-				}
-				label = to
-			}
-			labels = append(labels, label)
-		}
+		labels := relabelled(stored, lowered, to)
 
 		before, err := readItemState(ctx, tx, itemID)
 		if err != nil {
@@ -378,6 +370,63 @@ func relabelItems(ctx context.Context, tx *sql.Tx, projectID string, userID stri
 		}
 		if err := recordChanges(ctx, tx, itemID, userID, before); err != nil {
 			return err
+		}
+	}
+
+	return relabelTestCases(ctx, tx, projectID, lowered, to)
+}
+
+// relabelled is a list of labels with any of the lowered names changed to another, or taken off when that is empty.
+// The new one keeps the place of the first it replaces and is there once.
+func relabelled(stored []string, lowered []string, to string) []string {
+	labels := make([]string, 0, len(stored))
+	for _, label := range stored {
+		if slices.Contains(lowered, strings.ToLower(label)) {
+			if to == "" || slices.ContainsFunc(labels, func(kept string) bool { return strings.EqualFold(kept, to) }) {
+				continue
+			}
+			label = to
+		}
+		labels = append(labels, label)
+	}
+
+	return labels
+}
+
+// relabelTestCases is relabelItems for the project's test cases, which hold label names the same way
+func relabelTestCases(ctx context.Context, tx *sql.Tx, projectID string, lowered []string, to string) error {
+	rows, err := tx.QueryContext(ctx,
+		`SELECT c.id, array_to_json(c.labels) FROM thunderdome.test_case c
+		WHERE c.project_id = $1 AND EXISTS (SELECT 1 FROM unnest(c.labels) AS l(label) WHERE lower(l.label) = ANY($2::text[]))`,
+		projectID, lowered,
+	)
+	if err != nil {
+		return fmt.Errorf("list test cases to relabel error: %w", err)
+	}
+	defer rows.Close()
+
+	stored := map[string][]string{}
+	for rows.Next() {
+		var id, list string
+		if err := rows.Scan(&id, &list); err != nil {
+			return fmt.Errorf("scan test case to relabel error: %w", err)
+		}
+		var labels []string
+		if err := json.Unmarshal([]byte(list), &labels); err != nil {
+			return fmt.Errorf("read test case labels error: %w", err)
+		}
+		stored[id] = labels
+	}
+	if err := rows.Err(); err != nil {
+		return fmt.Errorf("list test cases to relabel error: %w", err)
+	}
+
+	for id, labels := range stored {
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.test_case SET labels = $2::text[], updated_at = NOW() WHERE id = $1`,
+			id, relabelled(labels, lowered, to),
+		); err != nil {
+			return fmt.Errorf("relabel test case error: %w", err)
 		}
 	}
 

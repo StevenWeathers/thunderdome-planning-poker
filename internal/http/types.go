@@ -26,6 +26,7 @@ import (
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/sketchboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/storyboardapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/strategy"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/testapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/userapi"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/wikiapi"
@@ -720,6 +721,7 @@ type EmailService interface {
 // WorkItemDataSvc represents the interface for work items and the values they pick from
 type WorkItemDataSvc interface {
 	projectapi.WorkItemDataSvc
+	testapi.DataSvc
 	availabilityapi.WorkItemDataSvc
 	feedbackapi.WorkItemDataSvc
 	reportapi.WorkItemDataSvc

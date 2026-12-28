@@ -1,0 +1,146 @@
+package db_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
+)
+
+func TestTestCases(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+
+	t.Run("cases keep their sanitized text and project labels", func(t *testing.T) {
+		created, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{
+			Title:         "  Sign in  ",
+			Preconditions: `<p>An account<script>alert(1)</script></p>`,
+			Steps: []thunderdome.TestStep{
+				{Action: "<p>Open the page</p>", Expected: `<p onclick="x()">A form</p>`},
+				{Action: " ", Expected: " "},
+			},
+			Labels: []string{"Smoke", "smoke"},
+		})
+		require.NoError(t, err)
+		assert.Equal(t, "Sign in", created.Title)
+		assert.Equal(t, "<p>An account</p>", created.Preconditions)
+		assert.Equal(t, []thunderdome.TestStep{{Action: "<p>Open the page</p>", Expected: "<p>A form</p>"}}, created.Steps)
+		assert.Equal(t, thunderdome.TestCasePriorityMedium, created.Priority)
+		assert.Equal(t, []string{"Smoke"}, created.Labels)
+		assert.Equal(t, 1, created.Revision)
+
+		labels, err := items.ListProjectLabels(ctx, project)
+		require.NoError(t, err)
+		require.Len(t, labels, 1)
+
+		t.Run("renaming a label renames it on cases", func(t *testing.T) {
+			_, err := items.UpdateProjectLabel(ctx, project, labels[0].ID, user,
+				thunderdome.ProjectLabelInput{Name: "Sanity", Color: labels[0].Color})
+			require.NoError(t, err)
+			read, err := items.GetTestCase(ctx, project, created.ID)
+			require.NoError(t, err)
+			assert.Equal(t, []string{"Sanity"}, read.Labels)
+		})
+
+		t.Run("the revision goes up only when what a tester reads changes", func(t *testing.T) {
+			input := thunderdome.TestCaseInput{
+				Title: created.Title, Preconditions: created.Preconditions, Steps: created.Steps,
+				Priority: thunderdome.TestCasePriorityHigh,
+			}
+			updated, err := items.UpdateTestCase(ctx, project, created.ID, input)
+			require.NoError(t, err)
+			assert.Equal(t, 1, updated.Revision)
+			assert.Empty(t, updated.Labels)
+
+			input.Steps = []thunderdome.TestStep{{Action: "<p>Open</p>"}}
+			updated, err = items.UpdateTestCase(ctx, project, created.ID, input)
+			require.NoError(t, err)
+			assert.Equal(t, 2, updated.Revision)
+		})
+
+		t.Run("another project has no part in it", func(t *testing.T) {
+			_, err := items.GetTestCase(ctx, f.orgProject, created.ID)
+			assert.ErrorIs(t, err, thunderdome.ErrTestCaseNotFound)
+			assert.ErrorIs(t, items.DeleteTestCase(ctx, f.orgProject, created.ID), thunderdome.ErrTestCaseNotFound)
+		})
+
+		t.Run("archiving takes it off the list", func(t *testing.T) {
+			require.NoError(t, items.SetTestCaseArchived(ctx, project, created.ID, true))
+			list, err := items.ListTestCases(ctx, project, false)
+			require.NoError(t, err)
+			assert.Empty(t, list)
+			list, err = items.ListTestCases(ctx, project, true)
+			require.NoError(t, err)
+			require.Len(t, list, 1)
+			assert.NotNil(t, list[0].ArchivedAt)
+			require.NoError(t, items.SetTestCaseArchived(ctx, project, created.ID, false))
+			require.NoError(t, items.DeleteTestCase(ctx, project, created.ID))
+		})
+	})
+
+	t.Run("folders nest five deep and give up what is in them when removed", func(t *testing.T) {
+		create := func(name string, parent string) (*thunderdome.TestFolder, error) {
+			return items.CreateTestFolder(ctx, project, thunderdome.TestFolderInput{Name: name, ParentID: parent})
+		}
+		chain := []string{""}
+		for i := range thunderdome.TestFolderMaxDepth {
+			folder, err := create(strings.Repeat("a", i+1), chain[i])
+			require.NoError(t, err)
+			chain = append(chain, folder.ID)
+		}
+		_, err := create("too deep", chain[5])
+		assert.ErrorIs(t, err, thunderdome.ErrTestFolderTooDeep)
+
+		other, err := create("other", "")
+		require.NoError(t, err)
+		child, err := create("child", other.ID)
+		require.NoError(t, err)
+
+		_, err = items.UpdateTestFolder(ctx, project, chain[1], thunderdome.TestFolderInput{Name: "a", ParentID: chain[3]})
+		assert.ErrorIs(t, err, thunderdome.ErrTestFolderInvalid, "a folder can't go inside itself")
+		_, err = items.UpdateTestFolder(ctx, project, other.ID, thunderdome.TestFolderInput{Name: "o", ParentID: chain[4]})
+		assert.ErrorIs(t, err, thunderdome.ErrTestFolderTooDeep, "what is in it moves too")
+		_, err = items.UpdateTestFolder(ctx, project, other.ID, thunderdome.TestFolderInput{Name: "o", ParentID: chain[3]})
+		require.NoError(t, err)
+
+		filed, err := items.CreateTestCase(ctx, project, user,
+			thunderdome.TestCaseInput{Title: "Filed", FolderID: other.ID})
+		require.NoError(t, err)
+		require.NoError(t, items.DeleteTestFolder(ctx, project, other.ID))
+
+		read, err := items.GetTestCase(ctx, project, filed.ID)
+		require.NoError(t, err)
+		assert.Equal(t, chain[3], read.FolderID)
+		folders, err := items.ListTestFolders(ctx, project)
+		require.NoError(t, err)
+		for _, folder := range folders {
+			if folder.ID == child.ID {
+				assert.Equal(t, chain[3], folder.ParentID)
+			}
+			if folder.ID == chain[3] {
+				assert.Equal(t, 1, folder.CaseCount)
+			}
+		}
+
+		_, err = items.CreateTestCase(ctx, f.orgProject, user,
+			thunderdome.TestCaseInput{Title: "Elsewhere", FolderID: chain[1]})
+		assert.ErrorIs(t, err, thunderdome.ErrTestFolderNotFound)
+	})
+
+	t.Run("a new project starts with tests off", func(t *testing.T) {
+		off := thunderdome.NewProjectDisabledFeatures(nil, nil)
+		assert.Contains(t, off, thunderdome.ProjectFeatureTests)
+		on := thunderdome.NewProjectDisabledFeatures(nil, []string{thunderdome.ProjectFeatureTests})
+		assert.NotContains(t, on, thunderdome.ProjectFeatureTests)
+	})
+}
