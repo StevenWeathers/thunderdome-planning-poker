@@ -23,11 +23,15 @@ const (
 	WebhookEventReleaseReleased       = "release.released"
 	// the first time the notes of a release are published
 	WebhookEventReleaseNotesPublished = "release.notes_published"
-	WebhookEventWikiPageCreated       = "wiki.page_created"
-	WebhookEventWikiPageUpdated       = "wiki.page_updated"
-	WebhookEventWikiPageMoved         = "wiki.page_moved"
-	WebhookEventWikiPageDeleted       = "wiki.page_deleted"
-	WebhookEventWikiPageRestored      = "wiki.page_restored"
+	// a test run is started and closed, and results are recorded in it
+	WebhookEventTestRunCreated     = "test.run_created"
+	WebhookEventTestRunClosed      = "test.run_closed"
+	WebhookEventTestResultRecorded = "test.result_recorded"
+	WebhookEventWikiPageCreated    = "wiki.page_created"
+	WebhookEventWikiPageUpdated    = "wiki.page_updated"
+	WebhookEventWikiPageMoved      = "wiki.page_moved"
+	WebhookEventWikiPageDeleted    = "wiki.page_deleted"
+	WebhookEventWikiPageRestored   = "wiki.page_restored"
 	// the sign off of a wiki page, asked of its reviewers and decided by one
 	WebhookEventWikiApprovalRequested = "wiki.approval_requested"
 	WebhookEventWikiApprovalDecided   = "wiki.approval_decided"
@@ -40,7 +44,8 @@ var WebhookEvents = []string{
 	WebhookEventItemCreated, WebhookEventItemUpdated, WebhookEventItemStatusChanged, WebhookEventItemDeleted,
 	WebhookEventItemCommented, WebhookEventItemApprovalRequested, WebhookEventItemApprovalDecided,
 	WebhookEventSprintStarted, WebhookEventSprintCompleted, WebhookEventReleaseReleased,
-	WebhookEventReleaseNotesPublished, WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
+	WebhookEventReleaseNotesPublished, WebhookEventTestRunCreated, WebhookEventTestRunClosed,
+	WebhookEventTestResultRecorded, WebhookEventWikiPageCreated, WebhookEventWikiPageUpdated, WebhookEventWikiPageMoved, WebhookEventWikiPageDeleted,
 	WebhookEventWikiPageRestored, WebhookEventWikiApprovalRequested, WebhookEventWikiApprovalDecided,
 }
 

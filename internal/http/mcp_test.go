@@ -200,6 +200,9 @@ func TestMCPTools(t *testing.T) {
 			"get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report", "get_team_report",
 			"get_work_item_history", "list_project_updates", "add_acceptance_criterion", "update_acceptance_criterion",
 			"get_objectives", "get_initiatives", "get_services", "get_incident",
+			"list_test_folders", "list_test_cases", "get_test_case", "create_test_case", "update_test_case",
+			"link_test_case", "list_test_plans", "get_test_plan", "create_test_plan", "create_test_run", "get_test_run",
+			"get_test_run_case", "record_test_result",
 			"list_diagrams", "get_diagram", "create_diagram", "create_diagram_from_sql",
 		}, names)
 	})
@@ -411,13 +414,14 @@ func TestMCPToolAnnotations(t *testing.T) {
 
 	for _, tool := range tools.Tools {
 		switch tool.Name {
-		case "update_work_item", "update_wiki_page", "update_acceptance_criterion":
+		case "update_work_item", "update_wiki_page", "update_acceptance_criterion", "update_test_case", "link_test_case":
 			// clients ask before calls that overwrite what is there
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)
 			assert.True(t, *tool.Annotations.DestructiveHint)
 			assert.True(t, tool.Annotations.IdempotentHint)
-		case "create_work_item", "create_wiki_page", "add_acceptance_criterion", "create_diagram", "create_diagram_from_sql":
+		case "create_work_item", "create_wiki_page", "add_acceptance_criterion", "create_diagram", "create_diagram_from_sql",
+			"create_test_case", "create_test_plan", "create_test_run", "record_test_result":
 			// clients ask before writes, so what an agent read can't be copied into another project unseen
 			require.NotNil(t, tool.Annotations)
 			require.NotNil(t, tool.Annotations.DestructiveHint)

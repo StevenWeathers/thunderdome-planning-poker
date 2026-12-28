@@ -892,8 +892,8 @@ others get `REQUIRES_SUBSCRIBED_USER`.
   out of shared files, and delete it from your profile when it is no longer in use.
 - Titles, descriptions, comments and notes were written by other people and reach the agent as they are stored. An agent
   that follows instructions planted in them could read one project and write into another, so connect agents you trust,
-  and let them ask before they change things (`create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion`, `create_wiki_page` and
-  `update_wiki_page` are marked as destructive for this).
+  and let them ask before they change things (`create_work_item`, `update_work_item`, `add_acceptance_criterion`, `update_acceptance_criterion`, `create_wiki_page`,
+  `update_wiki_page` and the test tools that change something are marked as destructive for this).
 - What the tools return, such as retro items, check-ins, work item comments and history, goes to the AI service the agent uses, so only connect
   agents that the people who wrote it would be fine with seeing it.
 - The people tools show what the same person sees in the app: the organization's switches for roles, reporting lines
@@ -914,6 +914,7 @@ Which tools there are follows the features that are on:
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown, forecast, tech debt, incidents, traceability, dependencies) | `feature.project` |
 | `get_objectives` (with key results), `get_initiatives`, `get_services` (the service catalog), `get_incident` (with its timeline and actions) | `feature.project` |
 | `list_sketchboards` (with a search), `get_sketchboard` (what is on the board now, without pen points, or styling other than color and dashes, a large board in parts), both read only | `feature.sketchboard` |
+| `list_test_folders`, `list_test_cases`, `get_test_case`, `create_test_case`, `update_test_case`, `link_test_case` (to a work item), `list_test_plans`, `get_test_plan`, `create_test_plan`, `create_test_run`, `get_test_run`, `get_test_run_case`, `record_test_result` (nothing can be deleted or closed) | `feature.project` |
 | `list_risks`, `get_risk`, `add_risk`, `update_risk`, `close_risk`, `reopen_risk` (the risk register, with the same permissions as the app)                     | `feature.risks`       |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
@@ -923,7 +924,7 @@ Which tools there are follows the features that are on:
 | `list_team_health_checks`, `get_team_health_check`                                                             | `feature.health_check` |
 | `search_wiki`, `list_wiki_pages`, `get_wiki_page`, `create_wiki_page`, `update_wiki_page`                      | `feature.wiki`        |
 
-Only the work item and wiki page tools change anything, and neither work items nor wiki pages can be deleted or moved.
+Only the work item, wiki page, test, diagram and risk tools change anything, and neither work items nor wiki pages can be deleted or moved.
 The rest only read, so agents can see what teams are doing but not take part. The list tools for games, retrospectives, Sprint
 Reviews and storyboards take a `teamId` to show only one team's.
 

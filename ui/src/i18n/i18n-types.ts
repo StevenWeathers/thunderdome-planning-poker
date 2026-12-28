@@ -35909,6 +35909,18 @@ type RootTranslation = {
 	 */
 	testSummary: string
 	/**
+	 * T​e​s​t​ ​r​u​n​ ​s​t​a​r​t​e​d
+	 */
+	projectWebhookEventTestRunCreated: string
+	/**
+	 * T​e​s​t​ ​r​u​n​ ​c​l​o​s​e​d
+	 */
+	projectWebhookEventTestRunClosed: string
+	/**
+	 * T​e​s​t​ ​r​e​s​u​l​t​ ​r​e​c​o​r​d​e​d
+	 */
+	projectWebhookEventTestResultRecorded: string
+	/**
 	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
 	 */
 	appSubtitleReviews: string
@@ -70896,6 +70908,18 @@ What it does
 	 * Test results
 	 */
 	testSummary: () => LocalizedString
+	/**
+	 * Test run started
+	 */
+	projectWebhookEventTestRunCreated: () => LocalizedString
+	/**
+	 * Test run closed
+	 */
+	projectWebhookEventTestRunClosed: () => LocalizedString
+	/**
+	 * Test result recorded
+	 */
+	projectWebhookEventTestResultRecorded: () => LocalizedString
 	/**
 	 * Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping
 	 */

@@ -332,11 +332,11 @@ func TestTestRuns(t *testing.T) {
 	require.NoError(t, items.RemoveTestRunCase(ctx, project, run.ID, second.ID))
 	require.NoError(t, items.AddTestRunCases(ctx, project, run.ID, []string{later.ID}))
 
-	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, true))
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, user, true))
 	_, err = record(later.ID, "passed", later.Revision)
 	assert.ErrorIs(t, err, thunderdome.ErrTestRunClosed)
 	assert.ErrorIs(t, items.DeleteTestCaseAttachment(ctx, project, first.ID, own.ID, user, true), thunderdome.ErrTestRunClosed)
-	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, false))
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, user, false))
 	_, err = record(later.ID, "skipped", later.Revision)
 	assert.NoError(t, err)
 
@@ -613,4 +613,46 @@ func TestTestCopies(t *testing.T) {
 		assert.Equal(t, []byte("4242"), exported["test-attachments/"+attached.ID+"/card.txt"])
 		assert.Contains(t, exported, "data/test_results.jsonl")
 	})
+}
+
+func TestTestWebhooks(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	insertID(t, d, `INSERT INTO thunderdome.project_webhook (project_id, url, secret, secret_version, events)
+		VALUES ($1, 'https://example.com/hook', 'secret', 1, $2) RETURNING id`, project,
+		[]string{thunderdome.WebhookEventTestRunCreated, thunderdome.WebhookEventTestRunClosed,
+			thunderdome.WebhookEventTestResultRecorded})
+
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+	plan, err := items.CreateTestPlan(ctx, project, thunderdome.TestPlanInput{Name: "Smoke", CaseIDs: []string{testCase.ID}})
+	require.NoError(t, err)
+	run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{Build: "2.4"})
+	require.NoError(t, err)
+	_, err = items.RecordTestResult(ctx, project, run.ID, testCase.ID, user,
+		thunderdome.TestResultInput{Status: "failed", Revision: testCase.Revision})
+	require.NoError(t, err)
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, user, true))
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, user, true), "closing twice tells once")
+
+	rows, err := d.DB.QueryContext(ctx,
+		`SELECT event, payload::text FROM thunderdome.project_webhook_delivery ORDER BY created_at, id`)
+	require.NoError(t, err)
+	defer rows.Close()
+	payloads := map[string][]string{}
+	for rows.Next() {
+		var event, payload string
+		require.NoError(t, rows.Scan(&event, &payload))
+		payloads[event] = append(payloads[event], payload)
+	}
+	require.NoError(t, rows.Err())
+	require.Len(t, payloads[thunderdome.WebhookEventTestRunCreated], 1)
+	require.Len(t, payloads[thunderdome.WebhookEventTestResultRecorded], 1)
+	assert.Contains(t, payloads[thunderdome.WebhookEventTestResultRecorded][0], `"status": "failed"`)
+	require.Len(t, payloads[thunderdome.WebhookEventTestRunClosed], 1)
+	assert.Contains(t, payloads[thunderdome.WebhookEventTestRunClosed][0], `"failed": 1`)
 }

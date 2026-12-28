@@ -41,8 +41,9 @@ func (s *Service) handleGetProjectWebhooks() http.HandlerFunc {
 //	@Summary		Create Project Outbound Webhook
 //	@Description	adds an address that a project tells of what happens in it, signing what it sends with a secret that is
 //	@Description	in the response only and can't be read again. Events are item.created, item.updated,
-//	@Description	item.status_changed, item.deleted, item.commented, sprint.started, sprint.completed and
-//	@Description	release.released. A project has at most 10. Project admins only, and the project must be subscribed
+//	@Description	item.status_changed, item.deleted, item.commented, sprint.started, sprint.completed,
+//	@Description	release.released, release.notes_published, test.run_created, test.run_closed and test.result_recorded,
+//	@Description	among others. A project has at most 10. Project admins only, and the project must be subscribed
 //	@Description	when subscriptions are on.
 //	@Tags			workItem
 //	@Accept			json

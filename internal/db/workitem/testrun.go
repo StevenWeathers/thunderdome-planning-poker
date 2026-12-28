@@ -161,7 +161,7 @@ func (s *Service) CreateTestRun(ctx context.Context, projectID string, planID st
 			return fmt.Errorf("create test run cases error: %w", err)
 		}
 
-		return nil
+		return queueTestWebhook(ctx, tx, projectID, id, userID, thunderdome.WebhookEventTestRunCreated, "")
 	})
 	if err != nil {
 		return nil, err
@@ -192,13 +192,32 @@ func (s *Service) UpdateTestRun(ctx context.Context, projectID string, runID str
 }
 
 // SetTestRunClosed closes a run, which locks it, or reopens it
-func (s *Service) SetTestRunClosed(ctx context.Context, projectID string, runID string, closed bool) error {
+func (s *Service) SetTestRunClosed(ctx context.Context, projectID string, runID string, userID string, closed bool) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		return requireRow(tx.ExecContext(ctx,
-			`UPDATE thunderdome.test_run SET closed_at = CASE WHEN $3 THEN COALESCE(closed_at, NOW()) END
-			WHERE project_id = $1 AND id = $2`,
-			projectID, runID, closed,
-		))(thunderdome.ErrTestRunNotFound, "close test run")
+		var wasClosed bool
+		err := tx.QueryRowContext(ctx,
+			`SELECT closed_at IS NOT NULL FROM thunderdome.test_run WHERE project_id = $1 AND id = $2 FOR UPDATE`,
+			projectID, runID,
+		).Scan(&wasClosed)
+		if errors.Is(err, sql.ErrNoRows) {
+			return thunderdome.ErrTestRunNotFound
+		}
+		if err != nil {
+			return fmt.Errorf("find test run error: %w", err)
+		}
+		if wasClosed == closed {
+			return nil
+		}
+		if _, err := tx.ExecContext(ctx,
+			`UPDATE thunderdome.test_run SET closed_at = CASE WHEN $2 THEN NOW() END WHERE id = $1`, runID, closed,
+		); err != nil {
+			return fmt.Errorf("close test run error: %w", err)
+		}
+		if !closed {
+			return nil
+		}
+
+		return queueTestWebhook(ctx, tx, projectID, runID, userID, thunderdome.WebhookEventTestRunClosed, "")
 	})
 }
 
@@ -397,6 +416,10 @@ func (s *Service) RecordTestResult(ctx context.Context, projectID string, runID 
 			WHERE case_id = $2 AND result_id IS NULL AND removed_at IS NULL`, id, caseID,
 		); err != nil {
 			return fmt.Errorf("record test result files error: %w", err)
+		}
+
+		if err := queueTestWebhook(ctx, tx, projectID, runID, userID, thunderdome.WebhookEventTestResultRecorded, id); err != nil {
+			return err
 		}
 
 		results, err := listTestResults(ctx, tx, `tr.id = $1`, id)

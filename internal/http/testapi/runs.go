@@ -176,7 +176,7 @@ func (s *Service) setRunClosed(closed bool) http.HandlerFunc {
 		if !ok {
 			return
 		}
-		s.done(w, r, "close test run", s.Data.SetTestRunClosed(r.Context(), ids[0], ids[1], closed))
+		s.done(w, r, "close test run", s.Data.SetTestRunClosed(r.Context(), ids[0], ids[1], sessionUser(r), closed))
 	}
 }
 

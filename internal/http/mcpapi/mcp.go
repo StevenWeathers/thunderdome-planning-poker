@@ -64,7 +64,8 @@ func mcpInstructionsFor(config *Config) string {
 			"names one by its key, such as PROJ-12, use get_work_item with itemKey. Use find_work_items to search " +
 			"every project or list the person's own items, and list_work_items to browse one project. For how things " +
 			"are going, use get_sprints, get_releases and get_project_report instead of adding items up yourself. For " +
-			"goals use get_objectives and get_initiatives, and for systems and outages get_services and get_incident."
+			"goals use get_objectives and get_initiatives, and for systems and outages get_services and get_incident. A project's tests are read with " +
+			"list_test_cases, list_test_plans and get_test_run."
 	}
 	if config.FeatureDiagram {
 		instructions += " To draw a diagram use create_diagram, or create_diagram_from_sql for a schema."
@@ -324,6 +325,7 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 		c.addProjectTools(server)
 		c.addProjectInsightTools(server)
 		c.addDeliveryTools(server)
+		c.addTestTools(server)
 	}
 	if c.config.FeatureDiagram {
 		c.addDiagramTools(server)
