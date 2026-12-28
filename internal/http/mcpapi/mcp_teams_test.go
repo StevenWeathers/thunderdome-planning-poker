@@ -139,6 +139,9 @@ func TestMCPToolsFollowFeatures(t *testing.T) {
 		"update_work_item", "get_project", "find_work_items", "get_sprints", "get_releases", "get_project_report",
 		"get_work_item_history", "list_project_updates", "add_acceptance_criterion", "update_acceptance_criterion",
 		"get_objectives", "get_initiatives", "get_services", "get_incident",
+		"list_test_folders", "list_test_cases", "get_test_case", "create_test_case", "update_test_case",
+		"link_test_case", "list_test_plans", "get_test_plan", "create_test_plan", "create_test_run", "get_test_run",
+		"get_test_run_case", "record_test_result",
 	}
 
 	assert.Equal(t, always, names(&Config{}))
