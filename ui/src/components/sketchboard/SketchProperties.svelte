@@ -29,8 +29,9 @@
   import { ARROW_HEADS, linkFrom, linkHref } from './sketchModel';
   import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
+  import CustomColors from '../global/CustomColors.svelte';
 
-  import type { DiagramColor } from '../../types/diagram';
+  import type { DiagramColor, HexColor, NamedColor } from '../../types/diagram';
   import type { ArrowHead, SketchStyle } from './sketchModel';
 
   export type Layer = 'front' | 'back' | 'forward' | 'backward';
@@ -58,6 +59,8 @@
     /** the properties that apply to what is selected or being drawn */
     shown: ReadonlySet<keyof Look>;
     dark: boolean;
+    /** the custom colors already on the board */
+    used: HexColor[];
     /** only sticky notes are concerned, whose usual colors are their own */
     note: boolean;
     onset: <K extends keyof Look>(key: K, value: Look[K]) => void;
@@ -88,7 +91,7 @@
     linking?: boolean;
   }
 
-  let { values, shown, dark, note, elbow, onset, selection, linking = $bindable(false), findLinks }: Props = $props();
+  let { values, shown, dark, used, note, elbow, onset, selection, linking = $bindable(false), findLinks }: Props = $props();
 
   let address = $state('');
   let invalid = $state(false);
@@ -162,7 +165,7 @@
   ]);
 
   /** what a swatch shows: a sticky note's usual colors are not those of shapes */
-  function swatch(key: 'color' | 'fill', name: DiagramColor) {
+  function swatch(key: 'color' | 'fill', name: NamedColor) {
     const theme = dark ? 'dark' : 'light';
     if (name === 'default') {
       if (note) return sticky[theme][key === 'color' ? 'ink' : 'fill'];
@@ -213,7 +216,7 @@
     bar: 'M20 4 V16',
   };
 
-  const colorNames = $derived<Record<DiagramColor, string>>({
+  const colorNames = $derived<Record<NamedColor, string>>({
     default: $LL.diagramColorDefault(),
     gray: $LL.diagramColorGray(),
     red: $LL.diagramColorRed(),
@@ -287,6 +290,7 @@
         ></button>
       {/each}
     </div>
+    <CustomColors {label} value={values[key]} {used} onpick={color => onset(key, color)} />
   </div>
 {/snippet}
 

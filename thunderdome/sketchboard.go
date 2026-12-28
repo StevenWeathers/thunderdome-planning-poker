@@ -255,7 +255,7 @@ func (e *SketchElement) Validate() error {
 		e.From != "" && !ValidSketchID(e.From), e.To != "" && !ValidSketchID(e.To),
 		e.Group != "" && !ValidSketchID(e.Group),
 		// the colors are those of diagrams
-		!diagramColor(e.Color), !diagramColor(e.Fill):
+		!diagramColorOrNone(e.Color), !diagramColorOrNone(e.Fill):
 		return ErrSketchboardInvalid
 	}
 

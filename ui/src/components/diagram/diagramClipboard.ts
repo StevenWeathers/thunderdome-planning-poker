@@ -1,6 +1,7 @@
 // Shapes copied from a diagram are written to the clipboard as text, so that they can be pasted into another diagram,
 // project or tab. What is read back may have been written by anyone, so only what a diagram can hold is taken from it.
-import { nodeColors, shapeGroups } from './diagramRender';
+import { shapeGroups } from './diagramRender';
+import { isColor } from './palette';
 import type { DiagramData, DiagramEdge, DiagramNode, DiagramKey, DiagramTableDetail } from '../../types/diagram';
 
 const MARK = 'thunderdomeDiagram';
@@ -30,7 +31,6 @@ export const clipText = (data: DiagramData, origin: ClipOrigin) =>
 const nodeTypes: readonly unknown[] = [...shapeGroups.flatMap(group => group.types), 'image'];
 export const isImageId = (value: unknown): value is string =>
   typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(value);
-const colors: readonly unknown[] = nodeColors;
 const sides: readonly unknown[] = ['top', 'right', 'bottom', 'left'];
 const heads: readonly unknown[] = [
   ...['none', 'arrow', 'open', 'triangle', 'diamond', 'diamondFilled'],
@@ -101,12 +101,13 @@ function readTableDetail({ defaults, checks, indexes, keys }: Loose): DiagramTab
 function readNode(value: unknown): DiagramNode | null {
   if (!isObject(value)) return null;
   const { id, type, x, y, w, h, text, color, link } = value;
-  if (!isId(id) || !nodeTypes.includes(type) || !colors.includes(color) || !isText(text, MAX_TEXT)) return null;
+  if (!isId(id) || !nodeTypes.includes(type) || !isColor(color) || !isText(text, MAX_TEXT)) return null;
   if (!within(x) || !within(y) || !within(w, 1) || !within(h, 1)) return null;
   const node = { id, type, x, y, w, h, text, color } as DiagramNode;
   optional(node, value, {
     fontSize: isSize,
-    textColor: v => colors.includes(v),
+    textColor: isColor,
+    strokeColor: isColor,
     group: isId,
     image: isImageId,
     step: v => Number.isInteger(v) && (v as number) > 0 && (v as number) <= 999,
@@ -134,9 +135,9 @@ function readEdge(value: unknown): DiagramEdge | null {
   const edge: DiagramEdge = { id, from, to, text, route, arrows, dashed: dashed === true };
   optional(edge, value, {
     tech: v => isText(v, MAX_NAME),
-    color: v => colors.includes(v),
+    color: isColor,
     fontSize: isSize,
-    textColor: v => colors.includes(v),
+    textColor: isColor,
     fromSide: v => sides.includes(v),
     toSide: v => sides.includes(v),
     startHead: v => heads.includes(v),

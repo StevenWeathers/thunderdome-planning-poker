@@ -85,14 +85,17 @@ type DiagramLink struct {
 
 // DiagramNode is a shape on a diagram
 type DiagramNode struct {
-	ID    string  `json:"id"`
-	Type  string  `json:"type"`
-	X     float64 `json:"x"`
-	Y     float64 `json:"y"`
-	W     float64 `json:"w"`
-	H     float64 `json:"h"`
-	Text  string  `json:"text"`
-	Color string  `json:"color"`
+	ID   string  `json:"id"`
+	Type string  `json:"type"`
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+	W    float64 `json:"w"`
+	H    float64 `json:"h"`
+	Text string  `json:"text"`
+	// Color is a named color or #rrggbb, as TextColor, StrokeColor and the colors of connectors are
+	Color string `json:"color"`
+	// StrokeColor is of the border, left out to follow Color
+	StrokeColor string `json:"strokeColor,omitempty"`
 	// FontSize and TextColor are left out for the usual size and color
 	FontSize  int    `json:"fontSize,omitempty"`
 	TextColor string `json:"textColor,omitempty"`
@@ -277,7 +280,11 @@ func diagramCoordinate(value float64, from float64) bool {
 }
 
 // empty and zero stand for the usual color and size
-func diagramColor(value string) bool { return value == "" || slices.Contains(diagramColors, value) }
+func diagramColorOrNone(value string) bool { return value == "" || diagramColor(value) }
+
+func diagramColor(value string) bool {
+	return slices.Contains(diagramColors, value) || IsDiagramHexColor(value)
+}
 
 func diagramFontSize(value int) bool {
 	return value == 0 || (value >= DiagramMinFontSize && value <= DiagramMaxFontSize)
@@ -292,7 +299,7 @@ func (n *DiagramNode) problem(taken map[string]bool) string {
 		return "needs an ID of its own"
 	case !slices.Contains(diagramNodeTypes, n.Type):
 		return "is of an unknown type"
-	case !slices.Contains(diagramColors, n.Color) || !diagramColor(n.TextColor):
+	case !diagramColor(n.Color) || !diagramColorOrNone(n.TextColor) || !diagramColorOrNone(n.StrokeColor):
 		return "has an unknown color"
 	case !diagramCoordinate(n.X, -diagramMaxCoordinate) || !diagramCoordinate(n.Y, -diagramMaxCoordinate) ||
 		!diagramCoordinate(n.W, 1) || !diagramCoordinate(n.H, 1):
@@ -325,7 +332,7 @@ func (e *DiagramEdge) problem(taken map[string]bool, nodes map[string]bool) stri
 		!slices.Contains(diagramSides, e.FromSide) || !slices.Contains(diagramSides, e.ToSide) ||
 		!slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead):
 		return "has an unknown route, side or arrow"
-	case !diagramColor(e.Color) || !diagramColor(e.TextColor) || !diagramFontSize(e.FontSize):
+	case !diagramColorOrNone(e.Color) || !diagramColorOrNone(e.TextColor) || !diagramFontSize(e.FontSize):
 		return "has an unknown color or font size"
 	case len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
 		return !diagramCoordinate(p.X, -diagramMaxCoordinate) || !diagramCoordinate(p.Y, -diagramMaxCoordinate)

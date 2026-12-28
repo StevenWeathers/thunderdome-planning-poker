@@ -346,11 +346,8 @@ func (p *page) vertex(c *cell) {
 	node.Text = p.fit(text, thunderdome.DiagramTextMaxLength)
 	// a C4 element's colors say what it is, as its type does here
 	if !strings.HasPrefix(node.Type, "c4") {
-		node.Color = color(c.style.values["fillColor"])
-		if node.Color == "default" {
-			node.Color = color(c.style.values["strokeColor"])
-		}
-		node.TextColor = ink(c.style.values["fontColor"])
+		node.Color, node.StrokeColor = paint(c.style)
+		node.TextColor = ink(c.style.values["fontColor"], node.Color != "default")
 	}
 	node.FontSize = fontSize(c.style)
 	if turned, _ := strconv.ParseFloat(c.style.values["rotation"], 64); turned != 0 {
@@ -521,11 +518,15 @@ func (p *page) connector(c *cell) {
 		Text:  p.fit(strings.Join(label, "\n"), thunderdome.DiagramTextMaxLength),
 		Tech:  p.fit(tech, thunderdome.DiagramNameMaxLength),
 		Route: "straight", Arrows: "none", Dashed: c.style.on("dashed"),
-		Color: ink(c.style.values["strokeColor"]), TextColor: ink(c.style.values["fontColor"]),
+		Color: ink(c.style.values["strokeColor"], false), TextColor: ink(c.style.values["fontColor"], false),
 		FontSize: fontSize(c.style),
 		FromSide: sideAt(c.style.values["exitX"], c.style.values["exitY"]),
 		ToSide:   sideAt(c.style.values["entryX"], c.style.values["entryY"]),
 		Points:   p.bends(c),
+	}
+	// a label without a color takes the line's, where draw.io's is black
+	if edge.Color != "" && edge.TextColor == "" {
+		edge.TextColor = "default"
 	}
 	if strings.Contains(c.style.values["edgeStyle"], "EdgeStyle") {
 		edge.Route = "elbow"

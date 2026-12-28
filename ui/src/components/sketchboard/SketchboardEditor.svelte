@@ -30,6 +30,7 @@
   import SketchProperties, { type Layer, type Look } from './SketchProperties.svelte';
   import LaserLayer from '../global/LaserLayer.svelte';
   import type { Snippet } from 'svelte';
+  import { usedColors } from '../diagram/palette';
   import type { CanvasColor } from '../../types/sketchboard';
   import { NOTE_SIZE } from '../diagram/stickyNote';
   import { AppConfig } from '../../config';
@@ -290,6 +291,7 @@
 
   const chosen = () => [...selected].map(id => byId.get(id)).filter(el => el !== undefined);
   const picked = $derived((void version, chosen()));
+  const used = $derived((void version, usedColors(elements.flatMap(el => [el.color, el.fill]))));
   const anyLocked = $derived(picked.some(el => el.locked));
   const anyGrouped = $derived(picked.some(el => el.group));
 
@@ -2051,6 +2053,7 @@
           {values}
           {shown}
           {dark}
+          {used}
           elbow={picked.length ? picked.every(el => el.type !== 'line') : panelKind !== 'line'}
           note={picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note'}
           bind:linking

@@ -38,7 +38,12 @@ export type DiagramNodeType =
   | 'c4External'
   | 'c4Boundary';
 
-export type DiagramColor =
+/** a custom color, #rrggbb */
+export type HexColor = `#${string}`;
+/** a named color, which follows the theme, or a custom one, which looks the same in both */
+export type DiagramColor = NamedColor | HexColor;
+
+export type NamedColor =
   | 'default'
   | 'gray'
   | 'red'
@@ -87,6 +92,8 @@ export interface DiagramNode {
   h: number;
   text: string;
   color: DiagramColor;
+  /** of the border, left out to follow color */
+  strokeColor?: DiagramColor;
   /** left out for the usual size and color */
   fontSize?: number;
   textColor?: DiagramColor;

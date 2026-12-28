@@ -1,6 +1,6 @@
 // Copying elements from one board to another, as text on the system clipboard. What is pasted comes from anywhere, so
 // it is rebuilt from what is known and within what the server takes: one bad element would stop the board being saved.
-import { palette } from '../diagram/palette';
+import { isColor } from '../diagram/palette';
 import {
   ARROW_HEADS,
   KINDS,
@@ -41,8 +41,7 @@ const number = (value: unknown) => (typeof value === 'number' && Math.abs(value)
 const numbers = (value: unknown) =>
   Array.isArray(value) && value.every(n => number(n) !== undefined) ? (value as number[]) : undefined;
 
-const color = (value: unknown) =>
-  typeof value === 'string' && Object.hasOwn(palette.light, value) ? (value as SketchElement['color']) : undefined;
+const color = (value: unknown) => (isColor(value) ? value : undefined);
 
 function read(value: any, z: number): SketchElement | undefined {
   const [x, y, w, h, angle] = [value?.x, value?.y, value?.w, value?.h, value?.angle].map(number);

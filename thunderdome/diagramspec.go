@@ -14,12 +14,14 @@ type DiagramSpec struct {
 
 // DiagramSpecNode is a shape to draw
 type DiagramSpecNode struct {
-	ID      string `json:"id"`
-	Type    string `json:"type"`
-	Text    string `json:"text"`
-	Color   string `json:"color,omitempty"`
-	Caption string `json:"caption,omitempty"`
-	Tech    string `json:"tech,omitempty"`
+	ID    string `json:"id"`
+	Type  string `json:"type"`
+	Text  string `json:"text"`
+	Color string `json:"color,omitempty"`
+	// StrokeColor is of the border, left out to follow Color
+	StrokeColor string `json:"strokeColor,omitempty"`
+	Caption     string `json:"caption,omitempty"`
+	Tech        string `json:"tech,omitempty"`
 	// Parent is the group or lane the shape is inside, empty for one that is in none
 	Parent string `json:"parent,omitempty"`
 	// X, Y, W and H place and size the shape, each left to the layout when not given
@@ -87,8 +89,10 @@ func (s DiagramSpec) Validate() error {
 		// an image shape shows an uploaded file, which a description has no way to name
 		case !slices.Contains(diagramNodeTypes, n.Type) || n.Type == "image":
 			return invalid(subject, "has the unknown type %q", n.Type)
-		case n.Color != "" && !slices.Contains(diagramColors, n.Color):
+		case !diagramColorOrNone(n.Color):
 			return invalid(subject, "has the unknown color %q", n.Color)
+		case !diagramColorOrNone(n.StrokeColor):
+			return invalid(subject, "has the unknown color %q", n.StrokeColor)
 		case utf8.RuneCountInString(n.Text) > DiagramTextMaxLength:
 			return invalid(subject, "has a label of over %d characters", DiagramTextMaxLength)
 		case utf8.RuneCountInString(n.Caption) > DiagramNameMaxLength:
@@ -126,7 +130,7 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has the unknown route %q", e.Route)
 		case e.Arrows != "" && !slices.Contains(diagramArrows, e.Arrows):
 			return invalid(subject, "has the unknown arrows %q", e.Arrows)
-		case e.Color != "" && !slices.Contains(diagramColors, e.Color):
+		case !diagramColorOrNone(e.Color):
 			return invalid(subject, "has the unknown color %q", e.Color)
 		case !slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead):
 			return invalid(subject, "has an unknown arrowhead")

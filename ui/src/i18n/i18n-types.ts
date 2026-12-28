@@ -16972,6 +16972,18 @@ type RootTranslation = {
 	 */
 	diagramColorPink: string
 	/**
+	 * C​u​s​t​o​m​ ​c​o​l​o​r
+	 */
+	customColor: string
+	/**
+	 * H​e​x​ ​c​o​l​o​r
+	 */
+	customColorHex: string
+	/**
+	 * B​o​r​d​e​r​ ​c​o​l​o​r
+	 */
+	diagramBorderColor: string
+	/**
 	 * S​w​i​m​l​a​n​e​ ​(​c​o​l​u​m​n​)
 	 */
 	diagramShapeSwimlane: string
@@ -52751,6 +52763,18 @@ export type TranslationFunctions = {
 	 * Pink
 	 */
 	diagramColorPink: () => LocalizedString
+	/**
+	 * Custom color
+	 */
+	customColor: () => LocalizedString
+	/**
+	 * Hex color
+	 */
+	customColorHex: () => LocalizedString
+	/**
+	 * Border color
+	 */
+	diagramBorderColor: () => LocalizedString
 	/**
 	 * Swimlane (column)
 	 */

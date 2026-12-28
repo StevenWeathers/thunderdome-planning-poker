@@ -3,6 +3,8 @@
   import { clipText, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
   import { diagramFilesPrefix, isDiagramOwnerPath } from './diagramScope';
   import { onMount, tick, untrack, type Snippet } from 'svelte';
+  import CustomColors from '../global/CustomColors.svelte';
+  import { usedColors } from './palette';
   import {
     AArrowDown,
     AArrowUp,
@@ -598,6 +600,13 @@
     });
   }
 
+  const used = $derived(
+    usedColors([
+      ...data.nodes.flatMap(n => [n.color, n.strokeColor, n.textColor]),
+      ...data.edges.flatMap(e => [e.color, e.textColor]),
+    ]),
+  );
+
   function setLabel(id: string, text: string) {
     commit({
       nodes: data.nodes.map(n => (n.id === id && n.text !== text ? fitNode({ ...n, text }) : n)),
@@ -1095,6 +1104,7 @@
         ></button>
       {/each}
     </div>
+    <CustomColors label={legend} value={value === 'mixed' ? undefined : value} used={used} onpick={pick} />
   </fieldset>
 {/snippet}
 
@@ -1912,6 +1922,15 @@
             chosenNodes.every(n => n.color === chosenNodes[0].color) ? chosenNodes[0].color : 'mixed',
             color => swatch(color, theme).fill,
             color => updateNode({ color }),
+          )}
+          {@render swatches(
+            $LL.diagramBorderColor(),
+            chosenNodes.every(n => n.strokeColor === chosenNodes[0].strokeColor)
+              ? (chosenNodes[0].strokeColor ?? 'default')
+              : 'mixed',
+            color => lineColor(color, theme),
+            // the usual border is that of the shape's color
+            color => updateNode({ strokeColor: color === 'default' ? undefined : color }),
           )}
         {/if}
         {#if chosenEdges.length}

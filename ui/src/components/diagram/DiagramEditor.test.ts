@@ -48,6 +48,24 @@ describe('DiagramEditor', () => {
     expect(latest().edges).toHaveLength(1);
   });
 
+  it('takes custom fill, border and text colors, and drops the border again', async () => {
+    const { latest } = open({ nodes: [server], edges: [] });
+    const type = async (name: string, color: string) => {
+      await userEvent.fill(page.getByRole('textbox', { name: `${name}: Hex color`, exact: true }), color);
+      await userEvent.keyboard('{Enter}');
+    };
+
+    canvas().focus();
+    await userEvent.keyboard('{Control>}a{/Control}');
+    await type('Color', '#336699');
+    await type('Border color', 'ff0000');
+    await type('Text color', '#00ff00');
+    expect(latest().nodes[0]).toMatchObject({ color: '#336699', strokeColor: '#ff0000', textColor: '#00ff00' });
+
+    await page.getByRole('button', { name: 'Border color: Default' }).click();
+    expect(latest().nodes[0]).not.toHaveProperty('strokeColor');
+  });
+
   it('undoes only what was done here', async () => {
     const theirs: DiagramData = { nodes: [server], edges: [] };
     const { latest, view } = open();

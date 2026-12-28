@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { DiagramColor, DiagramHead, DiagramNodeType, DiagramSide } from '../../types/diagram';
+import type { NamedColor, DiagramHead, DiagramNodeType, DiagramSide } from '../../types/diagram';
 
 /** what a shape is called among all of them, C4's saying so as some share a name with a plain one */
 export function shapeName(LL: TranslationFunctions, type: DiagramNodeType): string {
@@ -92,8 +92,8 @@ export function shapeMatches(LL: TranslationFunctions, type: DiagramNodeType, se
   return words.every(word => known.includes(word));
 }
 
-export function colorName(LL: TranslationFunctions, color: DiagramColor): string {
-  const names: Record<DiagramColor, () => string> = {
+export function colorName(LL: TranslationFunctions, color: NamedColor): string {
+  const names: Record<NamedColor, () => string> = {
     default: LL.diagramColorDefault,
     gray: LL.diagramColorGray,
     orange: LL.diagramColorOrange,

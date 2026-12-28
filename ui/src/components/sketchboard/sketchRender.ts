@@ -5,7 +5,7 @@ import type { RoughCanvas } from 'roughjs/bin/canvas';
 import type { Drawable, Options } from 'roughjs/bin/core';
 import { getStroke } from 'perfect-freehand';
 
-import { palette } from '../diagram/palette';
+import { isHex, readableOn, shades } from '../diagram/palette';
 import { HAND, NOTE_TILT, sticky } from '../diagram/stickyNote';
 import { pathOf } from './sketchPath';
 import {
@@ -64,9 +64,11 @@ const canvasFont = ({ size, family, italic }: ReturnType<typeof writingOf>) =>
 
 /** the paper of a note and the ink on it, which are a sticky note's yellow until colors are chosen */
 export function noteColors(el: SketchElement, theme: 'light' | 'dark') {
+  const usual = isHex(el.fill) ? readableOn(el.fill) : sticky[theme].ink;
+
   return {
-    fill: el.fill && el.fill !== 'default' ? palette[theme][el.fill].fill : sticky[theme].fill,
-    ink: el.color && el.color !== 'default' ? palette[theme][el.color].stroke : sticky[theme].ink,
+    fill: el.fill && el.fill !== 'default' ? shades(el.fill, theme).fill : sticky[theme].fill,
+    ink: el.color && el.color !== 'default' ? shades(el.color, theme).stroke : usual,
   };
 }
 
@@ -107,7 +109,16 @@ export function strokePath(el: SketchElement) {
 }
 
 const inkOf = (el: SketchElement, theme: Theme) =>
-  !el.color || el.color === 'default' ? theme.ink : palette[theme.name][el.color].stroke;
+  !el.color || el.color === 'default' ? theme.ink : shades(el.color, theme.name).stroke;
+
+/** the color of the words on an element: black or white on a custom fill, unless a color is chosen */
+function wordsOf(el: SketchElement, theme: Theme) {
+  if (el.type === 'note') return noteColors(el, theme.name).ink;
+  const filled = el.type === 'rect' || el.type === 'ellipse' || el.type === 'diamond';
+  if (filled && isHex(el.fill) && (!el.color || el.color === 'default')) return readableOn(el.fill);
+
+  return inkOf(el, theme);
+}
 
 const lineWidth = (el: SketchElement) => [1.5, 3, 5][(el.strokeWidth ?? 1) - 1];
 
@@ -394,7 +405,7 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
     if (el.fill && isClosed(el)) {
       const points = el.points!;
       const loop = pathOf(points.reduce((d, n, i) => `${d}${i % 2 ? '' : i ? ' L' : 'M'} ${n}`, ''));
-      ctx.fillStyle = palette[theme.name][el.fill].fill;
+      ctx.fillStyle = shades(el.fill, theme.name).fill;
       ctx.fill(loop);
     }
     ctx.fillStyle = inkOf(el, theme);
@@ -407,7 +418,7 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
     drawPicture(ctx, el, theme);
   } else if (el.type !== 'text') {
     if (el.fill) {
-      ctx.fillStyle = palette[theme.name][el.fill].fill;
+      ctx.fillStyle = shades(el.fill, theme.name).fill;
       ctx.fill(outline(el));
     }
     if (el.style !== 'clean') sketchyShape(roughCanvas, el, theme);
@@ -420,7 +431,7 @@ function drawBox(ctx: CanvasRenderingContext2D, roughCanvas: RoughCanvas, el: Sk
       ctx.setLineDash([]);
     }
   }
-  if (el.type !== 'frame') drawText(ctx, el, el.type === 'note' ? noteColors(el, theme.name).ink : inkOf(el, theme));
+  if (el.type !== 'frame') drawText(ctx, el, wordsOf(el, theme));
 }
 
 /** an arrow out of a box, which is pressed to open the link */

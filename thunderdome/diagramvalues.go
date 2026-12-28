@@ -1,6 +1,17 @@
 package thunderdome
 
-import "slices"
+import (
+	"regexp"
+	"slices"
+)
+
+// DiagramHexPattern is what a custom color must be. It is written into SVG, so nothing but six hex digits is let through.
+const DiagramHexPattern = "#[0-9a-fA-F]{6}"
+
+var diagramHexColor = regexp.MustCompile("^" + DiagramHexPattern + "$")
+
+// IsDiagramHexColor reports whether the value is a custom color
+func IsDiagramHexColor(value string) bool { return diagramHexColor.MatchString(value) }
 
 // The values a description of a diagram takes, for those who must say which there are
 
