@@ -42,6 +42,11 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("DELETE "+run+"/cases/{caseId}", projectUser(s.handleTestRunCaseRemove()))
 	router.Handle("PUT "+run+"/cases/{caseId}/assignee", projectUser(s.handleTestRunCaseAssign()))
 	router.Handle("POST "+run+"/cases/{caseId}/results", projectUser(s.handleTestResultRecord()))
+	bugs := run + "/results/{resultId}/bugs"
+	router.Handle("POST "+bugs, projectUser(s.handleTestResultBugLink()))
+	router.Handle("DELETE "+bugs+"/{itemId}", projectUser(s.handleTestResultBugUnlink()))
+	router.Handle("GET "+path+"/test-cases/{caseId}/bugs", projectUser(s.handleGetTestCaseBugs()))
+
 	ofResult := run + "/results/{resultId}/attachments"
 	router.Handle("GET "+ofResult, projectUser(s.handleGetResultAttachments()))
 	if s.AttachmentsEnabled {

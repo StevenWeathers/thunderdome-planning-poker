@@ -383,3 +383,59 @@ func TestTestAssignment(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, listed, "a notice of what is no longer theirs goes")
 }
+
+func TestTestBugs(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	lookups, err := items.GetProjectItemLookups(ctx, project)
+	require.NoError(t, err)
+	newItem := func(title string) *thunderdome.Item {
+		input := thunderdome.ItemInput{Title: title, TypeID: findLookup(lookups.Types, "task").ID}
+		require.NoError(t, input.Normalize())
+		item, err := items.CreateItem(ctx, project, user, input)
+		require.NoError(t, err)
+		return item
+	}
+	requirement, bug := newItem("Checkout"), newItem("Blank page")
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+	require.NoError(t, items.LinkTestCaseItem(ctx, project, testCase.ID, requirement.ID))
+	plan, err := items.CreateTestPlan(ctx, project, thunderdome.TestPlanInput{Name: "Smoke", CaseIDs: []string{testCase.ID}})
+	require.NoError(t, err)
+	run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+	require.NoError(t, err)
+	record := func(status string) *thunderdome.TestResult {
+		result, err := items.RecordTestResult(ctx, project, run.ID, testCase.ID, user,
+			thunderdome.TestResultInput{Status: status, Revision: testCase.Revision})
+		require.NoError(t, err)
+		return result
+	}
+	passed, failed := record("passed"), record("failed")
+
+	err = items.LinkTestResultBug(ctx, project, run.ID, passed.ID, bug.ID, user)
+	assert.ErrorIs(t, err, thunderdome.ErrTestResultInvalid, "only failures have bugs")
+	require.NoError(t, items.LinkTestResultBug(ctx, project, run.ID, failed.ID, bug.ID, user))
+	require.NoError(t, items.LinkTestResultBug(ctx, project, run.ID, failed.ID, bug.ID, user), "linking twice is fine")
+
+	detail, err := items.GetTestRunCase(ctx, project, run.ID, testCase.ID)
+	require.NoError(t, err)
+	require.Len(t, detail.Results[0].Bugs, 1)
+	assert.Equal(t, bug.ItemKey, detail.Results[0].Bugs[0].Key)
+	bugs, err := items.ListTestCaseBugs(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	require.Len(t, bugs, 1)
+	var links int
+	require.NoError(t, d.DB.QueryRowContext(ctx,
+		`SELECT COUNT(*) FROM thunderdome.project_item_link WHERE source_item_id = $1 AND target_item_id = $2`,
+		bug.ID, requirement.ID).Scan(&links))
+	assert.Equal(t, 1, links, "the bug relates to what the case checks")
+
+	require.NoError(t, items.UnlinkTestResultBug(ctx, project, run.ID, failed.ID, bug.ID))
+	bugs, err = items.ListTestCaseBugs(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	assert.Empty(t, bugs)
+}

@@ -35889,6 +35889,18 @@ type RootTranslation = {
 	 */
 	notificationTestCaseAssigned: RequiredParams<'actor' | 'name'>
 	/**
+	 * B​u​g​s
+	 */
+	testBugs: string
+	/**
+	 * C​r​e​a​t​e​ ​b​u​g
+	 */
+	testBugCreate: string
+	/**
+	 * L​i​n​k​ ​e​x​i​s​t​i​n​g​ ​b​u​g
+	 */
+	testBugLink: string
+	/**
 	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
 	 */
 	appSubtitleReviews: string
@@ -70848,6 +70860,18 @@ What it does
 	 * {actor} assigned you to test {name}
 	 */
 	notificationTestCaseAssigned: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * Bugs
+	 */
+	testBugs: () => LocalizedString
+	/**
+	 * Create bug
+	 */
+	testBugCreate: () => LocalizedString
+	/**
+	 * Link existing bug
+	 */
+	testBugLink: () => LocalizedString
 	/**
 	 * Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping
 	 */

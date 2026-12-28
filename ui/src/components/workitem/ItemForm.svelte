@@ -46,6 +46,8 @@
     initialTypeId?: string;
     /** the sprint a new item starts in, empty to leave it to its parent */
     initialSprintId?: string;
+    /** the release a new item starts in, empty to leave it to its parent */
+    initialReleaseId?: string;
     /** the parent a new child starts under */
     initialParent?: WorkItem | null;
     /** the title and description (HTML) a new item starts with */
@@ -72,6 +74,7 @@
     initialStatusId = '',
     initialTypeId = '',
     initialSprintId = '',
+    initialReleaseId = '',
     initialParent = null,
     initialTitle = '',
     initialDescription = '',
@@ -135,7 +138,7 @@
   let reporter = $state<{ id: string; name: string } | null>({ id: $user.id, name: $user.name });
   let uploading = $state(false);
   // null until chosen, so that a new item can take its parent's release
-  let chosenRelease = $state<string | null>(null);
+  let chosenRelease = $state<string | null>(untrack(() => initialReleaseId) || null);
   const releaseChoices = untrack(() => offeredReleases(releases, undefined));
   let chosenSprint = $state<string | null>(untrack(() => initialSprintId) || null);
   // completed sprints take nothing new
