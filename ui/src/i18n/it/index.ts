@@ -1250,6 +1250,7 @@ const it: Translation = {
   voteTimeAutoEndLabel: 'Termina la votazione allo scadere del tempo',
   voteTimerAddSeconds: '+{seconds:number} s',
   voteTimerAddSecondsLabel: 'Aggiungi {seconds:number} secondi',
+  pokerVotingSound: 'Suona a fine votazione quando sono altrove',
   averageRoundingOptions: {
     ceil: 'Ceil',
     floor: 'Floor',

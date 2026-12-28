@@ -1238,6 +1238,7 @@ const ru: Translation = {
   voteTimeAutoEndLabel: 'Завершать голосование по истечении времени',
   voteTimerAddSeconds: '+{seconds:number} сек',
   voteTimerAddSecondsLabel: 'Добавить {seconds:number} секунд',
+  pokerVotingSound: 'Сигнал об окончании голосования, когда меня нет на странице',
   averageRoundingOptions: {
     ceil: 'Ceil',
     floor: 'Floor',

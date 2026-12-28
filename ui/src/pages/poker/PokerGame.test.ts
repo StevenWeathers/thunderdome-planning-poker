@@ -22,6 +22,10 @@ vi.mock('../../lib/sockette', () => ({
   },
 }));
 
+const chime = vi.hoisted(() => ({ chimeIfAway: vi.fn(), setVotingSound: vi.fn(), unlockChime: vi.fn() }));
+
+vi.mock('../../components/poker/votingChime', () => ({ ...chime, votingSoundEnabled: () => false }));
+
 const receive = (type: string, value: unknown, userId = '') => {
   socket.onmessage({ data: JSON.stringify({ type, value: JSON.stringify(value), userId }) });
   flushSync();
@@ -703,5 +707,32 @@ describe('Completing a game once every story is estimated', () => {
     receive('plan_revised', estimated);
     expect(find(container, prompt)).toBeNull();
     expect(sent()).toEqual([]);
+  });
+});
+
+describe('Poker voting sound', () => {
+  beforeEach(() => {
+    Object.values(chime).forEach(fn => fn.mockClear());
+  });
+
+  it('can be turned on and off', () => {
+    const container = setup('voter');
+    const pressed = () => find(container, 'poker-voting-sound')?.getAttribute('aria-pressed');
+
+    expect(pressed()).toBe('false');
+    click(container, '[data-testid="poker-voting-sound"]');
+    expect(pressed()).toBe('true');
+    click(container, '[data-testid="poker-voting-sound"]');
+
+    expect(chime.setVotingSound.mock.calls).toEqual([[true], [false]]);
+  });
+
+  it('chimes when voting ends', () => {
+    setup('voter', { votingMode: 'sync', asyncPhase: undefined, votingLocked: false, activePlanId: 'a' });
+    expect(chime.chimeIfAway).not.toHaveBeenCalled();
+
+    receive('voting_ended', [story('a', { voter: '2' }, { active: true }), story('b')]);
+
+    expect(chime.chimeIfAway).toHaveBeenCalledOnce();
   });
 });

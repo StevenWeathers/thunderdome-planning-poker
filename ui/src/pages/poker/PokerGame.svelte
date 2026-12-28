@@ -17,8 +17,9 @@
   import EstimateSync from '../../components/poker/EstimateSync.svelte';
   import InviteUser from '../../components/poker/InviteUser.svelte';
   import VoteTimer from '../../components/poker/VoteTimer.svelte';
+  import { chimeIfAway, setVotingSound, unlockChime, votingSoundEnabled } from '../../components/poker/votingChime';
   import type { PokerGame, PokerStory } from '../../types/poker';
-  import { ClipboardCopy, Copy, Download, ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
+  import { Bell, BellOff, ClipboardCopy, Copy, Download, ExternalLink, Pencil, Settings, TimerOff, Trash } from '@lucide/svelte';
   import SubMenu from '../../components/global/SubMenu.svelte';
   import SubMenuItem from '../../components/global/SubMenuItem.svelte';
   import VotingMetrics from '../../components/poker/VotingMetrics.svelte';
@@ -138,6 +139,19 @@
   let pokerStories: PokerStories | undefined = $state();
   let asyncStories: AsyncStories | undefined = $state();
   let showShortcuts = $state(false);
+  let votingSound = $state(votingSoundEnabled());
+
+  function toggleVotingSound() {
+    votingSound = !votingSound;
+    setVotingSound(votingSound);
+  }
+
+  // after a reload the chime stays silent until the page has been interacted with
+  function readyChime() {
+    if (votingSound) {
+      unlockChime();
+    }
+  }
   // read out by screen readers through the live region, whatever the toast setting
   let liveMessage: string = $state('');
   let gameOver: boolean = $derived(typeof pokerGame.endTime !== 'undefined' && pokerGame.endTime !== null);
@@ -316,6 +330,7 @@
         updatePlans(JSON.parse(parsedEvent.value));
         pokerGame.votingLocked = true;
         liveMessage = $LL.votingRevealedAnnouncement({ points: getHighestVote() || '-' });
+        chimeIfAway();
         break;
       case 'plan_finalized': {
         updatePlans(JSON.parse(parsedEvent.value));
@@ -933,7 +948,7 @@
   }
 </script>
 
-<svelte:window onkeydown={handleShortcut} />
+<svelte:window onkeydown={handleShortcut} onpointerdown={readyChime} />
 
 {#snippet votingCards()}
   <PointCardGroup
@@ -1343,6 +1358,24 @@
 
       <div class="bg-white dark:bg-gray-800 shadow-lg p-4 mb-4 rounded-lg">
         <InviteUser {hostname} battleId={pokerGame.id} joinCode={pokerGame.joinCode} {notifications} />
+        {#if !gameOver}
+          <div class="mt-4">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 text-start text-sm text-blue-800 dark:text-sky-400"
+              aria-pressed={votingSound}
+              onclick={toggleVotingSound}
+              data-testid="poker-voting-sound"
+            >
+              {#if votingSound}
+                <Bell class="w-4 h-4 shrink-0" aria-hidden="true" />
+              {:else}
+                <BellOff class="w-4 h-4 shrink-0" aria-hidden="true" />
+              {/if}
+              {$LL.pokerVotingSound()}
+            </button>
+          </div>
+        {/if}
         <div class="mt-4">
           <button
             type="button"
