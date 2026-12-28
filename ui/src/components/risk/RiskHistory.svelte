@@ -1,7 +1,7 @@
 <script lang="ts">
   import { TrendingDown, TrendingUp } from '@lucide/svelte';
 
-  import LL from '../../i18n/i18n-svelte';
+  import LL, { locale } from '../../i18n/i18n-svelte';
   import { bandClasses, impactLabel, likelihoodLabel } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
@@ -55,7 +55,7 @@
           <span class="rounded px-2 py-0.5 font-semibold {bandClasses[rating.band]}">{rating.score}</span>
           <span>{likelihoodLabel($LL, rating.likelihood)} / {impactLabel($LL, rating.impact)}</span>
           <span class="text-gray-500 dark:text-gray-400">
-            <time datetime={rating.createdAt}>{new Date(rating.createdAt).toLocaleDateString()}</time>
+            <time datetime={rating.createdAt}>{new Date(rating.createdAt).toLocaleDateString($locale)}</time>
             {#if rating.userName}· <bdi>{rating.userName}</bdi>{/if}
           </span>
         </li>

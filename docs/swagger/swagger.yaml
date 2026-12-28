@@ -43885,6 +43885,102 @@ paths:
       summary: Place Initiative Item
       tags:
       - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/risks:
+    get:
+      description: get the risks linked to an initiative that you can view
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskRef'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Risks
+      tags:
+      - initiative
+    post:
+      description: link a risk registered with the owner or below it to an initiative
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the risk
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/strategy.initiativeRiskBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Initiative Risk
+      tags:
+      - initiative
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/risks/{riskId}:
+    delete:
+      description: unlink a risk from an initiative
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Initiative Risk
+      tags:
+      - initiative
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}:
     delete:
       description: |-
@@ -45819,6 +45915,175 @@ paths:
       summary: Update Risk
       tags:
       - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments:
+    get:
+      description: get the files attached to a risk, oldest first, with how much room
+        is used
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Attachments
+      tags:
+      - risk
+    post:
+      consumes:
+      - application/octet-stream
+      description: attaches the file sent as the request body, with its name in the
+        name query parameter. Allowed are the same files as for work items. Only available
+        when files are kept in a directory or a bucket, and when subscriptions are
+        on, only for a subscribed owner.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach File To Risk
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId}:
+    delete:
+      description: removes a file from a risk, only for who attached it and those
+        who manage the register
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Risk Attachment
+      tags:
+      - risk
+    get:
+      description: downloads a file attached to a risk. It is always sent as a download,
+        never to be shown in a page.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Risk Attachment
+      tags:
+      - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/close:
     post:
       description: close a risk, recording when and by whom, for those who may register
@@ -46172,6 +46437,164 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Risk Rating History
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiative-candidates:
+    get:
+      description: search the initiatives you can view that may be linked to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskInitiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Risk Initiative Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiatives:
+    get:
+      description: get the initiatives a risk is linked to that you can view
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskInitiatives'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Initiatives
+      tags:
+      - risk
+    post:
+      description: link an initiative to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskInitiativeLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Initiative
+      tags:
+      - risk
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiatives/{initiativeId}:
+    delete:
+      description: unlink an initiative from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Initiative
       tags:
       - risk
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/item-candidates:
@@ -80462,6 +80885,102 @@ paths:
       summary: Place Initiative Item
       tags:
       - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/risks:
+    get:
+      description: get the risks linked to an initiative that you can view
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskRef'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Initiative Risks
+      tags:
+      - initiative
+    post:
+      description: link a risk registered with the owner or below it to an initiative
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the risk
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/strategy.initiativeRiskBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Initiative Risk
+      tags:
+      - initiative
+  /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/risks/{riskId}:
+    delete:
+      description: unlink a risk from an initiative
+      parameters:
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Initiative Risk
+      tags:
+      - initiative
   /organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/teams/{planTeamId}:
     delete:
       description: |-
@@ -82392,6 +82911,175 @@ paths:
       summary: Update Risk
       tags:
       - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments:
+    get:
+      description: get the files attached to a risk, oldest first, with how much room
+        is used
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachmentList'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Attachments
+      tags:
+      - risk
+    post:
+      consumes:
+      - application/octet-stream
+      description: attaches the file sent as the request body, with its name in the
+        name query parameter. Allowed are the same files as for work items. Only available
+        when files are kept in a directory or a bucket, and when subscriptions are
+        on, only for a subscribed owner.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the file name
+        in: query
+        name: name
+        required: true
+        type: string
+      - description: the file
+        in: body
+        name: file
+        required: true
+        schema:
+          type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.ItemAttachment'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Attach File To Risk
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId}:
+    delete:
+      description: removes a file from a risk, only for who attached it and those
+        who manage the register
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Remove Risk Attachment
+      tags:
+      - risk
+    get:
+      description: downloads a file attached to a risk. It is always sent as a download,
+        never to be shown in a page.
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the attachment ID
+        in: path
+        name: attachmentId
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Download Risk Attachment
+      tags:
+      - risk
   /organizations/{orgId}/teams/{teamId}/risks/{riskId}/close:
     post:
       description: close a risk, recording when and by whom, for those who may register
@@ -82745,6 +83433,164 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Get Risk Rating History
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiative-candidates:
+    get:
+      description: search the initiatives you can view that may be linked to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: part of the title
+        in: query
+        name: search
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.RiskInitiative'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Search Risk Initiative Candidates
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiatives:
+    get:
+      description: get the initiatives a risk is linked to that you can view
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.RiskInitiatives'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Risk Initiatives
+      tags:
+      - risk
+    post:
+      description: link an initiative to a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the initiative
+        in: body
+        name: link
+        required: true
+        schema:
+          $ref: '#/definitions/riskapi.riskInitiativeLink'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Risk Initiative
+      tags:
+      - risk
+  /organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiatives/{initiativeId}:
+    delete:
+      description: unlink an initiative from a risk
+      parameters:
+      - description: the risk ID
+        in: path
+        name: riskId
+        required: true
+        type: string
+      - description: the initiative ID
+        in: path
+        name: initiativeId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Risk Initiative
       tags:
       - risk
   /organizations/{orgId}/teams/{teamId}/risks/{riskId}/item-candidates:

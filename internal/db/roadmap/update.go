@@ -35,12 +35,7 @@ func (s *Service) ListRoadmapUpdates(ctx context.Context, scope thunderdome.Road
 }
 
 func (s *Service) riskFilter(viewer thunderdome.ItemViewer) riskref.Filter {
-	filter := riskref.Filter{Viewer: viewer.UserID, ProjectsOff: s.ProjectsOff}
-	if viewer.IsAdmin {
-		filter.Viewer = ""
-	}
-
-	return filter
+	return riskref.ViewerFilter(viewer, s.ProjectsOff)
 }
 
 func (s *Service) listUpdates(ctx context.Context, roadmapID string, limit int) ([]*thunderdome.RoadmapUpdate, error) {
@@ -102,18 +97,10 @@ func (s *Service) CreateRoadmapUpdate(ctx context.Context, scope thunderdome.Roa
 	}
 
 	if !s.RisksOff {
-		for _, riskID := range input.RiskIDs {
-			if err := riskref.Link(ctx, tx, "roadmap_update_risk", "update_id", update.ID, column, ownerID, riskID, true,
-				s.riskFilter(viewer)); err != nil {
-				return nil, err
-			}
-		}
-		linked, err := riskref.List(ctx, tx, "roadmap_update_risk", "update_id", []string{update.ID},
-			s.riskFilter(viewer))
-		if err != nil {
+		if update.Risks, err = riskref.TieUpdate(ctx, tx, "roadmap_update_risk", update.ID, column, ownerID,
+			input.RiskIDs, s.riskFilter(viewer)); err != nil {
 			return nil, err
 		}
-		update.Risks = linked[update.ID]
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("create roadmap update error: %w", err)

@@ -33,6 +33,13 @@ const show = (canAdd: boolean) => {
 };
 
 describe('RiskPicker', () => {
+  it('tells that nothing is picked as it opens, so nothing unchecked is sent', async () => {
+    const { onChange } = show(false);
+
+    await expect.element(page.getByRole('checkbox', { name: /Vendor slips/ })).not.toBeChecked();
+    expect(onChange).toHaveBeenCalledWith([]);
+  });
+
   it('tells of the open risks picked', async () => {
     const { onChange } = show(false);
 

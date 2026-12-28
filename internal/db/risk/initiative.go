@@ -118,8 +118,8 @@ func (s *Service) LinkRiskInitiative(ctx context.Context, scope thunderdome.Risk
 			return fmt.Errorf("check risk initiative error: %w", err)
 		}
 		if _, err := tx.ExecContext(ctx,
-			`INSERT INTO thunderdome.initiative_risk (initiative_id, risk_id, created_by) VALUES ($1, $2, $3)
-			ON CONFLICT DO NOTHING`, found, r.ID, actor.UserID,
+			`INSERT INTO thunderdome.initiative_risk (initiative_id, risk_id) VALUES ($1, $2)
+			ON CONFLICT DO NOTHING`, found, r.ID,
 		); err != nil {
 			return fmt.Errorf("link risk initiative error: %w", err)
 		}
@@ -136,7 +136,9 @@ func (s *Service) UnlinkRiskInitiative(ctx context.Context, scope thunderdome.Ri
 			return thunderdome.ErrRiskForbidden
 		}
 		if _, err := tx.ExecContext(ctx,
-			`DELETE FROM thunderdome.initiative_risk WHERE risk_id = $1 AND initiative_id = $2`, r.ID, initiativeID,
+			`DELETE FROM thunderdome.initiative_risk l USING thunderdome.initiative i
+			WHERE l.risk_id = $1 AND l.initiative_id = $2 AND i.id = l.initiative_id AND `+objective.Readable("i", "$3"),
+			r.ID, initiativeID, viewerParam(actor),
 		); err != nil {
 			return fmt.Errorf("unlink risk initiative error: %w", err)
 		}

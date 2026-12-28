@@ -113,7 +113,7 @@
           {#if canManage}
             <button
               type="button"
-              class="hover:text-red-600"
+              class="text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
               aria-label={$LL.linkedRiskRemove({ title: risk.title })}
               onclick={() => unlink(risk)}
             >

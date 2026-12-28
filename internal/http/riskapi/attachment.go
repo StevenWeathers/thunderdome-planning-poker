@@ -65,6 +65,8 @@ func (s *Service) subscribed(ctx context.Context, r *http.Request, pathName stri
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments [get]
 //	@Router			/teams/{teamId}/risks/{riskId}/attachments [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments [get]
 //	@Router			/projects/{projectId}/risks/{riskId}/attachments [get]
 func (s *Service) handleAttachments(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -108,6 +110,8 @@ func (s *Service) handleAttachments(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments [post]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments [post]
 //	@Router			/teams/{teamId}/risks/{riskId}/attachments [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments [post]
 //	@Router			/projects/{projectId}/risks/{riskId}/attachments [post]
 func (s *Service) handleAttachmentUpload(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -148,6 +152,8 @@ func (s *Service) handleAttachmentUpload(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments/{attachmentId} [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments/{attachmentId} [get]
 //	@Router			/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [get]
 //	@Router			/projects/{projectId}/risks/{riskId}/attachments/{attachmentId} [get]
 func (s *Service) handleAttachment(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -186,6 +192,8 @@ func (s *Service) handleAttachment(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/attachments/{attachmentId} [delete]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/attachments/{attachmentId} [delete]
 //	@Router			/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/attachments/{attachmentId} [delete]
 //	@Router			/projects/{projectId}/risks/{riskId}/attachments/{attachmentId} [delete]
 func (s *Service) handleAttachmentDelete(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {

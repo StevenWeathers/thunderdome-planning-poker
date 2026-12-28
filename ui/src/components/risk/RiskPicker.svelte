@@ -38,6 +38,8 @@
   }
 
   onMount(() => {
+    // nothing is checked yet, whatever was picked while it was open before
+    onChange([]);
     xfetch(`${apiPrefix}/risks?state=open`)
       .then(res => res.json())
       .then(result => {

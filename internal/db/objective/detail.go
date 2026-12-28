@@ -303,18 +303,10 @@ func (s *Service) CheckIn(ctx context.Context, scope thunderdome.ObjectiveScope,
 		return nil, fmt.Errorf("check in to objective error: %w", err)
 	}
 	if !s.RisksOff {
-		for _, riskID := range checkIn.RiskIDs {
-			if err := riskref.Link(ctx, tx, "objective_update_risk", "update_id", update.ID, column, ownerID, riskID, true,
-				s.riskFilter(viewer)); err != nil {
-				return nil, err
-			}
-		}
-		linked, err := riskref.List(ctx, tx, "objective_update_risk", "update_id", []string{update.ID},
-			s.riskFilter(viewer))
-		if err != nil {
+		if update.Risks, err = riskref.TieUpdate(ctx, tx, "objective_update_risk", update.ID, column, ownerID,
+			checkIn.RiskIDs, s.riskFilter(viewer)); err != nil {
 			return nil, err
 		}
-		update.Risks = linked[update.ID]
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("check in to objective error: %w", err)

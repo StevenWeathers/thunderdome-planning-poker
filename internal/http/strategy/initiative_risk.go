@@ -24,6 +24,8 @@ type initiativeRiskBody struct {
 //	@Router			/organizations/{orgId}/initiatives/{initiativeId}/risks [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/risks [get]
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/risks [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/risks [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/risks [get]
 func (s *Service) handleGetInitiativeRisks(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		scope, ok := s.initiativeScope(w, r, pathName)
@@ -60,6 +62,8 @@ func (s *Service) handleGetInitiativeRisks(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/initiatives/{initiativeId}/risks [post]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/risks [post]
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/risks [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/risks [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/risks [post]
 func (s *Service) handleInitiativeRiskAdd(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		scope, ok := s.initiativeScope(w, r, pathName)
@@ -99,6 +103,8 @@ func (s *Service) handleInitiativeRiskAdd(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/initiatives/{initiativeId}/risks/{riskId} [delete]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/initiatives/{initiativeId}/risks/{riskId} [delete]
 //	@Router			/teams/{teamId}/initiatives/{initiativeId}/risks/{riskId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/initiatives/{initiativeId}/risks/{riskId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/initiatives/{initiativeId}/risks/{riskId} [delete]
 func (s *Service) handleInitiativeRiskRemove(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		scope, ok := s.initiativeScope(w, r, pathName)

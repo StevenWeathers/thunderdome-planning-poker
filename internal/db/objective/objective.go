@@ -117,11 +117,8 @@ func access(team string, department string, organization string, user string, ad
 				AND x.user_id = ` + viewer + ` AND x.role = 'ADMIN')))`
 }
 
-// readable is the condition over the objective `alias` that the viewer, named by the SQL expression, can open it: they
-// are in what owns it, or an admin of what is above that, or in a team or department that is below what owns it, so that
-// everyone sees the objectives of the department and organization theirs roll up to
 // Readable is the condition that the viewer, a parameter that is empty for an application admin, can open the
-// objective or initiative `alias`
+// objective or initiative `alias`: anyone in its owner or anywhere below it
 func Readable(alias string, viewer string) string {
 	user := `NULLIF(` + viewer + `::text, '')::uuid`
 

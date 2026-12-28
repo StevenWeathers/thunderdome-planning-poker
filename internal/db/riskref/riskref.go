@@ -56,6 +56,15 @@ func Viewable(param string) string {
 	return `(` + param + `::text = '' OR ` + notification.OwnerReader("NULLIF("+param+"::text, '')::uuid") + `)`
 }
 
+// ViewerFilter is the filter of what a person may view
+func ViewerFilter(viewer thunderdome.ItemViewer, projectsOff bool) Filter {
+	if viewer.IsAdmin {
+		return Filter{ProjectsOff: projectsOff}
+	}
+
+	return Filter{Viewer: viewer.UserID, ProjectsOff: projectsOff}
+}
+
 // Filter narrows the risks tied to records
 type Filter struct {
 	// Viewer is whose permissions apply, empty for an application admin
@@ -147,4 +156,20 @@ func Link(ctx context.Context, q Querier, table string, recordColumn string, rec
 	}
 
 	return nil
+}
+
+// TieUpdate keeps the open risks named behind an At risk update, held by the owner in ownerColumn, and returns them
+func TieUpdate(ctx context.Context, q Querier, table string, updateID string, ownerColumn string, ownerID string,
+	riskIDs []string, filter Filter) ([]*thunderdome.RiskRef, error) {
+	for _, riskID := range riskIDs {
+		if err := Link(ctx, q, table, "update_id", updateID, ownerColumn, ownerID, riskID, true, filter); err != nil {
+			return nil, err
+		}
+	}
+	linked, err := List(ctx, q, table, "update_id", []string{updateID}, filter)
+	if err != nil {
+		return nil, err
+	}
+
+	return linked[updateID], nil
 }

@@ -25,6 +25,8 @@ type riskInitiativeLink struct {
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives [get]
 //	@Router			/teams/{teamId}/risks/{riskId}/initiatives [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiatives [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiatives [get]
 //	@Router			/projects/{projectId}/risks/{riskId}/initiatives [get]
 func (s *Service) handleInitiatives(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -59,6 +61,8 @@ func (s *Service) handleInitiatives(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiative-candidates [get]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiative-candidates [get]
 //	@Router			/teams/{teamId}/risks/{riskId}/initiative-candidates [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiative-candidates [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiative-candidates [get]
 //	@Router			/projects/{projectId}/risks/{riskId}/initiative-candidates [get]
 func (s *Service) handleInitiativeCandidates(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -94,6 +98,8 @@ func (s *Service) handleInitiativeCandidates(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives [post]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives [post]
 //	@Router			/teams/{teamId}/risks/{riskId}/initiatives [post]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiatives [post]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiatives [post]
 //	@Router			/projects/{projectId}/risks/{riskId}/initiatives [post]
 func (s *Service) handleInitiativeLink(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -132,6 +138,8 @@ func (s *Service) handleInitiativeLink(pathName string) http.HandlerFunc {
 //	@Router			/organizations/{orgId}/risks/{riskId}/initiatives/{initiativeId} [delete]
 //	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/initiatives/{initiativeId} [delete]
 //	@Router			/teams/{teamId}/risks/{riskId}/initiatives/{initiativeId} [delete]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/initiatives/{initiativeId} [delete]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/initiatives/{initiativeId} [delete]
 //	@Router			/projects/{projectId}/risks/{riskId}/initiatives/{initiativeId} [delete]
 func (s *Service) handleInitiativeUnlink(pathName string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
