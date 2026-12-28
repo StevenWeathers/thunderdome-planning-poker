@@ -3480,7 +3480,6 @@ const pt: Translation = {
   sprintReviewNoNotes: 'Ainda não há notas.',
   sprintReviewPresentOverall: 'Mostrar o feedback geral a todos',
   sprintReviewAttendees: 'Participantes',
-  sprintReviewFacilitator: 'Facilitador',
   sprintReviewComplete: 'Concluir revisão',
   sprintReviewReopen: 'Reabrir revisão',
   sprintReviewCompleted: 'Esta revisão está concluída. Este é o resumo.',

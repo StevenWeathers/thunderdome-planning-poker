@@ -3489,7 +3489,6 @@ const es: Translation = {
   sprintReviewNoNotes: 'Aún no hay notas.',
   sprintReviewPresentOverall: 'Mostrar los comentarios generales a todos',
   sprintReviewAttendees: 'Asistentes',
-  sprintReviewFacilitator: 'Facilitador',
   sprintReviewComplete: 'Completar revisión',
   sprintReviewReopen: 'Reabrir revisión',
   sprintReviewCompleted: 'Esta revisión está completada. Este es su resumen.',

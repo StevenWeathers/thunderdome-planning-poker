@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
-  import { ArrowDown, ArrowUp, ClipboardCopy, Crown, NotebookPen } from '@lucide/svelte';
+  import { ArrowDown, ArrowUp, ClipboardCopy, Crown, LogOut, NotebookPen, Pencil, Trash } from '@lucide/svelte';
 
   import Sockette from '../../lib/sockette';
   import PageLayout from '../../components/PageLayout.svelte';
@@ -11,7 +11,8 @@
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
-  import UserAvatar from '../../components/user/UserAvatar.svelte';
+  import ActionsMenu from '../../components/global/ActionsMenu.svelte';
+  import ParticipantsMenu from '../../components/global/ParticipantsMenu.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import TextInput from '../../components/forms/TextInput.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
@@ -369,6 +370,41 @@
         ? $LL.sprintReviewSkipped()
         : $LL.sprintReviewPending();
 
+  // what isn't needed all the time, behind the header's menu
+  const menuActions = $derived.by(() => {
+    const danger = 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-gray-700';
+    const actions = [];
+    if (running) {
+      actions.push({ label: $LL.sprintReviewEdit(), icon: Pencil, onclick: openEdit, testId: 'sprint-review-edit' });
+    }
+    if (facilitator) {
+      actions.push({
+        label: $LL.sprintReviewDelete(),
+        icon: Trash,
+        onclick: () => (showDelete = true),
+        className: danger,
+        testId: 'sprint-review-delete',
+      });
+      return actions;
+    }
+    if (!completed) {
+      actions.push({
+        label: $LL.becomeFacilitator(),
+        icon: Crown,
+        onclick: () => (showBecomeFacilitator = true),
+        testId: 'sprint-review-become-facilitator',
+      });
+    }
+    actions.push({
+      label: $LL.sprintReviewLeave(),
+      icon: LogOut,
+      onclick: () => send('abandon_review'),
+      className: danger,
+      testId: 'sprint-review-leave',
+    });
+    return actions;
+  });
+
   const panelClass = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
   const labelClass = 'mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400';
   const muted = 'text-sm text-gray-600 dark:text-gray-400';
@@ -392,26 +428,34 @@
         <NotebookPen class="me-1 inline h-4 w-4" />{$LL.sprintReviewNotes()}
       </HollowButton>
       {#if running}
-        <HollowButton onClick={openEdit} color="blue">{$LL.sprintReviewEdit()}</HollowButton>
         <SolidButton onClick={() => send('complete_review')}>{$LL.sprintReviewComplete()}</SolidButton>
       {/if}
       {#if facilitator && completed}
         <SolidButton onClick={() => send('reopen_review')}>{$LL.sprintReviewReopen()}</SolidButton>
       {/if}
-      {#if facilitator}
-        <HollowButton color="red" onClick={() => (showDelete = true)}>{$LL.sprintReviewDelete()}</HollowButton>
-      {:else}
-        {#if !completed}
-          <HollowButton color="blue" onClick={() => (showBecomeFacilitator = true)}>
-            {$LL.becomeFacilitator()}
-          </HollowButton>
-        {/if}
-        <HollowButton color="red" onClick={() => send('abandon_review')}>{$LL.sprintReviewLeave()}</HollowButton>
-      {/if}
+      <ActionsMenu
+        actions={menuActions}
+        ariaLabel={$LL.wikiMore()}
+        testId="sprint-review-more"
+        iconSize="medium"
+        minWidthClass="min-w-48"
+      />
+      <ParticipantsMenu
+        users={review.users}
+        facilitators={review.facilitators}
+        canManage={facilitator}
+        onAddFacilitator={userId => send('add_facilitator', { userId })}
+        onRemoveFacilitator={userId => send('remove_facilitator', { userId })}
+      />
     </header>
 
     {#if completed}
-      <p class="mb-4 {muted}" role="status">{$LL.sprintReviewCompleted()}</p>
+      <p class="mb-1 {muted}" role="status">{$LL.sprintReviewCompleted()}</p>
+      <!-- the menu only has who is here now, the summary keeps everyone who came -->
+      <p class="mb-4 {muted}" data-testid="sprint-review-attendees">
+        <span class="font-bold">{$LL.sprintReviewAttendees()}:</span>
+        {review.users.map(person => person.name).join(', ')}
+      </p>
       {#if facilitator}
         <Publish {review} {xfetch} {notifications} />
       {/if}
@@ -489,7 +533,7 @@
         {/if}
       </nav>
 
-      <div class="space-y-4 lg:col-span-2">
+      <div class="space-y-4 {review.actions.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}">
         {#if selected}
           <div class="{panelClass} space-y-3">
             <div class="flex flex-wrap items-start gap-3">
@@ -626,46 +670,13 @@
         {/if}
       </div>
 
-      <div class="space-y-4 lg:col-span-1">
-        {#if review.actions.length > 0}
+      {#if review.actions.length > 0}
+        <div class="lg:col-span-1">
           <div class={panelClass}>
             <ActionItems {review} {facilitator} {xfetch} {notifications} />
           </div>
-        {/if}
-
-        <div class={panelClass}>
-          <h2 class="mb-2 text-lg font-bold dark:text-white">{$LL.sprintReviewAttendees()}</h2>
-          <ul class="space-y-2">
-            {#each review.users as person (person.id)}
-              {@const leads = review.facilitators.includes(person.id)}
-              <li class="flex items-center gap-2 text-gray-800 dark:text-gray-200 {person.active ? '' : 'opacity-60'}">
-                <UserAvatar
-                  warriorId={person.id}
-                  avatar={person.avatar}
-                  gravatarHash={person.gravatarHash}
-                  pictureUrl={person.pictureUrl}
-                  userName={person.name}
-                  width={24}
-                />
-                <span class="min-w-0 flex-1 break-words">{person.name}</span>
-                {#if facilitator}
-                  <button
-                    type="button"
-                    class={leads ? 'text-yellow-500' : 'text-gray-400'}
-                    aria-pressed={leads}
-                    aria-label="{$LL.sprintReviewFacilitator()} {person.name}"
-                    onclick={() => send(leads ? 'remove_facilitator' : 'add_facilitator', { userId: person.id })}
-                  >
-                    <Crown class="h-4 w-4" />
-                  </button>
-                {:else if leads}
-                  <span title={$LL.sprintReviewFacilitator()} class="text-yellow-500"><Crown class="h-4 w-4" /></span>
-                {/if}
-              </li>
-            {/each}
-          </ul>
         </div>
-      </div>
+      {/if}
     </div>
   </PageLayout>
 {/if}
