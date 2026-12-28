@@ -272,7 +272,7 @@ describe('SketchboardEditor', () => {
         [400, 100],
         [400, 100],
       ]);
-      await expect.element(page.getByRole('textbox', { name: 'Text' })).toHaveFocus();
+      await expect.element(page.getByRole('textbox', { name: 'Text', exact: true })).toHaveFocus();
     };
 
     await at();
@@ -593,6 +593,21 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[1].fill).toBe('blue');
   });
 
+  it('takes a custom color typed as hex, and offers it again', async () => {
+    const board = setup([rect('a', 40, 40)]);
+
+    board.drag([
+      [80, 60],
+      [80, 60],
+    ]);
+    await userEvent.fill(page.getByRole('textbox', { name: 'Background color: Hex color' }), '#336699');
+    await userEvent.keyboard('{Enter}');
+
+    expect(board.elements()[0].fill).toBe('#336699');
+    await page.getByRole('button', { name: 'Stroke color: #336699' }).click();
+    expect(board.elements()[0].color).toBe('#336699');
+  });
+
   it('sends the selection to the back and groups what is selected', async () => {
     const board = setup([rect('a', 40, 40), { ...rect('b', 240, 40), z: 2 }]);
 
@@ -742,7 +757,7 @@ describe('SketchboardEditor', () => {
       [200, 200],
       [200, 200],
     ]);
-    await userEvent.fill(page.getByRole('textbox', { name: 'Text' }), 'Ask about limits');
+    await userEvent.fill(page.getByRole('textbox', { name: 'Text', exact: true }), 'Ask about limits');
     await userEvent.keyboard('{Escape}');
 
     expect(board.elements()).toMatchObject([{ type: 'note', text: 'Ask about limits' }]);

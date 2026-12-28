@@ -224612,6 +224612,7 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "color": {
+                    "description": "Color is a named color or #rrggbb, as TextColor, StrokeColor and the colors of connectors are",
                     "type": "string"
                 },
                 "fontSize": {
@@ -224642,6 +224643,10 @@ const docTemplate = `{
                 "step": {
                     "description": "Step numbers the shape in the order of what is drawn, none when 0",
                     "type": "integer"
+                },
+                "strokeColor": {
+                    "description": "StrokeColor is of the border, left out to follow Color",
+                    "type": "string"
                 },
                 "table": {
                     "description": "Table is what of a data model's table the drawing doesn't show",
@@ -224781,6 +224786,10 @@ const docTemplate = `{
                 },
                 "parent": {
                     "description": "Parent is the group or lane the shape is inside, empty for one that is in none",
+                    "type": "string"
+                },
+                "strokeColor": {
+                    "description": "StrokeColor is of the border, left out to follow Color",
                     "type": "string"
                 },
                 "table": {

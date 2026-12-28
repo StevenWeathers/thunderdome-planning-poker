@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { usedColors } from '../diagram/palette';
   import { onMount, tick, untrack } from 'svelte';
   import {
     Circle,
@@ -290,6 +291,7 @@
 
   const chosen = () => [...selected].map(id => byId.get(id)).filter(el => el !== undefined);
   const picked = $derived((void version, chosen()));
+  const used = $derived((void version, usedColors(elements.flatMap(el => [el.color, el.fill]))));
   const anyLocked = $derived(picked.some(el => el.locked));
   const anyGrouped = $derived(picked.some(el => el.group));
 
@@ -2051,6 +2053,7 @@
           {values}
           {shown}
           {dark}
+          {used}
           elbow={picked.length ? picked.every(el => el.type !== 'line') : panelKind !== 'line'}
           note={picked.length ? picked.every(el => el.type === 'note') : panelKind === 'note'}
           bind:linking

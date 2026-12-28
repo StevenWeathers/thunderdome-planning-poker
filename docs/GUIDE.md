@@ -1598,7 +1598,7 @@ draw next. Only those that apply are shown. A sticky note is yellow, as in diagr
 
 | Property | Choices |
 |---|---|
-| Stroke color and background color | The colors of diagrams. For sticky notes the stroke color is the text color |
+| Stroke color and background color | The colors of diagrams, or a custom one. For sticky notes the stroke color is the text color |
 | Font family, size and alignment | For text and sticky notes: handwritten, sans-serif, serif or monospace; four sizes; aligned across, and down on notes |
 | Stroke width | Thin, bold or extra bold |
 | Stroke style | Solid, dashed or dotted, for shapes, lines and arrows |
@@ -6119,6 +6119,11 @@ image storage.
   angles, can be dashed and bent, and takes arrow, UML and crow's foot ends.
 - Select shapes to color, align, space, group, number as steps or **Lock** them. Locked ones stay as they are until
   unlocked. **Tidy up** arranges the drawing.
+- Shapes have a fill color, a border color and a text color, and connectors a line color and a text color. The border
+  follows the fill color until you choose another.
+- Besides the named colors, which adapt to the light and dark themes, you can pick a custom color, type it as
+  `#rrggbb`, or reuse one already on the canvas. A custom color looks the same in both themes, and words on a custom
+  fill are black or white, whichever reads better, unless you set a text color. Sketchboards offer custom colors too.
 - A table has columns with types, keys and defaults, and unique constraints, indexes and checks, edited with **Edit
   columns**.
 - A shape can be **Linked to** another diagram of the same owner, and in a project to a work item or a service. Opening a linked diagram keeps
@@ -6173,7 +6178,8 @@ add them. **Watch** a diagram to be notified of its comments and published versi
   adds to an existing diagram. The text isn't stored. Diagrams aren't exported as Mermaid.
 - **Import draw.io** reads a `.drawio` file (diagrams.net) of up to 5 MB and 50 pages, compressed or not, and the
   XML that draw.io exports. Each page you choose becomes a diagram of its own, keeping where shapes are, their size,
-  text, nearest color and connectors with their bends and arrowheads. Containers become boundaries or swimlanes,
+  text, fill, border and text colors, and connectors with their colors, bends and arrowheads. draw.io's usual white and
+  black follow the theme. Containers become boundaries or swimlanes,
   tables and classes become tables, C4 shapes stay C4 shapes, and icons such as AWS and Azure ones become the nearest
   shape. Before importing, each page lists what is left out or simplified: pictures, links, hidden layers, rotation,
   connectors without a shape at both ends, other shapes, which become rectangles, and other arrowheads, which

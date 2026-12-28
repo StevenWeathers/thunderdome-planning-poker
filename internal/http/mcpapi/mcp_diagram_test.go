@@ -46,10 +46,12 @@ func TestMCPDiagramTools(t *testing.T) {
 			}
 			schema, err := json.Marshal(tool.InputSchema)
 			require.NoError(t, err)
-			for _, value := range []string{`"c4Container"`, `"loadbalancer"`, `"teal"`, `"elbow"`, `"both"`, `"zeroOrMany"`} {
+			for _, value := range []string{`"c4Container"`, `"loadbalancer"`, `teal|`, `"elbow"`, `"both"`, `"zeroOrMany"`} {
 				assert.Contains(t, string(schema), value)
 			}
 			assert.NotContains(t, string(schema), `"image"`)
+			assert.Contains(t, string(schema), `"strokeColor"`)
+			assert.Contains(t, string(schema), `#[0-9a-fA-F]{6}`)
 			assert.True(t, *tool.Annotations.DestructiveHint, "clients ask first")
 		}
 	})

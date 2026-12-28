@@ -1,14 +1,15 @@
 import { canvasColors } from '../global/canvasColors';
 import type { CanvasColor } from '../../types/sketchboard';
 // Draws a diagram as SVG markup. The editor, the thumbnails and the downloads all use it, so what is downloaded is
-// what was drawn. Everything written into the markup is a number, a color from the palette or escaped text.
-import { palette } from './palette';
+// what was drawn. Everything written into the markup is a number, a color from the palette or of strict #rrggbb, or escaped text.
+import { borderOf, isHex, readableOn, shades } from './palette';
 import { get } from 'svelte/store';
 import { HAND, NOTE_TILT, sticky } from './stickyNote';
 import LL from '../../i18n/i18n-svelte';
 import { hiddenLine, keyRows, parseTable, type TableColumn } from './diagramTable';
 import type {
   DiagramColor,
+  NamedColor,
   DiagramData,
   DiagramEdge,
   DiagramHead,
@@ -51,7 +52,7 @@ function c4Type(node: DiagramNode) {
 }
 
 // the hues of Story Mapping, plus the plain one
-export const nodeColors: DiagramColor[] = [
+export const nodeColors: NamedColor[] = [
   'default',
   'gray',
   'red',
@@ -144,7 +145,7 @@ export const sides: DiagramSide[] = ['top', 'right', 'bottom', 'left'];
 
 export const defaultSize = (type: DiagramNodeType): [number, number] => sizes[type] ?? [160, 80];
 
-export const swatch = (color: DiagramColor, theme: DiagramTheme) => palette[theme][color];
+export const swatch = (color: DiagramColor, theme: DiagramTheme) => shades(color, theme);
 
 const ink: Record<DiagramTheme, string> = { light: '#111827', dark: '#f9fafb' };
 /** the color of the canvas, which shows through where a label or a hollow head covers a line */
@@ -160,9 +161,29 @@ const charWidth = (size: number) => size * 0.56;
 
 /** the color of words and lines, which is the palette's stronger shade unless it is the plain one */
 export const inkColor = (color: DiagramColor | undefined, theme: DiagramTheme) =>
-  !color || color === 'default' ? ink[theme] : (palette[theme][color] ?? palette[theme].default).stroke;
-export const lineColor = (color: DiagramColor | undefined, theme: DiagramTheme) =>
-  (palette[theme][color ?? 'default'] ?? palette[theme].default).stroke;
+  !color || color === 'default' ? ink[theme] : shades(color, theme).stroke;
+export const lineColor = (color: DiagramColor | undefined, theme: DiagramTheme) => shades(color, theme).stroke;
+
+/** the colors a shape is filled and bordered in */
+function paintOf(node: DiagramNode, theme: DiagramTheme) {
+  let { fill, stroke } = shades(node.color, theme);
+  if (isHex(node.color)) stroke = borderOf(node.color);
+  if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
+  if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
+  if (node.strokeColor) stroke = lineColor(node.strokeColor, theme);
+
+  return { fill, stroke };
+}
+
+// shapes whose words are beside their fill, or over one faint enough to show the canvas through
+const unfilled: DiagramNodeType[] = ['text', 'user', 'image', 'group', 'c4Boundary', 'swimlane', 'lane'];
+
+/** the text color chosen for a shape, the usual one being none */
+const chosenText = (node: DiagramNode) => (node.textColor === 'default' ? undefined : node.textColor);
+
+/** black or white for words on a shape filled in a custom color, nothing for other shapes */
+const onFill = (node: DiagramNode) =>
+  isHex(node.color) && !unfilled.includes(node.type) ? readableOn(node.color) : undefined;
 
 const escape = (text: string) =>
   text
@@ -511,11 +532,12 @@ function c4Words(node: DiagramNode, theme: DiagramTheme, text: NonNullable<Drawi
   // the shapes to choose from have nothing to say
   if (!node.text && !node.tech && !node.caption) return '';
   const size = node.fontSize || FONT_SIZE;
-  const color = node.textColor
-    ? inkColor(node.textColor, theme)
+  const chosen = chosenText(node);
+  const color = chosen
+    ? inkColor(chosen, theme)
     : node.color === 'default'
       ? c4[node.type]!.ink
-      : ink[theme];
+      : (onFill(node) ?? ink[theme]);
   const [cx, cy, width] = text;
   const rows = c4Lines(node, width, size);
   let y = cy - c4Height(rows, size) / 2;
@@ -611,7 +633,10 @@ function mark(kind: string, x: number, y: number, theme: DiagramTheme) {
 function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color: string) {
   const [title = '', ...lines] = node.text.split('\n');
   const step = lineHeight(size);
-  const rule = lineColor(node.color, theme);
+  const { stroke } = paintOf(node, theme);
+  // a border the color of its fill would not show across it
+  const rule = isHex(node.color) && stroke === node.color ? color : stroke;
+  const quiet = onFill(node) ?? muted[theme];
   const widths = tableColumnsWidth(node.text, size);
   const room = node.w - TABLE_SIDE * 2 - (widths.marks && TABLE_GAP + widths.marks);
   // names keep their room, up to most of it, and types have what is left
@@ -634,8 +659,7 @@ function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color:
     if (y + step / 2 > node.h) return;
     const column = columns.get(row);
     if (!column) {
-      if (hiddenLine.test(text.trim()))
-        markup += line(text.trim(), TABLE_SIDE, y, { size, color: muted[theme], font: MONO });
+      if (hiddenLine.test(text.trim())) markup += line(text.trim(), TABLE_SIDE, y, { size, color: quiet, font: MONO });
       return;
     }
     markup += line(clipTo(column.name, nameRoom), TABLE_SIDE, y, { size, color, font: MONO });
@@ -643,7 +667,7 @@ function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color:
       const x = TABLE_SIDE + nameRoom + TABLE_GAP;
       markup += line(clipTo(column.type, room - nameRoom - TABLE_GAP), x, y, {
         size,
-        color: muted[theme],
+        color: quiet,
         font: MONO,
       });
     }
@@ -688,7 +712,7 @@ const loopReach = (node: DiagramNode) =>
 // a key to the table itself, out of the referring rows and back into those referred to. On the left, as the tables
 // referring to this one are usually to its right.
 function selfKeys(node: DiagramNode, theme: DiagramTheme) {
-  const color = lineColor(node.color, theme);
+  const color = paintOf(node, theme).stroke;
   const middle = (rows: number[]) => {
     const boxes = rowBoxes({ ...node, x: 0, y: 0 }, rows);
     if (!boxes.length || boxes.length !== rows.length) return undefined;
@@ -714,12 +738,13 @@ function selfKeys(node: DiagramNode, theme: DiagramTheme) {
 /** what is written on a shape, placed as its kind has it */
 function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
   const size = node.fontSize || FONT_SIZE;
-  const color = inkColor(node.textColor, theme);
+  const chosen = chosenText(node);
+  const color = chosen ? inkColor(chosen, theme) : (onFill(node) ?? ink[theme]);
   const style: TextStyle = { size, color };
 
   if (node.type === 'c4Boundary') {
     if (!node.text && !node.tech) return '';
-    const quiet = node.textColor ? color : muted[theme];
+    const quiet = chosen ? color : muted[theme];
 
     return (
       line(clip(node.text.replaceAll('\n', ' '), node.w - 32, size), 16, size + 6, { size, color, bold: true }) +
@@ -731,7 +756,7 @@ function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
     if (!node.text) return '';
     const title: TextStyle = {
       size: size - 1,
-      color: node.textColor ? color : muted[theme],
+      color: chosen ? color : muted[theme],
       font: MONO,
       spacing: 1.5,
     };
@@ -761,7 +786,12 @@ function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
       y += lineHeight(size);
     }
     if (caption) {
-      markup += line(caption, 22, y + 4, { size: CAPTION, color: muted[theme], font: MONO, spacing: 1 });
+      markup += line(caption, 22, y + 4, {
+        size: CAPTION,
+        color: onFill(node) ?? muted[theme],
+        font: MONO,
+        spacing: 1,
+      });
     }
 
     return markup;
@@ -769,9 +799,9 @@ function words(node: DiagramNode, theme: DiagramTheme, text: Drawing['text']) {
   if (node.type === 'table') return tableWords(node, theme, size, color);
   if (!text) return '';
   if (node.type === 'note') {
-    const chosen = node.textColor ? color : node.color === 'default' ? sticky[theme].ink : color;
+    const written = !chosen && node.color === 'default' ? sticky[theme].ink : color;
 
-    return label(node.text, text[0], text[1], text[2], { size: size + 2, color: chosen, font: HAND, italic: true });
+    return label(node.text, text[0], text[1], text[2], { size: size + 2, color: written, font: HAND, italic: true });
   }
 
   return label(node.text, text[0], text[1], text[2], style);
@@ -830,9 +860,7 @@ export function nodeMarkup(
   images = '',
   paper = canvasColors[theme][''],
 ): string {
-  let { fill, stroke } = palette[theme][node.color] ?? palette[theme].default;
-  if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
-  if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
+  const { fill, stroke } = paintOf(node, theme);
   const { shape, text } = draw(node.type, node.w, node.h, node.fontSize || FONT_SIZE);
   const inside =
     `<g fill="${fill}" stroke="${stroke}" color="${stroke}" stroke-width="1.75" stroke-linejoin="round">${shape}</g>` +

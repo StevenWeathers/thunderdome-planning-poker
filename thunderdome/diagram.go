@@ -85,14 +85,17 @@ type DiagramLink struct {
 
 // DiagramNode is a shape on a diagram
 type DiagramNode struct {
-	ID    string  `json:"id"`
-	Type  string  `json:"type"`
-	X     float64 `json:"x"`
-	Y     float64 `json:"y"`
-	W     float64 `json:"w"`
-	H     float64 `json:"h"`
-	Text  string  `json:"text"`
-	Color string  `json:"color"`
+	ID   string  `json:"id"`
+	Type string  `json:"type"`
+	X    float64 `json:"x"`
+	Y    float64 `json:"y"`
+	W    float64 `json:"w"`
+	H    float64 `json:"h"`
+	Text string  `json:"text"`
+	// Color is a named color or #rrggbb, as TextColor, StrokeColor and the colors of connectors are
+	Color string `json:"color"`
+	// StrokeColor is of the border, left out to follow Color
+	StrokeColor string `json:"strokeColor,omitempty"`
 	// FontSize and TextColor are left out for the usual size and color
 	FontSize  int    `json:"fontSize,omitempty"`
 	TextColor string `json:"textColor,omitempty"`
@@ -276,8 +279,15 @@ func diagramCoordinate(value float64, from float64) bool {
 	return !math.IsNaN(value) && value >= from && value <= diagramMaxCoordinate
 }
 
+// a custom color is written into SVG, so nothing but six hex digits is let through
+var diagramHexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
+
 // empty and zero stand for the usual color and size
-func diagramColor(value string) bool { return value == "" || slices.Contains(diagramColors, value) }
+func diagramColor(value string) bool { return value == "" || diagramNamedOrHex(value) }
+
+func diagramNamedOrHex(value string) bool {
+	return slices.Contains(diagramColors, value) || diagramHexColor.MatchString(value)
+}
 
 func diagramFontSize(value int) bool {
 	return value == 0 || (value >= DiagramMinFontSize && value <= DiagramMaxFontSize)
@@ -292,7 +302,7 @@ func (n *DiagramNode) problem(taken map[string]bool) string {
 		return "needs an ID of its own"
 	case !slices.Contains(diagramNodeTypes, n.Type):
 		return "is of an unknown type"
-	case !slices.Contains(diagramColors, n.Color) || !diagramColor(n.TextColor):
+	case !diagramNamedOrHex(n.Color) || !diagramColor(n.TextColor) || !diagramColor(n.StrokeColor):
 		return "has an unknown color"
 	case !diagramCoordinate(n.X, -diagramMaxCoordinate) || !diagramCoordinate(n.Y, -diagramMaxCoordinate) ||
 		!diagramCoordinate(n.W, 1) || !diagramCoordinate(n.H, 1):

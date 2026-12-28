@@ -131,7 +131,7 @@ export class SketchboardPage {
   async write(tool: string, at: [number, number], text: string) {
     await this.tool(tool);
     await this.click(...at);
-    await expect(this.page.getByRole("textbox", { name: "Text" })).toBeFocused();
+    await expect(this.page.getByRole("textbox", { name: "Text", exact: true })).toBeFocused();
     await this.page.keyboard.type(text);
     await this.page.keyboard.press("Escape");
   }

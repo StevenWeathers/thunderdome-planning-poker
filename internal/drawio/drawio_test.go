@@ -178,18 +178,33 @@ func TestParseShapes(t *testing.T) {
 		assert.Equal(t, []float64{40, 80, 160, 80}, []float64{node.X, node.Y, node.W, node.H})
 	})
 
-	t.Run("colors are the nearest there is, and sizes are kept", func(t *testing.T) {
-		page := drawn(t, vertex("a", "", "fillColor=#dae8fc;strokeColor=#6c8ebf;")+
+	t.Run("colors and sizes are kept", func(t *testing.T) {
+		page := drawn(t, vertex("a", "", "fillColor=#DAE8FC;strokeColor=#6c8ebf;")+
 			vertex("b", "", "fillColor=#d5e8d4;fontColor=#FF0000;fontSize=18;")+
-			vertex("c", "", "fillColor=#f5f5f5;")+vertex("d", "", "fillColor=#ffffff;strokeColor=#000000;fontSize=100;")+
-			vertex("e", "", "fillColor=none;strokeColor=#b85450;fontColor=#000000;fontSize=12;"))
+			vertex("c", "", "fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;fontSize=100;")+
+			vertex("d", "", "fillColor=none;strokeColor=#b85450;fontSize=12;")+
+			vertex("e", "", "fillColor=#000000;strokeColor=none;fontColor=#ffffff;")+
+			vertex("f", "", "fillColor=#dae8fc;strokeColor=#000000;fontColor=#000000;")+
+			vertex("g", "", "fillColor=red;strokeColor=default;"))
 
-		nodes := page.Data.Nodes
-		assert.Equal(t, []string{"blue", "green", "gray", "default", "red"},
-			[]string{nodes[0].Color, nodes[1].Color, nodes[2].Color, nodes[3].Color, nodes[4].Color})
-		assert.Equal(t, "red", nodes[1].TextColor)
-		assert.Equal(t, []int{18, 72, 0}, []int{nodes[1].FontSize, nodes[3].FontSize, nodes[4].FontSize})
-		assert.Empty(t, nodes[4].TextColor)
+		colors := [][3]string{}
+		sizes := []int{}
+		for _, n := range page.Data.Nodes {
+			colors = append(colors, [3]string{n.Color, n.StrokeColor, n.TextColor})
+			sizes = append(sizes, n.FontSize)
+		}
+		assert.Equal(t, [][3]string{
+			{"#dae8fc", "#6c8ebf", ""},
+			// draw.io's usual border is black
+			{"#d5e8d4", "#000000", "#ff0000"},
+			// white, black and black are draw.io's usual colors, which here follow the theme
+			{"default", "", ""},
+			{"default", "#b85450", ""},
+			{"#000000", "#000000", "#ffffff"},
+			{"#dae8fc", "#000000", "#000000"},
+			{"default", "", ""},
+		}, colors)
+		assert.Equal(t, []int{0, 18, 72, 0, 0, 0, 0}, sizes)
 	})
 
 	t.Run("labels are read as text", func(t *testing.T) {
@@ -352,7 +367,7 @@ func TestParseConnectors(t *testing.T) {
 	t.Run("sides and colors", func(t *testing.T) {
 		e := edge("exitX=0.5;exitY=1;entryX=0;entryY=0.5;strokeColor=#b85450;fontSize=20;")
 
-		assert.Equal(t, []string{"bottom", "left", "red", "straight"}, []string{e.FromSide, e.ToSide, e.Color, e.Route})
+		assert.Equal(t, []string{"bottom", "left", "#b85450", "straight"}, []string{e.FromSide, e.ToSide, e.Color, e.Route})
 		assert.Equal(t, 20, e.FontSize)
 	})
 
