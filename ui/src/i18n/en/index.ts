@@ -3429,6 +3429,7 @@ const en: BaseTranslation = {
   sprintReviewNoItems: 'No items yet.',
   sprintReviewPresenting: 'Presenting now',
   sprintReviewPresent: 'Present this item',
+  sprintReviewMarkPresented: 'Mark as presented',
   sprintReviewBackToCurrent: 'Go to the item being presented',
   sprintReviewShown: 'Shown',
   sprintReviewSkipped: 'Skipped',

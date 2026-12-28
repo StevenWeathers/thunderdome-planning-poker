@@ -3420,6 +3420,7 @@ const fa: Translation = {
   sprintReviewNoItems: 'هنوز موردی نیست.',
   sprintReviewPresenting: 'در حال ارائه',
   sprintReviewPresent: 'ارائه این مورد',
+  sprintReviewMarkPresented: 'علامت‌گذاری به‌عنوان ارائه‌شده',
   sprintReviewBackToCurrent: 'رفتن به مورد در حال ارائه',
   sprintReviewShown: 'نمایش داده شد',
   sprintReviewSkipped: 'رد شد',

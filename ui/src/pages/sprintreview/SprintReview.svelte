@@ -153,10 +153,18 @@
     following = !review?.currentItemId;
   }
 
-  // clears the item being presented, which brings everyone following to the feedback on the whole review
-  function presentOverall() {
+  function present(itemId: string) {
     following = true;
-    send('current_item', { itemId: '' });
+    send('current_item', { itemId });
+  }
+
+  // moves on to the next item still to be shown, going back to any passed over, then to the whole review's feedback
+  function markPresented(item: SprintReviewItem) {
+    const at = items.indexOf(item);
+    const next = [...items.slice(at + 1), ...items.slice(0, at)].find(other => other.status === 'pending');
+    if (send('item_status', { itemId: item.id, status: 'shown' })) {
+      present(next?.id ?? '');
+    }
   }
 
   function followCurrent() {
@@ -580,15 +588,13 @@
             {#if running}
               <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
                 {#if selected.id !== review.currentItemId}
-                  <SolidButton
-                    onClick={() => {
-                      following = true;
-                      send('current_item', { itemId: selected.id });
-                    }}>{$LL.sprintReviewPresent()}</SolidButton
-                  >
+                  <SolidButton onClick={() => present(selected.id)}>{$LL.sprintReviewPresent()}</SolidButton>
+                {:else}
+                  <SolidButton onClick={() => markPresented(selected)}>{$LL.sprintReviewMarkPresented()}</SolidButton>
                 {/if}
                 {#each ['shown', 'skipped', 'pending'] as const as status (status)}
-                  {#if selected.status !== status}
+                  <!-- the presented item is marked shown with the button above, which also moves on -->
+                  {#if selected.status !== status && !(status === 'shown' && selected.id === review.currentItemId)}
                     <HollowButton color="blue" onClick={() => send('item_status', { itemId: selected.id, status })}>
                       {statusLabel(status)}
                     </HollowButton>
@@ -650,7 +656,7 @@
               <div class="flex flex-wrap gap-2">
                 <HollowButton color="blue" onClick={followCurrent}>{$LL.sprintReviewBackToCurrent()}</HollowButton>
                 {#if running}
-                  <SolidButton onClick={presentOverall}>{$LL.sprintReviewPresentOverall()}</SolidButton>
+                  <SolidButton onClick={() => present('')}>{$LL.sprintReviewPresentOverall()}</SolidButton>
                 {/if}
               </div>
             {/if}

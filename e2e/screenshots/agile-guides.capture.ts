@@ -466,6 +466,10 @@ test("sprint review guide", async () => {
     });
   }
   await send(facilitator, "current_item", { itemId: item("Save a card at checkout") });
+  await send(facilitator, "item_status", {
+    itemId: item("Save a card at checkout"),
+    status: "shown",
+  });
   const paying = item("Pay with a saved card");
   await send(facilitator, "current_item", { itemId: paying });
   const say = (person: Person, itemId: string, content: string) =>
@@ -515,6 +519,7 @@ test("sprint review guide", async () => {
 
   for (const title of ["Record payment errors", "Show the card's brand and last four digits"]) {
     await send(facilitator, "current_item", { itemId: item(title) });
+    await send(facilitator, "item_status", { itemId: item(title), status: "shown" });
   }
   await send(facilitator, "current_item", { itemId: "" });
   await say(crew.riley, "", "Removing a saved card is what support expects to be asked for next.");

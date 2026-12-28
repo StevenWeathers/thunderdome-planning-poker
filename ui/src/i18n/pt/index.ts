@@ -3452,6 +3452,7 @@ const pt: Translation = {
   sprintReviewNoItems: 'Ainda não há itens.',
   sprintReviewPresenting: 'Em apresentação',
   sprintReviewPresent: 'Apresentar este item',
+  sprintReviewMarkPresented: 'Marcar como apresentado',
   sprintReviewBackToCurrent: 'Ir para o item em apresentação',
   sprintReviewShown: 'Mostrado',
   sprintReviewSkipped: 'Ignorado',

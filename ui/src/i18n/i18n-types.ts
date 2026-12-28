@@ -13657,6 +13657,10 @@ type RootTranslation = {
 	 */
 	sprintReviewPresent: string
 	/**
+	 * M​a​r​k​ ​a​s​ ​p​r​e​s​e​n​t​e​d
+	 */
+	sprintReviewMarkPresented: string
+	/**
 	 * G​o​ ​t​o​ ​t​h​e​ ​i​t​e​m​ ​b​e​i​n​g​ ​p​r​e​s​e​n​t​e​d
 	 */
 	sprintReviewBackToCurrent: string
@@ -49141,6 +49145,10 @@ export type TranslationFunctions = {
 	 * Present this item
 	 */
 	sprintReviewPresent: () => LocalizedString
+	/**
+	 * Mark as presented
+	 */
+	sprintReviewMarkPresented: () => LocalizedString
 	/**
 	 * Go to the item being presented
 	 */
