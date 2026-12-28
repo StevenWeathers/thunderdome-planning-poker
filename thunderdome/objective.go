@@ -197,6 +197,8 @@ type ObjectiveUpdate struct {
 	Progress   float64                `json:"progress"`
 	KeyResults []ObjectiveUpdateValue `json:"keyResults"`
 	CreatedAt  time.Time              `json:"createdAt"`
+	// Risks are those named behind an At risk update that the person asking can view
+	Risks []*RiskRef `json:"risks,omitempty"`
 }
 
 // ObjectiveDetail is an objective with its key results, the objectives that roll up to it and its check-ins
@@ -318,6 +320,8 @@ type ObjectiveCheckIn struct {
 	Note   string
 	// Values are the new values of manual key results of the objective
 	Values []ObjectiveCheckInValue
+	// RiskIDs are the risks behind an At risk check-in
+	RiskIDs []string
 }
 
 // Normalize tidies and validates the check-in
@@ -334,8 +338,10 @@ func (c *ObjectiveCheckIn) Normalize() error {
 		}
 		seen = append(seen, value.KeyResultID)
 	}
+	risks, err := updateRisks(c.Status == ObjectiveStatusAtRisk, c.RiskIDs)
+	c.RiskIDs = risks
 
-	return nil
+	return err
 }
 
 // ObjectiveFilter narrows the objectives listed

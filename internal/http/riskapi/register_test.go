@@ -24,6 +24,19 @@ type featureStub struct {
 	userID   string
 	projects bool
 	err      error
+	linked   string
+}
+
+func (s *featureStub) LinkRiskInitiative(_ context.Context, _ thunderdome.RiskScope, _ thunderdome.RiskActor, _ string,
+	initiativeID string) error {
+	s.linked = initiativeID
+
+	return s.err
+}
+
+func (s *featureStub) ListRiskRatings(context.Context, thunderdome.RiskScope, thunderdome.RiskActor,
+	string) ([]*thunderdome.RiskRating, error) {
+	return []*thunderdome.RiskRating{{Score: 12, UserName: "Freya"}}, s.err
 }
 
 func (s *featureStub) SetRiskWatch(_ context.Context, _ thunderdome.RiskScope, _ thunderdome.RiskActor, _ string,
@@ -146,4 +159,37 @@ func TestHandleRegisters(t *testing.T) {
 	assert.Equal(t, http.StatusOK, w.Code)
 	assert.Equal(t, "me", data.userID)
 	assert.True(t, data.projects)
+}
+
+func TestHandleHistory(t *testing.T) {
+	w := onRisk(t, featureService(&featureStub{}).handleHistory("teamId"), "")
+	assert.Equal(t, http.StatusOK, w.Code)
+	assert.Contains(t, w.Body.String(), `"userName":"Freya"`)
+
+	w = onRisk(t, featureService(&featureStub{err: thunderdome.ErrRiskNotFound}).handleHistory("teamId"), "")
+	assert.Equal(t, http.StatusNotFound, w.Code)
+}
+
+func TestHandleInitiativeLink(t *testing.T) {
+	const initiativeID = "0b6fbb6e-4f5c-4ce4-8f2a-0f6f0d7b5a11"
+	tests := map[string]struct {
+		body   string
+		err    error
+		status int
+	}{
+		"links it":               {body: `{"initiativeId":"` + initiativeID + `"}`, status: http.StatusOK},
+		"needs an initiative":    {body: `{"initiativeId":"billing"}`, status: http.StatusBadRequest},
+		"one that can't be tied": {body: `{"initiativeId":"` + initiativeID + `"}`, err: thunderdome.ErrRiskLinkInvalid, status: http.StatusBadRequest},
+	}
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			data := &featureStub{err: test.err}
+			w := onRisk(t, featureService(data).handleInitiativeLink("teamId"), test.body)
+
+			assert.Equal(t, test.status, w.Code)
+			if test.status == http.StatusOK {
+				assert.Equal(t, initiativeID, data.linked)
+			}
+		})
+	}
 }

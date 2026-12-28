@@ -19,6 +19,9 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// ProjectsOff and RisksOff are whether the instance has Projects and risk registers turned off
+	ProjectsOff bool
+	RisksOff    bool
 }
 
 // scopeColumn is the roadmap column holding the owner, and the owner's ID

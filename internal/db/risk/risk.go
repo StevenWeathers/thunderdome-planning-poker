@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -19,6 +20,8 @@ type Service struct {
 	Logger *otelzap.Logger
 	// ProjectsOff is whether the instance has Projects turned off
 	ProjectsOff bool
+	// Storage keeps the files attached to risks
+	Storage *storage.Store
 }
 
 // querier is what a query is run on, the database or a transaction
@@ -246,6 +249,9 @@ func (s *Service) CreateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 			return nil, err
 		}
 	}
+	if err := recordRating(ctx, tx, id, actor.UserID); err != nil {
+		return nil, err
+	}
 	if err := tx.Commit(); err != nil {
 		return nil, fmt.Errorf("create risk commit error: %w", err)
 	}
@@ -330,6 +336,9 @@ func (s *Service) UpdateRisk(ctx context.Context, scope thunderdome.RiskScope, a
 			}
 		}
 		rated = input.Likelihood != r.Likelihood || input.Impact != r.Impact
+		if rated {
+			return recordRating(ctx, tx, r.ID, actor.UserID)
+		}
 
 		return nil
 	})

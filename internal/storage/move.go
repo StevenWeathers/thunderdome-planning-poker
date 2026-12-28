@@ -13,7 +13,7 @@ import (
 
 // clearBytes is what an update leaves out of a row once its bytes are elsewhere. Attachments never had them in the row.
 func clearBytes(table string) string {
-	if table == "project_item_attachment" || table == "storyboard_story_attachment" {
+	if table == "project_item_attachment" || table == "storyboard_story_attachment" || table == "risk_attachment" {
 		return ""
 	}
 
@@ -32,6 +32,7 @@ var movable = []struct {
 	// the most an attachment may be set to be, which is 100 MB
 	{table: "project_item_attachment", kind: KindItemAttachment, maxBytes: 100 << 20},
 	{table: "storyboard_story_attachment", kind: KindStoryboardAttachment, maxBytes: 100 << 20},
+	{table: "risk_attachment", kind: KindRiskAttachment, maxBytes: 100 << 20},
 	{table: "user_avatar", kind: KindUserAvatar, maxBytes: 2 << 20},
 	{table: "entity_logo", kind: KindEntityLogo, maxBytes: 2 << 20},
 	// its images, and files of as much as an attachment may be set to be

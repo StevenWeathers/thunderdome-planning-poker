@@ -3,6 +3,8 @@
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import RiskPicker from '../risk/RiskPicker.svelte';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { objectiveErrorKey, statusKey } from './objectiveLabels';
@@ -32,6 +34,9 @@
     Object.fromEntries(manual.map(keyResult => [keyResult.id, keyResult.currentValue])),
   );
   let saving = $state(false);
+  let riskIds: string[] = [];
+  // an objective has the registers of its owner to pick from, a personal goal none
+  const riskOwner = $derived(objectivePrefix.match(/^(.*)\/objectives\/[^/]+$/)?.[1]);
   let focusInput: any;
 
   function onSubmit(event: Event) {
@@ -43,6 +48,7 @@
       body: {
         status,
         note,
+        ...(status === 'at_risk' && riskIds.length > 0 && { riskIds }),
         // only what was moved is recorded
         keyResults: manual
           .filter(keyResult => Number(values[keyResult.id]) !== keyResult.currentValue)
@@ -101,6 +107,9 @@
       <label class={labelClass} for="checkInNote">{$LL.objectiveCheckInNote()}</label>
       <textarea class={fieldClass} bind:value={note} id="checkInNote" rows="3" maxlength="2000"></textarea>
     </div>
+    {#if AppConfig.FeatureRisks && status === 'at_risk' && riskOwner}
+      <RiskPicker {xfetch} {notifications} apiPrefix={riskOwner} onChange={ids => (riskIds = ids)} />
+    {/if}
     <div class="text-right">
       <SolidButton type="submit" disabled={saving} testid="objective-check-in-save">{$LL.save()}</SolidButton>
     </div>

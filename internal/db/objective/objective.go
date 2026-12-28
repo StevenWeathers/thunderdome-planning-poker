@@ -17,6 +17,10 @@ import (
 type Service struct {
 	DB     *sql.DB
 	Logger *otelzap.Logger
+	// ProjectsOff is whether the instance has Projects turned off
+	ProjectsOff bool
+	// RisksOff is whether the instance has risk registers turned off
+	RisksOff bool
 }
 
 // queryer is what a query is run on, the database or a transaction
@@ -113,10 +117,9 @@ func access(team string, department string, organization string, user string, ad
 				AND x.user_id = ` + viewer + ` AND x.role = 'ADMIN')))`
 }
 
-// readable is the condition over the objective `alias` that the viewer, named by the SQL expression, can open it: they
-// are in what owns it, or an admin of what is above that, or in a team or department that is below what owns it, so that
-// everyone sees the objectives of the department and organization theirs roll up to
-func readable(alias string, viewer string) string {
+// Readable is the condition that the viewer, a parameter that is empty for an application admin, can open the
+// objective or initiative `alias`: anyone in its owner or anywhere below it
+func Readable(alias string, viewer string) string {
 	user := `NULLIF(` + viewer + `::text, '')::uuid`
 
 	return `(` + access(alias+`.team_id`, alias+`.department_id`, alias+`.organization_id`, viewer, false, true) + `
@@ -149,7 +152,7 @@ func scopeExpressions(column string, owner string) (string, string, string) {
 // All queries here take the viewer as $1, the global admin being an empty one
 func objectiveColumns() string {
 	// the parent is named only to those who can open it
-	parentReadable := readable("po", "$1")
+	parentReadable := Readable("po", "$1")
 
 	return `o.id, o.title, o.description, COALESCE(o.owner_user_id::text, ''), COALESCE(ow.name, ''),
 	CASE WHEN po.id IS NOT NULL AND ` + parentReadable + ` THEN po.id::text ELSE '' END,
@@ -223,7 +226,7 @@ func (s *Service) ListObjectives(ctx context.Context, scope thunderdome.Objectiv
 	}
 
 	args := []any{viewerParam(viewer), ownerID}
-	where := inScope(column, "$2::uuid") + ` AND ` + readable("o", "$1")
+	where := inScope(column, "$2::uuid") + ` AND ` + Readable("o", "$1")
 	add := func(condition string, value any) {
 		args = append(args, value)
 		where += ` AND ` + fmt.Sprintf(condition, len(args))
@@ -261,7 +264,7 @@ func (s *Service) ListObjectives(ctx context.Context, scope thunderdome.Objectiv
 				UNION ALL
 				SELECT p.id, p.parent_id, up.depth + 1 FROM thunderdome.objective p JOIN up ON p.id = up.parent_id
 				WHERE up.depth <= `+fmt.Sprint(thunderdome.ObjectiveMaxDepth)+`
-			) SELECT id FROM up) AND NOT (o.id = ANY($2::uuid[])) AND `+readable("o", "$1"),
+			) SELECT id FROM up) AND NOT (o.id = ANY($2::uuid[])) AND `+Readable("o", "$1"),
 		`ORDER BY o.period_start DESC, LOWER(o.title), o.id`), viewerParam(viewer), ids)
 	if err != nil {
 		return nil, err
@@ -492,7 +495,7 @@ func checkOwnerAndParent(ctx context.Context, tx queryer, column string, ownerID
 		var found bool
 		if err := tx.QueryRowContext(ctx,
 			`SELECT EXISTS (SELECT 1 FROM thunderdome.objective p WHERE p.id = $2::uuid AND `+
-				readable("p", "$1")+` AND `+aboveScope("p", column, "$3::uuid")+`)`,
+				Readable("p", "$1")+` AND `+aboveScope("p", column, "$3::uuid")+`)`,
 			viewerParam(viewer), input.ParentID, ownerID).Scan(&found); err != nil {
 			return writeError("check parent of", err)
 		}
@@ -643,7 +646,7 @@ func (s *Service) ListParentOptions(ctx context.Context, scope thunderdome.Objec
 		return nil, err
 	}
 	options, err := queryObjectives(ctx, s.DB, "list objective parents", selectObjectives(
-		aboveScope("o", column, "$2::uuid")+` AND `+readable("o", "$1"),
+		aboveScope("o", column, "$2::uuid")+` AND `+Readable("o", "$1"),
 		`ORDER BY o.period_start DESC, LOWER(o.title), o.id`), viewerParam(viewer), ownerID)
 	if err != nil {
 		return nil, err

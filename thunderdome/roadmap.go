@@ -198,10 +198,17 @@ const RoadmapCandidatesLimit = 20
 type RoadmapUpdateInput struct {
 	Health string
 	Body   string
+	// RiskIDs are the risks behind an At risk update
+	RiskIDs []string
 }
 
 // Normalize tidies and validates the values
 func (r *RoadmapUpdateInput) Normalize() error {
+	risks, err := updateRisks(r.Health == RoadmapHealthAtRisk, r.RiskIDs)
+	if err != nil {
+		return err
+	}
+	r.RiskIDs = risks
 	r.Body = strings.TrimSpace(strings.ToValidUTF8(r.Body, ""))
 	if !ValidHealth(r.Health) {
 		return ErrRoadmapUpdateInvalid
@@ -220,6 +227,8 @@ type RoadmapUpdate struct {
 	Body       string    `json:"body"`
 	AuthorName string    `json:"authorName"`
 	CreatedAt  time.Time `json:"createdAt"`
+	// Risks are those named behind an At risk update that the person asking can view
+	Risks []*RiskRef `json:"risks,omitempty"`
 }
 
 // RoadmapShareTokenLength is the length of a roadmap's share token, 32 random bytes in unpadded base64
