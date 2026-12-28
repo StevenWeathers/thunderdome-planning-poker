@@ -355,6 +355,7 @@ func (s *Service) registerProjectRoutes(router *http.ServeMux, prefix string, li
 			feedback.RegisterProjectRoutes(router, prefix, projectAdmin)
 		}
 		reports.RegisterRoutes(router, prefix, projectUser)
+		s.testAPI().RegisterRoutes(router, prefix, projectUser)
 
 		orgs.RegisterProjectLogoRoutes(router, prefix, projectUser, projectAdmin)
 

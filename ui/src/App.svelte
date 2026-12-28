@@ -811,6 +811,12 @@
     router.on(`${appRoutes.projects}/:projectId/traceability`, params => {
       showPage(() => import('./pages/project/ProjectTraceability.svelte'), params, 'project-traceability');
     });
+    router.on(`${appRoutes.projects}/:projectId/tests`, params => {
+      showPage(() => import('./pages/project/ProjectTests.svelte'), params, 'project-tests');
+    });
+    router.on(`${appRoutes.projects}/:projectId/tests/:caseId`, params => {
+      showPage(() => import('./pages/project/ProjectTestCase.svelte'), params, 'project-test-case');
+    });
     router.on(`${appRoutes.projects}/:projectId/incidents`, params => {
       showPage(() => import('./pages/project/ProjectIncidents.svelte'), params, 'project-incidents');
     });

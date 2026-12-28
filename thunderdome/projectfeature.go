@@ -37,6 +37,8 @@ const (
 	ProjectFeaturePitches = "pitches"
 	// ProjectFeatureHillCharts shows how far along work is on a hill chart, and is off unless a project asks for it
 	ProjectFeatureHillCharts = "hillCharts"
+	// ProjectFeatureTests is the project's test cases, plans and runs, and is off unless a project asks for it
+	ProjectFeatureTests = "tests"
 )
 
 var projectFeatures = []string{
@@ -45,7 +47,7 @@ var projectFeatures = []string{
 	ProjectFeatureRetros, ProjectFeatureSprintReviews, ProjectFeatureStoryboards, ProjectFeatureWiki,
 	ProjectFeatureTraceability, ProjectFeatureIncidents, ProjectFeatureServices, ProjectFeatureFeedback,
 	ProjectFeatureDependencies, ProjectFeatureDiagrams, ProjectFeatureSketchboards, ProjectFeatureRisks, ProjectFeatureCycles, ProjectFeatureCooldown,
-	ProjectFeaturePitches, ProjectFeatureHillCharts,
+	ProjectFeaturePitches, ProjectFeatureHillCharts, ProjectFeatureTests,
 }
 
 // projectFeatureParents are the features that can't be on without another: cycles, cooldown, pitches and hill charts

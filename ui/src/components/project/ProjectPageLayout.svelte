@@ -41,7 +41,7 @@
     MessageSquareText,
     ClipboardCheck,
     Shapes,
-    PencilRuler, ShieldAlert } from '@lucide/svelte';
+    PencilRuler, ShieldAlert, FlaskConical } from '@lucide/svelte';
 
   interface Props {
     activePage?: string;
@@ -93,6 +93,7 @@
     roadmaps: 'roadmaps',
     reports: 'reports',
     traceability: 'traceability',
+    tests: 'tests',
     incidents: 'incidents',
     dependencies: 'dependencies',
     services: 'services',
@@ -200,6 +201,14 @@
             path: `${appRoutes.projects}/${projectId}/roadmaps`,
             icon: Route,
             enabled: on('roadmaps'),
+          },
+          {
+            name: 'tests',
+            section: 'delivery',
+            label: $LL.tests(),
+            path: `${appRoutes.projects}/${projectId}/tests`,
+            icon: FlaskConical,
+            enabled: on('tests'),
           },
           {
             name: 'services',

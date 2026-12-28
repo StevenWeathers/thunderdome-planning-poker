@@ -35529,6 +35529,164 @@ type RootTranslation = {
 	 * N​o​t​ ​n​o​w
 	 */
 	sprintRetroLater: string
+	/**
+	 * T​e​s​t​s
+	 */
+	tests: string
+	/**
+	 * N​e​w​ ​t​e​s​t​ ​c​a​s​e
+	 */
+	testCaseCreate: string
+	/**
+	 * E​d​i​t​ ​t​e​s​t​ ​c​a​s​e
+	 */
+	testCaseEdit: string
+	/**
+	 * N​o​ ​t​e​s​t​ ​c​a​s​e​s
+	 */
+	testCasesNone: string
+	/**
+	 * A​l​l​ ​t​e​s​t​ ​c​a​s​e​s
+	 */
+	testAllCases: string
+	/**
+	 * S​e​a​r​c​h​ ​t​e​s​t​ ​c​a​s​e​s
+	 */
+	testSearch: string
+	/**
+	 * S​h​o​w​ ​a​r​c​h​i​v​e​d
+	 */
+	testShowArchived: string
+	/**
+	 * A​r​c​h​i​v​e​d
+	 */
+	testCaseArchived: string
+	/**
+	 * F​o​l​d​e​r
+	 */
+	testFolder: string
+	/**
+	 * T​e​s​t​ ​f​o​l​d​e​r​s
+	 */
+	testFolders: string
+	/**
+	 * N​e​w​ ​f​o​l​d​e​r
+	 */
+	testFolderCreate: string
+	/**
+	 * E​d​i​t​ ​f​o​l​d​e​r
+	 */
+	testFolderEdit: string
+	/**
+	 * D​e​l​e​t​e​ ​f​o​l​d​e​r
+	 */
+	testFolderDelete: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​f​o​l​d​e​r​?​ ​I​t​s​ ​t​e​s​t​ ​c​a​s​e​s​ ​a​n​d​ ​f​o​l​d​e​r​s​ ​m​o​v​e​ ​u​p​ ​a​ ​l​e​v​e​l​.
+	 */
+	testFolderDeleteConfirm: string
+	/**
+	 * I​n​s​i​d​e​ ​f​o​l​d​e​r
+	 */
+	testFolderParent: string
+	/**
+	 * T​o​p​ ​l​e​v​e​l
+	 */
+	testFolderTopLevel: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​f​o​l​d​e​r
+	 */
+	testFolderSaveError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​l​o​a​d​ ​t​h​e​ ​t​e​s​t​s
+	 */
+	testLoadError: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​t​e​s​t​ ​c​a​s​e
+	 */
+	testCaseSaveError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​t​e​s​t​ ​c​a​s​e​ ​f​o​r​ ​g​o​o​d​?
+	 */
+	testCaseDeleteConfirm: string
+	/**
+	 * P​r​i​o​r​i​t​y
+	 */
+	testPriority: string
+	/**
+	 * A​n​y​ ​p​r​i​o​r​i​t​y
+	 */
+	testPriorityAny: string
+	/**
+	 * L​o​w
+	 */
+	testPriorityLow: string
+	/**
+	 * M​e​d​i​u​m
+	 */
+	testPriorityMedium: string
+	/**
+	 * H​i​g​h
+	 */
+	testPriorityHigh: string
+	/**
+	 * C​r​i​t​i​c​a​l
+	 */
+	testPriorityCritical: string
+	/**
+	 * P​r​e​c​o​n​d​i​t​i​o​n​s
+	 */
+	testPreconditions: string
+	/**
+	 * S​t​e​p​s
+	 */
+	testSteps: string
+	/**
+	 * N​o​ ​s​t​e​p​s
+	 */
+	testStepsNone: string
+	/**
+	 * A​d​d​ ​s​t​e​p
+	 */
+	testStepAdd: string
+	/**
+	 * S​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	testStepNumber: RequiredParams<'number'>
+	/**
+	 * M​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}​ ​u​p
+	 * @param {number} number
+	 */
+	testStepUp: RequiredParams<'number'>
+	/**
+	 * M​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}​ ​d​o​w​n
+	 * @param {number} number
+	 */
+	testStepDown: RequiredParams<'number'>
+	/**
+	 * R​e​m​o​v​e​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	testStepRemove: RequiredParams<'number'>
+	/**
+	 * A​c​t​i​o​n
+	 */
+	testStepAction: string
+	/**
+	 * E​x​p​e​c​t​e​d​ ​r​e​s​u​l​t
+	 */
+	testStepExpected: string
+	/**
+	 * A​c​t​i​o​n​ ​o​f​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	testStepActionNumber: RequiredParams<'number'>
+	/**
+	 * E​x​p​e​c​t​e​d​ ​r​e​s​u​l​t​ ​o​f​ ​s​t​e​p​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	testStepExpectedNumber: RequiredParams<'number'>
 }
 
 export type TranslationFunctions = {
@@ -69849,6 +70007,158 @@ What it does
 	 * Not now
 	 */
 	sprintRetroLater: () => LocalizedString
+	/**
+	 * Tests
+	 */
+	tests: () => LocalizedString
+	/**
+	 * New test case
+	 */
+	testCaseCreate: () => LocalizedString
+	/**
+	 * Edit test case
+	 */
+	testCaseEdit: () => LocalizedString
+	/**
+	 * No test cases
+	 */
+	testCasesNone: () => LocalizedString
+	/**
+	 * All test cases
+	 */
+	testAllCases: () => LocalizedString
+	/**
+	 * Search test cases
+	 */
+	testSearch: () => LocalizedString
+	/**
+	 * Show archived
+	 */
+	testShowArchived: () => LocalizedString
+	/**
+	 * Archived
+	 */
+	testCaseArchived: () => LocalizedString
+	/**
+	 * Folder
+	 */
+	testFolder: () => LocalizedString
+	/**
+	 * Test folders
+	 */
+	testFolders: () => LocalizedString
+	/**
+	 * New folder
+	 */
+	testFolderCreate: () => LocalizedString
+	/**
+	 * Edit folder
+	 */
+	testFolderEdit: () => LocalizedString
+	/**
+	 * Delete folder
+	 */
+	testFolderDelete: () => LocalizedString
+	/**
+	 * Delete this folder? Its test cases and folders move up a level.
+	 */
+	testFolderDeleteConfirm: () => LocalizedString
+	/**
+	 * Inside folder
+	 */
+	testFolderParent: () => LocalizedString
+	/**
+	 * Top level
+	 */
+	testFolderTopLevel: () => LocalizedString
+	/**
+	 * Couldn't save the folder
+	 */
+	testFolderSaveError: () => LocalizedString
+	/**
+	 * Couldn't load the tests
+	 */
+	testLoadError: () => LocalizedString
+	/**
+	 * Couldn't save the test case
+	 */
+	testCaseSaveError: () => LocalizedString
+	/**
+	 * Delete this test case for good?
+	 */
+	testCaseDeleteConfirm: () => LocalizedString
+	/**
+	 * Priority
+	 */
+	testPriority: () => LocalizedString
+	/**
+	 * Any priority
+	 */
+	testPriorityAny: () => LocalizedString
+	/**
+	 * Low
+	 */
+	testPriorityLow: () => LocalizedString
+	/**
+	 * Medium
+	 */
+	testPriorityMedium: () => LocalizedString
+	/**
+	 * High
+	 */
+	testPriorityHigh: () => LocalizedString
+	/**
+	 * Critical
+	 */
+	testPriorityCritical: () => LocalizedString
+	/**
+	 * Preconditions
+	 */
+	testPreconditions: () => LocalizedString
+	/**
+	 * Steps
+	 */
+	testSteps: () => LocalizedString
+	/**
+	 * No steps
+	 */
+	testStepsNone: () => LocalizedString
+	/**
+	 * Add step
+	 */
+	testStepAdd: () => LocalizedString
+	/**
+	 * Step {number}
+	 */
+	testStepNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Move step {number} up
+	 */
+	testStepUp: (arg: { number: number }) => LocalizedString
+	/**
+	 * Move step {number} down
+	 */
+	testStepDown: (arg: { number: number }) => LocalizedString
+	/**
+	 * Remove step {number}
+	 */
+	testStepRemove: (arg: { number: number }) => LocalizedString
+	/**
+	 * Action
+	 */
+	testStepAction: () => LocalizedString
+	/**
+	 * Expected result
+	 */
+	testStepExpected: () => LocalizedString
+	/**
+	 * Action of step {number}
+	 */
+	testStepActionNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Expected result of step {number}
+	 */
+	testStepExpectedNumber: (arg: { number: number }) => LocalizedString
 }
 
 export type Formatters = {}

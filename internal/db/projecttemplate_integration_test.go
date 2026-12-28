@@ -237,7 +237,7 @@ func TestProjectTemplates(t *testing.T) {
 
 		details, err := projects.GetProjectContext(ctx, own.ID, user)
 		require.NoError(t, err)
-		assert.Equal(t, []string{"cooldown", "cycles", "hillCharts", "pitches"}, details.DisabledFeatures)
+		assert.Equal(t, []string{"cooldown", "cycles", "hillCharts", "pitches", "tests"}, details.DisabledFeatures)
 	})
 
 	t.Run("an unsubscribed owner can't start from a template unless that is waived", func(t *testing.T) {
