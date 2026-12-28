@@ -1378,6 +1378,28 @@ opening it shows the storyboard with that story open. The link is used once and 
 notifications and emails about a mention or a reply in a story use it too. A story that was deleted or archived since
 simply isn't opened, and people still need access to the storyboard.
 
+### Wiki pages, diagrams and sketchboards
+
+A story can link to the material that supports its details, such as a requirements page, a flow diagram or a UI
+sketch. Open the story and choose **Link** under **Links**, then pick from what you can open, whatever it belongs to. A
+story has at most 20 links, and titles open in a new tab.
+
+- Anyone who can edit the story can link and unlink: viewers can't, and while editing is paused only facilitators can.
+  Links on the storyboard as a whole, above the board, are still managed by facilitators.
+- A link grants no access. People who can't open what is linked are only told how many links they can't open.
+- A story card shows how many links its story has.
+- A story linked to a work item also lists that item's wiki pages, diagrams and sketchboards, which can't be removed
+  from the story.
+- A story hidden during a brainstorm shows its links only to its author.
+- Copying or moving stories to another storyboard and duplicating a storyboard carry the stories' links, and so does
+  sending a story to a Planning Poker game, whose story gets them.
+- **Used in** on a wiki page, diagram or sketchboard names the storyboard and the story.
+- Public share links and email summaries leave these links out.
+- Only the kinds that are turned on for the instance are offered and shown.
+
+Over REST, use `/api/storyboards/{id}/stories/{storyId}/links`, and `GET /api/storyboards/{id}/story-link-counts` for how
+many each story has.
+
 ### Importing stories from a file
 
 Facilitators choose **Import** in the storyboard menu to add stories from a CSV, JSON or XML file, such as one exported
@@ -1746,12 +1768,56 @@ comment, except viewers. You can edit and delete your own comments, and admins o
 The owner is notified of new comments. Comments move with the risk, and what rolled up is commented on where it is
 registered.
 
+### Watch a risk
+
+Open a risk and select **Watch** to hear about it without owning it. Anyone who can see the risk can watch it, viewers
+included, and **Stop watching** ends it. Watchers are told of new comments, changes to its likelihood or impact, and when
+it is closed or reopened. Someone who can no longer see the risk is no longer told.
+
+### Label risks
+
+Labels group risks by theme, such as security, supplier or staffing. Admins define them under **Manage labels** on a
+register, each with a name and a color. A register offers its own labels and those of what is above it: a team's
+department and organization, and a Project's team, department or organization. A label is changed or deleted only on the
+register that defines it, and deleting it takes it off every risk.
+
+Those who can edit a risk choose up to 10 labels for it. The **Label** filter narrows the list and the heat map to the
+risks with a label. Moving a risk removes the labels that aren't offered where it goes, with a warning beforehand.
+
+### Raise a risk from a Retrospective or Story Mapping
+
+Select **Create risk** on a retro item, or on an open storyboard story, to add it to a register without typing it again.
+The title is filled in from the item. You choose the likelihood, the impact and the register, out of those you can add
+risks to. The risk shows **Raised in**, a link back to the retro or story, only to people who can open that session. This
+works without Projects.
+
+### Import and export
+
+**Export CSV** saves the risks the register lists, closed ones and those from below included.
+
+Select **Import CSV** to add risks from a file, as those who can add risks by hand. The first line names the columns:
+
+| Column | |
+|---|---|
+| Title, Likelihood, Impact | required, the ratings as numbers from 1 to 5 |
+| Description, Mitigation Plan | optional |
+| Response | optional: `avoid`, `mitigate`, `transfer` or `accept` |
+| Owner | optional, the name of someone who can own a risk there |
+| Review Date | optional, as `2027-05-01` |
+| Labels | optional, names of the register's labels, separated by semicolons |
+| Status | optional, `Closed` adds the risk and closes it |
+
+Other columns are ignored, so an exported file can be imported. Rows that can't be added are listed with the reason, and
+the rest are saved. Importing adds risks; it doesn't update those already there.
+
 ### Notifications and review reminders
 
 You are told in the app, and by email when you choose to be emailed about what is assigned to you, when:
 
 - someone makes you the owner of a risk
 - an open risk you own reaches its review date. Without an owner, whoever added it is reminded.
+
+Changes to risks you watch follow your preference for emails about what you watch.
 
 Each review date is reminded once; set another to be reminded again. Closed risks and the risks of archived Projects
 aren't reminded, and no one without access is told.
@@ -1763,6 +1829,8 @@ aren't reminded, and no one without access is told.
 - **Add, edit, close and reopen**: any member of a team or Project who isn't a viewer. In departments and organizations,
   only admins.
 - The **owner** of a risk can edit and close it, wherever it is.
+- **Manage labels**: admins of where they are defined.
+- **Watch** and **export**: anyone who can see the risks.
 - **Delete**: admins of where it is, and whoever added it.
 - **Move**: someone who administers both where it is and where it goes.
 

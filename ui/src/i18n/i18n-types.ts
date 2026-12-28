@@ -1787,6 +1787,14 @@ type RootTranslation = {
 	 */
 	inviteLinkCopyFailure: string
 	/**
+	 * S​h​a​r​e​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	inviteLinkShare: string
+	/**
+	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
+	 */
+	inviteLinkCopy: string
+	/**
 	 * I​n​v​i​t​e​ ​L​i​n​k​ ​c​o​p​i​e​d​ ​t​o​ ​c​l​i​p​b​o​a​r​d
 	 */
 	inviteLinkCopySuccess: string
@@ -3299,6 +3307,27 @@ type RootTranslation = {
 	 */
 	retroUserNotDone: string
 	/**
+	 * P​a​r​t​i​c​i​p​a​n​t​s
+	 */
+	participants: string
+	/**
+	 * P​a​r​t​i​c​i​p​a​n​t​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	participantsCount: RequiredParams<'count'>
+	/**
+	 * {​r​e​a​d​y​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​r​e​a​d​y
+	 * @param {number} ready
+	 * @param {number} total
+	 */
+	retroReadyCount: RequiredParams<'ready' | 'total'>
+	/**
+	 * {​d​o​n​e​}​ ​o​f​ ​{​t​o​t​a​l​}​ ​d​o​n​e​ ​v​o​t​i​n​g
+	 * @param {number} done
+	 * @param {number} total
+	 */
+	retroVotedCount: RequiredParams<'done' | 'total'>
+	/**
 	 * V​o​t​i​n​g​.​.​.
 	 */
 	retroVotingInProgress: string
@@ -4239,10 +4268,6 @@ type RootTranslation = {
 	 * E​x​p​a​n​d​ ​g​o​a​l
 	 */
 	storyboardExpandGoal: string
-	/**
-	 * C​o​p​y​ ​i​n​v​i​t​e​ ​l​i​n​k
-	 */
-	storyboardCopyInviteLink: string
 	/**
 	 * C​o​l​u​m​n​ ​a​c​t​i​o​n​s
 	 */
@@ -14440,11 +14465,6 @@ type RootTranslation = {
 	 */
 	sketchboardOffline: string
 	/**
-	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
-	 * @param {string} name
-	 */
-	sketchFollow: RequiredParams<'name'>
-	/**
 	 * P​r​o​p​e​r​t​i​e​s
 	 */
 	sketchProperties: string
@@ -14700,6 +14720,10 @@ type RootTranslation = {
 	 * C​a​n​v​a​s​ ​b​a​c​k​g​r​o​u​n​d
 	 */
 	sketchCanvasBackground: string
+	/**
+	 * F​i​t​ ​t​o​ ​s​c​r​e​e​n
+	 */
+	sketchFit: string
 	/**
 	 * F​u​l​l​ ​s​c​r​e​e​n
 	 */
@@ -15073,14 +15097,6 @@ type RootTranslation = {
 	 * N​o​ ​s​k​e​t​c​h​b​o​a​r​d​s​ ​m​a​t​c​h​.
 	 */
 	sketchNoMatch: string
-	/**
-	 * F​a​v​o​r​i​t​e
-	 */
-	sketchFavorite: string
-	/**
-	 * F​a​v​o​r​i​t​e​s​ ​o​n​l​y
-	 */
-	sketchFavoritesOnly: string
 	/**
 	 * L​a​b​e​l​s
 	 */
@@ -15762,21 +15778,21 @@ type RootTranslation = {
 	 * F​o​l​l​o​w​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramFollow: RequiredParams<'name'>
+	presenceFollow: RequiredParams<'name'>
 	/**
 	 * S​t​o​p​ ​f​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramStopFollowingName: RequiredParams<'name'>
+	presenceStopFollowing: RequiredParams<'name'>
 	/**
 	 * F​o​l​l​o​w​i​n​g​ ​{​n​a​m​e​}
 	 * @param {string} name
 	 */
-	diagramFollowing: RequiredParams<'name'>
+	presenceFollowing: RequiredParams<'name'>
 	/**
 	 * S​t​o​p
 	 */
-	diagramStopFollowing: string
+	presenceStop: string
 	/**
 	 * W​a​t​c​h
 	 */
@@ -16639,6 +16655,10 @@ type RootTranslation = {
 	 */
 	diagramPasteTooLarge: string
 	/**
+	 * I​m​p​o​r​t
+	 */
+	diagramImport: string
+	/**
 	 * I​m​p​o​r​t​ ​J​S​O​N
 	 */
 	diagramJsonImport: string
@@ -17179,7 +17199,7 @@ type RootTranslation = {
 	/**
 	 * A​l​s​o​ ​h​e​r​e
 	 */
-	diagramAlsoHere: string
+	presenceAlsoHere: string
 	/**
 	 * F​a​i​l​e​d​ ​t​o​ ​l​o​a​d​ ​r​e​l​e​a​s​e​s​.
 	 */
@@ -35068,6 +35088,177 @@ type RootTranslation = {
 	 */
 	notificationRiskCommented: RequiredParams<'actor' | 'name'>
 	/**
+	 * W​a​t​c​h
+	 */
+	riskWatch: string
+	/**
+	 * S​t​o​p​ ​w​a​t​c​h​i​n​g
+	 */
+	riskUnwatch: string
+	/**
+	 * W​a​t​c​h​i​n​g​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​c​h​a​n​g​e​d​.
+	 */
+	riskWatchError: string
+	/**
+	 * {​a​c​t​o​r​}​ ​c​o​m​m​e​n​t​e​d​ ​o​n​ ​t​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskWatchedCommented: RequiredParams<'actor' | 'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​h​a​n​g​e​d​ ​t​h​e​ ​r​a​t​i​n​g​ ​o​f​ ​t​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskRated: RequiredParams<'actor' | 'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​c​l​o​s​e​d​ ​t​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskClosed: RequiredParams<'actor' | 'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​r​e​o​p​e​n​e​d​ ​t​h​e​ ​r​i​s​k​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationRiskReopened: RequiredParams<'actor' | 'name'>
+	/**
+	 * L​a​b​e​l​s
+	 */
+	riskLabels: string
+	/**
+	 * L​a​b​e​l
+	 */
+	riskLabelFilter: string
+	/**
+	 * A​l​l​ ​l​a​b​e​l​s
+	 */
+	riskLabelAll: string
+	/**
+	 * M​a​n​a​g​e​ ​l​a​b​e​l​s
+	 */
+	riskLabelsManage: string
+	/**
+	 * N​o​ ​l​a​b​e​l​s​ ​y​e​t​.
+	 */
+	riskLabelsNone: string
+	/**
+	 * L​a​b​e​l​ ​n​a​m​e
+	 */
+	riskLabelName: string
+	/**
+	 * C​o​l​o​r
+	 */
+	riskLabelColor: string
+	/**
+	 * A​d​d​ ​l​a​b​e​l
+	 */
+	riskLabelAdd: string
+	/**
+	 * E​d​i​t​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	riskLabelRename: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	riskLabelRemove: RequiredParams<'name'>
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​l​a​b​e​l​?​ ​I​t​ ​i​s​ ​r​e​m​o​v​e​d​ ​f​r​o​m​ ​e​v​e​r​y​ ​r​i​s​k​ ​t​h​a​t​ ​h​a​s​ ​i​t​.
+	 */
+	riskLabelDeleteConfirm: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​a​ ​l​a​b​e​l​ ​o​f​ ​t​h​a​t​ ​n​a​m​e​ ​a​l​r​e​a​d​y​.
+	 */
+	riskLabelExists: string
+	/**
+	 * T​h​e​ ​l​a​b​e​l​s​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​l​o​a​d​e​d​ ​o​r​ ​c​h​a​n​g​e​d​.​ ​A​ ​n​a​m​e​ ​c​a​n​’​t​ ​h​a​v​e​ ​a​ ​s​e​m​i​c​o​l​o​n​.
+	 */
+	riskLabelError: string
+	/**
+	 * A​ ​r​i​s​k​ ​c​a​n​ ​h​a​v​e​ ​u​p​ ​t​o​ ​{​c​o​u​n​t​}​ ​l​a​b​e​l​s​.
+	 * @param {number} count
+	 */
+	riskLabelLimit: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​l​a​b​e​l​|​l​a​b​e​l​s​}​}​ ​n​o​t​ ​a​v​a​i​l​a​b​l​e​ ​t​h​e​r​e​ ​w​i​l​l​ ​b​e​ ​r​e​m​o​v​e​d​.
+	 * @param {number} count
+	 */
+	riskMoveRemovesLabels: RequiredParams<'count'>
+	/**
+	 * R​a​i​s​e​d​ ​i​n
+	 */
+	riskOrigin: string
+	/**
+	 * C​r​e​a​t​e​ ​r​i​s​k
+	 */
+	riskCreateFromItem: string
+	/**
+	 * R​e​g​i​s​t​e​r
+	 */
+	riskRegisterChoice: string
+	/**
+	 * T​h​e​r​e​ ​i​s​ ​n​o​ ​r​e​g​i​s​t​e​r​ ​y​o​u​ ​c​a​n​ ​a​d​d​ ​r​i​s​k​s​ ​t​o​.
+	 */
+	riskRegistersNone: string
+	/**
+	 * R​i​s​k​ ​a​d​d​e​d​ ​t​o​ ​{​n​a​m​e​}​.
+	 * @param {string} name
+	 */
+	riskCreated: RequiredParams<'name'>
+	/**
+	 * E​x​p​o​r​t​ ​C​S​V
+	 */
+	riskExport: string
+	/**
+	 * I​m​p​o​r​t​ ​C​S​V
+	 */
+	riskImport: string
+	/**
+	 * A​ ​C​S​V​ ​f​i​l​e​ ​w​i​t​h​ ​t​h​e​ ​c​o​l​u​m​n​s​ ​T​i​t​l​e​,​ ​L​i​k​e​l​i​h​o​o​d​ ​a​n​d​ ​I​m​p​a​c​t​.​ ​D​e​s​c​r​i​p​t​i​o​n​,​ ​R​e​s​p​o​n​s​e​,​ ​M​i​t​i​g​a​t​i​o​n​ ​P​l​a​n​,​ ​O​w​n​e​r​,​ ​R​e​v​i​e​w​ ​D​a​t​e​,​ ​L​a​b​e​l​s​ ​a​n​d​ ​S​t​a​t​u​s​ ​a​r​e​ ​o​p​t​i​o​n​a​l​.
+	 */
+	riskImportHelp: string
+	/**
+	 * {​c​o​u​n​t​}​ ​{​{​r​i​s​k​|​r​i​s​k​s​}​}​ ​i​m​p​o​r​t​e​d​.
+	 * @param {number} count
+	 */
+	riskImportDone: RequiredParams<'count'>
+	/**
+	 * R​o​w​s​ ​n​o​t​ ​i​m​p​o​r​t​e​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	riskImportSkipped: RequiredParams<'count'>
+	/**
+	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
+	 */
+	riskImportError: string
+	/**
+	 * N​o​ ​t​i​t​l​e
+	 */
+	riskImportMissingTitle: string
+	/**
+	 * I​n​v​a​l​i​d​ ​v​a​l​u​e
+	 */
+	riskImportInvalidValue: string
+	/**
+	 * N​o​ ​o​n​e​ ​w​h​o​ ​m​a​y​ ​o​w​n​ ​a​ ​r​i​s​k​ ​h​e​r​e​ ​h​a​s​ ​t​h​i​s​ ​n​a​m​e
+	 */
+	riskImportUnknownOwner: string
+	/**
+	 * S​e​v​e​r​a​l​ ​p​e​o​p​l​e​ ​h​a​v​e​ ​t​h​i​s​ ​n​a​m​e
+	 */
+	riskImportAmbiguousOwner: string
+	/**
+	 * N​o​ ​s​u​c​h​ ​l​a​b​e​l
+	 */
+	riskImportUnknownLabel: string
+	/**
+	 * T​h​e​ ​r​e​g​i​s​t​e​r​ ​i​s​ ​f​u​l​l
+	 */
+	riskImportFull: string
+	/**
 	 * R​i​s​k​ ​r​e​v​i​e​w​ ​r​e​m​i​n​d​e​r​s
 	 */
 	systemJobRiskReviews: string
@@ -35076,6 +35267,11 @@ type RootTranslation = {
 	 */
 	systemOffRisks: string
 	/**
+	 * {​c​o​u​n​t​}​ ​l​i​n​k​{​{​s​}​}
+	 * @param {number} count
+	 */
+	storyboardStoryLinkCount: RequiredParams<'count'>
+	/**
 	 * L​i​n​k​s
 	 */
 	sessionLinks: string
@@ -35083,6 +35279,15 @@ type RootTranslation = {
 	 * L​i​n​k
 	 */
 	sessionLink: string
+	/**
+	 * A​d​d​ ​l​i​n​k
+	 */
+	sessionLinkAdd: string
+	/**
+	 * L​i​n​k​s​ ​(​{​c​o​u​n​t​}​)
+	 * @param {number} count
+	 */
+	sessionLinksCount: RequiredParams<'count'>
 	/**
 	 * S​e​a​r​c​h​ ​b​y​ ​t​i​t​l​e
 	 */
@@ -36885,6 +37090,14 @@ export type TranslationFunctions = {
 	 */
 	inviteLinkCopyFailure: () => LocalizedString
 	/**
+	 * Share invite link
+	 */
+	inviteLinkShare: () => LocalizedString
+	/**
+	 * Copy invite link
+	 */
+	inviteLinkCopy: () => LocalizedString
+	/**
 	 * Invite Link copied to clipboard
 	 */
 	inviteLinkCopySuccess: () => LocalizedString
@@ -38365,6 +38578,22 @@ export type TranslationFunctions = {
 	 */
 	retroUserNotDone: () => LocalizedString
 	/**
+	 * Participants
+	 */
+	participants: () => LocalizedString
+	/**
+	 * Participants ({count})
+	 */
+	participantsCount: (arg: { count: number }) => LocalizedString
+	/**
+	 * {ready} of {total} ready
+	 */
+	retroReadyCount: (arg: { ready: number, total: number }) => LocalizedString
+	/**
+	 * {done} of {total} done voting
+	 */
+	retroVotedCount: (arg: { done: number, total: number }) => LocalizedString
+	/**
 	 * Voting...
 	 */
 	retroVotingInProgress: () => LocalizedString
@@ -39264,10 +39493,6 @@ export type TranslationFunctions = {
 	 * Expand goal
 	 */
 	storyboardExpandGoal: () => LocalizedString
-	/**
-	 * Copy invite link
-	 */
-	storyboardCopyInviteLink: () => LocalizedString
 	/**
 	 * Column actions
 	 */
@@ -49143,10 +49368,6 @@ export type TranslationFunctions = {
 	 */
 	sketchboardOffline: () => LocalizedString
 	/**
-	 * Follow {name}
-	 */
-	sketchFollow: (arg: { name: string }) => LocalizedString
-	/**
 	 * Properties
 	 */
 	sketchProperties: () => LocalizedString
@@ -49402,6 +49623,10 @@ export type TranslationFunctions = {
 	 * Canvas background
 	 */
 	sketchCanvasBackground: () => LocalizedString
+	/**
+	 * Fit to screen
+	 */
+	sketchFit: () => LocalizedString
 	/**
 	 * Full screen
 	 */
@@ -49754,14 +49979,6 @@ export type TranslationFunctions = {
 	 * No sketchboards match.
 	 */
 	sketchNoMatch: () => LocalizedString
-	/**
-	 * Favorite
-	 */
-	sketchFavorite: () => LocalizedString
-	/**
-	 * Favorites only
-	 */
-	sketchFavoritesOnly: () => LocalizedString
 	/**
 	 * Labels
 	 */
@@ -50409,19 +50626,19 @@ export type TranslationFunctions = {
 	/**
 	 * Follow {name}
 	 */
-	diagramFollow: (arg: { name: string }) => LocalizedString
+	presenceFollow: (arg: { name: string }) => LocalizedString
 	/**
 	 * Stop following {name}
 	 */
-	diagramStopFollowingName: (arg: { name: string }) => LocalizedString
+	presenceStopFollowing: (arg: { name: string }) => LocalizedString
 	/**
 	 * Following {name}
 	 */
-	diagramFollowing: (arg: { name: string }) => LocalizedString
+	presenceFollowing: (arg: { name: string }) => LocalizedString
 	/**
 	 * Stop
 	 */
-	diagramStopFollowing: () => LocalizedString
+	presenceStop: () => LocalizedString
 	/**
 	 * Watch
 	 */
@@ -51251,6 +51468,10 @@ export type TranslationFunctions = {
 	 */
 	diagramPasteTooLarge: () => LocalizedString
 	/**
+	 * Import
+	 */
+	diagramImport: () => LocalizedString
+	/**
 	 * Import JSON
 	 */
 	diagramJsonImport: () => LocalizedString
@@ -51774,7 +51995,7 @@ What it does
 	/**
 	 * Also here
 	 */
-	diagramAlsoHere: () => LocalizedString
+	presenceAlsoHere: () => LocalizedString
 	/**
 	 * Failed to load releases.
 	 */
@@ -69030,6 +69251,162 @@ What it does
 	 */
 	notificationRiskCommented: (arg: { actor: string, name: string }) => LocalizedString
 	/**
+	 * Watch
+	 */
+	riskWatch: () => LocalizedString
+	/**
+	 * Stop watching
+	 */
+	riskUnwatch: () => LocalizedString
+	/**
+	 * Watching could not be changed.
+	 */
+	riskWatchError: () => LocalizedString
+	/**
+	 * {actor} commented on the risk {name}
+	 */
+	notificationRiskWatchedCommented: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * {actor} changed the rating of the risk {name}
+	 */
+	notificationRiskRated: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * {actor} closed the risk {name}
+	 */
+	notificationRiskClosed: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * {actor} reopened the risk {name}
+	 */
+	notificationRiskReopened: (arg: { actor: string, name: string }) => LocalizedString
+	/**
+	 * Labels
+	 */
+	riskLabels: () => LocalizedString
+	/**
+	 * Label
+	 */
+	riskLabelFilter: () => LocalizedString
+	/**
+	 * All labels
+	 */
+	riskLabelAll: () => LocalizedString
+	/**
+	 * Manage labels
+	 */
+	riskLabelsManage: () => LocalizedString
+	/**
+	 * No labels yet.
+	 */
+	riskLabelsNone: () => LocalizedString
+	/**
+	 * Label name
+	 */
+	riskLabelName: () => LocalizedString
+	/**
+	 * Color
+	 */
+	riskLabelColor: () => LocalizedString
+	/**
+	 * Add label
+	 */
+	riskLabelAdd: () => LocalizedString
+	/**
+	 * Edit {name}
+	 */
+	riskLabelRename: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete {name}
+	 */
+	riskLabelRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Delete this label? It is removed from every risk that has it.
+	 */
+	riskLabelDeleteConfirm: () => LocalizedString
+	/**
+	 * There is a label of that name already.
+	 */
+	riskLabelExists: () => LocalizedString
+	/**
+	 * The labels could not be loaded or changed. A name can’t have a semicolon.
+	 */
+	riskLabelError: () => LocalizedString
+	/**
+	 * A risk can have up to {count} labels.
+	 */
+	riskLabelLimit: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} {{label|labels}} not available there will be removed.
+	 */
+	riskMoveRemovesLabels: (arg: { count: number }) => LocalizedString
+	/**
+	 * Raised in
+	 */
+	riskOrigin: () => LocalizedString
+	/**
+	 * Create risk
+	 */
+	riskCreateFromItem: () => LocalizedString
+	/**
+	 * Register
+	 */
+	riskRegisterChoice: () => LocalizedString
+	/**
+	 * There is no register you can add risks to.
+	 */
+	riskRegistersNone: () => LocalizedString
+	/**
+	 * Risk added to {name}.
+	 */
+	riskCreated: (arg: { name: string }) => LocalizedString
+	/**
+	 * Export CSV
+	 */
+	riskExport: () => LocalizedString
+	/**
+	 * Import CSV
+	 */
+	riskImport: () => LocalizedString
+	/**
+	 * A CSV file with the columns Title, Likelihood and Impact. Description, Response, Mitigation Plan, Owner, Review Date, Labels and Status are optional.
+	 */
+	riskImportHelp: () => LocalizedString
+	/**
+	 * {count} {{risk|risks}} imported.
+	 */
+	riskImportDone: (arg: { count: number }) => LocalizedString
+	/**
+	 * Rows not imported: {count}
+	 */
+	riskImportSkipped: (arg: { count: number }) => LocalizedString
+	/**
+	 * The file could not be imported.
+	 */
+	riskImportError: () => LocalizedString
+	/**
+	 * No title
+	 */
+	riskImportMissingTitle: () => LocalizedString
+	/**
+	 * Invalid value
+	 */
+	riskImportInvalidValue: () => LocalizedString
+	/**
+	 * No one who may own a risk here has this name
+	 */
+	riskImportUnknownOwner: () => LocalizedString
+	/**
+	 * Several people have this name
+	 */
+	riskImportAmbiguousOwner: () => LocalizedString
+	/**
+	 * No such label
+	 */
+	riskImportUnknownLabel: () => LocalizedString
+	/**
+	 * The register is full
+	 */
+	riskImportFull: () => LocalizedString
+	/**
 	 * Risk review reminders
 	 */
 	systemJobRiskReviews: () => LocalizedString
@@ -69038,6 +69415,10 @@ What it does
 	 */
 	systemOffRisks: () => LocalizedString
 	/**
+	 * {count} link{{s}}
+	 */
+	storyboardStoryLinkCount: (arg: { count: number }) => LocalizedString
+	/**
 	 * Links
 	 */
 	sessionLinks: () => LocalizedString
@@ -69045,6 +69426,14 @@ What it does
 	 * Link
 	 */
 	sessionLink: () => LocalizedString
+	/**
+	 * Add link
+	 */
+	sessionLinkAdd: () => LocalizedString
+	/**
+	 * Links ({count})
+	 */
+	sessionLinksCount: (arg: { count: number }) => LocalizedString
 	/**
 	 * Search by title
 	 */

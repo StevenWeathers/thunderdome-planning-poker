@@ -22,7 +22,7 @@ export interface SessionLinkUse {
   type: 'retro' | 'storyboard' | 'poker';
   id: string;
   name: string;
-  /** those of the Planning Poker story it is on */
+  /** those of the storyboard or Planning Poker story it is on */
   storyId?: string;
   storyName?: string;
   /** without the path prefix */

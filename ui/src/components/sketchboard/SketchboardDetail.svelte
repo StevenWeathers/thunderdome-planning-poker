@@ -16,6 +16,7 @@
   import FavoriteButton from '../global/FavoriteButton.svelte';
   import type { SketchElement } from './sketchModel';
   import { createSaver, type SaveState } from './sketchSync';
+  import PresenceAvatars from '../global/PresenceAvatars.svelte';
   import { openSketchLive, type Collaborator, type SketchLive } from './sketchLive';
   import type { SketchChange } from './sketchMerge';
   import { apiErrorCode } from '../workitem/itemLookups';
@@ -159,6 +160,7 @@
   let sketchboard = $state.raw<Sketchboard>();
   let editor = $state<ReturnType<typeof SketchboardEditor>>();
   let others = $state.raw<Collaborator[]>([]);
+  let following = $state<string>();
   let saveState = $state<SaveState>('saved');
   let offline = $state(false);
   let background = $state<CanvasColor>('');
@@ -376,6 +378,13 @@
         {$LL.sketchboardAllSaved()}
       {/if}
     </span>
+    <PresenceAvatars
+      people={others}
+      {following}
+      onFollow={id => (following = id ?? undefined)}
+      testid="sketchboard-others"
+      personTestid="sketchboard-follow"
+    />
   {/snippet}
   <div class="mb-2 flex min-h-8 flex-wrap items-center justify-end gap-3 text-sm text-gray-600 dark:text-gray-400">
     {@render status()}
@@ -469,6 +478,7 @@
     {readOnly}
     fileName={sketchboard.name}
     {others}
+    bind:following
     onpresence={state => live?.presence(state)}
     onchanging={changing}
     onchange={elements => saver?.changed(elements)}

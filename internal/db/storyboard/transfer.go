@@ -29,6 +29,10 @@ var copyStatements = []string{
 				THEN s.assignee_id END,
 			s.due_date, $5
 		FROM thunderdome.storyboard_story s JOIN xfer_story x ON x.old_id = s.id`,
+	`INSERT INTO thunderdome.session_link
+			(storyboard_story_id, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at)
+		SELECT x.new_id, l.wiki_page_id, l.diagram_id, l.sketchboard_id, l.created_by, l.created_at
+		FROM thunderdome.session_link l JOIN xfer_story x ON x.old_id = l.storyboard_story_id`,
 	`INSERT INTO thunderdome.storyboard_story_criterion (storyboard_id, story_id, text, done, created_date)
 		SELECT $2, x.new_id, c.text, c.done, c.created_date
 		FROM thunderdome.storyboard_story_criterion c JOIN xfer_story x ON x.old_id = c.story_id`,

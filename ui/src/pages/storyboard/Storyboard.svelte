@@ -18,7 +18,6 @@
   import BecomeFacilitator from '../../components/BecomeFacilitator.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import {
-    ChevronDown,
     Crown,
     Download,
     Upload,
@@ -48,6 +47,7 @@
     Trash,
     Route,
     Users,
+    Link2,
   } from '@lucide/svelte';
   import JoinCodeForm from '../../components/global/JoinCodeForm.svelte';
   import FullpageLoader from '../../components/global/FullpageLoader.svelte';
@@ -96,14 +96,15 @@
     StoryboardEstimationScale,
     StoryboardRelease,
   } from '../../types/storyboard';
-  import ActiveUsers from '../../components/storyboard/ActiveUsers.svelte';
+  import ParticipantsMenu from '../../components/global/ParticipantsMenu.svelte';
+  import InviteLink from '../../components/global/InviteLink.svelte';
   import type { NotificationService } from '../../types/notifications';
   import GoalColumns from '../../components/storyboard/GoalColumns.svelte';
   import ViewOnlyNotice from '../../components/global/ViewOnlyNotice.svelte';
-  import Watchers from '../../components/global/Watchers.svelte';
   import type { Watcher } from '../../types/user';
   import { provideViewOnly } from '../../components/global/viewOnly';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
+  import { provideRiskCapture } from '../../components/risk/riskCapture';
   import SessionWorkItemProgress from '../../components/integration/SessionWorkItemProgress.svelte';
   import type { ApiClient } from '../../types/apiclient';
 
@@ -143,6 +144,38 @@
   const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
   // goes up when the links are to be read again
   let linksVersion = $state(0);
+  // how many links each story has, by its ID
+  let storyLinkCounts = $state<Record<string, number>>({});
+  // only the answer to the latest request is used
+  let latestCounts = 0;
+  $effect(() => {
+    // the first is once the board has been joined, which reading them takes
+    if (!linksEnabled || linksVersion === 0) {
+      return;
+    }
+    untrack(() => {
+      const request = ++latestCounts;
+      xfetch(`/api/storyboards/${storyboardId}/story-link-counts`)
+        .then(res => res.json())
+        .then(result => {
+          if (request === latestCounts) {
+            storyLinkCounts = result.data ?? {};
+          }
+        })
+        .catch(() => {
+          notifications.danger($LL.sessionLinkLoadError());
+        });
+    });
+  });
+
+  let sessionLinks = $state<ReturnType<typeof SessionLinks>>();
+
+  function addLink(toggleSubmenu: () => void) {
+    return () => {
+      toggleSubmenu();
+      sessionLinks?.add();
+    };
+  }
   let watchers: Watcher[] = $state([]);
   // the workshop the facilitator runs: the timer, brainstorm, dot voting and who is editing what
   const workshop = new WorkshopState();
@@ -186,6 +219,8 @@
     stories: () => storyRefs(storyboard.goals ?? []),
     storyMap: () => storyMap,
     releases: () => storyboard.releases ?? [],
+    linkCount: id => storyLinkCounts[id] ?? 0,
+    linksVersion: () => linksVersion,
     isFacilitator: () => isFacilitator,
     moderatesComments: () => moderatesComments,
     mentionable: () => mentionable,
@@ -200,7 +235,12 @@
     untrack(() => xfetch),
     untrack(() => notifications),
   );
-  let showUsers = $state(false);
+  provideRiskCapture(
+    'storyboard',
+    () => storyboardId,
+    untrack(() => xfetch),
+    () => notifications,
+  );
   let showColorLegend = $state(false);
   let showColorLegendForm = $state(false);
   let showPersonas = $state(false);
@@ -213,7 +253,6 @@
   let showImportStoryboard = $state(false);
   let showDuplicateStoryboard = $state(false);
   let showShare = $state(false);
-  let activeUserCount = $state(0);
   let columnOrderEditMode = $state(false);
   let goalOrderEditMode = $state(false);
   const scale = $derived(view.scale);
@@ -245,6 +284,8 @@
         break;
       case 'session_work_items_changed':
         issueLinks.refreshWorkItems();
+        // a story shows what is on its work item
+        linksVersion++;
         break;
       case 'links_changed':
         linksVersion++;
@@ -278,6 +319,7 @@
         const revealed = JSON.parse(parsedEvent.value);
         storyboard.goals = revealed.goals;
         workshop.apply(revealed.workshop);
+        linksVersion++;
         break;
       }
       case 'my_dots_updated':
@@ -329,6 +371,8 @@
         break;
       case 'storyboard_updated': {
         const updated = JSON.parse(parsedEvent.value);
+        // stories may have come onto the board with links, from another or an earlier version of it
+        linksVersion++;
         // the board may have been put back, so what was done is no longer where it was
         undoStack.clear();
         storyboard = updated;
@@ -384,6 +428,8 @@
       case 'stories_restored':
         storyboard.goals = JSON.parse(parsedEvent.value);
         archiveVersion++;
+        // archived stories aren't counted, so what comes back has to be
+        linksVersion++;
         break;
       case 'releases_updated':
         storyboard.releases = JSON.parse(parsedEvent.value);
@@ -612,15 +658,8 @@
     };
   }
 
-  function toggleUsersPanel() {
-    showColorLegend = false;
-    showPersonas = false;
-    showUsers = !showUsers;
-  }
-
   function togglePersonas(toggleSubmenu?: () => void) {
     return () => {
-      showUsers = false;
       showColorLegend = false;
       showPersonas = !showPersonas;
       toggleSubmenu?.();
@@ -833,7 +872,6 @@
   }
 
   function updateActiveUserCount() {
-    activeUserCount = storyboard.users.filter((u: StoryboardUser) => u.active).length;
   }
 
   const increaseScale = () => view.zoomIn();
@@ -1204,7 +1242,7 @@
         {/if}
       {/if}
     </div>
-    <div class="flex justify-end gap-2">
+    <div class="flex flex-wrap justify-end gap-2 ms-auto">
       {#if showGoalOrder}
         <SolidButton color="yellow" onClick={toggleGoalOrderEdit} testid="goal-order-done">
           <SendToBack class="inline-block w-4 h-4 me-1" />{$LL.storyboardEndGoalOrderEdit()}
@@ -1375,6 +1413,14 @@
                 icon={Route}
                 label={$LL.storyboardBoardSetup()}
               />
+              {#if linksEnabled}
+                <SubMenuItem
+                  onClickHandler={addLink(toggleSubmenu)}
+                  testId="session-link-add"
+                  icon={Link2}
+                  label={$LL.sessionLinkAdd()}
+                />
+              {/if}
             {/if}
             {#if isFacilitator}
               <SubMenuItem
@@ -1459,15 +1505,29 @@
           {/snippet}
         </SubMenu>
       {/if}
-      <SolidButton color="gray" onClick={toggleUsersPanel} testid="users-toggle">
-        <Users class="inline-block w-4 h-4 me-2" />
-        {$LL.users()}&nbsp;<span
-          class="rounded-full bg-gray-500 text-white dark:bg-gray-300 dark:text-gray-800 text-sm {activeUserCount > 9
-            ? 'px-1'
-            : 'px-2'}">{activeUserCount}</span
-        >
-        <ChevronDown class="ms-1 inline-block w-4 h-4" />
-      </SolidButton>
+      {#if linksEnabled && storyboard.id}
+        <SessionLinks
+          bind:this={sessionLinks}
+          menu
+          basePath="/api/storyboards/{storyboardId}"
+          canManage={isFacilitator}
+          version={linksVersion}
+          {xfetch}
+          {notifications}
+        />
+      {/if}
+      <ParticipantsMenu
+        users={storyboard.users}
+        {watchers}
+        facilitators={storyboard.facilitators}
+        canManage={isFacilitator}
+        onAddFacilitator={handleAddFacilitator}
+        onRemoveFacilitator={handleRemoveFacilitator}
+      >
+        {#snippet footer()}
+          <InviteLink url="{hostname}{appRoutes.storyboard}/{storyboard.id}" />
+        {/snippet}
+      </ParticipantsMenu>
     </div>
   </div>
   {#if viewOnly}
@@ -1475,18 +1535,7 @@
       <ViewOnlyNotice />
     </div>
   {/if}
-  <Watchers {watchers} class="px-6 py-2 border-b border-gray-200 dark:border-gray-700" />
   <WorkshopBanner {sendSocketEvent} {notifications} />
-  {#if linksEnabled && storyboard.id}
-    <SessionLinks
-      basePath="/api/storyboards/{storyboardId}"
-      canManage={isFacilitator}
-      version={linksVersion}
-      {xfetch}
-      {notifications}
-      class="px-6 py-2 border-b border-gray-200 dark:border-gray-700 print:hidden"
-    />
-  {/if}
   {#if !showGoalOrder && !columnOrderEditMode}
     <FilterBar
       bind:this={filterBar}
@@ -1503,16 +1552,6 @@
     <p class="mx-6 my-4 text-gray-700 dark:text-gray-300" data-testid="filter-no-matches">
       {$LL.storyboardFilterNoMatches()}
     </p>
-  {/if}
-  {#if showUsers}
-    <ActiveUsers
-      users={storyboard.users}
-      facilitatorIds={storyboard.facilitators}
-      {isFacilitator}
-      inviteUrl="{hostname}{appRoutes.storyboard}/{storyboard.id}"
-      onAddFacilitator={handleAddFacilitator}
-      onRemoveFacilitator={handleRemoveFacilitator}
-    />
   {/if}
   {#if boardView === 'releases' && !showGoalOrder}
     <ReleaseLanes

@@ -9,8 +9,9 @@
     Hand,
     Image as ImageIcon,
     Lasso,
+    Expand,
     Maximize,
-    Minimize,
+    Shrink,
     Minus,
     MousePointer2,
     MoveUpRight,
@@ -78,6 +79,7 @@
   import { sketchWords } from './sketchWords';
   import { merged, ordered } from './sketchMerge';
   import type { SketchChange } from './sketchMerge';
+  import FollowingBanner from '../global/FollowingBanner.svelte';
   import type { Collaborator, PresenceState } from './sketchLive';
   import { canvasColors, drawElement, drawScene, noteColors, roughFor, textHeight, themes, writingOf } from './sketchRender';
   import type { Theme, View } from './sketchRender';
@@ -99,6 +101,8 @@
     onproblem?: (message: string) => void;
     /** those with the board open in other tabs, ours included */
     others?: Collaborator[];
+    /** whose view is being kept to, until we look elsewhere */
+    following?: string;
     background?: CanvasColor;
     /** left out where the canvas color can't be changed */
     onbackground?: (color: CanvasColor) => void;
@@ -133,6 +137,7 @@
     images,
     onproblem,
     others = [],
+    following = $bindable(),
     onpresence,
     onchanging,
     onselect,
@@ -235,8 +240,7 @@
   let pointedAt = 0;
   // goes up with each change to the elements, for what is shown about the selection
   let version = $state(0);
-  // whose view is being kept to
-  let following = $state<string>();
+  const leader = $derived(others.find(other => other.id === following));
   let dark = $state(false);
   let selected = $state.raw<ReadonlySet<string>>(new Set());
   let view = $state.raw<View>({ x: 0, y: 0, zoom: 1 });
@@ -501,6 +505,22 @@
       return [{ ...mark, left: view.x + (box.x + box.w) * view.zoom, top: view.y + box.y * view.zoom }];
     })),
   );
+
+  /** brings everything on the board into view, no closer than full size */
+  function fit() {
+    if (!elements.length || !holder) return;
+    const box = boxOf(
+      elements.flatMap(el => {
+        const b = bounds(el, byId);
+        return [b, { x: b.x + b.w, y: b.y + b.h }];
+      }),
+    );
+    const { clientWidth: width, clientHeight: height } = holder;
+    const zoom = Math.min(1, Math.max(0.1, Math.min((width - 80) / box.w, (height - 80) / box.h)));
+    following = undefined;
+    view = { zoom, x: width / 2 - (box.x + box.w / 2) * zoom, y: height / 2 - (box.y + box.h / 2) * zoom };
+    invalidate();
+  }
 
   /** shows someone else's laser pointer, given as x, y pairs */
   export function pointed(trail: string, color: string, points: number[]) {
@@ -1818,6 +1838,9 @@
           <Palette class="h-5 w-5" aria-hidden="true" />
         </button>
       {/if}
+      <button type="button" class={button} aria-label={$LL.sketchFit()} title={$LL.sketchFit()} onclick={fit}>
+        <Maximize class="h-5 w-5" aria-hidden="true" />
+      </button>
       <button
         type="button"
         class={button}
@@ -1825,10 +1848,10 @@
         title={full ? $LL.sketchExitFullScreen() : $LL.sketchFullScreen()}
         onclick={toggleFull}
       >
-        {#if full}<Minimize class="h-5 w-5" aria-hidden="true" />{:else}<Maximize class="h-5 w-5" aria-hidden="true" />{/if}
+        {#if full}<Shrink class="h-5 w-5" aria-hidden="true" />{:else}<Expand class="h-5 w-5" aria-hidden="true" />{/if}
       </button>
     </div>
-    {#if full}<div class="ms-auto text-sm">{@render status?.()}</div>{/if}
+    {#if full}<div class="ms-auto flex flex-wrap items-center gap-3 text-sm">{@render status?.()}</div>{/if}
   </div>
   <input
     bind:this={picker}
@@ -1943,26 +1966,6 @@
         {mark.count}
       </button>
     {/each}
-    {#if others.length}
-      <!-- over the board: a row that came and went above it would move it from under the pointer -->
-      <div class="absolute end-2 top-2 flex max-w-[60%] flex-wrap justify-end gap-2 text-sm">
-        {#each others as other (other.id)}
-          <button
-            type="button"
-            class="rounded-full border-2 px-3 py-0.5 {following === other.id
-              ? 'text-white'
-              : 'bg-white dark:bg-gray-800'}"
-            style:border-color={other.color}
-            style:background-color={following === other.id ? other.color : undefined}
-            aria-pressed={following === other.id}
-            title={$LL.sketchFollow({ name: other.name })}
-            onclick={() => (following = following === other.id ? undefined : other.id)}
-          >
-            {other.name}
-          </button>
-        {/each}
-      </div>
-    {/if}
     {#if editing}
       <textarea
         bind:this={textbox}
@@ -2001,6 +2004,14 @@
         }}></textarea>
     {/if}
   </div>
+    {#if leader}
+      <FollowingBanner
+        name={leader.name}
+        color={leader.color}
+        onStop={() => (following = undefined)}
+        testid="sketchboard-following"
+      />
+    {/if}
     {#if coloring}
       <div
         style:position="absolute"

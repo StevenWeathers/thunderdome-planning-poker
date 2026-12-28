@@ -265,6 +265,8 @@ describe('Retro watchers', () => {
 
   it('names who is watching, apart from the participants', () => {
     const { container } = setup();
+    container.querySelector<HTMLButtonElement>('[data-testid="participants-toggle"]')?.click();
+    flushSync();
     expect(container.querySelector('[data-testid="watchers"]')).toBeNull();
 
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
+  import { Eye, EyeOff } from '@lucide/svelte';
+
   import Modal from '../global/Modal.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
@@ -6,13 +9,14 @@
   import LL, { locale } from '../../i18n/i18n-svelte';
   import RiskComments from './RiskComments.svelte';
   import RiskItems from './RiskItems.svelte';
+  import RiskLabelChip from './RiskLabelChip.svelte';
   import RiskMove from './RiskMove.svelte';
   import { AppConfig } from '../../config';
   import { bandClasses, bandLabel, impactLabel, likelihoodLabel, responseLabel, riskPath, riskSourcePrefix } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Risk } from '../../types/risk';
+  import type { Risk, RiskOrigin } from '../../types/risk';
 
   interface Props {
     risk: Risk;
@@ -29,6 +33,26 @@
 
   let confirmingDelete = $state(false);
   let moving = $state(false);
+  let origin = $state.raw<RiskOrigin | null>(null);
+
+  // what rolled up is watched and read where it is registered
+  const registered = $derived(risk.rolledUp ? riskSourcePrefix(risk) : apiPrefix);
+
+  function setWatching(watching: boolean) {
+    xfetch(`${registered}/risks/${risk.id}/watch`, { method: watching ? 'PUT' : 'DELETE' })
+      .then(() => onChanged({ ...risk, watching }))
+      .catch(() => notifications.danger($LL.riskWatchError()));
+  }
+
+  onMount(() => {
+    xfetch(`${registered}/risks/${risk.id}/origin`)
+      .then(res => res.json())
+      .then(result => {
+        origin = result.data?.path ? result.data : null;
+      })
+      // the risk reads fine without where it came from
+      .catch(() => {});
+  });
 
   function setClosed(closed: boolean) {
     xfetch(`${apiPrefix}/risks/${risk.id}/${closed ? 'close' : 'reopen'}`, { method: 'POST' })
@@ -71,6 +95,21 @@
         </span>
       {/if}
     </p>
+    {#if risk.labels?.length}
+      <div class="flex flex-wrap gap-1">
+        {#each risk.labels as label (label.id)}
+          <RiskLabelChip {label} />
+        {/each}
+      </div>
+    {/if}
+    {#if origin}
+      <p class="text-sm" data-testid="risk-origin">
+        {$LL.riskOrigin()}:
+        <a class="break-words text-blue-700 underline dark:text-blue-300" href="{AppConfig.PathPrefix}{origin.path}">
+          {origin.name}
+        </a>
+      </p>
+    {/if}
     <dl class="grid gap-3 sm:grid-cols-2">
       <div>
         <dt class={termClass}>{$LL.riskLikelihood()}</dt>
@@ -118,12 +157,19 @@
       <RiskItems
         {xfetch}
         {notifications}
-        prefix={`${risk.rolledUp ? riskSourcePrefix(risk) : apiPrefix}/risks/${risk.id}`}
+        prefix={`${registered}/risks/${risk.id}`}
         readOnly={risk.rolledUp}
       />
     {/if}
 
     <div class="flex flex-wrap justify-end gap-2">
+      <HollowButton color="blue" onClick={() => setWatching(!risk.watching)} testid="risk-watch">
+        {#if risk.watching}
+          <EyeOff class="me-1 inline-block h-4 w-4" aria-hidden="true" />{$LL.riskUnwatch()}
+        {:else}
+          <Eye class="me-1 inline-block h-4 w-4" aria-hidden="true" />{$LL.riskWatch()}
+        {/if}
+      </HollowButton>
       {#if risk.canDelete}
         <HollowButton color="red" onClick={() => (confirmingDelete = true)} testid="risk-delete">
           {$LL.delete()}
@@ -147,7 +193,7 @@
     <RiskComments
       {xfetch}
       {notifications}
-      apiPrefix={risk.rolledUp ? riskSourcePrefix(risk) : apiPrefix}
+      apiPrefix={registered}
       riskId={risk.id}
       readOnly={risk.rolledUp}
     />

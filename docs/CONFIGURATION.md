@@ -902,7 +902,7 @@ Which tools there are follows the features that are on:
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_sprint_reviews`, `get_sprint_review`                                                                     | `feature.sprint_review` |
 | `list_storyboards`, `get_storyboard`                                                                           | `feature.storyboard`  |
-| `get_session_links` (the wiki pages, diagrams and sketchboards of a retro, storyboard or poker story), read only| any of the sessions, and `feature.wiki`, `feature.diagram` or `feature.sketchboard` |
+| `get_session_links` (the wiki pages, diagrams and sketchboards of a retro, storyboard, storyboard story or poker story), read only| any of the sessions, and `feature.wiki`, `feature.diagram` or `feature.sketchboard` |
 | `list_team_health_checks`, `get_team_health_check`                                                             | `feature.health_check` |
 | `search_wiki`, `list_wiki_pages`, `get_wiki_page`, `create_wiki_page`, `update_wiki_page`                      | `feature.wiki`        |
 
