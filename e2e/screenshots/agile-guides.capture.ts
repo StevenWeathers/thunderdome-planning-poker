@@ -510,6 +510,7 @@ test("sprint review guide", async () => {
   await api(facilitator, "POST", `${path}/feedback/${asked}/work-item`, { projectId: project.id });
   // asked for over the API, so the page hears of it when the review is next sent
   await send(facilitator, "item_status", { itemId: paying, status: "shown" });
+  await send(facilitator, "current_item", { itemId: item("Record payment errors") });
   await viewer.reload();
   await viewer.getByRole("button", { name: /Pay with a saved card/ }).click();
   await expect(viewer.getByTestId("sprint-review-action")).toBeVisible();
