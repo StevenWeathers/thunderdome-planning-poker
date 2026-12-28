@@ -1240,6 +1240,7 @@ const en: BaseTranslation = {
   voteTimeAutoEndLabel: 'Finish voting when time runs out',
   voteTimerAddSeconds: '+{seconds:number} sec',
   voteTimerAddSecondsLabel: 'Add {seconds:number} seconds',
+  pokerVotingSound: "Chime when voting ends while I'm away",
   averageRoundingOptions: {
     ceil: 'Ceil',
     floor: 'Floor',

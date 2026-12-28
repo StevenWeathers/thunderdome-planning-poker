@@ -4861,6 +4861,10 @@ type RootTranslation = {
 	 * @param {number} seconds
 	 */
 	voteTimerAddSecondsLabel: RequiredParams<'seconds'>
+	/**
+	 * C​h​i​m​e​ ​w​h​e​n​ ​v​o​t​i​n​g​ ​e​n​d​s​ ​w​h​i​l​e​ ​I​'​m​ ​a​w​a​y
+	 */
+	pokerVotingSound: string
 	averageRoundingOptions: {
 		/**
 		 * C​e​i​l
@@ -41053,6 +41057,10 @@ export type TranslationFunctions = {
 	 * Add {seconds} seconds
 	 */
 	voteTimerAddSecondsLabel: (arg: { seconds: number }) => LocalizedString
+	/**
+	 * Chime when voting ends while I'm away
+	 */
+	pokerVotingSound: () => LocalizedString
 	averageRoundingOptions: {
 		/**
 		 * Ceil

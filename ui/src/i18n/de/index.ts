@@ -1258,6 +1258,7 @@ const de: Translation = {
   voteTimeAutoEndLabel: 'Abstimmung bei Zeitablauf beenden',
   voteTimerAddSeconds: '+{seconds:number} Sek.',
   voteTimerAddSecondsLabel: '{seconds:number} Sekunden hinzufügen',
+  pokerVotingSound: 'Signalton bei Ende der Abstimmung, wenn ich abwesend bin',
   averageRoundingOptions: {
     ceil: 'Aufrunden',
     floor: 'Abrunden',

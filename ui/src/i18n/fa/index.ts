@@ -1230,6 +1230,7 @@ const fa: Translation = {
   voteTimeAutoEndLabel: 'پایان رأی‌گیری پس از تمام شدن زمان',
   voteTimerAddSeconds: '+{seconds:number} ثانیه',
   voteTimerAddSecondsLabel: 'افزودن {seconds:number} ثانیه',
+  pokerVotingSound: 'پخش صدا هنگام پایان رأی‌گیری وقتی حواسم جای دیگر است',
   averageRoundingOptions: {
     ceil: 'سقف',
     floor: 'کف',

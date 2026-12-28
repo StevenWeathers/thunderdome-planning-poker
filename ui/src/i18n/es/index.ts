@@ -1249,6 +1249,7 @@ const es: Translation = {
   voteTimeAutoEndLabel: 'Finalizar la votación al agotarse el tiempo',
   voteTimerAddSeconds: '+{seconds:number} s',
   voteTimerAddSecondsLabel: 'Añadir {seconds:number} segundos',
+  pokerVotingSound: 'Sonar al terminar la votación si no estoy mirando',
   averageRoundingOptions: {
     ceil: 'Redondear hacia arriba',
     floor: 'Redondear hacia abajo',
