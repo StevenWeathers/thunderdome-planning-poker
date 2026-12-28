@@ -29,6 +29,7 @@ export class RisksPage {
     impact: number;
     ownerId?: string;
     mitigationPlan?: string;
+    label?: string;
   }) {
     await this.page.getByTestId("risk-add").click();
     await this.page.locator("#riskTitle").fill(risk.title);
@@ -40,7 +41,51 @@ export class RisksPage {
     if (risk.mitigationPlan) {
       await this.page.locator("#riskMitigationPlan").fill(risk.mitigationPlan);
     }
+    if (risk.label) {
+      await this.page.getByRole("checkbox", { name: risk.label }).check();
+    }
     await this.page.getByTestId("risk-save").click();
+  }
+
+  async watch() {
+    await this.page.getByTestId("risk-watch").click();
+  }
+
+  async addLabel(name: string) {
+    await this.page.getByTestId("risk-labels").click();
+    await this.page.locator("#riskLabelName").fill(name);
+    await this.page.getByRole("button", { name: "Add label" }).click();
+    const manager = this.page.getByTestId("risk-label-manager");
+    await manager.getByRole("button", { name: `Edit ${name}` }).waitFor();
+    await this.page.keyboard.press("Escape");
+    await manager.waitFor({ state: "hidden" });
+  }
+
+  async filterLabel(name: string) {
+    await this.page.locator("#riskLabelFilter").selectOption({ label: name });
+  }
+
+  /** the exported CSV */
+  async export() {
+    const download = this.page.waitForEvent("download");
+    await this.page.getByTestId("risk-export").click();
+    const stream = await (await download).createReadStream();
+    let text = "";
+    for await (const chunk of stream) {
+      text += chunk;
+    }
+
+    return text;
+  }
+
+  async importFile(csv: string) {
+    await this.page.getByTestId("risk-import").click();
+    await this.page.locator('input[type="file"]').setInputFiles({
+      name: "risks.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(csv),
+    });
+    await this.page.getByTestId("risk-import-confirm").click();
   }
 
   async show(state: "open" | "closed" | "all") {
@@ -98,6 +143,8 @@ export class RisksPage {
   }
 
   async closeDialog() {
+    // a saved risk opens once the request answers, Escape before that would miss it
+    await this.detail.waitFor();
     await this.page.keyboard.press("Escape");
     await this.detail.waitFor({ state: "hidden" });
   }

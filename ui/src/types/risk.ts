@@ -14,6 +14,41 @@ export type RiskSource = {
   departmentId?: string;
   /** how many linked work items moving there would remove */
   linksRemoved?: number;
+  /** how many of its labels moving there would remove */
+  labelsRemoved?: number;
+};
+
+export type RiskLabel = {
+  id: string;
+  name: string;
+  color: string;
+  /** what defines it */
+  kind: RiskSource['kind'];
+  /** whether the register listing it defines it, rather than what is above */
+  own: boolean;
+};
+
+export type RiskLabelList = {
+  labels: RiskLabel[];
+  canManage: boolean;
+};
+
+/** the retro or storyboard a risk was raised in */
+export type RiskOrigin = {
+  type: 'retro' | 'storyboard';
+  name: string;
+  path: string;
+};
+
+export type RiskImportError = {
+  row: number;
+  code: string;
+  value?: string;
+};
+
+export type RiskImportResult = {
+  imported: number;
+  errors: RiskImportError[];
 };
 
 export type RiskItem = {
@@ -39,6 +74,8 @@ export type RiskInput = {
   mitigationPlan: string;
   ownerId: string;
   reviewDate: string;
+  /** left out, a saved risk keeps its labels */
+  labelIds?: string[];
 };
 
 export type Risk = RiskInput & {
@@ -59,11 +96,15 @@ export type Risk = RiskInput & {
   source: RiskSource;
   /** registered below what lists it, and changed there */
   rolledUp: boolean;
+  /** whether the person is told of changes to it */
+  watching: boolean;
+  labels: RiskLabel[];
 };
 
 export type RiskList = {
   risks: Risk[];
   canAdd: boolean;
+  canManageLabels: boolean;
 };
 
 export type RiskOwner = {

@@ -176,6 +176,7 @@ describe('Storyboard watchers', () => {
 
     receive('watchers_updated', [{ id: 'v1', name: 'Val Viewer', avatar: '', gravatarHash: '', pictureUrl: '' }]);
 
+    await page.getByTestId('participants-toggle').click();
     await expect.element(page.getByTestId('watchers').getByText('Val Viewer')).toBeVisible();
   });
 });
@@ -320,5 +321,68 @@ describe('Storyboard release swimlanes', () => {
         releaseId: 'r1',
       }),
     });
+  });
+});
+
+describe('Storyboard story links', () => {
+  const story = {
+    id: 'story-1',
+    name: 'Reset password',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    comments: [],
+    sort_order: 'a1',
+  };
+
+  beforeEach(() => {
+    user.create({ id: 'facilitator', name: 'facilitator', rank: 'REGISTERED', locale: 'en' } as any);
+    (AppConfig as any).FeatureDiagram = true;
+  });
+  afterEach(() => {
+    (AppConfig as any).FeatureDiagram = false;
+  });
+
+  it('marks the cards of stories with links, and reads them again when told', async () => {
+    let counts: Record<string, number> = { 'story-1': 2 };
+    const xfetch = vi.fn((url: string) =>
+      Promise.resolve({
+        json: () =>
+          Promise.resolve({
+            data: url.endsWith('/story-link-counts') ? counts : { links: [], restricted: 0 },
+          }),
+      }),
+    );
+    render(Storyboard, {
+      storyboardId: 'storyboard-1',
+      notifications: { success: vi.fn(), danger: vi.fn(), warning: vi.fn() } as any,
+      router: { route: vi.fn() },
+      xfetch: xfetch as any,
+    });
+    receive('init', {
+      id: 'storyboard-1',
+      name: 'Board',
+      goals: goals({ ...column('column-1', 'To Do'), stories: [story] as any }),
+      users: [],
+      color_legend: [],
+      personas: [],
+      facilitators: ['facilitator'],
+    });
+
+    await expect.element(page.getByTestId('story-link-count')).toHaveTextContent('2');
+
+    counts = {};
+    receive('links_changed', '');
+
+    await expect.element(page.getByTestId('story-link-count')).not.toBeInTheDocument();
+
+    counts = { 'story-1': 1 };
+    receive('stories_restored', goals({ ...column('column-1', 'To Do'), stories: [story] as any }));
+
+    await expect.element(page.getByTestId('story-link-count')).toHaveTextContent('1');
   });
 });

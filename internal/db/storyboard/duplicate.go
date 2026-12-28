@@ -75,6 +75,10 @@ var duplicateStatements = []string{
 		FROM thunderdome.storyboard_story_label sl
 		JOIN dup_story ms ON ms.old_id = sl.story_id
 		JOIN dup_label ml ON ml.old_id = sl.label_id`,
+	`INSERT INTO thunderdome.session_link
+			(storyboard_story_id, wiki_page_id, diagram_id, sketchboard_id, created_by, created_at)
+		SELECT ms.new_id, l.wiki_page_id, l.diagram_id, l.sketchboard_id, l.created_by, l.created_at
+		FROM thunderdome.session_link l JOIN dup_story ms ON ms.old_id = l.storyboard_story_id`,
 	`INSERT INTO thunderdome.storyboard_story_criterion (storyboard_id, story_id, text, done, created_date)
 		SELECT $2, ms.new_id, c.text, c.done, c.created_date
 		FROM thunderdome.storyboard_story_criterion c

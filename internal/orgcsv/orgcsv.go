@@ -1,4 +1,4 @@
-// Package orgcsv reads and writes an organization's roles and reporting lines as CSV
+// Package orgcsv reads and writes CSV files of an organization's roles and reporting lines, and of risk registers
 package orgcsv
 
 import (

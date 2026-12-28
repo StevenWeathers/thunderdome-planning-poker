@@ -25,6 +25,7 @@ test.describe("Diagram from Mermaid and to SQL", { tag: ["@project"] }, () => {
     await expect(page.locator("h1")).toContainText("Welcome back");
 
     await page.goto(`/projects/${rows[0].id}/diagrams`);
+    await page.getByTestId("diagram-import-open").click();
     await page.getByTestId("diagram-mermaid-open").click();
     await page
       .getByTestId("diagram-mermaid-text")

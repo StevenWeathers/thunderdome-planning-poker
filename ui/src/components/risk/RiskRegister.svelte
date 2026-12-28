@@ -1,7 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { Download, Tags, Upload } from '@lucide/svelte';
 
   import SolidButton from '../global/SolidButton.svelte';
+  import HollowButton from '../global/HollowButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import Checkbox from '../forms/Checkbox.svelte';
   import HeadCol from '../table/HeadCol.svelte';
@@ -11,13 +13,16 @@
   import TableRow from '../table/TableRow.svelte';
   import RiskDetail from './RiskDetail.svelte';
   import RiskForm from './RiskForm.svelte';
+  import RiskImport from './RiskImport.svelte';
+  import RiskLabelChip from './RiskLabelChip.svelte';
+  import RiskLabels from './RiskLabels.svelte';
   import RiskHeatMap, { type HeatMapCell } from './RiskHeatMap.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
   import { bandClasses, bandLabel, needsOwner, riskPath } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Risk, RiskList, RiskState } from '../../types/risk';
+  import type { Risk, RiskLabel, RiskList, RiskState } from '../../types/risk';
 
   interface Props {
     xfetch: ApiClient;
@@ -39,10 +44,30 @@
   let viewing = $state.raw<Risk | null>(null);
   let editing = $state.raw<Risk | null>(null);
   let adding = $state(false);
+  let canManageLabels = $state(false);
+  let managingLabels = $state(false);
+  let importing = $state(false);
+  let exporting = $state(false);
+  let labelId = $state('');
 
   // what the map counts, and the list narrows by the cell picked in it
   const rolledUp = $derived(risks.some(r => r.rolledUp));
-  const filtered = $derived(risks.filter(r => (!ownerless || needsOwner(r)) && (!ownedHere || !r.rolledUp)));
+  // those on the risks listed, what rolled up among them
+  const labels = $derived(
+    [...new Map(risks.flatMap(r => r.labels ?? []).map((l): [string, RiskLabel] => [l.id, l])).values()].sort((a, b) =>
+      a.name.localeCompare(b.name),
+    ),
+  );
+  // one no longer on any risk stops narrowing the list
+  const filterLabel = $derived(labels.some(l => l.id === labelId) ? labelId : '');
+  const filtered = $derived(
+    risks.filter(
+      r =>
+        (!ownerless || needsOwner(r)) &&
+        (!ownedHere || !r.rolledUp) &&
+        (!filterLabel || r.labels?.some(l => l.id === filterLabel)),
+    ),
+  );
   const shown = $derived(
     cell ? filtered.filter(r => r.likelihood === cell?.likelihood && r.impact === cell?.impact) : filtered,
   );
@@ -60,6 +85,7 @@
           const list: RiskList = result.data;
           risks = list.risks;
           canAdd = list.canAdd;
+          canManageLabels = list.canManageLabels;
           loaded = true;
         }
       })
@@ -77,6 +103,23 @@
       .catch(() => {
         notifications.danger($LL.risksError());
       });
+  }
+
+  // fetched rather than linked to, so that a refusal is told instead of being saved as the file
+  async function exportRisks() {
+    exporting = true;
+    try {
+      const response = await xfetch(`${apiPrefix}/risks/export`);
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(await response.blob());
+      link.download = 'risks.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch {
+      notifications.danger($LL.risksError());
+    } finally {
+      exporting = false;
+    }
   }
 
   function saved(risk: Risk) {
@@ -107,6 +150,19 @@
           <option value="all">{$LL.riskStateAll()}</option>
         </SelectInput>
       </div>
+      {#if labels.length > 0}
+        <div>
+          <label class="mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400" for="riskLabelFilter">
+            {$LL.riskLabelFilter()}
+          </label>
+          <SelectInput bind:value={labelId} id="riskLabelFilter" name="riskLabelFilter">
+            <option value="">{$LL.riskLabelAll()}</option>
+            {#each labels as label (label.id)}
+              <option value={label.id}>{label.name}</option>
+            {/each}
+          </SelectInput>
+        </div>
+      {/if}
       <div class="pb-2">
         <Checkbox bind:checked={ownerless} id="riskNeedsOwner" name="riskNeedsOwner" label={$LL.riskNeedsOwner()} />
       </div>
@@ -121,9 +177,24 @@
         </button>
       {/if}
     </div>
-    {#if canAdd}
-      <SolidButton onClick={() => (adding = true)} testid="risk-add">{$LL.riskAdd()}</SolidButton>
-    {/if}
+    <div class="flex flex-wrap items-center gap-2">
+      {#if canManageLabels}
+        <HollowButton color="blue" onClick={() => (managingLabels = true)} testid="risk-labels">
+          <Tags class="me-1 inline-block h-4 w-4" aria-hidden="true" />{$LL.riskLabelsManage()}
+        </HollowButton>
+      {/if}
+      {#if canAdd}
+        <HollowButton color="blue" onClick={() => (importing = true)} testid="risk-import">
+          <Upload class="me-1 inline-block h-4 w-4" aria-hidden="true" />{$LL.riskImport()}
+        </HollowButton>
+      {/if}
+      <HollowButton color="blue" onClick={exportRisks} disabled={exporting} testid="risk-export">
+        <Download class="me-1 inline-block h-4 w-4" aria-hidden="true" />{$LL.riskExport()}
+      </HollowButton>
+      {#if canAdd}
+        <SolidButton onClick={() => (adding = true)} testid="risk-add">{$LL.riskAdd()}</SolidButton>
+      {/if}
+    </div>
   </div>
 
   {#if loaded}
@@ -168,6 +239,13 @@
                     </button>
                     {#if risk.closedAt}
                       <span class="ms-2 text-xs uppercase text-gray-500 dark:text-gray-400">{$LL.riskStateClosed()}</span>
+                    {/if}
+                    {#if risk.labels?.length}
+                      <span class="mt-1 flex flex-wrap gap-1">
+                        {#each risk.labels as label (label.id)}
+                          <RiskLabelChip {label} />
+                        {/each}
+                      </span>
                     {/if}
                   </RowCol>
                   {#if rolledUp}
@@ -215,6 +293,20 @@
       load();
     }}
   />
+{/if}
+
+{#if managingLabels}
+  <RiskLabels
+    {xfetch}
+    {notifications}
+    {apiPrefix}
+    onClose={() => (managingLabels = false)}
+    onChanged={load}
+  />
+{/if}
+
+{#if importing}
+  <RiskImport {xfetch} {notifications} {apiPrefix} onClose={() => (importing = false)} onImported={load} />
 {/if}
 
 {#if adding || editing}

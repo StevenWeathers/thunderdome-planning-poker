@@ -21,6 +21,7 @@
   import DiagramLinkSection from './DiagramLinkSection.svelte';
   import FavoriteButton from '../global/FavoriteButton.svelte';
   import { openDiagramLive } from './diagramLive';
+  import PresenceAvatars from '../global/PresenceAvatars.svelte';
   import type { Collaborator } from './diagramPresence';
   import Modal from '../global/Modal.svelte';
   import SolidButton from '../global/SolidButton.svelte';
@@ -462,31 +463,13 @@
             {$LL.diagramSaving()}
           {/if}
         </span>
-        {#if others.length}
-          <ul class="flex items-center gap-1" aria-label={$LL.diagramAlsoHere()} data-testid="diagram-others">
-            {#each others as other (other.id)}
-              {@const followed = following === other.id}
-              {@const label = followed
-                ? $LL.diagramStopFollowingName({ name: other.name })
-                : $LL.diagramFollow({ name: other.name })}
-              <li>
-                <button
-                  type="button"
-                  class="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold text-white ring-offset-2 hover:ring-2 dark:ring-offset-gray-900"
-                  class:ring-2={followed}
-                  style:background-color={other.color}
-                  title={label}
-                  aria-label={label}
-                  aria-pressed={followed}
-                  onclick={() => (following = followed ? null : other.id)}
-                  data-testid="diagram-follow"
-                >
-                  {other.name.slice(0, 2).toUpperCase()}
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {/if}
+        <PresenceAvatars
+          people={others}
+          {following}
+          onFollow={id => (following = id)}
+          testid="diagram-others"
+          personTestid="diagram-follow"
+        />
         <button
           type="button"
           class="flex items-center gap-1 rounded-lg p-1.5 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:hover:bg-gray-700 {showComments

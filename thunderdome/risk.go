@@ -58,6 +58,8 @@ var (
 	ErrRiskItemInvalid = errors.New("RISK_ITEM_INVALID")
 	// ErrRiskLimitReached is a risk more than an owner registers
 	ErrRiskLimitReached = errors.New("RISK_LIMIT_REACHED")
+	// ErrRiskOriginInvalid is an item that isn't in a session the person can open
+	ErrRiskOriginInvalid = errors.New("RISK_ORIGIN_INVALID")
 	// ErrRiskMoveInvalid is a move to where the risk already is, outside its organization or to what takes no changes
 	ErrRiskMoveInvalid = errors.New("RISK_MOVE_INVALID")
 )
@@ -101,6 +103,8 @@ type RiskSource struct {
 	DepartmentID   string `json:"departmentId,omitempty"`
 	// LinksRemoved is how many linked work items moving there would remove
 	LinksRemoved int `json:"linksRemoved,omitempty"`
+	// LabelsRemoved is how many of its labels moving there would remove
+	LabelsRemoved int `json:"labelsRemoved,omitempty"`
 } //	@name	thunderdome.RiskSource
 
 // RiskItem is a work item that reduces a risk
@@ -162,6 +166,10 @@ type RiskInput struct {
 	OwnerID string `json:"ownerId"`
 	// ReviewDate is a YYYY-MM-DD day, or empty
 	ReviewDate string `json:"reviewDate"`
+	// LabelIDs are the labels of the risk. Left out, a saved risk keeps those it has.
+	LabelIDs []string `json:"labelIds,omitempty"`
+	// Origin is the retro item or storyboard story a new risk comes from, only read when creating
+	Origin *RiskOriginInput `json:"origin,omitempty"`
 } //	@name	thunderdome.RiskInput
 
 // Normalize trims what was written and checks it
@@ -180,6 +188,17 @@ func (i *RiskInput) Normalize() error {
 		(i.Response != "" && !slices.Contains(riskResponses, i.Response)) {
 		return ErrRiskInvalid
 	}
+	if i.LabelIDs != nil {
+		ids := make([]string, 0, len(i.LabelIDs))
+		for _, id := range i.LabelIDs {
+			ids = append(ids, strings.ToLower(strings.TrimSpace(id)))
+		}
+		slices.Sort(ids)
+		i.LabelIDs = slices.Compact(ids)
+		if len(i.LabelIDs) > RiskLabelsPerRiskMax {
+			return ErrRiskLabelInvalid
+		}
+	}
 	if i.ReviewDate != "" {
 		if _, err := time.Parse(time.DateOnly, i.ReviewDate); err != nil {
 			return ErrRiskInvalid
@@ -188,6 +207,31 @@ func (i *RiskInput) Normalize() error {
 
 	return nil
 }
+
+// The kinds of session a risk may be raised in
+const (
+	RiskOriginRetro      = "retro"
+	RiskOriginStoryboard = "storyboard"
+)
+
+// RiskOriginInput is the retro item or storyboard story a risk is raised from
+type RiskOriginInput struct {
+	// Type is retro or storyboard
+	Type      string `json:"type"`
+	SessionID string `json:"sessionId"`
+	// ItemID is the retro item or storyboard story
+	ItemID string `json:"itemId"`
+} //	@name	thunderdome.RiskOriginInput
+
+// RiskOrigin is where a risk came from, as told to someone who can open it
+type RiskOrigin struct {
+	// Type is retro or storyboard
+	Type string `json:"type"`
+	// Name is that of the retro or storyboard
+	Name string `json:"name"`
+	// Path is where it is in the app
+	Path string `json:"path"`
+} //	@name	thunderdome.RiskOrigin
 
 // Risk is something that might go wrong, as registered
 type Risk struct {
@@ -223,6 +267,10 @@ type Risk struct {
 	// Source is where it is registered. A risk rolled up from below the scope listing it is changed there.
 	Source   RiskSource `json:"source"`
 	RolledUp bool       `json:"rolledUp"`
+	// Watching is whether the person asking is told of changes to it
+	Watching bool `json:"watching"`
+	// Labels are its themes, by name
+	Labels []*RiskLabel `json:"labels"`
 } //	@name	thunderdome.Risk
 
 // RiskList is the risks of a scope, highest score first
@@ -230,6 +278,8 @@ type RiskList struct {
 	Risks []*Risk `json:"risks"`
 	// CanAdd is whether the person asking may register another
 	CanAdd bool `json:"canAdd"`
+	// CanManageLabels is whether they may change the register's own labels
+	CanManageLabels bool `json:"canManageLabels"`
 } //	@name	thunderdome.RiskList
 
 // RiskOwner is someone who may own a risk

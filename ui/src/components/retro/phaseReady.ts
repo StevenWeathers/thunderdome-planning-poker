@@ -8,14 +8,17 @@ interface PhaseVote {
   count: number;
 }
 
-interface PhaseState {
-  phase: string;
-  users: PhaseUser[];
+export interface VotingState {
   items: { groupId: string }[];
   votes: PhaseVote[];
-  readyUsers: string[];
   maxVotes: number;
   allowCumulativeVoting: boolean;
+}
+
+interface PhaseState extends VotingState {
+  phase: string;
+  users: PhaseUser[];
+  readyUsers: string[];
 }
 
 // Never true without active users, otherwise an empty room would count as everyone being done
@@ -26,23 +29,20 @@ function everyActiveUser(users: PhaseUser[], isDone: (user: PhaseUser) => boolea
 }
 
 // Without cumulative voting each group takes one vote, so there may be fewer to cast than the limit
-function votesAvailablePerUser({ items, maxVotes, allowCumulativeVoting }: PhaseState): number {
+export function votesAvailablePerUser({ items, maxVotes, allowCumulativeVoting }: VotingState): number {
   const groupCount = new Set(items.map(item => item.groupId)).size;
 
   return allowCumulativeVoting && groupCount > 0 ? maxVotes : Math.min(maxVotes, groupCount);
 }
 
-function haveAllActiveUsersVoted(state: PhaseState): boolean {
+export function votesCast({ votes }: VotingState, userId: string): number {
+  return votes.reduce((total, v) => (v.userId === userId ? total + v.count : total), 0);
+}
+
+export function hasFinishedVoting(state: VotingState, userId: string): boolean {
   const required = votesAvailablePerUser(state);
 
-  // votes are checked per user so those from users who have left don't count for anyone else
-  return (
-    required > 0 &&
-    everyActiveUser(
-      state.users,
-      user => state.votes.reduce((total, v) => (v.userId === user.id ? total + v.count : total), 0) >= required,
-    )
-  );
+  return required > 0 && votesCast(state, userId) >= required;
 }
 
 /**
@@ -53,7 +53,8 @@ export function isPhaseComplete(state: PhaseState): boolean {
     case 'brainstorm':
       return everyActiveUser(state.users, user => state.readyUsers.includes(user.id));
     case 'vote':
-      return haveAllActiveUsersVoted(state);
+      // votes are checked per user so those from users who have left don't count for anyone else
+      return everyActiveUser(state.users, user => hasFinishedVoting(state, user.id));
     default:
       return false;
   }

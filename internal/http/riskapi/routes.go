@@ -13,6 +13,16 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 		router.Handle("GET "+path+"/risks", read(s.handleList(pathName)))
 		router.Handle("POST "+path+"/risks", write(s.handleCreate(pathName)))
 		router.Handle("GET "+path+"/risk-owners", read(s.handleOwners(pathName)))
+		router.Handle("GET "+path+"/risks/export", read(s.handleExport(pathName)))
+		router.Handle("POST "+path+"/risks/import", write(s.handleImport(pathName)))
+		router.Handle("GET "+path+"/risk-labels", read(s.handleLabels(pathName)))
+		router.Handle("POST "+path+"/risk-labels", write(s.handleLabelCreate(pathName)))
+		router.Handle("PUT "+path+"/risk-labels/{labelId}", write(s.handleLabelUpdate(pathName)))
+		router.Handle("DELETE "+path+"/risk-labels/{labelId}", write(s.handleLabelDelete(pathName)))
+		// viewers can watch, as that changes nothing of the risk
+		router.Handle("PUT "+path+"/risks/{riskId}/watch", read(s.handleWatch(pathName, true)))
+		router.Handle("DELETE "+path+"/risks/{riskId}/watch", read(s.handleWatch(pathName, false)))
+		router.Handle("GET "+path+"/risks/{riskId}/origin", read(s.handleOrigin(pathName)))
 		router.Handle("GET "+path+"/risks/{riskId}", read(s.handleGet(pathName)))
 		router.Handle("PUT "+path+"/risks/{riskId}", write(s.handleUpdate(pathName)))
 		router.Handle("DELETE "+path+"/risks/{riskId}", write(s.handleDelete(pathName)))
@@ -39,6 +49,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, projects 
 	member := func(check guard) guard {
 		return func(h http.HandlerFunc) http.HandlerFunc { return s.Guard.UserOnly(check(h)) }
 	}
+	router.Handle("GET "+prefix+"/api/risk-registers", s.Guard.UserOnly(s.handleRegisters()))
 	organization := member(s.Guard.OrgUserOnly)
 	register(prefix+"/api/organizations/{orgId}", "orgId", organization, organization)
 	department := member(s.Guard.DepartmentUserOnly)
