@@ -6,10 +6,12 @@
   const featureEnabled: boolean = !!AppConfig.FeatureSprintReview;
   const projectsEnabled = !!AppConfig.FeatureProject;
   const wikiEnabled = !!AppConfig.FeatureWiki;
+  const retroEnabled = !!AppConfig.FeatureRetro;
   const portalEnabled = !!AppConfig.FeatureFeedbackPortal;
   // self-hosted instances without subscriptions include everything
   const planNote = AppConfig.SubscriptionsEnabled ? ' (Team and Organization plans)' : '';
 </script>
+
 <GuideLayout
   slug="sprint-review"
   title="Sprint Review"
@@ -129,7 +131,7 @@
       <li>
         <strong>Add what was finished</strong> by typing titles, one a line.
         {#if projectsEnabled}
-          You can also pick work items from projects you can open, or choose a sprint to copy in its finished items:
+          You can also pick work items from projects you can open, or choose a sprint of a project you can add to, which copies in its finished items:
           those done so far in a running sprint, or done when it was completed. Work closed without being delivered is
           left out.
         {/if}
@@ -165,16 +167,16 @@
     <h3>Run it</h3>
     <ul>
       <li>
-        <strong>Order the items</strong> with their arrows, then present one at a time. Everyone follows along, and can
-        still open and comment on the others.
+        <strong>Facilitators order the items</strong> with their arrows, then present one at a time. Everyone follows
+        along, and can still open and comment on the others.
       </li>
       <li>
-        <strong>Give an item</strong> a presenter, someone who joined or a typed name, and a time box. The timer never
-        moves on by itself.
+        <strong>They can give an item</strong> a presenter, someone who joined or a typed name, and a time box. The timer
+        never moves on by itself.
       </li>
       <li>
-        <strong>Mark items</strong> shown or skipped. Presenting one marks it shown. Facilitators can add and remove
-        items as they
+        <strong>They mark items</strong> shown or skipped, and presenting one marks it shown. They can add and remove items
+        as they
         go{projectsEnabled ? ', including those of the sprint finished since it was copied' : ''}.
       </li>
       <li>
@@ -187,21 +189,24 @@
     <h3>Follow up and wrap up</h3>
     <ul>
       <li>
-        <strong>Follow up</strong> on a piece of feedback with an action item, with people to do it and a due date. In a
-        team's review it joins the team's action items.
+        <strong>Follow up</strong> on a piece of feedback, as a facilitator, with an action item that has people to do it
+        and a due date.
+        {#if retroEnabled}
+          In a team's review it joins the team's action items.
+        {/if}
         {#if projectsEnabled}
           It can also become a work item in a project you are a member of.
         {/if}
         Or make a Jira issue of it through your connection.
       </li>
       <li>
-        <strong>Complete the review</strong> to keep a read-only summary: what was shown and skipped, who presented, the
+        <strong>A facilitator completes the review</strong> to keep a read-only summary: what was shown and skipped, who presented, the
         feedback and what was made of it, who attended and the notes. Anything not marked counts as skipped. Registered
-        attendees are emailed it, and a facilitator can reopen the review. Follow-ups can still be made.
+        attendees are emailed it unless they turned that off, and a facilitator can reopen the review. Follow-ups can still be made.
       </li>
       <li>
-        <strong>Publish it</strong>
-        {wikiEnabled ? "to the team's wiki, or " : ''}to Confluence or a GitLab wiki through your connection. The page is a
+        <strong>A facilitator can publish it</strong>
+        {wikiEnabled ? "to the team's wiki, or " : ''}to Confluence or a GitLab wiki through their connection. The page is a
         copy, and names who gave each piece of feedback.
       </li>
     </ul>
