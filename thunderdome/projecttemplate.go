@@ -103,6 +103,26 @@ type ProjectTemplateContent struct {
 	// Scoring is how the project scored its items, left out when it did not
 	Scoring *TemplateScoring `json:"scoring,omitempty"`
 	Items   []TemplateItem   `json:"items"`
+	// TestFolders and TestCases are the project's tests, without images and files
+	TestFolders []TemplateTestFolder `json:"testFolders,omitempty"`
+	TestCases   []TemplateTestCase   `json:"testCases,omitempty"`
+}
+
+// TemplateTestFolder is a test folder. Parent is the Ref of the folder it is in, 0 for none, and parents come first.
+type TemplateTestFolder struct {
+	Ref    int    `json:"ref"`
+	Parent int    `json:"parent"`
+	Name   string `json:"name"`
+}
+
+// TemplateTestCase is the text of a test case. Folder is the Ref of its folder, 0 for the top level.
+type TemplateTestCase struct {
+	Folder        int        `json:"folder"`
+	Title         string     `json:"title"`
+	Preconditions string     `json:"preconditions"`
+	Steps         []TestStep `json:"steps"`
+	Priority      string     `json:"priority"`
+	Labels        []string   `json:"labels"`
 }
 
 // TemplateBoard is how the project's board was set up. Limits are by category, or by status as "status:<key>".

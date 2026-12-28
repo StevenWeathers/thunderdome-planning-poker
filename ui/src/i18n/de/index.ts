@@ -4767,7 +4767,7 @@ const de: Translation = {
   projectTemplateDeleteConfirm: 'Vorlage {name} löschen? Daraus erstellte Projekte bleiben unverändert.',
   projectTemplateSaveTitle: 'Als Vorlage speichern',
   projectTemplateSaveHint:
-    'Speichert die Funktionen, Board-Einstellungen, Automatisierung, Labels, Einstellungen für Arbeitselemente und Beispiel-Arbeitselemente dieses Projekts als Ausgangspunkt für neue Projekte. Personen, Sprints, Kommentare, Anhänge und Integrationen bleiben außen vor.',
+    'Speichert die Funktionen, Board-Einstellungen, Automatisierung, Labels, Einstellungen für Arbeitselemente und Beispiel-Arbeitselemente dieses Projekts als Ausgangspunkt für neue Projekte. Personen, Sprints, Kommentare, Anhänge und Integrationen bleiben außen vor. Testfälle werden als Text übernommen, ohne Bilder und Dateien.',
   projectTemplateName: 'Name der Vorlage',
   projectTemplateSave: 'Als Vorlage speichern',
   projectTemplateSaved: 'Die Vorlage wurde gespeichert',
@@ -8969,7 +8969,7 @@ const de: Translation = {
     wikiItemsCurrentSprint: 'Der laufende Zyklus',
     projectFeatureSprints: 'Zyklen',
     projectTemplateSaveHint:
-      'Speichert die Funktionen, Board-Einstellungen, Automatisierung, Labels, Einstellungen für Arbeitselemente und Beispiel-Arbeitselemente dieses Projekts als Ausgangspunkt für neue Projekte. Personen, Zyklen, Kommentare, Anhänge und Integrationen bleiben außen vor.',
+      'Speichert die Funktionen, Board-Einstellungen, Automatisierung, Labels, Einstellungen für Arbeitselemente und Beispiel-Arbeitselemente dieses Projekts als Ausgangspunkt für neue Projekte. Personen, Zyklen, Kommentare, Anhänge und Integrationen bleiben außen vor. Testfälle werden als Text übernommen, ohne Bilder und Dateien.',
     reportTotal: 'Gesamt im Zyklus',
     reportNoVelocity: 'Schließen Sie einen Zyklus ab, um die Velocity zu sehen.',
     reportAverage: 'Durchschnitt erledigt, letzte {count:number} {{Zyklus|Zyklen}}: {value:number}',
