@@ -83,7 +83,7 @@
         key: 'r',
         once: true,
         label: $LL.retroShortcutReady(),
-        run: () => press(board()?.querySelector<HTMLElement>('[data-retro-ready]')),
+        run: () => press(document.querySelector<HTMLElement>('[data-retro-ready]')),
       });
     }
 

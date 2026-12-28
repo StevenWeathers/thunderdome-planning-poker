@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CircleHelp, Lightbulb, Link2, Plus, TriangleAlert, X } from '@lucide/svelte';
+  import { CircleHelp, Lightbulb, Plus, TriangleAlert, Waypoints, X } from '@lucide/svelte';
   import LL from '../../i18n/i18n-svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import { user } from '../../stores';
@@ -65,7 +65,7 @@
           {:else if note.kind === 'question'}
             <CircleHelp class="h-4 w-4 text-blue-600 dark:text-blue-300" aria-hidden="true" />
           {:else if note.kind === 'dependency'}
-            <Link2 class="h-4 w-4 text-purple-600 dark:text-purple-300" aria-hidden="true" />
+            <Waypoints class="h-4 w-4 text-purple-600 dark:text-purple-300" aria-hidden="true" />
           {:else}
             <Lightbulb class="h-4 w-4 text-yellow-600 dark:text-yellow-300" aria-hidden="true" />
           {/if}

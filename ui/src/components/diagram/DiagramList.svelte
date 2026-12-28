@@ -1,10 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Copy, FolderInput, Trash2 } from '@lucide/svelte';
+  import { Copy, Database, FileJson, FolderInput, Trash2, Upload, Workflow } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
   import HollowButton from '../global/HollowButton.svelte';
+  import ActionsMenu from '../global/ActionsMenu.svelte';
+  import ListFilters from '../global/ListFilters.svelte';
   import DiagramTransfer from './DiagramTransfer.svelte';
   import DiagramLabels from './DiagramLabels.svelte';
   import DiagramJsonImport from './DiagramJsonImport.svelte';
@@ -44,6 +46,7 @@
   let ready = $state(false);
   let creating = $state(false);
   let importing = $state(false);
+  let jsonImport = $state<DiagramJsonImport>();
   let importingMermaid = $state(false);
   let choosingTemplate = $state(false);
   let deleting = $state<Diagram | null>(null);
@@ -111,6 +114,10 @@
       .catch(() => notifications.danger($LL.diagramSaveError()));
   }
 
+  // looks like the hollow buttons beside it
+  const importButtonClass =
+    'flex items-center rounded border-2 border-green-400 bg-white px-3 py-2 font-semibold leading-tight text-green-600 hover:border-green-300 hover:bg-green-50 hover:text-green-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 dark:border-lime-700 dark:bg-gray-800 dark:text-lime-300 dark:hover:border-lime-600 dark:hover:bg-lime-900/20 dark:hover:text-lime-200';
+
   onMount(load);
 </script>
 
@@ -122,16 +129,41 @@
           <HollowButton onClick={() => (managing = true)} testid="diagram-labels">{$LL.diagramLabels()}</HollowButton>
         {/if}
         {#if ready && canEdit}
+          <ActionsMenu
+            Icon={Upload}
+            label={$LL.diagramImport()}
+            ariaLabel={$LL.diagramImport()}
+            testId="diagram-import-open"
+            minWidthClass="min-w-48"
+            buttonClass={importButtonClass}
+            actions={[
+              {
+                label: $LL.diagramJsonImport(),
+                icon: FileJson,
+                onclick: () => jsonImport?.choose(),
+                testId: 'diagram-json-open',
+              },
+              {
+                label: $LL.diagramSqlImport(),
+                icon: Database,
+                onclick: () => (importing = true),
+                testId: 'diagram-sql-open',
+              },
+              {
+                label: $LL.diagramMermaidImport(),
+                icon: Workflow,
+                onclick: () => (importingMermaid = true),
+                testId: 'diagram-mermaid-open',
+              },
+            ]}
+          />
           <DiagramJsonImport
+            bind:this={jsonImport}
             {xfetch}
             {notifications}
             {apiPrefix}
             onDone={id => router.route(`${route}/${id}`)}
           />
-          <HollowButton onClick={() => (importing = true)} testid="diagram-sql-open">{$LL.diagramSqlImport()}</HollowButton>
-          <HollowButton onClick={() => (importingMermaid = true)} testid="diagram-mermaid-open">
-            {$LL.diagramMermaidImport()}
-          </HollowButton>
           <HollowButton onClick={() => (choosingTemplate = true)} testid="diagram-templates-open">
             {$LL.diagramTemplates()}
           </HollowButton>
@@ -144,15 +176,14 @@
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.diagramsNone()}</p>
     {/if}
     {#if diagrams.length}
-      <div class="mb-4 flex flex-wrap gap-2">
-        <input
-          type="search"
-          class="min-w-0 flex-1 rounded border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
-          aria-label={$LL.diagramSearch()}
-          placeholder={$LL.diagramSearch()}
-          bind:value={search}
-          data-testid="diagram-search"
-        />
+      <ListFilters
+        bind:search
+        searchLabel={$LL.diagramSearch()}
+        searchTestid="diagram-search"
+        bind:favoritesOnly
+        favoritesLabel={$LL.projectFavoritesOnly()}
+        favoritesTestid="diagram-favorites-only"
+      >
         {#if used.length}
           <select
             class="rounded border border-gray-300 bg-white p-2 pe-8 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
@@ -166,11 +197,7 @@
             {/each}
           </select>
         {/if}
-        <label class="flex items-center gap-1">
-          <input type="checkbox" bind:checked={favoritesOnly} data-testid="diagram-favorites-only" />
-          {$LL.projectFavoritesOnly()}
-        </label>
-      </div>
+      </ListFilters>
     {/if}
     {#if diagrams.length && !shown.length}
       <p class="py-8 text-center text-gray-600 dark:text-gray-400">{$LL.diagramNoMatches()}</p>

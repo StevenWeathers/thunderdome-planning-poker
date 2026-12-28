@@ -115,6 +115,21 @@ describe('SketchboardEditor', () => {
     expect(board.elements()[0]).toMatchObject({ x: 100, y: 100 });
   });
 
+  it('fits what is out of sight into view', async () => {
+    const board = setup([rect('a', 3000, 3000), rect('b', 5000, 4000)]);
+    const holder = page.getByRole('application').element();
+
+    await board.pick('Fit to screen');
+    // the middle of everything is now the middle of the board, so a lasso around it all finds both
+    board.drag([
+      [1, 1],
+      [holder.clientWidth - 2, holder.clientHeight - 2],
+    ]);
+    await board.pick('Delete');
+
+    expect(board.elements()).toHaveLength(0);
+  });
+
   it('keeps the drawer open to place one component after another, until another tool is picked', async () => {
     const board = setup();
     const at = (x: number, y: number) =>
@@ -659,6 +674,15 @@ describe('SketchboardEditor', () => {
 
     return { drag, onchanging, component: screen.component, elements: () => latest };
   }
+
+  it('says whose view is followed until told to stop', async () => {
+    render(SketchboardEditor, { others: [bob()], following: 'bob' });
+
+    await expect.element(page.getByTestId('sketchboard-following')).toHaveTextContent('Following Bob');
+    await userEvent.click(page.getByRole('button', { name: 'Stop', exact: true }));
+
+    expect(page.getByTestId('sketchboard-following').query()).toBeNull();
+  });
 
   it('undoes only what was done here', async () => {
     const board = together([rect('a', 40, 40), rect('b', 240, 40)]);

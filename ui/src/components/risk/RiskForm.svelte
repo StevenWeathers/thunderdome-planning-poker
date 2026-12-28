@@ -5,12 +5,13 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import TextInput from '../forms/TextInput.svelte';
+  import RiskLabelChip from './RiskLabelChip.svelte';
   import LL from '../../i18n/i18n-svelte';
   import { impactLabel, likelihoodLabel, ratings, responseLabel, riskResponses } from './riskLabels';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
-  import type { Risk, RiskInput, RiskOwner } from '../../types/risk';
+  import type { Risk, RiskInput, RiskLabel, RiskOwner } from '../../types/risk';
 
   interface Props {
     /** the risk being changed, none for a new one */
@@ -38,11 +39,19 @@
   );
   let owners = $state.raw<RiskOwner[]>([]);
   let saving = $state(false);
+  // those the register offers, none until they are read
+  let labels = $state.raw<RiskLabel[] | null>(null);
+  let chosen = $state.raw<string[]>(untrack(() => (risk?.labels ?? []).map(label => label.id)));
+  const labelsMax = 10;
   let titleInput: ReturnType<typeof TextInput> | undefined = $state();
 
   const heading = $derived(risk ? $LL.riskEdit() : $LL.riskAdd());
   // an owner who has lost access stays listed, so saving leaves them as they are
   const lostOwner = $derived(risk?.ownerId && !risk.ownerHasAccess ? risk : null);
+
+  function toggle(id: string, checked: boolean) {
+    chosen = checked ? [...chosen, id] : chosen.filter(other => other !== id);
+  }
 
   function onSubmit(event: Event) {
     event.preventDefault();
@@ -50,7 +59,13 @@
 
     xfetch(risk ? `${apiPrefix}/risks/${risk.id}` : `${apiPrefix}/risks`, {
       method: risk ? 'PUT' : 'POST',
-      body: { ...form, likelihood: Number(form.likelihood), impact: Number(form.impact) },
+      body: {
+        ...form,
+        likelihood: Number(form.likelihood),
+        impact: Number(form.impact),
+        // left out while unread, so that a save doesn't take the labels off
+        ...(labels && { labelIds: chosen.filter(id => labels?.some(label => label.id === id)) }),
+      },
     })
       .then(res => res.json())
       .then(result => {
@@ -72,6 +87,14 @@
       })
       .catch(() => {
         notifications.danger($LL.riskOwnersError());
+      });
+    xfetch(`${apiPrefix}/risk-labels`)
+      .then(res => res.json())
+      .then(result => {
+        labels = result.data?.labels ?? [];
+      })
+      .catch(() => {
+        notifications.danger($LL.riskLabelError());
       });
   });
 
@@ -161,6 +184,27 @@
       <label class={labelClass} for="riskReviewDate">{$LL.riskReviewDate()}</label>
       <input id="riskReviewDate" type="date" class={areaClass} bind:value={form.reviewDate} />
     </div>
+    {#if labels?.length}
+      <fieldset>
+        <legend class={labelClass}>{$LL.riskLabels()}</legend>
+        <div class="flex max-h-32 flex-wrap gap-3 overflow-y-auto">
+          {#each labels as label (label.id)}
+            <label class="inline-flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={chosen.includes(label.id)}
+                disabled={!chosen.includes(label.id) && chosen.length >= labelsMax}
+                onchange={event => toggle(label.id, event.currentTarget.checked)}
+              />
+              <RiskLabelChip {label} />
+            </label>
+          {/each}
+        </div>
+        {#if chosen.length >= labelsMax}
+          <p class="mt-1 text-sm text-gray-600 dark:text-gray-400">{$LL.riskLabelLimit({ count: labelsMax })}</p>
+        {/if}
+      </fieldset>
+    {/if}
     <div class="text-end">
       <SolidButton type="submit" disabled={saving || form.title.trim() === ''} testid="risk-save">
         {$LL.save()}

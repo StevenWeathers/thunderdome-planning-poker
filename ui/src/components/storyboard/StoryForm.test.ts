@@ -521,3 +521,47 @@ describe('StoryForm in a workshop', () => {
     );
   });
 });
+
+describe('StoryForm links', () => {
+  const notifications = { success: vi.fn(), danger: vi.fn(), warning: vi.fn(), info: vi.fn() } as any;
+  const story = {
+    id: 'story-1',
+    name: 'Story',
+    content: '',
+    color: 'gray',
+    points: '',
+    closed: false,
+    link: '',
+    status: 'todo',
+    notes: [],
+    sort_order: 'a',
+    comments: [],
+  };
+  const xfetch = vi.fn((path: string) =>
+    Promise.resolve({
+      json: () => Promise.resolve({ data: path.endsWith('/links') ? { links: [], restricted: 0 } : [] }),
+    }),
+  );
+
+  beforeEach(() => xfetch.mockClear());
+
+  it('offers to link to the story those who may edit it', async () => {
+    (AppConfig as any).FeatureDiagram = true;
+    try {
+      render(StoryFormHarness, { notifications, sendSocketEvent: vi.fn(), xfetch, story, projectId: '' });
+
+      await expect.element(page.getByTestId('session-link')).toBeVisible();
+      expect(xfetch).toHaveBeenCalledWith('/api/storyboards/sb1/stories/story-1/links');
+    } finally {
+      (AppConfig as any).FeatureDiagram = false;
+    }
+  });
+
+  it('has no links when nothing that can be linked is on', async () => {
+    render(StoryFormHarness, { notifications, sendSocketEvent: vi.fn(), xfetch, story, projectId: '' });
+
+    await expect.element(page.getByTestId('story-criteria-section')).toBeInTheDocument();
+    await expect.element(page.getByTestId('session-links')).not.toBeInTheDocument();
+    expect(xfetch).not.toHaveBeenCalledWith('/api/storyboards/sb1/stories/story-1/links');
+  });
+});

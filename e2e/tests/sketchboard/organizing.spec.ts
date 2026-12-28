@@ -47,7 +47,7 @@ test.describe("Sketchboard organizing", { tag: ["@sketchboard"] }, () => {
     await page.getByLabel("Search names and text").fill("");
     await expect(page.getByTestId("sketchboard-card")).toHaveCount(2);
 
-    await page.getByRole("button", { name: "Favorite Onboarding" }).click();
+    await page.getByRole("button", { name: "Add Onboarding to favorites" }).click();
     // the board's own page says so too
     await page.locator("a", { hasText: /^Onboarding$/ }).click();
     await expect(page.getByTestId("sketchboard-favorite")).toHaveAttribute("aria-pressed", "true");
@@ -55,10 +55,9 @@ test.describe("Sketchboard organizing", { tag: ["@sketchboard"] }, () => {
     await page.getByLabel("Favorites only").check();
     await expect(page.getByTestId("sketchboard-card")).toHaveCount(1);
     await page.reload();
-    await expect(page.getByRole("button", { name: "Favorite Onboarding" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    await expect(
+      page.getByRole("button", { name: "Remove Onboarding from favorites" }),
+    ).toHaveAttribute("aria-pressed", "true");
 
     await page.getByTestId("sketchboard-labels").click();
     await page.getByRole("textbox", { name: "Add label" }).fill("Draft");

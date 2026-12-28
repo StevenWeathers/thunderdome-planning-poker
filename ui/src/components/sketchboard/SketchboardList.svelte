@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Copy, FolderInput, Pencil, Star, Trash2 } from '@lucide/svelte';
+  import { Copy, FolderInput, Pencil, Trash2 } from '@lucide/svelte';
+  import type { Snippet } from 'svelte';
+  import FavoriteButton from '../global/FavoriteButton.svelte';
+  import ListFilters from '../global/ListFilters.svelte';
   import DiagramLabelChip from '../diagram/DiagramLabelChip.svelte';
   import SketchboardLabels from './SketchboardLabels.svelte';
   import SketchboardTemplates from './SketchboardTemplates.svelte';
@@ -29,9 +32,10 @@
     readOnly?: boolean;
     /** admins the owner, and so keeps its templates */
     canManage?: boolean;
+    heading: Snippet;
   }
 
-  let { xfetch, router, notifications, apiPrefix, route, readOnly = false, canManage = false }: Props = $props();
+  let { xfetch, router, notifications, apiPrefix, route, readOnly = false, canManage = false, heading }: Props = $props();
 
   let labels = $state.raw<SketchboardLabel[]>([]);
   let search = $state('');
@@ -61,17 +65,6 @@
   function searching() {
     clearTimeout(typing);
     typing = setTimeout(load, 300);
-  }
-
-  function toggleFavorite(board: Sketchboard) {
-    const favorite = !board.favorite;
-    const set = (value: boolean) =>
-      (sketchboards = sketchboards.map(other => (other.id === board.id ? { ...other, favorite: value } : other)));
-    set(favorite);
-    xfetch(`${apiPrefix}/sketchboards/${board.id}/favorite`, { method: favorite ? 'PUT' : 'DELETE' }).catch(() => {
-      set(!favorite);
-      notifications.danger($LL.sketchboardSaveError());
-    });
   }
 
   let sketchboards = $state<Sketchboard[]>([]);
@@ -147,19 +140,44 @@
 </script>
 
 <div class="text-gray-800 dark:text-gray-200">
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <input
-      type="search"
-      class="min-w-0 flex-1 rounded border border-gray-300 bg-white px-3 py-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
-      maxlength="100"
-      aria-label={$LL.sketchSearch()}
-      placeholder={$LL.sketchSearch()}
-      bind:value={search}
-      oninput={searching}
-    />
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    {@render heading()}
+    <div class="flex flex-wrap items-center gap-2">
+      {#if !readOnly}
+        <HollowButton onClick={() => (managing = 'labels')} testid="sketchboard-labels">{$LL.sketchLabels()}</HollowButton>
+      {/if}
+      {#if ready && !readOnly}
+        <HollowButton onClick={() => importer?.click()} disabled={importing}>{$LL.sketchImport()}</HollowButton>
+        <input
+          bind:this={importer}
+          type="file"
+          accept="application/json,.json"
+          class="hidden"
+          aria-label={$LL.sketchImport()}
+          onchange={handleImport}
+        />
+      {/if}
+      {#if !readOnly && canManage}
+        <HollowButton onClick={() => (managing = 'templates')} testid="sketchboard-templates">
+          {$LL.sketchTemplates()}
+        </HollowButton>
+      {/if}
+      {#if ready && !readOnly}
+        <SolidButton onClick={() => (showCreate = true)} testid="sketchboard-create">{$LL.sketchboardCreate()}</SolidButton>
+      {/if}
+    </div>
+  </div>
+
+  <ListFilters
+    bind:search
+    searchLabel={$LL.sketchSearch()}
+    onSearch={searching}
+    bind:favoritesOnly={favorites}
+    favoritesLabel={$LL.projectFavoritesOnly()}
+  >
     {#if labels.length}
       <select
-        class="rounded border border-gray-300 bg-white p-2 text-gray-900 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-100"
+        class="rounded border border-gray-300 bg-white p-2 pe-8 text-gray-900 dark:border-gray-600 dark:bg-gray-900 dark:text-white"
         aria-label={$LL.sketchLabels()}
         bind:value={labelled}
       >
@@ -169,33 +187,7 @@
         {/each}
       </select>
     {/if}
-    <label class="flex items-center gap-1">
-      <input type="checkbox" bind:checked={favorites} />
-      {$LL.sketchFavoritesOnly()}
-    </label>
-    {#if !readOnly}
-      <HollowButton onClick={() => (managing = 'labels')} testid="sketchboard-labels">{$LL.sketchLabels()}</HollowButton>
-    {/if}
-    {#if !readOnly && canManage}
-      <HollowButton onClick={() => (managing = 'templates')} testid="sketchboard-templates">
-        {$LL.sketchTemplates()}
-      </HollowButton>
-    {/if}
-  </div>
-  {#if ready && !readOnly}
-    <div class="mb-4 flex justify-end gap-2">
-      <HollowButton onClick={() => importer?.click()} disabled={importing}>{$LL.sketchImport()}</HollowButton>
-      <input
-        bind:this={importer}
-        type="file"
-        accept="application/json,.json"
-        class="hidden"
-        aria-label={$LL.sketchImport()}
-        onchange={handleImport}
-      />
-      <SolidButton onClick={() => (showCreate = true)} testid="sketchboard-create">{$LL.sketchboardCreate()}</SolidButton>
-    </div>
-  {/if}
+  </ListFilters>
 
   {#if ready && shown.length === 0}
     <p class="py-8 text-center text-gray-600 dark:text-gray-400" data-testid="sketchboards-none">
@@ -204,7 +196,20 @@
   {:else}
     <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {#each shown as sketchboard (sketchboard.id)}
-        <li class="overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="sketchboard-card">
+        <li class="relative overflow-hidden rounded-lg bg-white shadow dark:bg-gray-800" data-testid="sketchboard-card">
+          <div class="absolute end-2 top-2 rounded bg-white/90 dark:bg-gray-800/90">
+            <FavoriteButton
+              {xfetch}
+              {notifications}
+              url="{apiPrefix}/sketchboards/{sketchboard.id}/favorite"
+              addLabel={$LL.projectFavoriteAdd({ name: sketchboard.name })}
+              removeLabel={$LL.projectFavoriteRemove({ name: sketchboard.name })}
+              errorMessage={$LL.projectFavoriteError()}
+              testid="sketchboard-card-favorite"
+              favorite={!!sketchboard.favorite}
+              onChange={favorite => (sketchboard.favorite = favorite)}
+            />
+          </div>
           <a href="{route}/{sketchboard.id}" tabindex="-1" aria-hidden="true">
             {#key sketchboard.updatedAt}
               <SketchboardThumbnail {xfetch} path="{apiPrefix}/sketchboards/{sketchboard.id}" background={sketchboard.background} />
@@ -219,16 +224,6 @@
                 {sketchboard.name}
               </a>
               <span class="flex items-center gap-3 text-gray-600 dark:text-gray-400">
-                <button
-                  type="button"
-                  class={sketchboard.favorite ? 'text-amber-500' : 'hover:text-amber-500'}
-                  aria-label="{$LL.sketchFavorite()} {sketchboard.name}"
-                  aria-pressed={!!sketchboard.favorite}
-                  title={$LL.sketchFavorite()}
-                  onclick={() => toggleFavorite(sketchboard)}
-                >
-                  <Star class="h-4 w-4" fill={sketchboard.favorite ? 'currentColor' : 'none'} />
-                </button>
                 {#if !readOnly}
                   <button
                     type="button"

@@ -1,13 +1,12 @@
 <script lang="ts">
   import { projectImageUploader } from '../workitem/uploadImage';
-  import HollowButton from '../global/HollowButton.svelte';
   import { diagramFilesPrefix } from './diagramScope';
   import LL from '../../i18n/i18n-svelte';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
 
-  // Makes a diagram from a file exported from one.
+  // Makes a diagram from a file exported from one. Whoever offers it calls choose().
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
@@ -19,7 +18,11 @@
   let { xfetch, notifications, apiPrefix, onDone }: Props = $props();
 
   let chooser = $state<HTMLInputElement>();
-  let busy = $state(false);
+  let busy = false;
+
+  export function choose() {
+    if (!busy) chooser?.click();
+  }
 
   /** an image of a file as one that can be uploaded */
   function imageFile(source: unknown) {
@@ -102,9 +105,6 @@
   }
 </script>
 
-<HollowButton onClick={() => chooser?.click()} disabled={busy} testid="diagram-json-open">
-  {$LL.diagramJsonImport()}
-</HollowButton>
 <input
   bind:this={chooser}
   type="file"

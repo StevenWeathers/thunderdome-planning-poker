@@ -103,6 +103,7 @@
   import { keyRows, writeTable, type EditColumn, type EditConstraints } from './diagramTable';
   import DiagramTableEditor from './DiagramTableEditor.svelte';
   import { elementName, shapeName, shapeMatches, colorName, headName, sideName } from './diagramNames';
+  import FollowingBanner from '../global/FollowingBanner.svelte';
   import type { Collaborator, CursorState } from './diagramPresence';
   import type {
     DiagramColor,
@@ -1685,16 +1686,7 @@
       {/if}
 
       {#if leader}
-        <div
-          class="absolute start-1/2 top-2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold text-white shadow rtl:translate-x-1/2"
-          style:background-color={leader.color}
-          role="status"
-          dir="auto"
-          data-testid="diagram-following"
-        >
-          {$LL.diagramFollowing({ name: leader.name })}
-          <button type="button" class="underline" onclick={onUnfollow}>{$LL.diagramStopFollowing()}</button>
-        </div>
+        <FollowingBanner name={leader.name} color={leader.color} onStop={onUnfollow} testid="diagram-following" />
       {/if}
 
       {#if editingItem && inlineBox}

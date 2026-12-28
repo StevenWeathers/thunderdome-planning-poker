@@ -20,6 +20,8 @@ func TestMCPSessionLinks(t *testing.T) {
 	}{
 		{name: "of a retro", args: map[string]any{"retroId": "r"}, want: "GET /api/retros/r/links"},
 		{name: "of a storyboard", args: map[string]any{"storyboardId": "s"}, want: "GET /api/storyboards/s/links"},
+		{name: "of a storyboard's story", args: map[string]any{"storyboardId": "s", "storyId": "p"},
+			want: "GET /api/storyboards/s/stories/p/links"},
 		{name: "of a game as a whole", args: map[string]any{"gameId": "g"}, want: "GET /api/battles/g/links"},
 		{name: "of a story", args: map[string]any{"gameId": "g", "storyId": "p"},
 			want: "GET /api/battles/g/plans/p/links"},

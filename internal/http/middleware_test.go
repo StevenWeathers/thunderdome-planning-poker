@@ -375,6 +375,26 @@ func TestRequestBodyLimitRejectsOversizedJSONRequests(t *testing.T) {
 	require.Equal(t, "REQUEST_TOO_LARGE", response.Error)
 }
 
+func TestRequestBodyLimitLeavesRiskImportsToTheirHandler(t *testing.T) {
+	service := &Service{}
+	handler := service.requestBodyLimit(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+	}), "")
+
+	for _, path := range []string{
+		"/api/teams/t/risks/import", "/api/organizations/o/risks/import", "/api/projects/p/risks/import",
+		"/api/organizations/o/departments/d/teams/t/risks/import",
+	} {
+		req := httptest.NewRequest(http.MethodPost, path,
+			bytes.NewReader(bytes.Repeat([]byte("a"), int(maxJSONRequestBodyBytes)+1)))
+		rr := httptest.NewRecorder()
+
+		handler.ServeHTTP(rr, req)
+
+		require.Equal(t, http.StatusNoContent, rr.Code, path)
+	}
+}
+
 func TestRequestBodyLimitPreservesNormalSizedJSONRequests(t *testing.T) {
 	service := &Service{}
 	expectedBody := `{"email":"user@example.com","password":"secret123"}`
