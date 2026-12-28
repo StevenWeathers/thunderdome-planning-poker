@@ -8,6 +8,7 @@ const (
 	StorageItemAttachment  = "item_attachment"
 	StorageStoryAttachment = "story_attachment"
 	StorageRiskAttachment  = "risk_attachment"
+	StorageTestAttachment  = "test_attachment"
 	StoragePokerImage      = "poker_image"
 	StorageEntityLogo      = "entity_logo"
 	StorageUserAvatar      = "user_avatar"
@@ -16,7 +17,8 @@ const (
 // StorageKinds is every kind of file, in the order they are shown
 var StorageKinds = []string{
 	StorageProjectImage, StorageWikiImage, StorageWikiFile, StorageItemAttachment, StorageStoryAttachment,
-	StorageRiskAttachment, StoragePokerImage, StorageEntityLogo, StorageUserAvatar,
+	StorageRiskAttachment, StorageTestAttachment,
+	StoragePokerImage, StorageEntityLogo, StorageUserAvatar,
 }
 
 // Who storage is attributed to. An organization has the files of its departments, teams and projects, a team is one

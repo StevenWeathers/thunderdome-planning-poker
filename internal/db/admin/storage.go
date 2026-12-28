@@ -35,6 +35,10 @@ const storageFiles = `
 			LEFT JOIN thunderdome.project p ON p.id = r.project_id
 			GROUP BY r.organization_id, r.department_id, r.team_id, p.id
 		UNION ALL
+		SELECT '` + thunderdome.StorageTestAttachment + `', p.organization_id, p.department_id, p.team_id, NULL, SUM(f.size)
+			FROM thunderdome.test_case_attachment f JOIN thunderdome.project p ON p.id = f.project_id
+			GROUP BY p.id
+		UNION ALL
 		SELECT '` + thunderdome.StorageStoryAttachment + `', p.organization_id, p.department_id, COALESCE(g.team_id, p.team_id),
 				g.owner_id, SUM(f.size)
 			FROM thunderdome.storyboard_story_attachment f JOIN thunderdome.storyboard g ON g.id = f.storyboard_id
@@ -209,6 +213,8 @@ const storageLimited = `
 		SELECT 'project', project_id, '` + thunderdome.StorageMeasureImages + `', size FROM thunderdome.project_image
 		UNION ALL
 		SELECT 'project', project_id, '` + thunderdome.StorageMeasureAttachments + `', size FROM thunderdome.project_item_attachment
+		UNION ALL
+		SELECT 'project', project_id, '` + thunderdome.StorageMeasureAttachments + `', size FROM thunderdome.test_case_attachment
 		UNION ALL
 		SELECT CASE
 					WHEN r.project_id IS NOT NULL THEN 'project'

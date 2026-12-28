@@ -9149,6 +9149,7 @@ const it: Translation = {
   testStepExpected: 'Risultato atteso',
   testStepActionNumber: 'Azione del passaggio {number:number}',
   testStepExpectedNumber: 'Risultato atteso del passaggio {number:number}',
+  storageKindTestAttachment: 'Allegati dei casi di test',
 };
 
 export default it;

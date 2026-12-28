@@ -35667,6 +35667,10 @@ type RootTranslation = {
 	 * @param {number} number
 	 */
 	testStepExpectedNumber: RequiredParams<'number'>
+	/**
+	 * T​e​s​t​ ​c​a​s​e​ ​a​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageKindTestAttachment: string
 }
 
 export type TranslationFunctions = {
@@ -70119,6 +70123,10 @@ What it does
 	 * Expected result of step {number}
 	 */
 	testStepExpectedNumber: (arg: { number: number }) => LocalizedString
+	/**
+	 * Test case attachments
+	 */
+	storageKindTestAttachment: () => LocalizedString
 }
 
 export type Formatters = {}

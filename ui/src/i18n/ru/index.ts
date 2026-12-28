@@ -9079,6 +9079,7 @@ const ru: Translation = {
   testStepExpected: 'Ожидаемый результат',
   testStepActionNumber: 'Действие шага {number:number}',
   testStepExpectedNumber: 'Ожидаемый результат шага {number:number}',
+  storageKindTestAttachment: 'Вложения тест-кейсов',
 };
 
 export default ru;

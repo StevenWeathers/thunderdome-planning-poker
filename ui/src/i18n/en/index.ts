@@ -9030,6 +9030,7 @@ const en: BaseTranslation = {
   testStepExpected: 'Expected result',
   testStepActionNumber: 'Action of step {number:number}',
   testStepExpectedNumber: 'Expected result of step {number:number}',
+  storageKindTestAttachment: 'Test case attachments',
 };
 
 export default en;
