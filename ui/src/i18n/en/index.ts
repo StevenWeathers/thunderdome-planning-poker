@@ -3453,7 +3453,6 @@ const en: BaseTranslation = {
   sprintReviewNoNotes: 'No notes yet.',
   sprintReviewPresentOverall: 'Show overall feedback to everyone',
   sprintReviewAttendees: 'Attendees',
-  sprintReviewFacilitator: 'Facilitator',
   sprintReviewComplete: 'Complete review',
   sprintReviewReopen: 'Reopen review',
   sprintReviewCompleted: 'This review is completed. This is its summary.',

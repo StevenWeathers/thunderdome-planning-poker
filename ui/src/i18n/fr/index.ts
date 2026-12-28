@@ -3504,7 +3504,6 @@ const fr: Translation = {
   sprintReviewNoNotes: 'Aucune note pour le moment.',
   sprintReviewPresentOverall: 'Montrer les retours généraux à tous',
   sprintReviewAttendees: 'Participants',
-  sprintReviewFacilitator: 'Facilitateur',
   sprintReviewComplete: 'Terminer la revue',
   sprintReviewReopen: 'Rouvrir la revue',
   sprintReviewCompleted: 'Cette revue est terminée. Voici son résumé.',

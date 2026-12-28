@@ -13754,10 +13754,6 @@ type RootTranslation = {
 	 */
 	sprintReviewAttendees: string
 	/**
-	 * F​a​c​i​l​i​t​a​t​o​r
-	 */
-	sprintReviewFacilitator: string
-	/**
 	 * C​o​m​p​l​e​t​e​ ​r​e​v​i​e​w
 	 */
 	sprintReviewComplete: string
@@ -48671,10 +48667,6 @@ export type TranslationFunctions = {
 	 * Attendees
 	 */
 	sprintReviewAttendees: () => LocalizedString
-	/**
-	 * Facilitator
-	 */
-	sprintReviewFacilitator: () => LocalizedString
 	/**
 	 * Complete review
 	 */

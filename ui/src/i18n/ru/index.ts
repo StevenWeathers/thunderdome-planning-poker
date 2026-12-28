@@ -3465,7 +3465,6 @@ const ru: Translation = {
   sprintReviewNoNotes: 'Заметок пока нет.',
   sprintReviewPresentOverall: 'Показать всем общий отзыв',
   sprintReviewAttendees: 'Участники',
-  sprintReviewFacilitator: 'Ведущий',
   sprintReviewComplete: 'Завершить обзор',
   sprintReviewReopen: 'Открыть обзор заново',
   sprintReviewCompleted: 'Обзор завершён. Это его итоги.',
