@@ -9088,6 +9088,9 @@ const en: BaseTranslation = {
   testBugCreate: 'Create bug',
   testBugLink: 'Link existing bug',
   testSummary: 'Test results',
+  projectWebhookEventTestRunCreated: 'Test run started',
+  projectWebhookEventTestRunClosed: 'Test run closed',
+  projectWebhookEventTestResultRecorded: 'Test result recorded',
 };
 
 export default en;

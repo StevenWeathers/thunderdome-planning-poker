@@ -5618,6 +5618,9 @@ enters the address (http or https) and ticks the events to send. The signing sec
 | `sprint.started`, `sprint.completed` | A sprint starts or is completed |
 | `release.released` | A release is shipped |
 | `release.notes_published` | The [notes of a release](#release-notes) are published for the first time. The `release` has their `title` |
+| `test.run_created` | A test run is started |
+| `test.run_closed` | A test run is closed |
+| `test.result_recorded` | A result is recorded in a test run |
 | `wiki.page_created` | A wiki page is created, or copied or moved in from another wiki |
 | `wiki.page_updated` | A wiki page's title or body is saved |
 | `wiki.page_moved` | A wiki page is moved or reordered in its wiki |
@@ -5649,7 +5652,9 @@ it isn't known or no one did it) and, for work items, the `item` (its `key`, `ti
 `statusCategory` and `priority`). `item.updated` and `item.status_changed` have `changes`, a list of `field`, `from`
 and `to`, where people are given by ID and a description change has no values. A custom field has `field` as
 `cf.{fieldId}` and a `name`. Sprint and release events have a `sprint`
-or `release`. Each request has these headers:
+or `release`. Test events have a `testRun` (`id`, `planId`, `planName`, `build`, `environment` and the `counts` of its
+cases by result), and `test.result_recorded` also a `testResult` with its `status` and `testCase` (`id` and `title`).
+Notes and steps are never sent. Each request has these headers:
 
 - `X-Thunderdome-Event` is the event, and `X-Thunderdome-Delivery` is a unique ID for the delivery.
 - `X-Thunderdome-Timestamp` is when it was sent, in seconds since 1970.

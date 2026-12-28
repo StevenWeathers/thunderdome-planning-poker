@@ -9256,6 +9256,9 @@ const fr: Translation = {
   testBugCreate: 'Créer un bogue',
   testBugLink: 'Lier un bogue existant',
   testSummary: 'Résultats des tests',
+  projectWebhookEventTestRunCreated: 'Exécution de tests démarrée',
+  projectWebhookEventTestRunClosed: 'Exécution de tests clôturée',
+  projectWebhookEventTestResultRecorded: 'Résultat de test enregistré',
 };
 
 export default fr;

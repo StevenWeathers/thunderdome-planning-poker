@@ -9203,6 +9203,9 @@ const es: Translation = {
   testBugCreate: 'Crear error',
   testBugLink: 'Vincular un error existente',
   testSummary: 'Resultados de las pruebas',
+  projectWebhookEventTestRunCreated: 'Ejecución de pruebas iniciada',
+  projectWebhookEventTestRunClosed: 'Ejecución de pruebas cerrada',
+  projectWebhookEventTestResultRecorded: 'Resultado de prueba registrado',
 };
 
 export default es;

@@ -9172,6 +9172,9 @@ const pt: Translation = {
   testBugCreate: 'Criar bug',
   testBugLink: 'Vincular um bug existente',
   testSummary: 'Resultados dos testes',
+  projectWebhookEventTestRunCreated: 'Execução de testes iniciada',
+  projectWebhookEventTestRunClosed: 'Execução de testes encerrada',
+  projectWebhookEventTestResultRecorded: 'Resultado de teste registrado',
 };
 
 export default pt;

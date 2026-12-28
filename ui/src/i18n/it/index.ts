@@ -9207,6 +9207,9 @@ const it: Translation = {
   testBugCreate: 'Crea bug',
   testBugLink: 'Collega un bug esistente',
   testSummary: 'Risultati dei test',
+  projectWebhookEventTestRunCreated: 'Esecuzione dei test avviata',
+  projectWebhookEventTestRunClosed: 'Esecuzione dei test chiusa',
+  projectWebhookEventTestResultRecorded: 'Risultato di test registrato',
 };
 
 export default it;

@@ -9064,6 +9064,9 @@ const fa: Translation = {
   testBugCreate: 'ایجاد اشکال',
   testBugLink: 'پیوند به اشکال موجود',
   testSummary: 'نتایج آزمون',
+  projectWebhookEventTestRunCreated: 'اجرای آزمون آغاز شد',
+  projectWebhookEventTestRunClosed: 'اجرای آزمون بسته شد',
+  projectWebhookEventTestResultRecorded: 'نتیجه آزمون ثبت شد',
 };
 
 export default fa;

@@ -33,7 +33,7 @@ type DataSvc interface {
 	CreateTestRun(ctx context.Context, projectID string, planID string, userID string, input thunderdome.TestRunInput) (*thunderdome.TestRunDetail, error)
 	GetTestRun(ctx context.Context, projectID string, runID string) (*thunderdome.TestRunDetail, error)
 	UpdateTestRun(ctx context.Context, projectID string, runID string, input thunderdome.TestRunInput) error
-	SetTestRunClosed(ctx context.Context, projectID string, runID string, closed bool) error
+	SetTestRunClosed(ctx context.Context, projectID string, runID string, userID string, closed bool) error
 	DeleteTestRun(ctx context.Context, projectID string, runID string) error
 	AddTestRunCases(ctx context.Context, projectID string, runID string, caseIDs []string) error
 	RemoveTestRunCase(ctx context.Context, projectID string, runID string, caseID string) error
