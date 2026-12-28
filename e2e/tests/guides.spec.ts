@@ -126,6 +126,7 @@ test.describe("Guides", { tag: ["@landing"] }, () => {
     ["choosing-a-way-of-working", "Choosing a Way of Working"],
     ["release-planning", "Release Planning and Forecasting"],
     ["prioritization", "Prioritization Techniques"],
+    ["test-management", "Test Management"],
     ["objectives-and-key-results", "Objectives and Key Results"],
     ["team-agreements", "Definition of Ready, Done and Working Agreements"],
     ["tech-debt", "Managing Tech Debt"],

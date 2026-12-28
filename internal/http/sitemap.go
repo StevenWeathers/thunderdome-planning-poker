@@ -26,6 +26,7 @@ func (s *Service) publicPagePaths() []string {
 		"/guides/project-management",
 		"/guides/release-planning",
 		"/guides/prioritization",
+		"/guides/test-management",
 		"/guides/objectives-and-key-results",
 		"/guides/team-agreements",
 		"/guides/tech-debt",
