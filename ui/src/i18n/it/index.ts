@@ -3482,7 +3482,6 @@ const it: Translation = {
   sprintReviewNoNotes: 'Ancora nessuna nota.',
   sprintReviewPresentOverall: 'Mostra il feedback generale a tutti',
   sprintReviewAttendees: 'Partecipanti',
-  sprintReviewFacilitator: 'Facilitatore',
   sprintReviewComplete: 'Completa review',
   sprintReviewReopen: 'Riapri review',
   sprintReviewCompleted: 'Questa review è completata. Questo è il riepilogo.',
