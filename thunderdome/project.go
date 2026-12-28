@@ -158,6 +158,8 @@ const (
 	ProjectSessionPoker      ProjectSessionKind = "poker"
 	ProjectSessionRetro      ProjectSessionKind = "retro"
 	ProjectSessionStoryboard ProjectSessionKind = "storyboard"
+	// ProjectSessionSprintlessRetro is a retro no sprint has been given, whether or not it is on the project
+	ProjectSessionSprintlessRetro ProjectSessionKind = "sprintless-retro"
 )
 
 // ProjectSession is a session that could be linked to a project

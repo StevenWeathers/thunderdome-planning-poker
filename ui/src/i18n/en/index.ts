@@ -8730,6 +8730,12 @@ const en: BaseTranslation = {
   hillSaveError: 'Failed to move the item.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Cycle',
+    retroSprintNone: 'No cycle',
+    retroSprintClear: 'Clear cycle',
+    retroSprintLoadError: "Couldn't load cycles.",
+    retroSprintSaveError: "Couldn't save the cycle.",
+    sprintRetrosNone: 'No retrospectives for this cycle yet.',
     sprintsNone: 'No cycles yet.',
     sprintUnfinishedLeave: 'Take them out of the cycle',
     sprintDeleteConfirmUnplanned: 'Delete this cycle and its record? Its work items are left in no cycle.',
@@ -8973,6 +8979,19 @@ const en: BaseTranslation = {
   sessionLinkRemoveError: "Couldn't remove the link.",
   sessionUsedIn: 'Used in',
   sessionUsedInError: "Couldn't load where this is used",
+  retroSprintLabel: 'Sprint',
+  retroSprintNone: 'No sprint',
+  retroSprintClear: 'Clear sprint',
+  retroSprintHelp: 'People with access to the project will be able to see the retro.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: '{name:string} retrospective',
+  retroSprintLoadError: "Couldn't load sprints.",
+  retroSprintSaveError: "Couldn't save the sprint.",
+  sprintRetrosNone: 'No retrospectives for this sprint yet.',
+  sprintRetroStart: 'Start retro',
+  sprintRetroLink: 'Link existing retro',
+  sprintRetroOffer: '{name:string} is complete. Start its retro?',
+  sprintRetroLater: 'Not now',
 };
 
 export default en;

@@ -8,6 +8,7 @@
   import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
+  import SprintRetros from '../../components/sprint/SprintRetros.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
   import { formatReleaseDate } from '../../components/release/releases';
@@ -251,6 +252,17 @@
           onChanged={loadHill}
           {xfetch}
           {notifications}
+        />
+      {/if}
+
+      {#if AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')}
+        <SprintRetros
+          {projectId}
+          {sprintId}
+          readOnly={!!meta.archivedAt || meta.role === 'VIEWER'}
+          {xfetch}
+          {notifications}
+          {router}
         />
       {/if}
 

@@ -26,6 +26,7 @@
     openCooldowns,
   } from '../../components/sprint/cooldown';
   import CompleteSprint from '../../components/sprint/CompleteSprint.svelte';
+  import SprintRetroOffer from '../../components/sprint/SprintRetroOffer.svelte';
   import { completeSprint } from '../../components/sprint/completeSprint';
   import BulkEditItems from '../../components/workitem/BulkEditItems.svelte';
   import CreateGameFromItems from '../../components/workitem/CreateGameFromItems.svelte';
@@ -87,6 +88,8 @@
   let editing = $state<Sprint | null>(null);
   let starting = $state<Sprint | null>(null);
   let completing = $state<Sprint | null>(null);
+  // the sprint just completed, whose retro is offered
+  let retroOffer = $state<Sprint | null>(null);
   let deleting = $state<Sprint | null>(null);
   // the sprint or backlog a Planning Poker game is being made from
   let estimating = $state<{ items: WorkItem[]; name: string } | null>(null);
@@ -359,6 +362,9 @@
     completeSprint(xfetch, `${projectPrefix}/sprints/${sprint.id}`, completion)
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
+        if (AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')) {
+          retroOffer = sprint;
+        }
         if (kept.length) {
           const items = kept.map(item => item.itemKey).join(', ');
           const refused = backlogged ? $PL.sprintDropRefused : $PL.sprintDropRefusedUnplanned;
@@ -748,6 +754,9 @@
         toggleClose={() => (completing = null)}
         onComplete={complete}
       />
+    {/if}
+    {#if retroOffer}
+      <SprintRetroOffer sprint={retroOffer} toggleClose={() => (retroOffer = null)} {xfetch} {notifications} {router} />
     {/if}
     {#if offer}
       <ChildrenOffer

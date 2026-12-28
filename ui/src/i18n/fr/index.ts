@@ -8893,6 +8893,12 @@ const fr: Translation = {
   hillSaveError: 'Impossible de déplacer l’élément.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Cycle',
+    retroSprintNone: 'Aucun cycle',
+    retroSprintClear: 'Retirer le cycle',
+    retroSprintLoadError: 'Impossible de charger les cycles.',
+    retroSprintSaveError: "Impossible d'enregistrer le cycle.",
+    sprintRetrosNone: 'Aucune rétrospective pour ce cycle pour le moment.',
     sprintsNone: 'Aucun cycle pour l’instant.',
     sprintUnfinishedLeave: 'Les retirer du cycle',
     sprintDeleteConfirmUnplanned:
@@ -9141,6 +9147,19 @@ const fr: Translation = {
   sessionLinkRemoveError: 'Impossible de retirer le lien.',
   sessionUsedIn: 'Utilisé dans',
   sessionUsedInError: 'Impossible de charger les utilisations',
+  retroSprintLabel: 'Sprint',
+  retroSprintNone: 'Aucun sprint',
+  retroSprintClear: 'Retirer le sprint',
+  retroSprintHelp: 'Les personnes ayant accès au projet pourront voir la rétrospective.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'Rétrospective {name:string}',
+  retroSprintLoadError: 'Impossible de charger les sprints.',
+  retroSprintSaveError: "Impossible d'enregistrer le sprint.",
+  sprintRetrosNone: 'Aucune rétrospective pour ce sprint pour le moment.',
+  sprintRetroStart: 'Démarrer une rétro',
+  sprintRetroLink: 'Associer une rétro existante',
+  sprintRetroOffer: '{name:string} est terminé. Démarrer sa rétro ?',
+  sprintRetroLater: 'Pas maintenant',
 };
 
 export default fr;

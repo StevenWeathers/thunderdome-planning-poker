@@ -1896,7 +1896,7 @@ func (m *MockProjectDataSvc) ListStoryboards(ctx context.Context, projectId stri
 func (m *MockProjectDataSvc) AssociateRetro(ctx context.Context, projectID string, retroID string) error {
 	panic("implement me")
 }
-func (m *MockProjectDataSvc) ListRetros(ctx context.Context, projectId string, limit int, offset int) ([]*thunderdome.Retro, error) {
+func (m *MockProjectDataSvc) ListRetros(ctx context.Context, projectId string, sprintID string, limit int, offset int) ([]*thunderdome.Retro, error) {
 	panic("implement me")
 }
 func (m *MockProjectDataSvc) AssociatePoker(ctx context.Context, projectID string, pokerID string) error {
@@ -2678,4 +2678,16 @@ func (m *MockOrganizationDataService) OrganizationSetUserDisabled(context.Contex
 
 func (m *MockOrganizationDataService) DepartmentSetUserDisabled(context.Context, string, string, string, bool) error {
 	return nil
+}
+func (m *MockProjectDataSvc) ListSprintChoices(context.Context, string, string, string) ([]*thunderdome.SprintChoice, error) {
+	panic("implement me")
+}
+func (m *MockProjectDataSvc) GetSprintChoice(context.Context, string) (*thunderdome.SprintChoice, error) {
+	panic("implement me")
+}
+func (m *MockProjectDataSvc) GetRetroSprint(context.Context, string) (*thunderdome.SprintChoice, bool, error) {
+	panic("implement me")
+}
+func (m *MockProjectDataSvc) SetRetroSprint(context.Context, string, string, string) error {
+	panic("implement me")
 }

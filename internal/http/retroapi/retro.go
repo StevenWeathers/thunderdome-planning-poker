@@ -36,6 +36,8 @@ type CreateRequestBody struct {
 	SkipPrimeDirective    bool                          `json:"skipPrimeDirective"`
 	TemplateID            *string                       `json:"templateId"`
 	ProjectIds            []string                      `json:"projectIds"`
+	// SprintID is the sprint the retro is of, which links it to the sprint's project
+	SprintID string `json:"sprintId,omitempty" validate:"omitempty,uuid"`
 } //	@name	http.retroCreateRequestBody
 
 // FlowSettings gathers the per phase time limits and whether items are anonymous
@@ -105,6 +107,13 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 		if !s.Guard.ConfirmProjectAccess(w, r, nr.ProjectIds) {
 			return
 		}
+		var sprint *thunderdome.SprintChoice
+		if nr.SprintID != "" {
+			var ok bool
+			if sprint, ok = s.confirmSprint(w, r, nr.SprintID); !ok {
+				return
+			}
+		}
 
 		chosenTemplate := nr.TemplateID != nil
 		if nr.TemplateID == nil {
@@ -155,6 +164,12 @@ func (s *Service) handleRetroCreate() http.HandlerFunc {
 					w.WriteHeader(http.StatusInternalServerError)
 					return
 				}
+			}
+		}
+		if sprint != nil {
+			if err := s.ProjectDataSvc.SetRetroSprint(ctx, newRetro.ID, sprint.ProjectID, sprint.ID); err != nil {
+				s.sprintFailure(w, r, "set new retro sprint", err)
+				return
 			}
 		}
 

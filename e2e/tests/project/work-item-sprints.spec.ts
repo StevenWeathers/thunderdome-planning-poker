@@ -109,6 +109,10 @@ test.describe("Project sprints", { tag: ["@project"] }, () => {
     await page.getByTestId("sprint-complete").click();
     await expect(page.getByText("1 item isn't done.")).toBeVisible();
     await page.getByTestId("sprint-complete-confirm").click();
+    const offer = page.getByTestId("sprint-retro-offer");
+    await expect(offer).toContainText("Sprint 1 is complete");
+    await offer.getByRole("button", { name: "Not now" }).click();
+    await expect(offer).toHaveCount(0);
 
     await expect(page.getByRole("list", { name: "Sprint 2" }).getByTestId("plan-row")).toHaveText([
       /Search/,

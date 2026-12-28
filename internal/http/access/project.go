@@ -190,3 +190,23 @@ func (g *Guard) projectAdminAccess(h http.HandlerFunc, anyState bool) http.Handl
 		h(w, r)
 	}
 }
+
+// ConfirmProjectChange is confirmProjectAccess for changing what one project already holds, which an archived project
+// doesn't allow. It writes the failure response.
+func (g *Guard) ConfirmProjectChange(w http.ResponseWriter, r *http.Request, projectID string) bool {
+	if !g.ConfirmProjectAccess(w, r, []string{projectID}) {
+		return false
+	}
+
+	archived, err := g.Projects.IsProjectArchived(r.Context(), projectID)
+	if err != nil {
+		failure.Reporter{Logger: g.Logger}.Project(w, r, "check project archived", err, zap.String("project_id", projectID))
+		return false
+	}
+	if archived {
+		web.Failure(w, http.StatusConflict, web.Errorf(web.ECONFLICT, thunderdome.ErrProjectArchived.Error()))
+		return false
+	}
+
+	return true
+}

@@ -10,6 +10,11 @@ import (
 func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string, retroSvc *retro.Service) {
 	router.Handle("POST "+prefix+"/api/retros/{retroId}/next", s.Guard.UserOnly(s.Guard.RetroUserOnly(s.handleRetroNext())))
 	router.Handle("POST "+prefix+"/api/users/{userId}/retros", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleRetroCreate())))
+	if s.ProjectsEnabled {
+		router.Handle("GET "+prefix+"/api/users/{userId}/sprint-choices", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleSprintChoices())))
+		router.Handle("GET "+prefix+"/api/retros/{retroId}/sprint", s.Guard.UserOnly(s.Guard.RetroUserOnly(s.handleRetroSprintGet())))
+		router.Handle("PUT "+prefix+"/api/retros/{retroId}/sprint", s.Guard.UserOnly(s.handleRetroSprintSet(sprintChanged(s.Logger, retroSvc))))
+	}
 	router.Handle("GET "+prefix+"/api/users/{userId}/retros", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleRetrosGetByUser())))
 	router.Handle("GET "+prefix+"/api/users/{userId}/retro-actions", s.Guard.UserOnly(s.Guard.EntityUserOnly(s.handleGetUserRetroActions())))
 	router.Handle("GET "+prefix+"/api/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/retro-trends", s.Guard.UserOnly(s.Guard.TeamUserOnly(s.handleGetTeamRetroTrends())))

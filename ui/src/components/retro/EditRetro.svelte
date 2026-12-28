@@ -9,7 +9,11 @@
   import PhaseFlowSettings from './PhaseFlowSettings.svelte';
   import AnonymousItemsSetting from './AnonymousItemsSetting.svelte';
   import DiscussionPhaseSetting from './DiscussionPhaseSetting.svelte';
+  import SprintPicker from './SprintPicker.svelte';
+  import type { ApiClient } from '../../types/apiclient';
+  import type { NotificationService } from '../../types/notifications';
   import type { RetroPhaseLimits } from '../../types/retro';
+  import type { SprintChoice } from '../../types/sprint';
   import { Crown, Lock } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
 
@@ -29,6 +33,11 @@
     discussionPhase?: boolean;
     // the phase the retro is in, a retro keeps its discussion while it is in it
     phase?: string;
+    xfetch: ApiClient;
+    notifications: NotificationService;
+    teamId?: string;
+    /** the sprint the retro is of, when the user may see it */
+    sprint?: SprintChoice;
   }
 
   let {
@@ -46,7 +55,14 @@
     phase = '',
     phaseTimeLimits = { brainstorm: 0, group: 0, vote: 0, discuss: 0, action: 0 },
     allowCumulativeVoting = $bindable(false),
+    xfetch,
+    notifications,
+    teamId = '',
+    sprint,
   }: Props = $props();
+
+  let sprintId = $state(untrack(() => sprint?.id ?? ''));
+  const openedSprintId = untrack(() => sprint?.id ?? '');
 
   // edited on a copy so closing the form leaves the retro as it was
   let limits = $state(untrack(() => ({ ...phaseTimeLimits })));
@@ -85,7 +101,8 @@
       allowCumulativeVoting,
     };
 
-    handleRetroEdit(retro);
+    // the sprint is only sent when it was changed here, so one that can't be seen is left alone
+    handleRetroEdit({ ...retro, ...(sprintId === openedSprintId ? {} : { sprintId }) });
   }
 
   let focusInput: any;
@@ -111,6 +128,8 @@
         />
       </div>
     </div>
+
+    <SprintPicker bind:value={sprintId} current={sprint} {teamId} {xfetch} {notifications} />
 
     <div class="mb-4">
       <label class="block text-gray-700 dark:text-gray-400 text-sm font-bold mb-2" for="joinCode" id="joinCodeLabel">

@@ -189,6 +189,7 @@ func (s *Service) events(facilitators wshub.Facilitation) (events, facilitatorEv
 		"action_assignee_add":          s.ActionAddAssignee,
 		"action_assignee_remove":       s.ActionRemoveAssignee,
 		"actions_refresh":              s.ActionsRefresh,
+		"sprint_refresh":               s.SprintRefresh,
 		"roti_submit":                  s.SubmitRoti,
 		"self_facilitator":             facilitators.PromoteSelf,
 		"abandon_retro":                s.Abandon,

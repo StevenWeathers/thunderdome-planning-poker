@@ -3509,6 +3509,10 @@ definitions:
         type: string
       skipPrimeDirective:
         type: boolean
+      sprintId:
+        description: SprintID is the sprint the retro is of, which links it to the
+          sprint's project
+        type: string
       templateId:
         type: string
     required:
@@ -3516,11 +3520,20 @@ definitions:
     - maxVotes
     - retroName
     type: object
+  http.retroLinkRequestBody:
+    properties:
+      sprintId:
+        type: string
+    type: object
   http.retroNextRequestBody:
     properties:
       retroName:
         example: sprint 11 retro
         maxLength: 256
+        type: string
+      sprintId:
+        description: SprintID is the sprint the new retro is of, which links it to
+          the sprint's project
         type: string
     required:
     - retroName
@@ -3563,6 +3576,12 @@ definitions:
       skipPrimeDirective:
         type: boolean
       templateId:
+        type: string
+    type: object
+  http.retroSprintRequestBody:
+    properties:
+      sprintId:
+        description: SprintID is the sprint the retro is of, empty to clear it
         type: string
     type: object
   http.retroTagRequestBody:
@@ -13777,6 +13796,12 @@ definitions:
         - $ref: '#/definitions/thunderdome.RetroRoti'
         description: Roti is how worthwhile the team found the retro, shown once it
           is completed
+      sprintId:
+        description: SprintID and SprintName are only told in a project's list of
+          retros, whose readers have access to the project
+        type: string
+      sprintName:
+        type: string
       tagOptions:
         items:
           type: string
@@ -16957,6 +16982,29 @@ definitions:
         type: boolean
       user:
         $ref: '#/definitions/thunderdome.ItemAssignee'
+    type: object
+  thunderdome.SprintChoice:
+    properties:
+      completedAt:
+        type: string
+      endDate:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      projectId:
+        type: string
+      projectName:
+        type: string
+      startDate:
+        type: string
+      state:
+        type: string
+      teamId:
+        description: TeamID is the sprint's team, or else its project's, empty when
+          neither has one
+        type: string
     type: object
   thunderdome.SprintDropItem:
     properties:
@@ -110904,6 +110952,10 @@ paths:
       description: get the retros the session user facilitates that aren't on the
         project
       parameters:
+      - description: instead those without a sprint, on the project or not
+        in: query
+        name: withoutSprint
+        type: boolean
       - description: the project ID
         in: path
         name: projectId
@@ -112373,6 +112425,10 @@ paths:
         in: query
         name: offset
         type: integer
+      - description: only the retros of this sprint
+        in: query
+        name: sprintId
+        type: string
       produces:
       - application/json
       responses:
@@ -112488,11 +112544,20 @@ paths:
         name: retroId
         required: true
         type: string
+      - description: the sprint of the project the retro is of
+        in: body
+        name: link
+        schema:
+          $ref: '#/definitions/http.retroLinkRequestBody'
       produces:
       - application/json
       responses:
         "200":
           description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "400":
+          description: Bad Request
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
         "403":
@@ -125472,7 +125537,8 @@ paths:
       description: |-
         for facilitators, starts a new retro from a completed one with the same team, template and settings, made
         by the user. Its feedback, votes and action items are not copied, the open action items of the team are
-        carried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.
+        carried over to the new retro's introduction as they are for any retro of the team. Projects are not copied,
+        only a sprint that is given links the new retro to that sprint's project.
       parameters:
       - description: the completed retro ID
         in: path
@@ -125556,6 +125622,83 @@ paths:
           schema:
             $ref: '#/definitions/http.standardJsonResponse'
       summary: Publish Retro Page
+      tags:
+      - retro
+  /retros/{retroId}/sprint:
+    get:
+      description: |-
+        get the sprint a retro is linked to, which is only told to those with access to its project. The data is
+        empty when there is none to tell of.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintChoice'
+              type: object
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Retro Sprint
+      tags:
+      - retro
+    put:
+      description: |-
+        for facilitators with write access to the project, sets the sprint a retro is of, which also links the
+        retro to the sprint's project. An empty sprintId clears it, keeping the project.
+      parameters:
+      - description: the retro ID
+        in: path
+        name: retroId
+        required: true
+        type: string
+      - description: the sprint
+        in: body
+        name: sprint
+        required: true
+        schema:
+          $ref: '#/definitions/http.retroSprintRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.SprintChoice'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Set Retro Sprint
       tags:
       - retro
   /retros/{retroId}/wiki-page:
@@ -153132,6 +153275,48 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Create Retro
+      tags:
+      - retro
+  /users/{userId}/sprint-choices:
+    get:
+      description: |-
+        get the sprints a retro can be linked to, of the projects the user can change: the active ones, then
+        those completed, newest first, then those planned
+      parameters:
+      - description: the user ID
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: only the sprints of this team
+        in: query
+        name: teamId
+        type: string
+      - description: only the sprints of this project
+        in: query
+        name: projectId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.SprintChoice'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Sprint Choices
       tags:
       - retro
   /users/{userId}/sprint-reviews:

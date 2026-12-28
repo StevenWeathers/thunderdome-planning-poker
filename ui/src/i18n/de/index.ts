@@ -8901,6 +8901,12 @@ const de: Translation = {
   hillSaveError: 'Das Element konnte nicht verschoben werden.',
   // what a project that calls its sprints cycles says instead, by the key it takes the place of
   cycles: {
+    retroSprintLabel: 'Zyklus',
+    retroSprintNone: 'Kein Zyklus',
+    retroSprintClear: 'Zyklus entfernen',
+    retroSprintLoadError: 'Zyklen konnten nicht geladen werden.',
+    retroSprintSaveError: 'Der Zyklus konnte nicht gespeichert werden.',
+    sprintRetrosNone: 'Noch keine Retrospektiven für diesen Zyklus.',
     sprintsNone: 'Noch keine Zyklen.',
     sprintUnfinishedLeave: 'Aus dem Zyklus nehmen',
     sprintDeleteConfirmUnplanned:
@@ -9149,6 +9155,19 @@ const de: Translation = {
   sessionLinkRemoveError: 'Die Verknüpfung konnte nicht entfernt werden.',
   sessionUsedIn: 'Verwendet in',
   sessionUsedInError: 'Die Verwendungen konnten nicht geladen werden',
+  retroSprintLabel: 'Sprint',
+  retroSprintNone: 'Kein Sprint',
+  retroSprintClear: 'Sprint entfernen',
+  retroSprintHelp: 'Personen mit Zugriff auf das Projekt können die Retrospektive sehen.',
+  retroSprintOption: '{name:string} ({project:string})',
+  retroSprintName: 'Retrospektive {name:string}',
+  retroSprintLoadError: 'Sprints konnten nicht geladen werden.',
+  retroSprintSaveError: 'Der Sprint konnte nicht gespeichert werden.',
+  sprintRetrosNone: 'Noch keine Retrospektiven für diesen Sprint.',
+  sprintRetroStart: 'Retro starten',
+  sprintRetroLink: 'Bestehende Retro verknüpfen',
+  sprintRetroOffer: '{name:string} ist abgeschlossen. Retro dazu starten?',
+  sprintRetroLater: 'Nicht jetzt',
 };
 
 export default de;

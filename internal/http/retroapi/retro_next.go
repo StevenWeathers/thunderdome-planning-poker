@@ -15,6 +15,8 @@ import (
 
 type retroNextRequestBody struct {
 	RetroName string `json:"retroName" example:"sprint 11 retro" validate:"required,max=256"`
+	// SprintID is the sprint the new retro is of, which links it to the sprint's project
+	SprintID string `json:"sprintId,omitempty" validate:"omitempty,uuid"`
 } //	@name	http.retroNextRequestBody
 
 // handleRetroNext starts the next retro of a completed one
@@ -22,7 +24,8 @@ type retroNextRequestBody struct {
 //	@Summary		Start Next Retro
 //	@Description	for facilitators, starts a new retro from a completed one with the same team, template and settings, made
 //	@Description	by the user. Its feedback, votes and action items are not copied, the open action items of the team are
-//	@Description	carried over to the new retro's introduction as they are for any retro of the team. Projects are not copied.
+//	@Description	carried over to the new retro's introduction as they are for any retro of the team. Projects are not copied,
+//	@Description	only a sprint that is given links the new retro to that sprint's project.
 //	@Tags			retro
 //	@Produce		json
 //	@Param			retroId	path	string					true	"the completed retro ID"
@@ -82,6 +85,14 @@ func (s *Service) handleRetroNext() http.HandlerFunc {
 			}
 		}
 
+		var sprint *thunderdome.SprintChoice
+		if nr.SprintID != "" {
+			var ok bool
+			if sprint, ok = s.confirmSprint(w, r, nr.SprintID); !ok {
+				return
+			}
+		}
+
 		anonymous, discussion := source.AnonymousItems, source.DiscussionPhase
 		next, err := s.RetroDataSvc.CreateRetro(ctx, sessionUserID, source.TeamID, nr.RetroName, source.JoinCode,
 			source.FacilitatorCode, source.MaxVotes, source.BrainstormVisibility, source.PhaseAutoAdvance,
@@ -96,6 +107,12 @@ func (s *Service) handleRetroNext() http.HandlerFunc {
 				zap.String("session_user_id", sessionUserID))
 			web.Failure(w, http.StatusInternalServerError, err)
 			return
+		}
+		if sprint != nil {
+			if err := s.ProjectDataSvc.SetRetroSprint(ctx, next.ID, sprint.ProjectID, sprint.ID); err != nil {
+				s.sprintFailure(w, r, "set next retro sprint", err)
+				return
+			}
 		}
 
 		web.Success(w, http.StatusOK, next, nil)
