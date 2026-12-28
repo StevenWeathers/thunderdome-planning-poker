@@ -158,11 +158,12 @@
     send('current_item', { itemId });
   }
 
-  // moves on to the next item still to be shown, going back to any passed over, then to the whole review's feedback
-  function markPresented(item: SprintReviewItem) {
+  // done with the presented item: moves on to the next still to be shown, going back to any passed over, then to the
+  // whole review's feedback, which also ends its time box
+  function finish(item: SprintReviewItem, status: 'shown' | 'skipped') {
     const at = items.indexOf(item);
     const next = [...items.slice(at + 1), ...items.slice(0, at)].find(other => other.status === 'pending');
-    if (send('item_status', { itemId: item.id, status: 'shown' })) {
+    if (send('item_status', { itemId: item.id, status })) {
       present(next?.id ?? '');
     }
   }
@@ -590,11 +591,16 @@
                 {#if selected.id !== review.currentItemId}
                   <SolidButton onClick={() => present(selected.id)}>{$LL.sprintReviewPresent()}</SolidButton>
                 {:else}
-                  <SolidButton onClick={() => markPresented(selected)}>{$LL.sprintReviewMarkPresented()}</SolidButton>
+                  <SolidButton onClick={() => finish(selected, 'shown')}>{$LL.sprintReviewMarkPresented()}</SolidButton>
                 {/if}
                 {#each ['shown', 'skipped', 'pending'] as const as status (status)}
-                  <!-- the presented item is marked shown with the button above, which also moves on -->
-                  {#if selected.status !== status && !(status === 'shown' && selected.id === review.currentItemId)}
+                  {@const presented = selected.id === review.currentItemId}
+                  <!-- the presented item is marked shown with the button above, and can be skipped even if it was before -->
+                  {#if presented && status === 'skipped'}
+                    <HollowButton color="blue" onClick={() => finish(selected, 'skipped')}>
+                      {statusLabel(status)}
+                    </HollowButton>
+                  {:else if selected.status !== status && !(presented && status === 'shown')}
                     <HollowButton color="blue" onClick={() => send('item_status', { itemId: selected.id, status })}>
                       {statusLabel(status)}
                     </HollowButton>

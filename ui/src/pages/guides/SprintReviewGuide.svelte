@@ -176,8 +176,8 @@
       </li>
       <li>
         <strong>When an item is done with,</strong> choose Mark as presented. It is marked shown, and everyone following
-        moves to the next item not yet shown, or to the feedback on the whole review when none is left. Presenting an
-        item doesn't mark it shown by itself.
+        moves to the next item not yet shown, or to the feedback on the whole review when none is left. Choosing Skipped
+        moves on the same way, and either stops the item's timer. Presenting an item doesn't mark it shown by itself.
       </li>
       <li>
         <strong>They can also mark</strong> an item shown or skipped without presenting it, and add and remove items as they

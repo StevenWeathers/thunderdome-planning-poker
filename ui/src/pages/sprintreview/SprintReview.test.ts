@@ -80,6 +80,17 @@ describe('SprintReview', () => {
     user.delete();
   });
 
+  it.each(['pending', 'skipped'])('skips the presented item, which was %s, and moves on', async status => {
+    setup('a', { a: status, b: 'pending' });
+
+    await page.getByRole('button', { name: 'Skipped', exact: true }).click();
+
+    expect(sent()).toEqual([
+      ['item_status', { itemId: 'a', status: 'skipped' }],
+      ['current_item', { itemId: 'b' }],
+    ]);
+  });
+
   it.each([
     ['the next item still to be shown', 'b', { a: 'pending', b: 'pending', c: 'shown', d: 'pending' }, 'd'],
     ['an item passed over', 'b', { a: 'pending', b: 'pending', c: 'skipped' }, 'a'],
