@@ -345,6 +345,11 @@ export const notificationTypes: Record<string, NotificationType> = {
   RISK_COMMENTED: riskNotice((LL, actor, name) => LL.notificationRiskCommented({ actor, name })),
   RISK_COMMENT_MENTIONED: riskNotice((LL, actor) => LL.notificationItemMentioned({ actor })),
   RISK_COMMENT_REPLY: riskNotice((LL, actor) => LL.notificationItemReply({ actor })),
+  // changes to a risk the person watches
+  RISK_WATCHED_COMMENTED: riskNotice((LL, actor, name) => LL.notificationRiskWatchedCommented({ actor, name })),
+  RISK_RATED: riskNotice((LL, actor, name) => LL.notificationRiskRated({ actor, name })),
+  RISK_CLOSED: riskNotice((LL, actor, name) => LL.notificationRiskClosed({ actor, name })),
+  RISK_REOPENED: riskNotice((LL, actor, name) => LL.notificationRiskReopened({ actor, name })),
   SKETCHBOARD_COMMENTED: sketchboardComment((LL, actor) => LL.notificationSketchboardCommented({ actor })),
   SKETCHBOARD_COMMENT_MENTIONED: sketchboardComment((LL, actor) => LL.notificationItemMentioned({ actor })),
   SKETCHBOARD_COMMENT_REPLY: sketchboardComment((LL, actor) => LL.notificationItemReply({ actor })),

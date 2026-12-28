@@ -34,6 +34,10 @@ export type StoryData = {
   mentionable: () => { id: string; name: string }[];
   /** the stories that wait on a story, and the ones it waits on */
   relation: (hovered: string, id: string) => 'self' | 'waits-on' | 'blocks' | null;
+  /** how many wiki pages, diagrams and sketchboards a story lists, on boards that show them */
+  linkCount?: (id: string) => number;
+  /** changes when the links have, so that they are read again */
+  linksVersion?: () => number;
 };
 
 const key = Symbol('storyboardStoryData');

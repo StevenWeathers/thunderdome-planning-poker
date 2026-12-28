@@ -33,6 +33,7 @@
   });
   const value = (target: RiskSource) => `${target.kind}:${target.id}`;
   const linksRemoved = $derived(targets?.find(t => value(t) === choice)?.linksRemoved ?? 0);
+  const labelsRemoved = $derived(targets?.find(t => value(t) === choice)?.labelsRemoved ?? 0);
 
   function onSubmit(event: Event) {
     event.preventDefault();
@@ -77,6 +78,11 @@
         {#if linksRemoved > 0}
           <p class="mt-2 text-sm font-semibold text-red-700 dark:text-red-400" role="alert">
             {$LL.riskMoveRemovesLinks({ count: linksRemoved })}
+          </p>
+        {/if}
+        {#if labelsRemoved > 0}
+          <p class="mt-2 text-sm font-semibold text-red-700 dark:text-red-400" role="alert">
+            {$LL.riskMoveRemovesLabels({ count: labelsRemoved })}
           </p>
         {/if}
       </div>

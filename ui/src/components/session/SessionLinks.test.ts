@@ -1,5 +1,5 @@
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 import { describe, expect, it, vi } from 'vitest';
 import SessionLinks from './SessionLinks.svelte';
 
@@ -19,9 +19,10 @@ function setup(
     restricted?: number;
     targets?: object[];
     fail?: number;
+    menu?: boolean;
   } = {},
 ) {
-  const { canManage = false, links = [flow], restricted = 0, targets = [], fail } = options;
+  const { canManage = false, links = [flow], restricted = 0, targets = [], fail, menu = false } = options;
   const answer = (data: unknown) => Promise.resolve({ json: () => Promise.resolve({ data }) } as Response);
   const xfetch = vi.fn((url: string, init?: { method?: string; body?: unknown }) => {
     if (url.includes('/targets')) return answer(targets);
@@ -29,7 +30,7 @@ function setup(
     return answer({ links, restricted });
   });
   const notifications = { success: vi.fn(), danger: vi.fn() } as any;
-  const props = { basePath: '/api/retros/r1', canManage, xfetch: xfetch as any, notifications, version: 0 };
+  const props = { basePath: '/api/retros/r1', canManage, xfetch: xfetch as any, notifications, version: 0, menu };
   const view = render(SessionLinks, props);
 
   return { xfetch, notifications, view, props };
@@ -115,5 +116,70 @@ describe('session links', () => {
     await view.rerender({ ...props, version: 1 });
 
     await vi.waitFor(() => expect(xfetch).toHaveBeenCalledTimes(2));
+  });
+
+  describe('as a menu', () => {
+    const toggle = () => page.getByRole('button', { name: /^Links \(/ });
+    const link = () => page.getByRole('link', { name: 'Sign in flow' });
+
+    it('shows nothing until there is a link, even to facilitators', async () => {
+      const { xfetch } = setup({ menu: true, canManage: true, links: [] });
+
+      await vi.waitFor(() => expect(xfetch).toHaveBeenCalled());
+      await expect.element(page.getByTestId('session-links')).not.toBeInTheDocument();
+    });
+
+    it('counts the links, including those that cannot be opened, and lists them when opened', async () => {
+      setup({ menu: true, restricted: 1 });
+
+      await expect.element(toggle()).toHaveTextContent('Links (2)');
+      await expect.element(toggle()).toHaveAttribute('aria-expanded', 'false');
+      await expect.element(link()).not.toBeInTheDocument();
+
+      await toggle().click();
+
+      await expect.element(link()).toHaveAttribute('target', '_blank');
+      await expect.element(page.getByText("1 link you can't open")).toBeVisible();
+      await expect.element(page.getByRole('button', { name: 'Add link' })).not.toBeInTheDocument();
+    });
+
+    it('closes on Escape and returns focus to its button', async () => {
+      setup({ menu: true });
+
+      await toggle().click();
+      await link().element().focus();
+      await userEvent.keyboard('{Escape}');
+
+      await expect.element(link()).not.toBeInTheDocument();
+      await expect.element(toggle()).toHaveFocus();
+    });
+
+    it('closes on a click elsewhere', async () => {
+      setup({ menu: true });
+
+      await toggle().click();
+      await userEvent.click(document.body);
+
+      await expect.element(link()).not.toBeInTheDocument();
+    });
+
+    it('lets facilitators add another and remove', async () => {
+      const { xfetch } = setup({ menu: true, canManage: true });
+
+      await toggle().click();
+      await page.getByRole('button', { name: 'Remove Sign in flow' }).click();
+      expect(xfetch).toHaveBeenCalledWith('/api/retros/r1/links/a1', { method: 'DELETE' });
+
+      await page.getByRole('button', { name: 'Add link' }).click();
+      await expect.element(page.getByRole('searchbox')).toBeVisible();
+    });
+
+    it('opens the picker for an action kept elsewhere', async () => {
+      const { view } = setup({ menu: true, canManage: true, links: [] });
+
+      view.component.add();
+
+      await expect.element(page.getByRole('searchbox')).toBeVisible();
+    });
   });
 });

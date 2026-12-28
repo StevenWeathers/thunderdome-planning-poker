@@ -255,6 +255,17 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 				ConfirmFacilitator: s.StoryboardDataSvc.ConfirmStoryboardFacilitator,
 				Changed:            live.storyboard.LinksChanged,
 			})
+		// a story's links are managed by whoever may edit it
+		storyLinks := sessionlinkapi.Session{
+			Type: thunderdome.SessionTypeStoryboard, IDParam: "storyboardId",
+			ConfirmReader: s.linkReader(thunderdome.SessionTypeStoryboard),
+			ConfirmEditor: s.confirmStoryEditor, Changed: live.storyboard.LinksChanged,
+		}
+		s.linkAPI().RegisterStoryCountsRoute(router, prefix+"/api/storyboards/{storyboardId}",
+			s.linkGuards(nil), storyLinks)
+		storyLinks.StoryParam, storyLinks.ConfirmStory = "storyId", s.confirmStoryShown
+		s.linkAPI().RegisterRoutes(router, prefix+"/api/storyboards/{storyboardId}/stories/{storyId}",
+			s.linkGuards(s.storyboardUserOnly), storyLinks)
 		orgs.RegisterTeamStoryboardRoutes(router, prefix)
 		admins.RegisterCleanStoryboardRoute(router, prefix)
 		// Storyboard websocket

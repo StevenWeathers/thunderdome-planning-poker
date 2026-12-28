@@ -6,6 +6,7 @@
   import TextInput from '../forms/TextInput.svelte';
   import RichTextEditor from '../forms/RichTextEditor.svelte';
   import StoryColorSelector from './StoryColorSelector.svelte';
+  import CreateRiskFromItem from '../risk/CreateRiskFromItem.svelte';
   import { Archive, Link, Trash2 } from '@lucide/svelte';
   import { onMount, untrack } from 'svelte';
   import { sanitizeStoryboardPoints, storyboardPointsMaxLength } from './storyPoints';
@@ -31,6 +32,7 @@
   import StoryNotes from './StoryNotes.svelte';
   import StoryDependencies from './StoryDependencies.svelte';
   import ItemAttachments from '../workitem/ItemAttachments.svelte';
+  import SessionLinks from '../session/SessionLinks.svelte';
   import { itemLookupName } from '../workitem/itemLookups';
   import { AppConfig, appRoutes } from '../../config';
   import type { ItemLookup } from '../../types/workitem';
@@ -216,6 +218,9 @@
   const issueLinks = useIssueLinks();
   const storyData = useStoryData();
   const attachmentsAvailable = AppConfig.FeatureStoryboardAttachments === true;
+  const linksEnabled = AppConfig.FeatureWiki || AppConfig.FeatureDiagram || AppConfig.FeatureSketchboard;
+  // kept while it is the same story, so that edits to it don't read the links anew
+  const linksPath = $derived(`/api/storyboards/${storyData.storyboardId}/stories/${story.id}`);
 
   // the link opens the board with this story open, for sharing it with someone on the board
   function copyStoryLink() {
@@ -396,6 +401,9 @@
               <ActionsMenu ariaLabel={$LL.actions()} testId="story-actions" actions={menuActions} minWidthClass="min-w-48" iconSize="large" />
             </div>
           {/if}
+          <div class="flex justify-end empty:hidden">
+            <CreateRiskFromItem itemId={story.id} title={story.name?.trim() || htmlToText(story.content ?? '')} />
+          </div>
           <fieldset class="flex min-w-0 flex-col gap-5" disabled={viewOnly()}>
           <div>
             <label for="storyStatus" class="block text-gray-700 dark:text-gray-300 mb-2 text-lg">
@@ -498,6 +506,16 @@
             <StoryDependencies {story} {sendSocketEvent} />
             <StoryNotes {story} {sendSocketEvent} />
           </fieldset>
+          {#if linksEnabled && issueLinks && story.id}
+            <!-- beside the files rather than the details, whose sticky column would trap the picker -->
+            <SessionLinks
+              basePath={linksPath}
+              canManage={!viewOnly()}
+              version={storyData.linksVersion?.()}
+              xfetch={issueLinks.xfetch}
+              {notifications}
+            />
+          {/if}
           {#if attachmentsAvailable && issueLinks && story.id}
             <ItemAttachments
               xfetch={issueLinks.xfetch}
