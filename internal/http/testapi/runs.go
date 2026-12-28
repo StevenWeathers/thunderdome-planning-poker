@@ -351,3 +351,36 @@ func (s *Service) handleResultAttachmentUpload() http.HandlerFunc {
 		web.Success(w, http.StatusOK, attachment, nil)
 	}
 }
+
+// handleTestRunCaseAssign says who is to run a case
+//
+//	@Summary		Assign Test Run Case
+//	@Description	gives a case of an open run to a member of the project, who is notified, or to nobody with an empty userId
+//	@Tags			test
+//	@Accept			json
+//	@Produce		json
+//	@Param			projectId	path		string								true	"the project ID"
+//	@Param			runId		path		string								true	"the test run ID"
+//	@Param			caseId		path		string								true	"the test case ID"
+//	@Param			assignee	body		thunderdome.TestRunCaseAssignInput	true	"the assignee"
+//	@Success		200			{object}	http.standardJsonResponse{}
+//	@Failure		400			{object}	http.standardJsonResponse{}
+//	@Failure		404			{object}	http.standardJsonResponse{}
+//	@Failure		409			{object}	http.standardJsonResponse{}
+//	@Failure		500			{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/projects/{projectId}/test-runs/{runId}/cases/{caseId}/assignee [put]
+func (s *Service) handleTestRunCaseAssign() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		ids, ok := web.PathIDs(w, r, "projectId", "runId", "caseId")
+		if !ok {
+			return
+		}
+		input := thunderdome.TestRunCaseAssignInput{}
+		if !web.DecodeValid(w, r, &input) {
+			return
+		}
+		s.done(w, r, "assign test run case",
+			s.Data.AssignTestRunCase(r.Context(), ids[0], ids[1], ids[2], input.UserID, sessionUser(r)))
+	}
+}

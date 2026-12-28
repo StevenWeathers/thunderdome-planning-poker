@@ -9074,6 +9074,10 @@ const en: BaseTranslation = {
   testResultAsRead: 'The case as recorded',
   testCaseChanged: 'The case has changed. Read it again, then record the result.',
   testCaseChangedSinceRun: 'Changed since run',
+  testAssignedToMe: 'Assigned to me',
+  testUnassigned: 'Unassigned',
+  testAssignee: 'Who runs {name:string}',
+  notificationTestCaseAssigned: '{actor:string} assigned you to test {name:string}',
 };
 
 export default en;

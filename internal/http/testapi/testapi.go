@@ -43,6 +43,7 @@ type DataSvc interface {
 	ListTestResultAttachments(ctx context.Context, projectID string, runID string, resultID string) ([]*thunderdome.ItemAttachment, int64, error)
 	GetTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
 	DeleteTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string, attachmentID string, userID string, isAdmin bool) error
+	AssignTestRunCase(ctx context.Context, projectID string, runID string, caseID string, assigneeID string, actorID string) error
 	ListTestFolders(ctx context.Context, projectID string) ([]*thunderdome.TestFolder, error)
 	CreateTestFolder(ctx context.Context, projectID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	UpdateTestFolder(ctx context.Context, projectID string, folderID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)

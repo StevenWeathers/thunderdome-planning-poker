@@ -114,7 +114,9 @@ func (s *Service) ItemEmailClaim(
 			COALESCE(wp.id::text, wq.id::text, ''), COALESCE(wp.title, wq.title, ''),
 			COALESCE(mc.name, ''), COALESCE(to_char(mc.expiry_date, 'YYYY-MM-DD'), ''), COALESCE(org.name, ''),
 			COALESCE(c.data->>'userId', ''), COALESCE(rc.name, ''),
-			COALESCE(sr.id::text, ''), COALESCE(sr.name, ''), COALESCE(c.data->>'itemId', ''), c.email_attempts,
+			COALESCE(sr.id::text, ''), COALESCE(sr.name, ''), COALESCE(c.data->>'itemId', ''),
+			COALESCE(trc.run_id::text, ''), COALESCE(trc.case_id::text, ''),
+			CASE WHEN trc.run_id IS NULL THEN '' ELSE COALESCE(c.data->>'name', '') END, c.email_attempts,
 			-- whether there is still something to send, and someone to send it to
 			COALESCE(u.disabled IS NOT TRUE AND COALESCE(u.email, '') <> ''
 			AND ((i.id IS NOT NULL AND `+itemAudience("u", "c.user_id", "c.reference_id")+`)
@@ -131,6 +133,7 @@ func (s *Service) ItemEmailClaim(
 				OR (rt.id IS NOT NULL AND `+retroAudience("u", "c.user_id", "c.reference_id")+`)
 				OR (rc.id IS NOT NULL AND `+db.ReviewWriterCurrent("rc", "c.user_id")+`)
 				OR (sr.id IS NOT NULL AND `+sprintReviewAudience("u", "c.user_id", "c.reference_id")+`)
+				OR (trc.run_id IS NOT NULL AND `+testRunAudience("u", "c.user_id", "c.reference_id")+`)
 				OR org.id IS NOT NULL), FALSE)
 		FROM claimed c
 		JOIN thunderdome.users u ON u.id = c.user_id
@@ -162,6 +165,9 @@ func (s *Service) ItemEmailClaim(
 				WHERE rp.cycle_id = rc.id AND rp.reviewer_id = c.user_id AND rp.submitted_date IS NULL
 					AND CASE c.type WHEN $18 THEN rp.overdue_reminded_date ELSE rp.due_reminded_date END IS NOT NULL)
 		LEFT JOIN thunderdome.sprint_review sr ON sr.id = c.reference_id AND c.type = ANY($22::text[])
+		-- a case since given to someone else is let go
+		LEFT JOIN thunderdome.test_run_case trc ON trc.run_id = c.reference_id AND c.type = $23
+			AND trc.case_id = c.target_id AND trc.assignee_id = c.user_id
 		LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(c.data->>'actorId', '')::uuid
 		ORDER BY c.id`,
 		maxAttempts, fmt.Sprintf("%d seconds", int(retryDelay.Seconds())), limit,
@@ -178,7 +184,8 @@ func (s *Service) ItemEmailClaim(
 			thunderdome.NotificationTypeWikiPageVerifyExpiring, thunderdome.NotificationTypeWikiPageVerifyExpired,
 			thunderdome.NotificationTypeWikiApprovalRequested, thunderdome.NotificationTypeWikiApprovalDecided,
 			thunderdome.NotificationTypeWikiQuestionAnswered, thunderdome.NotificationTypeWikiAnswerAccepted,
-			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring), ItemEmailMaxAge,
+			thunderdome.NotificationTypeWikiQuestionMentioned, thunderdome.NotificationTypeOrgCredentialExpiring,
+			thunderdome.NotificationTypeTestCaseAssigned), ItemEmailMaxAge,
 		thunderdome.NotificationTypeRoadmapHealth, thunderdome.StoryboardNotificationTypes,
 		thunderdome.TeamNotificationTypes, thunderdome.RetroNotificationTypes, thunderdome.ItemNotificationTypes,
 		thunderdome.ProjectNotificationTypes, thunderdome.WikiNotificationTypes,
@@ -186,7 +193,7 @@ func (s *Service) ItemEmailClaim(
 		thunderdome.NotificationTypeOrgCredentialExpiring, thunderdome.ReviewReminderNotificationTypes,
 		thunderdome.NotificationTypeReviewOverdue, thunderdome.DiagramNotificationTypes,
 		thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
-		thunderdome.SprintReviewNotificationTypes,
+		thunderdome.SprintReviewNotificationTypes, thunderdome.NotificationTypeTestCaseAssigned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("item email claim query error: %w", err)
@@ -205,7 +212,8 @@ func (s *Service) ItemEmailClaim(
 			&q.OwnerDepartmentID, &q.OwnerOrgID, &q.RiskID, &q.RiskTitle, &q.SketchboardID, &q.SketchboardName, &q.StoryboardID, &q.StoryboardName, &q.StoryID, &q.StoryName,
 			&q.CheckinTeamID, &q.CheckinTeamName, &q.RetroID, &q.RetroName, &q.CheckinID, &q.CheckinDate,
 			&q.RetroItemID, &q.RetroActionID, &q.PageID, &q.PageTitle, &q.CredentialName, &q.CredentialExpiry,
-			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &q.SprintReviewID, &q.SprintReviewName, &q.SprintReviewItemID, &attempts, &sendable,
+			&q.OrganizationName, &q.ProfileUserID, &q.ReviewCycleName, &q.SprintReviewID, &q.SprintReviewName, &q.SprintReviewItemID,
+			&q.TestRunID, &q.TestCaseID, &q.TestCaseTitle, &attempts, &sendable,
 		); err != nil {
 			return nil, fmt.Errorf("item email claim scan error: %w", err)
 		}

@@ -8,6 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/notification"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
@@ -339,4 +340,46 @@ func TestTestRuns(t *testing.T) {
 
 	_, err = d.DB.ExecContext(ctx, `DELETE FROM thunderdome.project WHERE id = $1`, project)
 	assert.NoError(t, err, "a project with results can still be removed")
+}
+
+func TestTestAssignment(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	notices := &notification.Service{DB: d.DB, Logger: d.Logger}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	admin, member, outsider := insertUser(t, d), insertUser(t, d), insertUser(t, d)
+	project := f.teamProject
+	_, err := d.DB.ExecContext(ctx, `UPDATE thunderdome.users SET type = 'REGISTERED' WHERE id = $1`, member)
+	require.NoError(t, err)
+	for user, role := range map[string]string{admin: "ADMIN", member: "MEMBER"} {
+		_, err := d.DB.ExecContext(ctx,
+			`INSERT INTO thunderdome.project_user (project_id, user_id, role) VALUES ($1, $2, $3)`, project, user, role)
+		require.NoError(t, err)
+	}
+	testCase, err := items.CreateTestCase(ctx, project, admin, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+	plan, err := items.CreateTestPlan(ctx, project, thunderdome.TestPlanInput{Name: "Smoke", CaseIDs: []string{testCase.ID}})
+	require.NoError(t, err)
+	run, err := items.CreateTestRun(ctx, project, plan.ID, admin, thunderdome.TestRunInput{})
+	require.NoError(t, err)
+
+	err = items.AssignTestRunCase(ctx, project, run.ID, testCase.ID, outsider, admin)
+	assert.ErrorIs(t, err, thunderdome.ErrItemAssigneeInvalid)
+	require.NoError(t, items.AssignTestRunCase(ctx, project, run.ID, testCase.ID, member, admin))
+
+	run, err = items.GetTestRun(ctx, project, run.ID)
+	require.NoError(t, err)
+	assert.Equal(t, member, run.Cases[0].AssigneeID)
+
+	listed, err := notices.GetUserNotifications(ctx, member, true, true)
+	require.NoError(t, err)
+	require.Len(t, listed, 1)
+	assert.Equal(t, thunderdome.NotificationTypeTestCaseAssigned, listed[0].Type)
+	assert.Equal(t, "Pay", listed[0].Data["name"])
+
+	require.NoError(t, items.AssignTestRunCase(ctx, project, run.ID, testCase.ID, "", admin))
+	listed, err = notices.GetUserNotifications(ctx, member, true, true)
+	require.NoError(t, err)
+	assert.Empty(t, listed, "a notice of what is no longer theirs goes")
 }

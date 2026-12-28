@@ -9242,6 +9242,10 @@ const fr: Translation = {
   testResultAsRead: "Le cas tel qu'enregistré",
   testCaseChanged: 'Le cas a changé. Relisez-le puis enregistrez le résultat.',
   testCaseChangedSinceRun: "Modifié depuis l'exécution",
+  testAssignedToMe: 'Qui me sont attribués',
+  testUnassigned: 'Non attribué',
+  testAssignee: 'Qui exécute {name:string}',
+  notificationTestCaseAssigned: '{actor:string} vous a demandé de tester {name:string}',
 };
 
 export default fr;

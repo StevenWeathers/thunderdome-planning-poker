@@ -150,6 +150,14 @@ type TestRunCase struct {
 	// Status is the latest result, empty while not run
 	Status     string     `json:"status"`
 	RecordedAt *time.Time `json:"recordedAt"`
+	// who is to run it, empty when nobody
+	AssigneeID   string `json:"assigneeId"`
+	AssigneeName string `json:"assigneeName"`
+}
+
+// TestRunCaseAssignInput names who is to run a case, empty for nobody
+type TestRunCaseAssignInput struct {
+	UserID string `json:"userId" validate:"omitempty,uuid"`
 }
 
 // TestRunCasesInput names cases to add to a run

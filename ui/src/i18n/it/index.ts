@@ -9193,6 +9193,10 @@ const it: Translation = {
   testResultAsRead: "Il caso com'era alla registrazione",
   testCaseChanged: 'Il caso è cambiato. Rileggilo e poi registra il risultato.',
   testCaseChangedSinceRun: "Modificato dopo l'esecuzione",
+  testAssignedToMe: 'Assegnati a me',
+  testUnassigned: 'Non assegnato',
+  testAssignee: 'Chi esegue {name:string}',
+  notificationTestCaseAssigned: '{actor:string} ti ha assegnato il test {name:string}',
 };
 
 export default it;

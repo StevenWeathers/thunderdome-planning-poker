@@ -155451,6 +155451,90 @@ const docTemplate = `{
                 ]
             }
         },
+        "/projects/{projectId}/test-runs/{runId}/cases/{caseId}/assignee": {
+            "put": {
+                "description": "gives a case of an open run to a member of the project, who is notified, or to nobody with an empty userId",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "test"
+                ],
+                "summary": "Assign Test Run Case",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the test run ID",
+                        "name": "runId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the test case ID",
+                        "name": "caseId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "the assignee",
+                        "name": "assignee",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/thunderdome.TestRunCaseAssignInput"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/test-runs/{runId}/cases/{caseId}/results": {
             "post": {
                 "description": "records a case as passed, failed, blocked or skipped. Refused with TEST_CASE_CHANGED when the case\nchanged since the revision sent.",
@@ -238838,6 +238922,13 @@ const docTemplate = `{
         "thunderdome.TestRunCase": {
             "type": "object",
             "properties": {
+                "assigneeId": {
+                    "description": "who is to run it, empty when nobody",
+                    "type": "string"
+                },
+                "assigneeName": {
+                    "type": "string"
+                },
                 "caseId": {
                     "type": "string"
                 },
@@ -238852,6 +238943,14 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "title": {
+                    "type": "string"
+                }
+            }
+        },
+        "thunderdome.TestRunCaseAssignInput": {
+            "type": "object",
+            "properties": {
+                "userId": {
                     "type": "string"
                 }
             }

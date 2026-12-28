@@ -147,6 +147,10 @@ func (s *Service) GetUserNotifications(
 				FROM thunderdome.sprint_review sr
 				LEFT JOIN thunderdome.users actor ON actor.id = NULLIF(n.data->>'actorId', '')::uuid
 				WHERE sr.id = n.reference_id AND n.type = ANY($37::text[])
+			), '{}') || COALESCE((
+				SELECT jsonb_strip_nulls(jsonb_build_object('actor', actor.name))
+				FROM thunderdome.users actor
+				WHERE actor.id = NULLIF(n.data->>'actorId', '')::uuid AND n.type = $38
 			), '{}'), n.read_date IS NOT NULL, n.created_date, n.expire_date
 		FROM thunderdome.notification n
 		JOIN thunderdome.users u ON u.id = n.user_id
@@ -176,6 +180,10 @@ func (s *Service) GetUserNotifications(
 					SELECT 1 FROM thunderdome.risk rk WHERE rk.id = n.reference_id AND rk.project_id IS NOT NULL))
 				AND `+riskAudience("u", "n.user_id", "n.reference_id")+`
 			WHEN n.type = ANY($37::text[]) THEN `+sprintReviewAudience("u", "n.user_id", "n.reference_id")+`
+			-- a case of a run stays listed while it is the user's
+			WHEN n.type = $38 THEN $3::boolean AND `+testRunAudience("u", "n.user_id", "n.reference_id")+`
+				AND EXISTS (SELECT 1 FROM thunderdome.test_run_case rc
+					WHERE rc.run_id = n.reference_id AND rc.case_id = n.target_id AND rc.assignee_id = n.user_id)
 			WHEN n.type = ANY($22::text[]) THEN EXISTS (
 				SELECT 1 FROM thunderdome.active_organization_user ou
 				JOIN thunderdome.organization o ON o.id = ou.organization_id
@@ -292,7 +300,7 @@ func (s *Service) GetUserNotifications(
 		thunderdome.NotificationTypeSupportTicketResolved,
 		thunderdome.NotificationTypePublicLinkLocked,
 		thunderdome.DiagramNotificationTypes, thunderdome.SketchboardNotificationTypes, thunderdome.RiskNotificationTypes,
-		thunderdome.SprintReviewNotificationTypes,
+		thunderdome.SprintReviewNotificationTypes, thunderdome.NotificationTypeTestCaseAssigned,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("get user notifications error: %w", err)

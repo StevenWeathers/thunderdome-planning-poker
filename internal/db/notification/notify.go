@@ -83,6 +83,12 @@ func projectAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.project WHERE project.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
 }
 
+// testRunAudience is everyone who can open the test run's project, and admins, unless it is archived
+func testRunAudience(users string, userID string, ref string) string {
+	return `EXISTS (SELECT 1 FROM thunderdome.test_run tr JOIN thunderdome.project ON project.id = tr.project_id
+		WHERE tr.id = ` + ref + ` AND ` + project.Active + ` AND (` + users + `.type = 'ADMIN' OR ` + project.VisibleTo(userID) + `))`
+}
+
 // diagramAudience is everyone who works in what owns the diagram, and admins, unless its project is archived
 func diagramAudience(users string, userID string, ref string) string {
 	return `EXISTS (SELECT 1 FROM thunderdome.diagram r WHERE r.id = ` + ref + `
@@ -160,6 +166,8 @@ func audienceOf(notificationType string) (audience, error) {
 		return sketchboardAudience, nil
 	case slices.Contains(thunderdome.RiskNotificationTypes, notificationType):
 		return riskAudience, nil
+	case notificationType == thunderdome.NotificationTypeTestCaseAssigned:
+		return testRunAudience, nil
 	case slices.Contains(thunderdome.ProjectNotificationTypes, notificationType):
 		return projectAudience, nil
 	case notificationType == thunderdome.NotificationTypeWikiPageDeleted:
