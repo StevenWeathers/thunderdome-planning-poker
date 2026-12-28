@@ -9333,7 +9333,7 @@ const de: Translation = {
     '<strong>Bringt Fertiges mit:</strong> Aus einem Sprint oder Projekt, eingetippt oder importiert',
   landingSprintReviewItems: '<strong>Bringt Fertiges mit:</strong> Eingetippt oder importiert',
   landingSprintReviewPresent:
-    '<strong>Gemeinsam präsentieren:</strong> Alle treten per Link bei und folgen Eintrag für Eintrag',
+    '<strong>Gemeinsam präsentieren:</strong> Alle treten per Link bei und gehen weiter, sobald ein Eintrag als vorgestellt markiert ist',
   landingSprintReviewFollowUpProjects:
     '<strong>Dranbleiben:</strong> Feedback wird zu Action Items oder Work Items im Backlog',
   landingSprintReviewFollowUp: '<strong>Dranbleiben:</strong> Feedback wird zu Action Items für das Team',
@@ -9364,6 +9364,10 @@ const de: Translation = {
   pricingSprintReviewFreeItemsNoFiles: 'Eingetippte Einträge',
   landingProjectsCeremoniesReviews:
     '<strong>Verbundene Zeremonien:</strong> Schätzt Work Items im Planning Poker und verknüpft Retrospektiven, Sprint Reviews und Storyboards',
+  sprintReviewLandingMoveOn:
+    '<strong>Weiter mit einem Klick:</strong> „Als vorgestellt markieren“ bringt alle Folgenden zum nächsten noch nicht gezeigten Eintrag',
+  sprintReviewLandingKeepWriting:
+    '<strong>Niemand wird unterbrochen:</strong> Wer gerade kommentiert, bleibt dort, bis er bereit ist',
 };
 
 export default de;

@@ -9271,7 +9271,7 @@ const it: Translation = {
     '<strong>Porta il lavoro finito:</strong> da uno sprint o progetto, digitato o importato',
   landingSprintReviewItems: '<strong>Porta il lavoro finito:</strong> digitato o importato',
   landingSprintReviewPresent:
-    '<strong>Presentate insieme:</strong> tutti entrano con un link e seguono elemento per elemento',
+    '<strong>Presentate insieme:</strong> tutti entrano con un link e vanno avanti quando un elemento è segnato come presentato',
   landingSprintReviewFollowUpProjects:
     '<strong>Dai seguito:</strong> i feedback diventano azioni o elementi del backlog',
   landingSprintReviewFollowUp: '<strong>Dai seguito:</strong> i feedback diventano azioni per il team',
@@ -9302,6 +9302,10 @@ const it: Translation = {
   pricingSprintReviewFreeItemsNoFiles: 'Elementi digitati a mano',
   landingProjectsCeremoniesReviews:
     '<strong>Cerimonie collegate:</strong> stima gli elementi con il Planning Poker e collega retrospettive, Sprint Review e storyboard',
+  sprintReviewLandingMoveOn:
+    '<strong>Avanti con un clic:</strong> «Segna come presentato» porta chi segue al prossimo elemento non ancora mostrato',
+  sprintReviewLandingKeepWriting:
+    '<strong>Nessuno viene interrotto:</strong> chi sta scrivendo un commento resta dov’è finché non è pronto',
 };
 
 export default it;

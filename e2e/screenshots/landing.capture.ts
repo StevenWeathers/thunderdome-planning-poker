@@ -666,13 +666,15 @@ test("sprint review", async () => {
   const { items } = await current();
   const item = items.find((i) => i.title === "Pay with a saved card");
   await sendEvents(facilitator, socket, [
-    { type: "item_status", value: { itemId: items[0].id, status: "shown" } },
     {
       type: "item_details",
       value: { itemId: item.id, presenterId: p("jordan").id, timeboxMinutes: 10 },
     },
-    { type: "current_item", value: { itemId: item.id } },
+    { type: "current_item", value: { itemId: items[0].id } },
   ]);
+  // marking the first item as presented moves everyone on to the next
+  await fp.getByRole("button", { name: "Mark as presented" }).click();
+  await expect.poll(async () => (await current()).currentItemId).toBe(item.id);
 
   const said: [PersonKey, string][] = [
     ["riley", "Customers have been asking for this for months. Can they remove a card too?"],

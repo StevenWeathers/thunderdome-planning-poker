@@ -9125,7 +9125,8 @@ const fa: Translation = {
   landingSprintReviewItemsProjects:
     '<strong>کارهای تمام‌شده را بیاورید:</strong> از اسپرینت یا پروژه، با تایپ یا درون‌ریزی',
   landingSprintReviewItems: '<strong>کارهای تمام‌شده را بیاورید:</strong> با تایپ یا درون‌ریزی',
-  landingSprintReviewPresent: '<strong>ارائهٔ گروهی:</strong> همه با پیوند می‌پیوندند و مورد به مورد همراه می‌شوند',
+  landingSprintReviewPresent:
+    '<strong>ارائهٔ گروهی:</strong> همه با پیوند می‌پیوندند و با علامت‌گذاری هر مورد به‌عنوان ارائه‌شده جلو می‌روند',
   landingSprintReviewFollowUpProjects:
     '<strong>پیگیری کنید:</strong> بازخورد به اقدام یا مورد کاری در بک‌لاگ تبدیل می‌شود',
   landingSprintReviewFollowUp: '<strong>پیگیری کنید:</strong> بازخورد به اقدام‌های تیم تبدیل می‌شود',
@@ -9156,6 +9157,10 @@ const fa: Translation = {
   pricingSprintReviewFreeItemsNoFiles: 'موارد تایپ‌شده',
   landingProjectsCeremoniesReviews:
     '<strong>آیین‌های متصل:</strong> موارد کاری را در پلنینگ پوکر برآورد کنید و رتروسپکتیوها، بازبینی‌های اسپرینت و استوری‌بوردها را پیوند دهید',
+  sprintReviewLandingMoveOn:
+    '<strong>با یک کلیک جلو بروید:</strong> «علامت‌گذاری به‌عنوان ارائه‌شده» همهٔ همراهان را به مورد بعدیِ نمایش‌داده‌نشده می‌برد',
+  sprintReviewLandingKeepWriting:
+    '<strong>حرف کسی قطع نمی‌شود:</strong> هر کس در حال نوشتن نظر باشد تا وقتی آماده شود همان‌جا می‌ماند',
 };
 
 export default fa;

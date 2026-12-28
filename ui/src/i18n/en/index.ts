@@ -9153,7 +9153,7 @@ const en: BaseTranslation = {
     '<strong>Bring what was finished:</strong> From a sprint or a project, typed in or imported',
   landingSprintReviewItems: '<strong>Bring what was finished:</strong> Typed in or imported',
   landingSprintReviewPresent:
-    '<strong>Present together:</strong> Everyone joins by link and follows along, item by item',
+    '<strong>Present together:</strong> Everyone joins by link and moves on as each item is marked as presented',
   landingSprintReviewFollowUpProjects:
     '<strong>Follow through:</strong> Feedback becomes action items, or work items in the backlog',
   landingSprintReviewFollowUp: '<strong>Follow through:</strong> Feedback becomes action items for the team',
@@ -9184,6 +9184,10 @@ const en: BaseTranslation = {
   pricingSprintReviewFreeItemsNoFiles: 'Items typed by hand',
   landingProjectsCeremoniesReviews:
     '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives, Sprint Reviews and storyboards',
+  sprintReviewLandingMoveOn:
+    '<strong>Move on in one click:</strong> “Mark as presented” takes everyone following to the next item not yet shown',
+  sprintReviewLandingKeepWriting:
+    '<strong>No one is cut off:</strong> Anyone writing a comment stays put until they are ready to move',
 };
 
 export default en;

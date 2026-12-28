@@ -44,6 +44,12 @@ describe('Landing page Sprint Reviews', () => {
       .toHaveAttribute('href', '/sprint-reviews');
   });
 
+  it('says everyone moves on as items are marked as presented', async () => {
+    render(Landing, { xfetch });
+
+    await expect.element(page.getByText(/moves on as each item is marked as presented/)).toBeInTheDocument();
+  });
+
   it('names Sprint Reviews where the ceremonies are listed', async () => {
     render(Landing, { xfetch });
 

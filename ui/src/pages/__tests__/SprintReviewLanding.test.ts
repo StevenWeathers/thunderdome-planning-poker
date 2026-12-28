@@ -63,6 +63,13 @@ describe('Sprint Review Landing page', () => {
     }
   });
 
+  it('says how a facilitator moves everyone on, without interrupting anyone', async () => {
+    render(SprintReviewLanding);
+
+    await expect.element(page.getByText(/Mark as presented.*next item not yet shown/)).toBeInTheDocument();
+    await expect.element(page.getByText(/Anyone writing a comment stays put/)).toBeInTheDocument();
+  });
+
   it('marks what needs a paid plan', async () => {
     render(SprintReviewLanding);
 

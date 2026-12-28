@@ -9324,7 +9324,7 @@ const fr: Translation = {
     '<strong>Apportez le travail terminé :</strong> depuis un sprint ou un projet, saisi ou importé',
   landingSprintReviewItems: '<strong>Apportez le travail terminé :</strong> saisi ou importé',
   landingSprintReviewPresent:
-    '<strong>Présentez ensemble :</strong> chacun rejoint par un lien et suit élément par élément',
+    '<strong>Présentez ensemble :</strong> chacun rejoint par un lien et avance quand un élément est marqué comme présenté',
   landingSprintReviewFollowUpProjects:
     '<strong>Donnez suite :</strong> les retours deviennent des actions ou des éléments du backlog',
   landingSprintReviewFollowUp: '<strong>Donnez suite :</strong> les retours deviennent des actions pour l’équipe',
@@ -9355,6 +9355,10 @@ const fr: Translation = {
   pricingSprintReviewFreeItemsNoFiles: 'Éléments saisis à la main',
   landingProjectsCeremoniesReviews:
     '<strong>Cérémonies reliées :</strong> estimez les éléments en Planning Poker et liez rétrospectives, revues de sprint et storyboards',
+  sprintReviewLandingMoveOn:
+    '<strong>Avancez en un clic :</strong> « Marquer comme présenté » amène ceux qui suivent à l’élément suivant pas encore montré',
+  sprintReviewLandingKeepWriting:
+    '<strong>Personne n’est interrompu :</strong> qui rédige un commentaire reste en place jusqu’à ce qu’il soit prêt',
 };
 
 export default fr;

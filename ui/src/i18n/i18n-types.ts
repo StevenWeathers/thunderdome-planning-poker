@@ -36101,7 +36101,7 @@ type RootTranslation = {
 	 */
 	landingSprintReviewItems: string
 	/**
-	 * <​s​t​r​o​n​g​>​P​r​e​s​e​n​t​ ​t​o​g​e​t​h​e​r​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​o​n​e​ ​j​o​i​n​s​ ​b​y​ ​l​i​n​k​ ​a​n​d​ ​f​o​l​l​o​w​s​ ​a​l​o​n​g​,​ ​i​t​e​m​ ​b​y​ ​i​t​e​m
+	 * <​s​t​r​o​n​g​>​P​r​e​s​e​n​t​ ​t​o​g​e​t​h​e​r​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​o​n​e​ ​j​o​i​n​s​ ​b​y​ ​l​i​n​k​ ​a​n​d​ ​m​o​v​e​s​ ​o​n​ ​a​s​ ​e​a​c​h​ ​i​t​e​m​ ​i​s​ ​m​a​r​k​e​d​ ​a​s​ ​p​r​e​s​e​n​t​e​d
 	 */
 	landingSprintReviewPresent: string
 	/**
@@ -36204,6 +36204,14 @@ type RootTranslation = {
 	 * <​s​t​r​o​n​g​>​C​o​n​n​e​c​t​e​d​ ​c​e​r​e​m​o​n​i​e​s​:​<​/​s​t​r​o​n​g​>​ ​P​o​i​n​t​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​a​n​d​ ​l​i​n​k​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s
 	 */
 	landingProjectsCeremoniesReviews: string
+	/**
+	 * <​s​t​r​o​n​g​>​M​o​v​e​ ​o​n​ ​i​n​ ​o​n​e​ ​c​l​i​c​k​:​<​/​s​t​r​o​n​g​>​ ​“​M​a​r​k​ ​a​s​ ​p​r​e​s​e​n​t​e​d​”​ ​t​a​k​e​s​ ​e​v​e​r​y​o​n​e​ ​f​o​l​l​o​w​i​n​g​ ​t​o​ ​t​h​e​ ​n​e​x​t​ ​i​t​e​m​ ​n​o​t​ ​y​e​t​ ​s​h​o​w​n
+	 */
+	sprintReviewLandingMoveOn: string
+	/**
+	 * <​s​t​r​o​n​g​>​N​o​ ​o​n​e​ ​i​s​ ​c​u​t​ ​o​f​f​:​<​/​s​t​r​o​n​g​>​ ​A​n​y​o​n​e​ ​w​r​i​t​i​n​g​ ​a​ ​c​o​m​m​e​n​t​ ​s​t​a​y​s​ ​p​u​t​ ​u​n​t​i​l​ ​t​h​e​y​ ​a​r​e​ ​r​e​a​d​y​ ​t​o​ ​m​o​v​e
+	 */
+	sprintReviewLandingKeepWriting: string
 }
 
 export type TranslationFunctions = {
@@ -71081,7 +71089,7 @@ What it does
 	 */
 	landingSprintReviewItems: () => LocalizedString
 	/**
-	 * <strong>Present together:</strong> Everyone joins by link and follows along, item by item
+	 * <strong>Present together:</strong> Everyone joins by link and moves on as each item is marked as presented
 	 */
 	landingSprintReviewPresent: () => LocalizedString
 	/**
@@ -71184,6 +71192,14 @@ What it does
 	 * <strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives, Sprint Reviews and storyboards
 	 */
 	landingProjectsCeremoniesReviews: () => LocalizedString
+	/**
+	 * <strong>Move on in one click:</strong> “Mark as presented” takes everyone following to the next item not yet shown
+	 */
+	sprintReviewLandingMoveOn: () => LocalizedString
+	/**
+	 * <strong>No one is cut off:</strong> Anyone writing a comment stays put until they are ready to move
+	 */
+	sprintReviewLandingKeepWriting: () => LocalizedString
 }
 
 export type Formatters = {}

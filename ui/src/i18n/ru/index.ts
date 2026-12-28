@@ -9199,7 +9199,7 @@ const ru: Translation = {
   landingSprintReviewItemsProjects: '<strong>Добавьте сделанное:</strong> из спринта или проекта, вручную или импортом',
   landingSprintReviewItems: '<strong>Добавьте сделанное:</strong> вручную или импортом',
   landingSprintReviewPresent:
-    '<strong>Показывайте вместе:</strong> все подключаются по ссылке и следят за каждым пунктом',
+    '<strong>Показывайте вместе:</strong> все подключаются по ссылке и идут дальше, когда задача отмечена как показанная',
   landingSprintReviewFollowUpProjects:
     '<strong>Доводите до дела:</strong> отзывы становятся задачами команды или элементами бэклога',
   landingSprintReviewFollowUp: '<strong>Доводите до дела:</strong> отзывы становятся задачами команды',
@@ -9229,6 +9229,10 @@ const ru: Translation = {
   pricingSprintReviewFreeItemsNoFiles: 'Пункты, введённые вручную',
   landingProjectsCeremoniesReviews:
     '<strong>Связанные ритуалы:</strong> оценивайте задачи в Planning Poker и связывайте ретроспективы, обзоры спринта и сторибоарды',
+  sprintReviewLandingMoveOn:
+    '<strong>Дальше в один клик:</strong> «Отметить как показанную» переводит всех следящих к следующей непоказанной задаче',
+  sprintReviewLandingKeepWriting:
+    '<strong>Никого не прерывают:</strong> тот, кто пишет комментарий, остаётся на месте, пока не будет готов',
 };
 
 export default ru;
