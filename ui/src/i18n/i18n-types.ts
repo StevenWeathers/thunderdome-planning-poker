@@ -97,6 +97,14 @@ type RootTranslation = {
 	 */
 	activeRetroUsers: string
 	/**
+	 * A​c​t​i​v​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	activeSprintReviews: string
+	/**
+	 * A​c​t​i​v​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​U​s​e​r​s
+	 */
+	activeSprintReviewUsers: string
+	/**
 	 * A​c​t​i​v​e​ ​S​t​o​r​y​b​o​a​r​d​s
 	 */
 	activeStoryboards: string
@@ -225,6 +233,10 @@ type RootTranslation = {
 	 * N​e​w​ ​r​e​t​r​o​s
 	 */
 	adminTrendsNewRetros: string
+	/**
+	 * N​e​w​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	adminTrendsNewSprintReviews: string
 	/**
 	 * N​e​w​ ​s​t​o​r​y​b​o​a​r​d​s
 	 */
@@ -24421,6 +24433,14 @@ type RootTranslation = {
 	 */
 	adminStatFeedbackPosts: string
 	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​I​t​e​m​s
+	 */
+	adminStatSprintReviewItems: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​F​e​e​d​b​a​c​k
+	 */
+	adminStatSprintReviewFeedback: string
+	/**
 	 * I​n​c​i​d​e​n​t​s
 	 */
 	adminStatIncidents: string
@@ -35885,6 +35905,14 @@ export type TranslationFunctions = {
 	 */
 	activeRetroUsers: () => LocalizedString
 	/**
+	 * Active Sprint Reviews
+	 */
+	activeSprintReviews: () => LocalizedString
+	/**
+	 * Active Sprint Review Users
+	 */
+	activeSprintReviewUsers: () => LocalizedString
+	/**
 	 * Active Storyboards
 	 */
 	activeStoryboards: () => LocalizedString
@@ -36012,6 +36040,10 @@ export type TranslationFunctions = {
 	 * New retros
 	 */
 	adminTrendsNewRetros: () => LocalizedString
+	/**
+	 * New Sprint Reviews
+	 */
+	adminTrendsNewSprintReviews: () => LocalizedString
 	/**
 	 * New storyboards
 	 */
@@ -59403,6 +59435,14 @@ What it does
 	 * Feedback Posts
 	 */
 	adminStatFeedbackPosts: () => LocalizedString
+	/**
+	 * Sprint Review Items
+	 */
+	adminStatSprintReviewItems: () => LocalizedString
+	/**
+	 * Sprint Review Feedback
+	 */
+	adminStatSprintReviewFeedback: () => LocalizedString
 	/**
 	 * Incidents
 	 */
