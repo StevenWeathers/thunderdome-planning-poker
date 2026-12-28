@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 
 import ProjectTestCase from './ProjectTestCase.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 const answer = (data: unknown, meta: unknown = {}) => Promise.resolve(new Response(JSON.stringify({ data, meta })));
 
@@ -58,6 +59,27 @@ describe('ProjectTestCase', () => {
     await expect.element(page.getByTestId('test-preconditions-text')).toHaveTextContent('An account');
     await expect.element(page.getByTestId('test-step')).toHaveTextContent('Open the page');
     await expect.element(page.getByTestId('test-step')).toHaveTextContent('A form');
+  });
+
+  it('lists the files of the case', async () => {
+    AppConfig.FeatureProjectAttachments = true;
+    const xfetch = server();
+    const files = {
+      attachments: [{ id: 'a1', name: 'trace.txt', size: 5, createdBy: null, createdAt: '2026-01-01T00:00:00Z' }],
+      usedBytes: 5,
+      limitBytes: 100,
+      maxFileBytes: 50,
+      canUpload: true,
+    };
+    const answerCase = xfetch.getMockImplementation()!;
+    xfetch.mockImplementation((url, options) =>
+      url.endsWith('/attachments') ? answer(files) : answerCase(url, options),
+    );
+    show('c1', xfetch);
+
+    await expect.element(page.getByRole('link', { name: 'trace.txt' })).toBeInTheDocument();
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/test-cases/c1/attachments');
+    AppConfig.FeatureProjectAttachments = false;
   });
 
   it('writes a new case', async () => {

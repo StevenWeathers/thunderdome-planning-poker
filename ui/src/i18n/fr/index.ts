@@ -9203,6 +9203,7 @@ const fr: Translation = {
   testStepExpected: 'Résultat attendu',
   testStepActionNumber: 'Action de l’étape {number:number}',
   testStepExpectedNumber: 'Résultat attendu de l’étape {number:number}',
+  storageKindTestAttachment: 'Pièces jointes des cas de test',
 };
 
 export default fr;

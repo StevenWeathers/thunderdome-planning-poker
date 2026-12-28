@@ -10,6 +10,7 @@ import (
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/workitem"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/sanitize"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/storage"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
 )
 
@@ -142,5 +143,66 @@ func TestTestCases(t *testing.T) {
 		assert.Contains(t, off, thunderdome.ProjectFeatureTests)
 		on := thunderdome.NewProjectDisabledFeatures(nil, []string{thunderdome.ProjectFeatureTests})
 		assert.NotContains(t, on, thunderdome.ProjectFeatureTests)
+	})
+}
+
+func TestTestCaseFiles(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	files, err := storage.NewFilesystem(storage.FilesystemConfig{Path: t.TempDir()})
+	require.NoError(t, err)
+	blobs := storage.NewWithBackends(storage.Filesystem, files)
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(), Storage: blobs}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user, other := insertUser(t, d), insertUser(t, d)
+	project := f.teamProject
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "With files"})
+	require.NoError(t, err)
+	file, err := thunderdome.NewItemAttachmentFile("notes.txt", []byte("hello"), 1<<20)
+	require.NoError(t, err)
+
+	attachment, err := items.CreateTestCaseAttachment(ctx, project, testCase.ID, user, file, 8)
+	require.NoError(t, err)
+	_, err = items.CreateTestCaseAttachment(ctx, project, testCase.ID, user, file, 8)
+	assert.ErrorIs(t, err, thunderdome.ErrAttachmentQuotaReached)
+
+	read, err := items.GetTestCase(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	assert.Equal(t, 2, read.Revision, "a file is part of what a tester reads")
+
+	list, used, err := items.ListTestCaseAttachments(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	require.Len(t, list, 1)
+	assert.Equal(t, int64(5), used)
+	_, data, err := items.GetTestCaseAttachment(ctx, project, testCase.ID, attachment.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "hello", string(data))
+	_, _, err = items.GetTestCaseAttachment(ctx, f.orgProject, testCase.ID, attachment.ID)
+	assert.ErrorIs(t, err, thunderdome.ErrAttachmentNotFound)
+
+	err = items.DeleteTestCaseAttachment(ctx, project, testCase.ID, attachment.ID, other, false)
+	assert.ErrorIs(t, err, thunderdome.ErrAttachmentForbidden)
+	require.NoError(t, items.DeleteTestCaseAttachment(ctx, project, testCase.ID, attachment.ID, other, true))
+
+	t.Run("an image a case shows is kept when unused ones are removed", func(t *testing.T) {
+		image := func() string {
+			return insertID(t, d, `INSERT INTO thunderdome.project_image (project_id, content_type, size, data, created_at)
+				VALUES ($1, 'image/png', 1, '\x00', NOW() - INTERVAL '2 days') RETURNING id`, project)
+		}
+		used, unused := image(), image()
+		_, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{
+			Title: "Pictured",
+			Steps: []thunderdome.TestStep{{Action: `<p><img src="/api/projects/` + project + `/images/` + used + `"></p>`}},
+		})
+		require.NoError(t, err)
+		// uploading removes what nothing uses
+		_, err = items.CreateImage(ctx, project, user, thunderdome.ProjectImage{ContentType: "image/png", Data: []byte{0}},
+			thunderdome.ProjectImagesMaxTotalBytes)
+		require.NoError(t, err)
+
+		_, err = items.GetImage(ctx, project, used)
+		assert.NoError(t, err)
+		_, err = items.GetImage(ctx, project, unused)
+		assert.ErrorIs(t, err, thunderdome.ErrImageNotFound)
 	})
 }

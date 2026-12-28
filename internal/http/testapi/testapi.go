@@ -7,6 +7,7 @@ import (
 
 	"github.com/uptrace/opentelemetry-go-extra/otelzap"
 
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -24,12 +25,21 @@ type DataSvc interface {
 	CreateTestFolder(ctx context.Context, projectID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	UpdateTestFolder(ctx context.Context, projectID string, folderID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	DeleteTestFolder(ctx context.Context, projectID string, folderID string) error
+	ListTestCaseAttachments(ctx context.Context, projectID string, caseID string) ([]*thunderdome.ItemAttachment, int64, error)
+	CreateTestCaseAttachment(ctx context.Context, projectID string, caseID string, userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
+	GetTestCaseAttachment(ctx context.Context, projectID string, caseID string, attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
+	DeleteTestCaseAttachment(ctx context.Context, projectID string, caseID string, attachmentID string, userID string, isAdmin bool) error
 }
 
 // Service serves the REST API of tests
 type Service struct {
 	Logger *otelzap.Logger
+	Guard  *access.Guard
 	Data   DataSvc
+	// AttachmentsEnabled is whether files can be attached, which needs them kept outside the database
+	AttachmentsEnabled         bool
+	ProjectAttachmentsMaxBytes int64
+	AttachmentMaxBytes         int64
 }
 
 // failed responds to a data service error

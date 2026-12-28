@@ -95,3 +95,10 @@ func TestHandlers(t *testing.T) {
 		})
 	}
 }
+
+func TestIsAttachmentUpload(t *testing.T) {
+	upload := "/api/projects/" + testProjectID + "/test-cases/" + testCaseID + "/attachments"
+	assert.True(t, IsAttachmentUpload(httptest.NewRequest("POST", "/td"+upload, nil), "/td"))
+	assert.False(t, IsAttachmentUpload(httptest.NewRequest("GET", upload, nil), ""))
+	assert.False(t, IsAttachmentUpload(httptest.NewRequest("POST", upload+"/x", nil), ""))
+}

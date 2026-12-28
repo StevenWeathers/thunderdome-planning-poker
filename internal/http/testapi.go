@@ -4,5 +4,12 @@ import "github.com/StevenWeathers/thunderdome-planning-poker/internal/http/testa
 
 // testAPI serves the REST API of projects' tests
 func (s *Service) testAPI() *testapi.Service {
-	return &testapi.Service{Logger: s.Logger, Data: s.WorkItemDataSvc}
+	return &testapi.Service{
+		Logger:                     s.Logger,
+		Guard:                      s.guard(),
+		Data:                       s.WorkItemDataSvc,
+		AttachmentsEnabled:         s.Config.FeatureProjectAttachments,
+		ProjectAttachmentsMaxBytes: s.Config.ProjectAttachmentsMaxBytes,
+		AttachmentMaxBytes:         s.Config.AttachmentMaxBytes,
+	}
 }

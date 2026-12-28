@@ -9011,6 +9011,7 @@ const fa: Translation = {
   testStepExpected: 'نتیجه مورد انتظار',
   testStepActionNumber: 'اقدام گام {number:number}',
   testStepExpectedNumber: 'نتیجه مورد انتظار گام {number:number}',
+  storageKindTestAttachment: 'پیوست‌های موارد آزمون',
 };
 
 export default fa;

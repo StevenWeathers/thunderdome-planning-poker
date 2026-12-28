@@ -5,6 +5,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
+  import ItemAttachments from '../../components/workitem/ItemAttachments.svelte';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import { priorityName } from '../../components/testing/testing';
   import { user } from '../../stores';
@@ -211,6 +212,14 @@
         </ol>
       </section>
     </div>
+
+    <ItemAttachments
+      {xfetch}
+      {notifications}
+      basePath="{projectPrefix}/test-cases/{caseId}/attachments"
+      isAdmin={meta.role === 'ADMIN' || $user.rank === 'ADMIN'}
+      readOnly={!canEdit}
+    />
   {/if}
 
   {#if deleting}

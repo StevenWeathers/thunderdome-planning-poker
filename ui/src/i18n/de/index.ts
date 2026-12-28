@@ -9211,6 +9211,7 @@ const de: Translation = {
   testStepExpected: 'Erwartetes Ergebnis',
   testStepActionNumber: 'Aktion von Schritt {number:number}',
   testStepExpectedNumber: 'Erwartetes Ergebnis von Schritt {number:number}',
+  storageKindTestAttachment: 'Testfall-Anhänge',
 };
 
 export default de;
