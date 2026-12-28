@@ -206,3 +206,43 @@ func TestTestCaseFiles(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrImageNotFound)
 	})
 }
+
+func TestTestCaseItems(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+
+	lookups, err := items.GetProjectItemLookups(ctx, project)
+	require.NoError(t, err)
+	input := thunderdome.ItemInput{Title: "Checkout", TypeID: findLookup(lookups.Types, "task").ID}
+	require.NoError(t, input.Normalize())
+	item, err := items.CreateItem(ctx, project, user, input)
+	require.NoError(t, err)
+	testCase, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: "Pay"})
+	require.NoError(t, err)
+
+	require.NoError(t, items.LinkTestCaseItem(ctx, project, testCase.ID, item.ID))
+	require.NoError(t, items.LinkTestCaseItem(ctx, project, testCase.ID, item.ID), "linking twice is fine")
+
+	linked, err := items.ListTestCaseItems(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	require.Len(t, linked, 1)
+	assert.Equal(t, item.ItemKey, linked[0].Key)
+	cases, err := items.ListItemTestCases(ctx, project, item.ID)
+	require.NoError(t, err)
+	require.Len(t, cases, 1)
+	assert.Equal(t, testCase.ID, cases[0].ID)
+
+	other, err := items.CreateTestCase(ctx, f.orgProject, user, thunderdome.TestCaseInput{Title: "Elsewhere"})
+	require.NoError(t, err)
+	assert.ErrorIs(t, items.LinkTestCaseItem(ctx, f.orgProject, other.ID, item.ID), thunderdome.ErrItemNotFound,
+		"no links across projects")
+
+	require.NoError(t, items.UnlinkTestCaseItem(ctx, project, testCase.ID, item.ID))
+	linked, err = items.ListTestCaseItems(ctx, project, testCase.ID)
+	require.NoError(t, err)
+	assert.Empty(t, linked)
+}

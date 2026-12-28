@@ -18651,6 +18651,22 @@ definitions:
       parentId:
         type: string
     type: object
+  thunderdome.TestItemLinkInput:
+    properties:
+      itemId:
+        type: string
+    required:
+    - itemId
+    type: object
+  thunderdome.TestLinkedItem:
+    properties:
+      id:
+        type: string
+      itemKey:
+        type: string
+      title:
+        type: string
+    type: object
   thunderdome.TestStep:
     properties:
       action:
@@ -110303,6 +110319,47 @@ paths:
       summary: Get Work Item Skill Holders
       tags:
       - workItem
+  /projects/{projectId}/items/{itemId}/test-cases:
+    get:
+      description: get the test cases linked to a work item
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TestCaseSummary'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Work Item Test Cases
+      tags:
+      - test
   /projects/{projectId}/items/{itemId}/watch:
     delete:
       description: |-
@@ -119300,6 +119357,139 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Download Test Case Attachment
+      tags:
+      - test
+  /projects/{projectId}/test-cases/{caseId}/items:
+    get:
+      description: get the work items a test case is linked to
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/thunderdome.TestLinkedItem'
+                  type: array
+              type: object
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Case Work Items
+      tags:
+      - test
+    post:
+      consumes:
+      - application/json
+      description: links a test case to a work item of the same project
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      - description: the work item
+        in: body
+        name: item
+        required: true
+        schema:
+          $ref: '#/definitions/thunderdome.TestItemLinkInput'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Link Test Case To Work Item
+      tags:
+      - test
+  /projects/{projectId}/test-cases/{caseId}/items/{itemId}:
+    delete:
+      description: takes a work item off a test case
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the test case ID
+        in: path
+        name: caseId
+        required: true
+        type: string
+      - description: the item ID
+        in: path
+        name: itemId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Unlink Test Case From Work Item
       tags:
       - test
   /projects/{projectId}/test-folders:

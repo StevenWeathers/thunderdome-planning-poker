@@ -9120,6 +9120,12 @@ const pt: Translation = {
   testStepActionNumber: 'Ação do passo {number:number}',
   testStepExpectedNumber: 'Resultado esperado do passo {number:number}',
   storageKindTestAttachment: 'Anexos de casos de teste',
+  testCases: 'Casos de teste',
+  testLinkedItems: 'Itens de trabalho vinculados',
+  testLinkedItemsNone: 'Nenhum item vinculado',
+  testLinkCase: 'Vincular um caso de teste',
+  testUnlink: 'Desvincular {name:string}',
+  testLinkError: 'Não foi possível alterar os vínculos',
 };
 
 export default pt;

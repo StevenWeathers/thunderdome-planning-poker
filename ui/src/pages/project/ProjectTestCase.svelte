@@ -5,6 +5,7 @@
   import HollowButton from '../../components/global/HollowButton.svelte';
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
+  import TestCaseItems from '../../components/testing/TestCaseItems.svelte';
   import ItemAttachments from '../../components/workitem/ItemAttachments.svelte';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import { priorityName } from '../../components/testing/testing';
@@ -212,6 +213,8 @@
         </ol>
       </section>
     </div>
+
+    <TestCaseItems {xfetch} {notifications} {projectPrefix} {projectId} {caseId} readOnly={!canEdit} />
 
     <ItemAttachments
       {xfetch}

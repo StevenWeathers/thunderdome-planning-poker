@@ -180,3 +180,15 @@ func (in *TestFolderInput) Normalize() error {
 
 	return nil
 }
+
+// TestLinkedItem is a work item a test case is linked to
+type TestLinkedItem struct {
+	ID    string `json:"id"`
+	Key   string `json:"itemKey"`
+	Title string `json:"title"`
+}
+
+// TestItemLinkInput names the work item to link a test case to
+type TestItemLinkInput struct {
+	ItemID string `json:"itemId" validate:"required,uuid"`
+}

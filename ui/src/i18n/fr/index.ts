@@ -9204,6 +9204,12 @@ const fr: Translation = {
   testStepActionNumber: 'Action de l’étape {number:number}',
   testStepExpectedNumber: 'Résultat attendu de l’étape {number:number}',
   storageKindTestAttachment: 'Pièces jointes des cas de test',
+  testCases: 'Cas de test',
+  testLinkedItems: 'Éléments de travail liés',
+  testLinkedItemsNone: 'Aucun élément lié',
+  testLinkCase: 'Lier un cas de test',
+  testUnlink: 'Délier {name:string}',
+  testLinkError: 'Impossible de modifier les liens',
 };
 
 export default fr;

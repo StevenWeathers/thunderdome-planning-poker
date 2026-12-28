@@ -9036,6 +9036,12 @@ const en: BaseTranslation = {
   testStepActionNumber: 'Action of step {number:number}',
   testStepExpectedNumber: 'Expected result of step {number:number}',
   storageKindTestAttachment: 'Test case attachments',
+  testCases: 'Test cases',
+  testLinkedItems: 'Linked work items',
+  testLinkedItemsNone: 'No linked work items',
+  testLinkCase: 'Link a test case',
+  testUnlink: 'Unlink {name:string}',
+  testLinkError: "Couldn't change the links",
 };
 
 export default en;
