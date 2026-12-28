@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { flushSync } from 'svelte';
 import { render } from 'vitest-browser-svelte';
-import { page } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import { user } from '../../stores';
 import SprintReview from './SprintReview.svelte';
@@ -42,26 +42,28 @@ const setup = (currentItemId: string, statuses: Record<string, string>) => {
     router: { route: vi.fn() },
     xfetch: vi.fn(() => Promise.resolve({ json: () => Promise.resolve({ data: [] }) })),
   } as any);
-  socket.onmessage({
-    data: JSON.stringify({
-      type: 'init',
-      value: JSON.stringify({
-        id: 'review-1',
-        name: 'Review',
-        teamName: '',
-        sprintName: '',
-        sprintId: '',
-        currentItemId,
-        notes: '',
-        users: [{ id: 'facilitator', name: 'facilitator', avatar: '', active: true }],
-        facilitators: ['facilitator'],
-        items: Object.entries(statuses).map(([id, status]) => item(id, status)),
-        feedback: [],
-        actions: [],
-      }),
-    }),
-  });
-  flushSync();
+  const review = {
+    id: 'review-1',
+    name: 'Review',
+    teamName: '',
+    sprintName: '',
+    sprintId: '',
+    notes: '',
+    users: [{ id: 'facilitator', name: 'facilitator', avatar: '', active: true }],
+    facilitators: ['facilitator'],
+    items: Object.entries(statuses).map(([id, status]) => item(id, status)),
+    feedback: [],
+    actions: [],
+  };
+  const receive = (type: string, current: string) => {
+    socket.onmessage({
+      data: JSON.stringify({ type, value: JSON.stringify({ ...review, currentItemId: current }) }),
+    });
+    flushSync();
+  };
+  receive('init', currentItemId);
+
+  return (current: string) => receive('review_updated', current);
 };
 
 const sent = () =>
@@ -78,6 +80,37 @@ describe('SprintReview', () => {
 
   afterEach(() => {
     user.delete();
+  });
+
+  // the editor is only loaded once a comment is started
+  const startTyping = async () => {
+    await page.getByRole('button', { name: 'Write a comment...' }).click();
+    await expect.element(page.getByRole('textbox', { name: 'Comment' })).toBeVisible();
+    await userEvent.keyboard('half a thought');
+    await expect.element(page.getByText('half a thought')).toBeVisible();
+  };
+
+  it('keeps what is being typed when the facilitator moves everyone on', async () => {
+    const present = setup('a', { a: 'pending', b: 'pending' });
+    await startTyping();
+
+    present('b');
+    await expect.element(page.getByText('half a thought')).not.toBeVisible();
+    await page.getByRole('button', { name: /^a / }).click();
+
+    await expect.element(page.getByText('half a thought')).toBeVisible();
+  });
+
+  it('keeps what is being typed on the whole review while items are looked at', async () => {
+    setup('a', { a: 'pending', b: 'pending' });
+    await page.getByRole('button', { name: 'Feedback on the whole review' }).click();
+    await startTyping();
+
+    await page.getByRole('button', { name: /^b / }).click();
+    await expect.element(page.getByText('half a thought')).not.toBeVisible();
+    await page.getByRole('button', { name: 'Feedback on the whole review' }).click();
+
+    await expect.element(page.getByText('half a thought')).toBeVisible();
   });
 
   it.each(['pending', 'skipped'])('skips the presented item, which was %s, and moves on', async status => {

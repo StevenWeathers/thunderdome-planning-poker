@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { ArrowDown, ArrowUp, ClipboardCopy, Crown, LogOut, NotebookPen, Pencil, Trash } from '@lucide/svelte';
 
   import Sockette from '../../lib/sockette';
@@ -86,6 +87,18 @@
   const items = $derived(review?.items ?? []);
   const overall = $derived(selectedId === OVERALL || items.length === 0);
   const selected = $derived(overall ? undefined : (items.find(item => item.id === selectedId) ?? items[0]));
+  // feedback that has been looked at stays in the page, hidden, so that what is being typed is still there on return,
+  // as when the facilitator moves everyone on
+  const shownFeedback = $derived(selected?.id ?? OVERALL);
+  const visited = new SvelteSet<string>();
+  $effect(() => {
+    if (review) {
+      visited.add(shownFeedback);
+    }
+  });
+  const feedbackPanels = $derived(
+    [...items.map(item => item.id), OVERALL].filter(id => id === shownFeedback || visited.has(id)),
+  );
   // guests can't look for anything to link to
   const findLinks = $derived($user.rank === 'GUEST' ? undefined : linkFinder(xfetch));
   const completed = $derived(!!review?.completedAt);
@@ -640,25 +653,11 @@
             {/if}
           </div>
 
-          <div class={panelClass}>
-            {#key selected.id}
-              <Feedback
-                title={$LL.sprintReviewFeedback()}
-                itemId={selected.id}
-                feedback={review.feedback}
-                users={review.users}
-                {people}
-                {findLinks}
-                {facilitator}
-                readOnly={completed}
-                {send}
-                {followUp}
-              />
-            {/key}
-          </div>
-        {:else}
-          <div class="{panelClass} space-y-3">
-            {#if review.currentItemId}
+        {/if}
+
+        {#each feedbackPanels as id (id)}
+          <div class="{panelClass} space-y-3" hidden={id !== shownFeedback}>
+            {#if id === OVERALL && review.currentItemId}
               <div class="flex flex-wrap gap-2">
                 <HollowButton color="blue" onClick={followCurrent}>{$LL.sprintReviewBackToCurrent()}</HollowButton>
                 {#if running}
@@ -667,8 +666,8 @@
               </div>
             {/if}
             <Feedback
-              title={$LL.sprintReviewGeneralFeedback()}
-              itemId=""
+              title={id === OVERALL ? $LL.sprintReviewGeneralFeedback() : $LL.sprintReviewFeedback()}
+              itemId={id === OVERALL ? '' : id}
               feedback={review.feedback}
               users={review.users}
               {people}
@@ -679,7 +678,7 @@
               {followUp}
             />
           </div>
-        {/if}
+        {/each}
       </div>
 
       {#if review.actions.length > 0}

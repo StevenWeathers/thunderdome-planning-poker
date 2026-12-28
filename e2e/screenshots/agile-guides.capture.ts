@@ -485,7 +485,7 @@ test("sprint review guide", async () => {
   const heading = async () =>
     (await viewer.getByRole("heading", { name: "Sprint 24 review" }).boundingBox())!;
   const bottomOf = async (testId: string) => {
-    const box = (await viewer.getByTestId(testId).boundingBox())!;
+    const box = (await viewer.getByTestId(testId).filter({ visible: true }).boundingBox())!;
     return box.y + box.height;
   };
   const shot = async (name: string) => {
