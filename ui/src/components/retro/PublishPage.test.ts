@@ -29,8 +29,10 @@ const answers = (connections: unknown[], publish?: () => Promise<unknown>) =>
 const setup = (xfetch: ReturnType<typeof answers>) => {
   const notifications = { success: vi.fn(), danger: vi.fn() };
   render(PublishPage, {
-    retroId: 'r1',
-    retroName: 'Sprint 4',
+    path: '/api/retros/r1',
+    name: 'Sprint 4',
+    labels: () => ({ actionItemsLabel: 'Action Items' }),
+    notice: 'Sent as a new page',
     xfetch,
     notifications,
     closeModal: vi.fn(),

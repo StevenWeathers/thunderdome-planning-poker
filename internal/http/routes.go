@@ -178,6 +178,11 @@ func (s *Service) registerWorkRoutes(router *http.ServeMux, prefix string, live 
 		base := prefix + "/api/sprint-reviews/{reviewId}"
 		issueRoutes(base, "/feedback/{feedbackId}", true, followUps, reviewSession)
 		workItemRoutes(base, "/feedback/{feedbackId}", true, followUps, reviewSession)
+		// a completed review published as a page of a wiki, by a facilitator
+		wikis.RegisterSprintReviewPageRoute(router, prefix, connections)
+		if s.Config.FeatureWiki {
+			wikis.RegisterSprintReviewRoutes(router, prefix)
+		}
 	}
 
 	if s.Config.FeaturePoker {

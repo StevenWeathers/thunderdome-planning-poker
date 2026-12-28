@@ -66,15 +66,8 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 			return
 		}
 
-		// facilitating a retro doesn't give the right to write in the team's wiki, which is checked as its routes do
-		if !admin {
-			roles, err := s.TeamDataSvc.TeamUserRolesByUserID(ctx, userID, retro.TeamID)
-			isAdmin := func(role *string) bool { return role != nil && *role == thunderdome.AdminUserType }
-			if err != nil || roles.IsViewer() || (roles.AssociationLevel != "TEAM" &&
-				!isAdmin(roles.DepartmentRole) && !isAdmin(roles.OrganizationRole)) {
-				web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
-				return
-			}
+		if !s.confirmTeamWikiWriter(w, r, retro.TeamID) {
+			return
 		}
 
 		links, err := s.retroLinksHTML(r, retro.ID, body.LinksLabel)
@@ -110,6 +103,25 @@ func (s *Service) handlePublishRetroWikiPage() http.HandlerFunc {
 			zap.String("session_user_id", userID), zap.String("wiki_page_id", pageID))
 		web.Success(w, http.StatusOK, page, nil)
 	}
+}
+
+// confirmTeamWikiWriter rejects those who can't write in the team's wiki, which is checked as its routes do.
+// Facilitating a session doesn't give that right.
+func (s *Service) confirmTeamWikiWriter(w http.ResponseWriter, r *http.Request, teamID string) bool {
+	ctx := r.Context()
+	userID, _ := ctx.Value(web.ContextKeyUserID).(string)
+	if userType, _ := ctx.Value(web.ContextKeyUserType).(string); userType == thunderdome.AdminUserType {
+		return true
+	}
+	roles, err := s.TeamDataSvc.TeamUserRolesByUserID(ctx, userID, teamID)
+	isAdmin := func(role *string) bool { return role != nil && *role == thunderdome.AdminUserType }
+	if err != nil || roles.IsViewer() || (roles.AssociationLevel != "TEAM" &&
+		!isAdmin(roles.DepartmentRole) && !isAdmin(roles.OrganizationRole)) {
+		web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_TEAM_USER"))
+		return false
+	}
+
+	return true
 }
 
 // retroLinksHTML renders links to the retro's links, leaving out those the publisher can't open

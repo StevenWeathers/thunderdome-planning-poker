@@ -3480,6 +3480,10 @@ const es: Translation = {
   sprintReviewActionAdded: 'Acción añadida',
   sprintReviewActionError: 'No se pudo añadir la acción',
   sprintReviewActionCount: 'Acciones: {count:number}',
+  sprintReviewPublishNotice:
+    'Lo mostrado, los comentarios con nombres, las notas, las acciones y los asistentes se envían a la wiki de Confluence/GitLab como una página nueva.',
+  sprintReviewPublishWikiNotice:
+    'Añade a la wiki del equipo una página con lo mostrado, los comentarios con nombres, las notas, las acciones y los asistentes.',
   sprintReviewNoFeedback: 'Todavía no hay comentarios.',
   sprintReviewNotes: 'Notas',
   sprintReviewNoNotes: 'Aún no hay notas.',

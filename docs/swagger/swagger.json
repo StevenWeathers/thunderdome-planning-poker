@@ -167361,6 +167361,147 @@
                 ]
             }
         },
+        "/sprint-reviews/{reviewId}/pages": {
+            "post": {
+                "description": "for facilitators, makes a page of a completed Sprint Review, feedback authors' names included, in a wiki such\nas Confluence, with the user's own connection. The page is made from the review, not from what is sent. API\nkeys can't be used.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint-review"
+                ],
+                "summary": "Publish Sprint Review Page",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Sprint Review ID",
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "where the page goes",
+                        "name": "page",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.publishSprintReviewPageBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.PublishedPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                }
+            }
+        },
+        "/sprint-reviews/{reviewId}/wiki-page": {
+            "post": {
+                "description": "for facilitators who can edit the team's wiki, makes a page there of a completed Sprint Review: what was\nshown, the feedback with its authors' names, the notes, action items and attendees. The page is made from the\nreview, not from what is sent.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "sprint-review"
+                ],
+                "summary": "Publish Sprint Review to Team Wiki",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the Sprint Review ID",
+                        "name": "reviewId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "what the page is titled",
+                        "name": "page",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.publishSprintReviewWikiPageBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.WikiItemPage"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/sprint-reviews/{reviewId}/work-items": {
             "get": {
                 "description": "the work items made from a retro's action items or a storyboard's stories, with their status. Of one in\na project the user can't open only the key is given, marked restricted.",
@@ -214067,6 +214208,104 @@
                 },
                 "linksLabel": {
                     "description": "LinksLabel is what the links to the retro's links are headed with",
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 255
+                }
+            }
+        },
+        "http.publishSprintReviewPageBody": {
+            "type": "object",
+            "required": [
+                "actionItemsLabel",
+                "attendeesLabel",
+                "connectionId",
+                "feedbackLabel",
+                "notesLabel",
+                "presenterLabel",
+                "skippedLabel",
+                "spaceKey",
+                "title"
+            ],
+            "properties": {
+                "actionItemsLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "attendeesLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "connectionId": {
+                    "type": "string"
+                },
+                "feedbackLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "notesLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "parentId": {
+                    "description": "ParentID is the page to go under, empty for the top of the space",
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "presenterLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "skippedLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "spaceKey": {
+                    "type": "string",
+                    "maxLength": 255
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 255
+                }
+            }
+        },
+        "http.publishSprintReviewWikiPageBody": {
+            "type": "object",
+            "required": [
+                "actionItemsLabel",
+                "attendeesLabel",
+                "feedbackLabel",
+                "notesLabel",
+                "presenterLabel",
+                "skippedLabel",
+                "title"
+            ],
+            "properties": {
+                "actionItemsLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "attendeesLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "feedbackLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "notesLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "presenterLabel": {
+                    "type": "string",
+                    "maxLength": 100
+                },
+                "skippedLabel": {
                     "type": "string",
                     "maxLength": 100
                 },

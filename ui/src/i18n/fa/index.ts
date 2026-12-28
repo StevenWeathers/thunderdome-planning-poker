@@ -3439,6 +3439,10 @@ const fa: Translation = {
   sprintReviewActionAdded: 'اقدام افزوده شد',
   sprintReviewActionError: 'افزودن اقدام ممکن نشد',
   sprintReviewActionCount: 'اقدام‌ها: {count:number}',
+  sprintReviewPublishNotice:
+    'موارد نمایش‌داده‌شده، بازخوردها با نام، یادداشت‌ها، اقدام‌ها و حاضران به‌صورت صفحه‌ای جدید به ویکی Confluence/GitLab فرستاده می‌شوند.',
+  sprintReviewPublishWikiNotice:
+    'صفحه‌ای از موارد نمایش‌داده‌شده، بازخوردها با نام، یادداشت‌ها، اقدام‌ها و حاضران به ویکی تیم افزوده می‌شود.',
   sprintReviewNoFeedback: 'هنوز بازخوردی نیست.',
   sprintReviewNotes: 'یادداشت‌ها',
   sprintReviewNoNotes: 'هنوز یادداشتی نیست.',

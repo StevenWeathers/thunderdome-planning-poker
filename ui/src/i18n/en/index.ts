@@ -3448,6 +3448,10 @@ const en: BaseTranslation = {
   sprintReviewActionAdded: 'Action item added',
   sprintReviewActionError: 'The action item could not be added',
   sprintReviewActionCount: 'Action items: {count:number}',
+  sprintReviewPublishNotice:
+    'What was shown, the feedback with names, notes, action items and attendees are sent to Confluence/GitLab Wiki as a new page.',
+  sprintReviewPublishWikiNotice:
+    "Adds a page of what was shown, the feedback with names, notes, action items and attendees to the team's wiki.",
   sprintReviewNoFeedback: 'No feedback yet.',
   sprintReviewNotes: 'Notes',
   sprintReviewNoNotes: 'No notes yet.',

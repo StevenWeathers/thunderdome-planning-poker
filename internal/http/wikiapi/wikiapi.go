@@ -48,6 +48,7 @@ type Service struct {
 	TeamDataSvc         TeamDataSvc
 	ProjectDataSvc      ProjectDataSvc
 	RetroDataSvc        RetroDataSvc
+	SprintReviewDataSvc SprintReviewDataSvc
 	WorkItemDataSvc     WorkItemDataSvc
 	SubscriptionDataSvc SubscriptionDataSvc
 

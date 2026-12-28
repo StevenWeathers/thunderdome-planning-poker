@@ -13,17 +13,22 @@
   import type { WikiItemPage } from '../../types/wiki';
 
   interface Props {
-    retroId: string;
+    /** the session's API path */
+    path: string;
+    /** the headings of the page, in the language the person reads */
+    labels: () => Record<string, string>;
+    /** says what the page will hold */
+    notice: string;
     /** what the page starts out titled, which the person can change */
-    retroName: string;
+    name: string;
     xfetch: ApiClient;
     notifications: NotificationService;
     closeModal: () => void;
   }
 
-  let { retroId, retroName, xfetch, notifications, closeModal }: Props = $props();
+  let { path: sessionPath, labels, notice, name, xfetch, notifications, closeModal }: Props = $props();
 
-  let title = $state(untrack(() => retroName.slice(0, 255)));
+  let title = $state(untrack(() => name.slice(0, 255)));
   let publishing = $state(false);
   let published = $state<WikiItemPage | null>(null);
   let error = $state('');
@@ -35,8 +40,8 @@
     }
     publishing = true;
     error = '';
-    xfetch(`/api/retros/${retroId}/wiki-page`, {
-      body: { title, actionItemsLabel: $LL.actionItems(), linksLabel: $LL.sessionLinks() },
+    xfetch(`${sessionPath}/wiki-page`, {
+      body: { title, ...labels() },
     })
       .then(res => res.json())
       .then(result => {
@@ -69,7 +74,7 @@
       </div>
     {:else}
       <TextInput aria-label={$LL.retroPublishPageTitle()} bind:value={title} maxlength={255} />
-      <p class="text-sm text-gray-600 dark:text-gray-400">{$LL.retroPublishWikiNotice()}</p>
+      <p class="text-sm text-gray-600 dark:text-gray-400">{notice}</p>
 
       {#if error !== ''}
         <p class="text-sm font-semibold text-red-700 dark:text-red-300" role="alert">{error}</p>

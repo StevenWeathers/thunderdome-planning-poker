@@ -1058,9 +1058,18 @@ sprint finished since it was copied, and remove them.
 
 ### Feedback
 
-Leave short feedback on an item or on the whole review, and react to what others wrote. It shows right away with your
-name, from the moment the review is created, so people can comment from the link beforehand. You can edit and delete your
-own feedback, and facilitators can delete any.
+Leave feedback on an item, or on the whole review. It works like comments elsewhere: formatting, links, links to work
+items, retros and other sessions, @mentions, replies and reactions. It shows right away with your name, from the moment
+the review is created, so people can comment from the link beforehand. You can edit and delete your own feedback, and
+facilitators and team admins can edit and delete any. Those mentioned or replied to are notified.
+
+Feedback on the whole review comes after the items in the list. Those following along are brought to it when a
+facilitator shows it to everyone, and when the review is completed.
+
+### Notes
+
+**Notes** opens the facilitator's notes, which everyone can read and facilitators write as formatted text, with links and
+@mentions.
 
 ### Follow up
 
@@ -1077,6 +1086,14 @@ A facilitator can turn any feedback into something to do, during the review or a
 A completed review is read-only, apart from follow-ups, and a facilitator can reopen it. It shows the items shown and skipped, their
 presenters, the feedback with names and what was made of it, the attendees and the facilitator's notes. Registered attendees are emailed the
 summary, which each person can turn off under their profile's email preferences.
+
+### Publish to a wiki
+
+A facilitator can publish a completed review by hand to the team's wiki, or with their own connection to Confluence or a
+GitLab wiki, which on the hosted service needs a subscription. Unlike a retro's page, it names who gave each piece of
+feedback. It is a copy made at that moment: later changes to the review don't change the page.
+
+AI agents connected over MCP can list and read the Sprint Reviews the person can open.
 
 ## Story Mapping
 

@@ -20,6 +20,7 @@
   import ItemTimer from '../../components/sprintreview/ItemTimer.svelte';
   import ItemSources from '../../components/sprintreview/ItemSources.svelte';
   import ActionItems from '../../components/sprintreview/ActionItems.svelte';
+  import Publish from '../../components/sprintreview/Publish.svelte';
   import FollowUp from '../../components/sprintreview/FollowUp.svelte';
   import { provideIssueLinks } from '../../components/integration/issueLinks';
   import ImportModal from '../../components/poker/ImportModal.svelte';
@@ -455,6 +456,9 @@
         <span class="font-bold">{$LL.sprintReviewAttendees()}:</span>
         {review.users.map(person => person.name).join(', ')}
       </p>
+      {#if facilitator}
+        <Publish {review} {xfetch} {notifications} />
+      {/if}
     {/if}
 
     <div class="grid gap-4 lg:grid-cols-4">
