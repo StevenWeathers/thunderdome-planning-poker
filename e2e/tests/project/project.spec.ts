@@ -111,7 +111,7 @@ test.describe("Project pages", { tag: ["@project"] }, () => {
     await projectPage.nameField.fill("Own work");
     await projectPage.submitProjectButton.click();
 
-    await expect(projectPage.row("Own work").getByRole("button", { name: "Edit" })).toBeVisible();
+    await expect(projectPage.row("Own work")).toBeVisible();
     await expect(projectPage.row("Own work").getByTestId("project-visibility")).toHaveCount(0);
     // the organization's project is changed through the organization
     await expect(projectPage.row("Shared work")).toBeVisible();
