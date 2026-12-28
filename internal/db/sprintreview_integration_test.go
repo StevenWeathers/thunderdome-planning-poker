@@ -184,12 +184,19 @@ func TestSprintReviewRunning(t *testing.T) {
 		assert.Equal(t, []string{second, first}, []string{got.Items[0].ID, got.Items[1].ID})
 	})
 
-	t.Run("showing an item marks it shown", func(t *testing.T) {
+	t.Run("an item is shown once marked, not by presenting it", func(t *testing.T) {
 		require.NoError(t, reviews.SetCurrentItem(ctx, review.ID, first))
 		got, err := reviews.Get(ctx, review.ID, ownerID)
 		require.NoError(t, err)
 		assert.Equal(t, first, got.CurrentItemID)
 		assert.NotNil(t, got.CurrentItemStartedAt)
+		assert.Equal(t, thunderdome.SprintReviewItemPending, got.Items[1].Status)
+
+		assert.ErrorIs(t, reviews.SetCurrentItem(ctx, review.ID, "00000000-0000-0000-0000-000000000000"),
+			thunderdome.ErrSprintReviewItemInvalid)
+		require.NoError(t, reviews.SetItemStatus(ctx, review.ID, first, thunderdome.SprintReviewItemShown))
+		got, err = reviews.Get(ctx, review.ID, ownerID)
+		require.NoError(t, err)
 		assert.Equal(t, thunderdome.SprintReviewItemShown, got.Items[1].Status)
 	})
 

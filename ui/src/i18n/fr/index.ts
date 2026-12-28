@@ -3480,6 +3480,7 @@ const fr: Translation = {
   sprintReviewNoItems: 'Pas encore d’éléments.',
   sprintReviewPresenting: 'En cours de présentation',
   sprintReviewPresent: 'Présenter cet élément',
+  sprintReviewMarkPresented: 'Marquer comme présenté',
   sprintReviewBackToCurrent: 'Aller à l’élément présenté',
   sprintReviewShown: 'Présenté',
   sprintReviewSkipped: 'Ignoré',

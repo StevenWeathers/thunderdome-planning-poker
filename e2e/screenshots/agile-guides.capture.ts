@@ -466,6 +466,10 @@ test("sprint review guide", async () => {
     });
   }
   await send(facilitator, "current_item", { itemId: item("Save a card at checkout") });
+  await send(facilitator, "item_status", {
+    itemId: item("Save a card at checkout"),
+    status: "shown",
+  });
   const paying = item("Pay with a saved card");
   await send(facilitator, "current_item", { itemId: paying });
   const say = (person: Person, itemId: string, content: string) =>
@@ -481,7 +485,7 @@ test("sprint review guide", async () => {
   const heading = async () =>
     (await viewer.getByRole("heading", { name: "Sprint 24 review" }).boundingBox())!;
   const bottomOf = async (testId: string) => {
-    const box = (await viewer.getByTestId(testId).boundingBox())!;
+    const box = (await viewer.getByTestId(testId).filter({ visible: true }).boundingBox())!;
     return box.y + box.height;
   };
   const shot = async (name: string) => {
@@ -506,6 +510,7 @@ test("sprint review guide", async () => {
   await api(facilitator, "POST", `${path}/feedback/${asked}/work-item`, { projectId: project.id });
   // asked for over the API, so the page hears of it when the review is next sent
   await send(facilitator, "item_status", { itemId: paying, status: "shown" });
+  await send(facilitator, "current_item", { itemId: item("Record payment errors") });
   await viewer.reload();
   await viewer.getByRole("button", { name: /Pay with a saved card/ }).click();
   await expect(viewer.getByTestId("sprint-review-action")).toBeVisible();
@@ -515,6 +520,7 @@ test("sprint review guide", async () => {
 
   for (const title of ["Record payment errors", "Show the card's brand and last four digits"]) {
     await send(facilitator, "current_item", { itemId: item(title) });
+    await send(facilitator, "item_status", { itemId: item(title), status: "shown" });
   }
   await send(facilitator, "current_item", { itemId: "" });
   await say(crew.riley, "", "Removing a saved card is what support expects to be asked for next.");

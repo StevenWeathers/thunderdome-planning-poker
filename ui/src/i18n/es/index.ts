@@ -3461,6 +3461,7 @@ const es: Translation = {
   sprintReviewNoItems: 'Todavía no hay elementos.',
   sprintReviewPresenting: 'Presentándose ahora',
   sprintReviewPresent: 'Presentar este elemento',
+  sprintReviewMarkPresented: 'Marcar como presentado',
   sprintReviewBackToCurrent: 'Ir al elemento que se presenta',
   sprintReviewShown: 'Mostrado',
   sprintReviewSkipped: 'Omitido',

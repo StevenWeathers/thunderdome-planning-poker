@@ -3441,6 +3441,7 @@ const ru: Translation = {
   sprintReviewNoItems: 'Задач пока нет.',
   sprintReviewPresenting: 'Сейчас показывают',
   sprintReviewPresent: 'Показать эту задачу',
+  sprintReviewMarkPresented: 'Отметить как показанную',
   sprintReviewBackToCurrent: 'Перейти к показываемой задаче',
   sprintReviewShown: 'Показано',
   sprintReviewSkipped: 'Пропущено',

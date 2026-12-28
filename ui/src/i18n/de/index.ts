@@ -3483,6 +3483,7 @@ const de: Translation = {
   sprintReviewNoItems: 'Noch keine Einträge.',
   sprintReviewPresenting: 'Wird gerade gezeigt',
   sprintReviewPresent: 'Diesen Eintrag zeigen',
+  sprintReviewMarkPresented: 'Als vorgestellt markieren',
   sprintReviewBackToCurrent: 'Zum gezeigten Eintrag',
   sprintReviewShown: 'Gezeigt',
   sprintReviewSkipped: 'Übersprungen',
