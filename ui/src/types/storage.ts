@@ -5,6 +5,7 @@ export const storageKinds = [
   'wiki_file',
   'item_attachment',
   'story_attachment',
+  'risk_attachment',
   'poker_image',
   'entity_logo',
   'user_avatar',

@@ -44,6 +44,8 @@ type objectiveCheckInRequestBody struct {
 	Note   string `json:"note"`
 	// KeyResults are the new values of manual key results
 	KeyResults []objectiveCheckInValueRequestBody `json:"keyResults" validate:"dive"`
+	// RiskIDs are the open risks behind an At risk check-in
+	RiskIDs []string `json:"riskIds"`
 } //	@name	http.objectiveCheckInRequestBody
 
 type objectiveRelatedRequestBody struct {
@@ -117,7 +119,7 @@ func (s *Service) checkInInput(w http.ResponseWriter, r *http.Request) (thunderd
 		return checkIn, false
 	}
 
-	checkIn = thunderdome.ObjectiveCheckIn{Status: body.Status, Note: body.Note}
+	checkIn = thunderdome.ObjectiveCheckIn{Status: body.Status, Note: body.Note, RiskIDs: body.RiskIDs}
 	for _, value := range body.KeyResults {
 		checkIn.Values = append(checkIn.Values, thunderdome.ObjectiveCheckInValue{
 			KeyResultID: value.KeyResultID, Value: value.Value,

@@ -245,3 +245,78 @@ test.describe("Risks from sessions", { tag: ["@team", "@registered"] }, () => {
     await expect(page.getByTestId("item-create-risk")).toBeVisible();
   });
 });
+
+test.describe("Risk history and files", { tag: ["@team", "@registered"] }, () => {
+  test("a risk keeps how its score changed, and the files attached to it", async ({
+    registeredPage,
+  }) => {
+    const page = registeredPage.page;
+    const team = await registeredPage.createTeam("E2E RISK HISTORY TEAM");
+    const risks = new RisksPage(page);
+    await risks.gotoTeam(team.id);
+    await risks.add({ title: "Supplier fails", likelihood: 2, impact: 3 });
+    await risks.detail.waitFor();
+
+    await risks.detail.getByTestId("item-attachment-input").setInputFiles({
+      name: "plan.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from("the plan"),
+    });
+    await expect(risks.detail.getByRole("link", { name: "plan.txt" })).toBeVisible();
+
+    const list = await page.request.get(`/api/teams/${team.id}/risks`);
+    const [risk] = (await list.json()).data.risks;
+    await page.request.put(`/api/teams/${team.id}/risks/${risk.id}`, {
+      data: { title: risk.title, likelihood: 4, impact: 4 },
+    });
+    await risks.closeDialog();
+    await risks.gotoTeam(team.id);
+    await risks.openRisk("Supplier fails");
+    await expect(risks.detail.getByTestId("risk-trend")).toContainText("Up from 6");
+    await expect(risks.detail.getByTestId("risk-rating")).toHaveCount(2);
+  });
+});
+
+test.describe("Risks behind At risk", { tag: ["@organization", "@registered"] }, () => {
+  test("an initiative and an objective check-in name the risks behind them", async ({
+    registeredPage,
+  }) => {
+    const page = registeredPage.page;
+    const pool = setupDB();
+    const { id: orgId } = await new ThunderdomeSeeder(pool).createOrganization(
+      `E2E RISK REASONS ${Date.now()}`,
+      registeredPage.user.id,
+    );
+    await pool.end();
+    const risks = new RisksPage(page);
+    await risks.gotoOrganization(orgId);
+    await risks.add({ title: "Vendor slips", likelihood: 4, impact: 4 });
+    await risks.closeDialog();
+
+    await page.goto(`/organization/${orgId}/initiatives`);
+    await page.getByTestId("initiative-create").click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("Initiative", { exact: true }).fill("Replace billing");
+    await form.locator("#initiativeStatus").selectOption("at_risk");
+    await form.getByRole("checkbox", { name: /Vendor slips/ }).check();
+    await page.getByTestId("initiative-save").click();
+    await page.getByRole("link", { name: "Replace billing" }).click();
+    await expect(page.getByTestId("initiative-risks")).toContainText("Vendor slips");
+
+    const made = await page.request.post(`/api/organizations/${orgId}/objectives`, {
+      data: { title: "Bill on time", periodStart: "2027-01-01", periodEnd: "2027-03-31" },
+    });
+    const objectiveId = (await made.json()).data.id;
+    await page.goto(`/organization/${orgId}/objectives/${objectiveId}`);
+    await page.getByTestId("objective-check-in").click();
+    await page.locator("#checkInStatus").selectOption("at_risk");
+    await page.getByRole("checkbox", { name: /Vendor slips/ }).check();
+    await page.getByTestId("objective-check-in-save").click();
+    await expect(page.getByTestId("objective-update").getByTestId("risk-ref")).toContainText(
+      "Vendor slips",
+    );
+
+    await page.getByTestId("objective-update").getByRole("link", { name: "Vendor slips" }).click();
+    await expect(risks.detail.getByTestId("risk-initiatives")).toContainText("Replace billing");
+  });
+});

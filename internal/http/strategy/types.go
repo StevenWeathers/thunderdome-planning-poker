@@ -55,6 +55,9 @@ type InitiativeDataSvc interface {
 	PlaceInitiativeItem(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, itemID string, teamID string) error
 	RemoveInitiativeItem(ctx context.Context, scope thunderdome.InitiativeScope, initiativeID string, itemID string) error
 	PlaceInitiativeTeam(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, teamID string) error
+	ListInitiativeRisks(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string) ([]*thunderdome.RiskRef, error)
+	LinkInitiativeRisk(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, riskID string) error
+	UnlinkInitiativeRisk(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, initiativeID string, riskID string) error
 	RemoveInitiativeTeam(ctx context.Context, scope thunderdome.InitiativeScope, initiativeID string, teamID string) error
 	GetInitiativePlan(ctx context.Context, scope thunderdome.InitiativeScope, viewer thunderdome.ItemViewer, periodFrom string, periodTo string) (*thunderdome.InitiativePlan, error)
 }

@@ -132,7 +132,7 @@ func TestProjectUpdates(t *testing.T) {
 		r, err := roadmaps.CreateRoadmap(ctx, scope, poster, thunderdome.RoadmapInput{Name: "2029"})
 		require.NoError(t, err)
 		for _, health := range []string{thunderdome.RoadmapHealthCompleted, thunderdome.RoadmapHealthOnHold, thunderdome.RoadmapHealthCancelled} {
-			update, err := roadmaps.CreateRoadmapUpdate(ctx, scope, r.ID, poster, thunderdome.RoadmapUpdateInput{Health: health})
+			update, err := roadmaps.CreateRoadmapUpdate(ctx, scope, r.ID, thunderdome.ItemViewer{UserID: poster}, thunderdome.RoadmapUpdateInput{Health: health})
 			require.NoError(t, err)
 			assert.Equal(t, health, update.Health)
 		}

@@ -4,6 +4,8 @@
   import SolidButton from '../global/SolidButton.svelte';
   import TextInput from '../forms/TextInput.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
+  import RiskPicker from '../risk/RiskPicker.svelte';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
   import { apiErrorCode } from '../workitem/itemLookups';
   import { loadObjectivePeople, type ObjectivePerson } from '../objective/objectiveScope';
@@ -39,6 +41,7 @@
   let start = $state(initial?.startDate ?? quarter?.from ?? '');
   let end = $state(initial?.endDate ?? quarter?.to ?? '');
   let saving = $state(false);
+  let riskIds: string[] = [];
   let people = $state<ObjectivePerson[]>([]);
   let focusInput: any;
 
@@ -53,7 +56,15 @@
       body: { title, description, ownerId, status, startDate: start, endDate: end },
     })
       .then(res => res.json())
-      .then(result => {
+      .then(async result => {
+        if (status === 'at_risk' && riskIds.length > 0) {
+          // the initiative is saved by now, so a link that fails is told of and doesn't undo it
+          await Promise.all(
+            riskIds.map(riskId =>
+              xfetch(`${apiPrefix}/initiatives/${result.data.id}/risks`, { method: 'POST', body: { riskId } }),
+            ),
+          ).catch(() => notifications.danger($LL.linkedRiskError()));
+        }
         notifications.success($LL.initiativeSaved());
         handleSaved(result.data);
       })
@@ -117,6 +128,10 @@
         <input class={fieldClass} type="date" bind:value={end} id="initiativeEnd" required data-testid="initiative-end" />
       </div>
     </div>
+
+    {#if AppConfig.FeatureRisks && status === 'at_risk'}
+      <RiskPicker {xfetch} {notifications} {apiPrefix} onChange={ids => (riskIds = ids)} />
+    {/if}
 
     <div class="text-right">
       <SolidButton type="submit" disabled={saving || title.trim() === '' || invalidDates} testid="initiative-save">

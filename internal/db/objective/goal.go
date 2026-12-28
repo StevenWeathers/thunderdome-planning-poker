@@ -39,7 +39,7 @@ func rollUp(o string, user string, org string) string {
 
 // goalSelect reads goals as the reader $1
 func goalSelect() string {
-	opens := `po.id IS NOT NULL AND ` + objectiveShown("po", "g.organization_id") + ` AND ` + readable("po", "$1")
+	opens := `po.id IS NOT NULL AND ` + objectiveShown("po", "g.organization_id") + ` AND ` + Readable("po", "$1")
 
 	return `SELECT g.id, g.organization_id, g.user_id, COALESCE(u.name, ''), g.title, g.description,
 		CASE WHEN ` + opens + ` THEN po.id::text ELSE '' END, CASE WHEN ` + opens + ` THEN po.title ELSE '' END,
@@ -354,7 +354,7 @@ func (s *Service) UpdateGoal(ctx context.Context, userID string, orgID string, g
 		if objectiveID == "" && current != "" {
 			var shown bool
 			if err := tx.QueryRowContext(ctx, `SELECT EXISTS (SELECT 1 FROM thunderdome.objective po
-				WHERE po.id = $2 AND `+objectiveShown("po", "$3::uuid")+` AND `+readable("po", "$1")+`)`, userID, current,
+				WHERE po.id = $2 AND `+objectiveShown("po", "$3::uuid")+` AND `+Readable("po", "$1")+`)`, userID, current,
 				orgID).Scan(&shown); err != nil {
 				return fmt.Errorf("check goal roll up error: %w", err)
 			}

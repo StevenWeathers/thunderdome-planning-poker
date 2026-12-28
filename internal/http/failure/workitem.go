@@ -266,6 +266,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrInitiativeInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrInitiativeItemInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrInitiativeTeamInvalid, http.StatusBadRequest, web.EINVALID},
+	{thunderdome.ErrRiskLinkInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrInitiativeItemsFull, http.StatusConflict, web.ECONFLICT},
 }
 

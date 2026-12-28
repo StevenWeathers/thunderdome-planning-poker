@@ -35,6 +35,8 @@ type Service struct {
 	InitiativeDataSvc    InitiativeDataSvc
 	OrganizationDataSvc  Organizations
 	TeamDataSvc          Teams
+	// Risks is whether the instance has risk registers
+	Risks bool
 }
 
 func (s *Service) failures() failure.Reporter { return failure.Reporter{Logger: s.Logger} }
