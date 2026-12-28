@@ -126,6 +126,7 @@ func (s *Service) register(router *http.ServeMux, path string, pathName string, 
 	router.Handle("POST "+path+"/diagram-sql/tables", user(s.handleDiagramSQLTables(pathName)))
 	router.Handle("POST "+path+"/diagram-import", user(s.handleDiagramImport(pathName)))
 	router.Handle("POST "+path+"/diagram-mermaid", user(s.handleDiagramMermaidCreate(pathName)))
+	router.Handle("POST "+path+"/diagram-drawio", user(s.handleDiagramDrawio(pathName)))
 	router.Handle("POST "+diagram+"/sql", user(s.handleDiagramSQLMerge(pathName)))
 	router.Handle("GET "+diagram+"/sql", user(s.handleDiagramSQLExport(pathName)))
 	router.Handle("POST "+diagram+"/arrange", user(s.handleDiagramArrange(pathName)))

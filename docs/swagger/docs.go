@@ -13641,6 +13641,93 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/departments/{departmentId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's diagrams",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's diagrams",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/departments/{departmentId}/diagram-files/images": {
             "post": {
                 "description": "stores a picture for a diagram, within the storage its owner has for images",
@@ -31477,6 +31564,99 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's diagrams",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the department ID, for a department's diagrams",
+                        "name": "departmentId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's diagrams",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -64468,6 +64648,87 @@ const docTemplate = `{
                 ]
             }
         },
+        "/organizations/{orgId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's diagrams",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/organizations/{orgId}/diagram-files/images": {
             "post": {
                 "description": "stores a picture for a diagram, within the storage its owner has for images",
@@ -89492,6 +89753,93 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/organizations/{orgId}/teams/{teamId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's diagrams",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the organization ID, for an organization's diagrams",
+                        "name": "orgId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -126522,6 +126870,87 @@ const docTemplate = `{
                     },
                     "400": {
                         "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
+        "/projects/{projectId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID, for a project's diagrams",
+                        "name": "projectId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
                         "schema": {
                             "$ref": "#/definitions/http.standardJsonResponse"
                         }
@@ -177500,6 +177929,87 @@ const docTemplate = `{
                 ]
             }
         },
+        "/teams/{teamId}/diagram-drawio": {
+            "post": {
+                "description": "makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what\neach page would draw and what would be left out. A file that can't be read is refused with\nDRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with\nDRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "diagram"
+                ],
+                "summary": "Create Diagram From draw.io",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the team ID, for a team's diagrams",
+                        "name": "teamId",
+                        "in": "path"
+                    },
+                    {
+                        "description": "the file",
+                        "name": "drawio",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/http.diagramDrawioRequestBody"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/http.diagramDrawioResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/teams/{teamId}/diagram-files/images": {
             "post": {
                 "description": "stores a picture for a diagram, within the storage its owner has for images",
@@ -213036,6 +213546,18 @@ const docTemplate = `{
                 }
             }
         },
+        "drawio.Skipped": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "reason": {
+                    "description": "Reason is shape, image, unjoined, self_link, hidden, link, rotation, bends or truncated",
+                    "type": "string"
+                }
+            }
+        },
         "http.actionAddAssigneeRequestBody": {
             "type": "object",
             "required": [
@@ -214120,6 +214642,73 @@ const docTemplate = `{
                     "type": "array",
                     "items": {
                         "type": "string"
+                    }
+                }
+            }
+        },
+        "http.diagramDrawioPage": {
+            "type": "object",
+            "properties": {
+                "connectors": {
+                    "type": "integer"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "shapes": {
+                    "description": "Shapes and Connectors are how many there are to draw",
+                    "type": "integer"
+                },
+                "skipped": {
+                    "description": "Skipped is what of the page is left out or simplified",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/drawio.Skipped"
+                    }
+                },
+                "tooLarge": {
+                    "description": "TooLarge is a page of more than a diagram holds, which can't be imported",
+                    "type": "boolean"
+                }
+            }
+        },
+        "http.diagramDrawioRequestBody": {
+            "type": "object",
+            "properties": {
+                "drawio": {
+                    "description": "Drawio is the text of a .drawio file, of up to 5 MB. It is read and not kept.",
+                    "type": "string"
+                },
+                "name": {
+                    "description": "Name is the diagram's, not needed to preview",
+                    "type": "string"
+                },
+                "page": {
+                    "description": "Page is the one to make a diagram of, counting from 0",
+                    "type": "integer"
+                },
+                "preview": {
+                    "description": "Preview says what each page would draw without making a diagram",
+                    "type": "boolean"
+                }
+            }
+        },
+        "http.diagramDrawioResult": {
+            "type": "object",
+            "properties": {
+                "diagram": {
+                    "description": "Diagram is left out of a preview",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/thunderdome.Diagram"
+                        }
+                    ]
+                },
+                "pages": {
+                    "description": "Pages are those of the file, only sent with a preview",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/http.diagramDrawioPage"
                     }
                 }
             }
