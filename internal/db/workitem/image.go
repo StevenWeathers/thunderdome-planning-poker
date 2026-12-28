@@ -66,6 +66,9 @@ func pruneImages(ctx context.Context, tx *sql.Tx, projectID string) error {
 				WHERE rn.project_id = img.project_id AND strpos(rn.body, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.test_case tc
 				WHERE tc.project_id = img.project_id AND strpos(tc.preconditions || tc.steps::text, img.id::text) > 0)
+			AND NOT EXISTS (SELECT 1 FROM thunderdome.test_result tr
+				WHERE tr.project_id = img.project_id
+					AND strpos(tr.note || tr.preconditions || tr.steps::text, img.id::text) > 0)
 			AND NOT EXISTS (SELECT 1 FROM thunderdome.poker_story_image s WHERE s.image_id = img.id)`,
 		projectID,
 	); err != nil {

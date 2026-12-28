@@ -814,6 +814,18 @@
     router.on(`${appRoutes.projects}/:projectId/tests`, params => {
       showPage(() => import('./pages/project/ProjectTests.svelte'), params, 'project-tests');
     });
+    router.on(`${appRoutes.projects}/:projectId/tests/plans`, params => {
+      showPage(() => import('./pages/project/ProjectTestPlans.svelte'), params, 'project-test-plans');
+    });
+    router.on(`${appRoutes.projects}/:projectId/tests/plans/:planId`, params => {
+      showPage(() => import('./pages/project/ProjectTestPlan.svelte'), params, 'project-test-plan');
+    });
+    router.on(`${appRoutes.projects}/:projectId/tests/runs/:runId`, params => {
+      showPage(() => import('./pages/project/ProjectTestRun.svelte'), params, 'project-test-run');
+    });
+    router.on(`${appRoutes.projects}/:projectId/tests/runs/:runId/cases/:caseId`, params => {
+      showPage(() => import('./pages/project/ProjectTestRunCase.svelte'), params, 'project-test-run-case');
+    });
     router.on(`${appRoutes.projects}/:projectId/tests/:caseId`, params => {
       showPage(() => import('./pages/project/ProjectTestCase.svelte'), params, 'project-test-case');
     });

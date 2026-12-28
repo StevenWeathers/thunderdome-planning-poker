@@ -23,6 +23,32 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("DELETE "+links+"/{itemId}", projectUser(s.handleTestCaseItemUnlink()))
 	router.Handle("GET "+path+"/items/{itemId}/test-cases", projectUser(s.handleGetItemTestCases()))
 
+	plans := path + "/test-plans"
+	router.Handle("GET "+plans, projectUser(s.handleGetTestPlans()))
+	router.Handle("POST "+plans, projectUser(s.handleTestPlanCreate()))
+	router.Handle("GET "+plans+"/{planId}", projectUser(s.handleGetTestPlan()))
+	router.Handle("PUT "+plans+"/{planId}", projectUser(s.handleTestPlanUpdate()))
+	router.Handle("DELETE "+plans+"/{planId}", projectUser(s.handleTestPlanDelete()))
+	router.Handle("POST "+plans+"/{planId}/runs", projectUser(s.handleTestRunCreate()))
+
+	run := path + "/test-runs/{runId}"
+	router.Handle("GET "+run, projectUser(s.handleGetTestRun()))
+	router.Handle("PUT "+run, projectUser(s.handleTestRunUpdate()))
+	router.Handle("DELETE "+run, projectUser(s.handleTestRunDelete()))
+	router.Handle("PUT "+run+"/closed", projectUser(s.handleTestRunClose()))
+	router.Handle("DELETE "+run+"/closed", projectUser(s.handleTestRunReopen()))
+	router.Handle("POST "+run+"/cases", projectUser(s.handleTestRunCasesAdd()))
+	router.Handle("GET "+run+"/cases/{caseId}", projectUser(s.handleGetTestRunCase()))
+	router.Handle("DELETE "+run+"/cases/{caseId}", projectUser(s.handleTestRunCaseRemove()))
+	router.Handle("POST "+run+"/cases/{caseId}/results", projectUser(s.handleTestResultRecord()))
+	ofResult := run + "/results/{resultId}/attachments"
+	router.Handle("GET "+ofResult, projectUser(s.handleGetResultAttachments()))
+	if s.AttachmentsEnabled {
+		router.Handle("POST "+ofResult, projectUser(s.handleResultAttachmentUpload()))
+	}
+	router.Handle("GET "+ofResult+"/{attachmentId}", projectUser(s.handleGetResultAttachment()))
+	router.Handle("DELETE "+ofResult+"/{attachmentId}", projectUser(s.handleResultAttachmentDelete()))
+
 	// files already attached stay readable and removable when files go back into the database
 	attachments := path + "/test-cases/{caseId}/attachments"
 	router.Handle("GET "+attachments, projectUser(s.handleGetAttachments()))
