@@ -9128,6 +9128,10 @@ const ru: Translation = {
   testResultAsRead: 'Кейс на момент записи',
   testCaseChanged: 'Кейс изменился. Прочитайте его снова и запишите результат.',
   testCaseChangedSinceRun: 'Изменён после прогона',
+  testAssignedToMe: 'Назначенные мне',
+  testUnassigned: 'Не назначен',
+  testAssignee: 'Кто выполняет {name:string}',
+  notificationTestCaseAssigned: '{actor:string} назначил вам проверить {name:string}',
 };
 
 export default ru;

@@ -9255,6 +9255,10 @@ const de: Translation = {
   testResultAsRead: 'Testfall wie erfasst',
   testCaseChanged: 'Der Testfall wurde geändert. Lies ihn erneut und erfasse dann das Ergebnis.',
   testCaseChangedSinceRun: 'Seit dem letzten Lauf geändert',
+  testAssignedToMe: 'Mir zugewiesen',
+  testUnassigned: 'Nicht zugewiesen',
+  testAssignee: 'Wer {name:string} ausführt',
+  notificationTestCaseAssigned: '{actor:string} hat dir den Testfall {name:string} zugewiesen',
 };
 
 export default de;

@@ -35869,6 +35869,25 @@ type RootTranslation = {
 	 * C​h​a​n​g​e​d​ ​s​i​n​c​e​ ​r​u​n
 	 */
 	testCaseChangedSinceRun: string
+	/**
+	 * A​s​s​i​g​n​e​d​ ​t​o​ ​m​e
+	 */
+	testAssignedToMe: string
+	/**
+	 * U​n​a​s​s​i​g​n​e​d
+	 */
+	testUnassigned: string
+	/**
+	 * W​h​o​ ​r​u​n​s​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	testAssignee: RequiredParams<'name'>
+	/**
+	 * {​a​c​t​o​r​}​ ​a​s​s​i​g​n​e​d​ ​y​o​u​ ​t​o​ ​t​e​s​t​ ​{​n​a​m​e​}
+	 * @param {string} actor
+	 * @param {string} name
+	 */
+	notificationTestCaseAssigned: RequiredParams<'actor' | 'name'>
 }
 
 export type TranslationFunctions = {
@@ -70517,6 +70536,22 @@ What it does
 	 * Changed since run
 	 */
 	testCaseChangedSinceRun: () => LocalizedString
+	/**
+	 * Assigned to me
+	 */
+	testAssignedToMe: () => LocalizedString
+	/**
+	 * Unassigned
+	 */
+	testUnassigned: () => LocalizedString
+	/**
+	 * Who runs {name}
+	 */
+	testAssignee: (arg: { name: string }) => LocalizedString
+	/**
+	 * {actor} assigned you to test {name}
+	 */
+	notificationTestCaseAssigned: (arg: { actor: string, name: string }) => LocalizedString
 }
 
 export type Formatters = {}

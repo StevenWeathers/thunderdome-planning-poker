@@ -92,9 +92,11 @@ func (s *Service) GetTestRun(ctx context.Context, projectID string, runID string
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT c.id, COALESCE(latest.title, c.title), c.priority, COALESCE(latest.status, ''), latest.created_at
+		`SELECT c.id, COALESCE(latest.title, c.title), c.priority, COALESCE(latest.status, ''), latest.created_at,
+			COALESCE(rc.assignee_id::text, ''), COALESCE(u.name, '')
 		FROM thunderdome.test_run_case rc
 		JOIN thunderdome.test_case c ON c.id = rc.case_id
+		LEFT JOIN thunderdome.users u ON u.id = rc.assignee_id
 		`+latestTestResult+`
 		WHERE rc.run_id = $1
 		ORDER BY lower(COALESCE(latest.title, c.title)), c.created_at, c.id`, runID)
@@ -106,7 +108,8 @@ func (s *Service) GetTestRun(ctx context.Context, projectID string, runID string
 	detail := &thunderdome.TestRunDetail{TestRun: *run, Cases: make([]*thunderdome.TestRunCase, 0)}
 	for rows.Next() {
 		c := &thunderdome.TestRunCase{}
-		if err := rows.Scan(&c.CaseID, &c.Title, &c.Priority, &c.Status, &c.RecordedAt); err != nil {
+		if err := rows.Scan(&c.CaseID, &c.Title, &c.Priority, &c.Status, &c.RecordedAt, &c.AssigneeID,
+			&c.AssigneeName); err != nil {
 			return nil, fmt.Errorf("scan test run case error: %w", err)
 		}
 		detail.Cases = append(detail.Cases, c)

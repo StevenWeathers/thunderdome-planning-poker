@@ -29,8 +29,12 @@ function server(overrides: Record<string, unknown> = {}) {
       '/test-cases': [testCase],
       '/releases': [{ id: 'rel1', name: '2.0' }],
       '/sprints': [],
+      '/assignable-users': [{ id: 'u2', name: 'Grace' }],
       '/test-plans': { id: 'pl2' },
-      '/test-runs/r1': { ...run, cases: [{ caseId: 'c1', title: 'Sign in', priority: 'high', status: '' }] },
+      '/test-runs/r1': {
+        ...run,
+        cases: [{ caseId: 'c1', title: 'Sign in', priority: 'high', status: '', assigneeId: '', assigneeName: '' }],
+      },
       '/test-runs/r1/cases/c1': { run, case: testCase, results: [] },
       ...overrides,
     };
@@ -73,6 +77,18 @@ describe('test plans and runs', () => {
     await page.getByTestId('test-run-close').click();
 
     expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/test-runs/r1/closed', { method: 'PUT', body: undefined });
+  });
+
+  it('assigns a case', async () => {
+    const xfetch = server();
+    render(ProjectTestRun, { ...props(xfetch), runId: 'r1' });
+
+    await page.getByLabelText('Who runs Sign in').selectOptions('u2');
+
+    expect(xfetch).toHaveBeenCalledWith('/api/projects/p1/test-runs/r1/cases/c1/assignee', {
+      method: 'PUT',
+      body: { userId: 'u2' },
+    });
   });
 
   it('records a result against the revision read', async () => {

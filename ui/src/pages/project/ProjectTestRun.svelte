@@ -36,11 +36,15 @@
   let run = $state<TestRunDetail | null>(null);
   let cases = $state<TestCaseSummary[]>([]);
   let adding = $state('');
+  let members = $state<{ id: string; name: string }[]>([]);
+  let mine = $state(false);
   let deleting = $state(false);
 
   const canEdit = $derived(!meta.archivedAt && meta.role !== 'VIEWER');
   const open = $derived(canEdit && !!run && !run.closedAt);
   const addable = $derived(cases.filter(testCase => !run?.cases.some(other => other.caseId === testCase.id)));
+
+  const shown = $derived((run?.cases ?? []).filter(testCase => !mine || testCase.assigneeId === $user.id));
 
   const data = (path: string) => xfetch(`${projectPrefix}${path}`).then(res => res.json());
   const load = () => data(`/test-runs/${runId}`).then(result => (run = result.data));
@@ -76,8 +80,9 @@
       return;
     }
 
-    Promise.all([data(''), data('/test-cases'), load()])
-      .then(([project, caseList]) => {
+    Promise.all([data(''), data('/test-cases'), data('/assignable-users'), load()])
+      .then(([project, caseList, userList]) => {
+        members = userList.data;
         meta = project.meta ?? {};
         cases = caseList.data;
       })
@@ -127,15 +132,39 @@
     </p>
     <div class="mb-4"><TestCounts counts={run.counts} /></div>
 
+    <label class="mb-2 flex items-center gap-2 dark:text-white">
+      <input type="checkbox" bind:checked={mine} />
+      {$LL.testAssignedToMe()}
+    </label>
+
     <ul class="divide-y divide-gray-200 rounded-lg bg-white px-4 shadow dark:divide-gray-700 dark:bg-gray-800">
-      {#each run.cases as testCase (testCase.caseId)}
-        <li class="flex items-center gap-3 py-2" data-testid="test-run-case">
+      {#each shown as testCase (testCase.caseId)}
+        <li class="flex flex-wrap items-center gap-3 py-2" data-testid="test-run-case">
           <a
             class="min-w-0 flex-1 break-words text-blue-600 hover:underline dark:text-sky-400"
             href="{testsPath}/runs/{runId}/cases/{testCase.caseId}"
           >
             {testCase.title}
           </a>
+          {#if open}
+            <div class="w-48">
+              <SelectInput
+                value={testCase.assigneeId}
+                aria-label={$LL.testAssignee({ name: testCase.title })}
+                onchange={event =>
+                  change(`/cases/${testCase.caseId}/assignee`, 'PUT', {
+                    userId: (event.currentTarget as HTMLSelectElement).value,
+                  })}
+              >
+                <option value="">{$LL.testUnassigned()}</option>
+                {#each members as member (member.id)}
+                  <option value={member.id}>{member.name}</option>
+                {/each}
+              </SelectInput>
+            </div>
+          {:else if testCase.assigneeName}
+            <span class="text-sm text-gray-600 dark:text-gray-400">{testCase.assigneeName}</span>
+          {/if}
           <ResultBadge status={testCase.status} />
           {#if open && !testCase.status}
             <button

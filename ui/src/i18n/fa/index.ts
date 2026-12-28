@@ -9055,6 +9055,10 @@ const fa: Translation = {
   testResultAsRead: 'مورد آزمون به هنگام ثبت',
   testCaseChanged: 'مورد آزمون تغییر کرده است. دوباره بخوانید و سپس نتیجه را ثبت کنید.',
   testCaseChangedSinceRun: 'از زمان اجرا تغییر کرده است',
+  testAssignedToMe: 'واگذارشده به من',
+  testUnassigned: 'بدون مسئول',
+  testAssignee: 'اجراکننده {name:string}',
+  notificationTestCaseAssigned: '{actor:string} آزمودن {name:string} را به شما واگذار کرد',
 };
 
 export default fa;

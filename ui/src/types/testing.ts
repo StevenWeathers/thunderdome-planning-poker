@@ -63,6 +63,8 @@ export type TestRunCase = {
   title: string;
   priority: TestPriority;
   status: TestResultStatus | '';
+  assigneeId: string;
+  assigneeName: string;
 };
 
 export type TestRunDetail = TestRun & { cases: TestRunCase[] };

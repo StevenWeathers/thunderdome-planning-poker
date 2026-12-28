@@ -40,6 +40,7 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("POST "+run+"/cases", projectUser(s.handleTestRunCasesAdd()))
 	router.Handle("GET "+run+"/cases/{caseId}", projectUser(s.handleGetTestRunCase()))
 	router.Handle("DELETE "+run+"/cases/{caseId}", projectUser(s.handleTestRunCaseRemove()))
+	router.Handle("PUT "+run+"/cases/{caseId}/assignee", projectUser(s.handleTestRunCaseAssign()))
 	router.Handle("POST "+run+"/cases/{caseId}/results", projectUser(s.handleTestResultRecord()))
 	ofResult := run + "/results/{resultId}/attachments"
 	router.Handle("GET "+ofResult, projectUser(s.handleGetResultAttachments()))
