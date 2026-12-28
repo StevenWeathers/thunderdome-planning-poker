@@ -6097,7 +6097,7 @@ In the rest of this section, what is said of a project's admins and members hold
 owns the diagram.
 
 Start a diagram with **New diagram**, from a [template](#diagram-templates), or by
-[importing](#importing-and-exporting-diagrams) SQL, Mermaid or JSON. The list searches names, descriptions and the text
+[importing](#importing-and-exporting-diagrams) SQL, Mermaid, draw.io or JSON. The list searches names, descriptions and the text
 of shapes, filters by label, and keeps your favorites first. **Details** holds a diagram's description and labels. Project
 members can create labels, admins rename and delete them.
 
@@ -6171,6 +6171,15 @@ add them. **Watch** a diagram to be notified of its comments and published versi
   left out. Classes become tables of their members, with how many of each end written on the connector. States keep their
   composite states, start (●) and end (◉). Sequence diagrams can't be imported. **Add from Mermaid**
   adds to an existing diagram. The text isn't stored. Diagrams aren't exported as Mermaid.
+- **Import draw.io** reads a `.drawio` file (diagrams.net) of up to 5 MB and 50 pages, compressed or not, and the
+  XML that draw.io exports. Each page you choose becomes a diagram of its own, keeping where shapes are, their size,
+  text, nearest color and connectors with their bends and arrowheads. Containers become boundaries or swimlanes,
+  tables and classes become tables, C4 shapes stay C4 shapes, and icons such as AWS and Azure ones become the nearest
+  shape. Before importing, each page lists what is left out or simplified: pictures, links, hidden layers, rotation,
+  connectors without a shape at both ends, other shapes, which become rectangles, and other arrowheads, which
+  become plain arrows. Custom data of shapes is not
+  kept. It can't add to an existing diagram, read `.drawio.svg` or `.drawio.png`, or export to draw.io. The file isn't
+  stored.
 - Export a drawing as **PNG**, **SVG** or **PDF**, with or without its background, or as **JSON** to **Import JSON** into
   any project.
 
@@ -6203,6 +6212,7 @@ diagrams made from it.
 | Bends in a connector                      | 20                       |
 | Characters in a name, a label             | 200, 2,000               |
 | Published versions of a diagram           | 100                      |
+| Size and pages of a draw.io file          | 5 MB, 50                 |
 | People asked to approve a version         | 20                       |
 | Templates one owner saves                 | 50                       |
 

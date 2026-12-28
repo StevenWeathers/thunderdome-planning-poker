@@ -16675,6 +16675,112 @@ type RootTranslation = {
 	 */
 	diagramJsonImport: string
 	/**
+	 * I​m​p​o​r​t​ ​d​r​a​w​.​i​o
+	 */
+	diagramDrawioImport: string
+	/**
+	 * D​i​a​g​r​a​m​ ​f​r​o​m​ ​d​r​a​w​.​i​o
+	 */
+	diagramDrawioTitle: string
+	/**
+	 * C​h​o​o​s​e​ ​a​ ​.​d​r​a​w​i​o​ ​f​i​l​e​ ​o​f​ ​u​p​ ​t​o​ ​5​ ​M​B​.​ ​E​a​c​h​ ​p​a​g​e​ ​b​e​c​o​m​e​s​ ​a​ ​d​i​a​g​r​a​m​.​ ​T​h​e​ ​f​i​l​e​ ​i​s​n​’​t​ ​s​t​o​r​e​d​.
+	 */
+	diagramDrawioHelp: string
+	/**
+	 * d​r​a​w​.​i​o​ ​f​i​l​e
+	 */
+	diagramDrawioFile: string
+	/**
+	 * T​h​i​s​ ​i​s​n​’​t​ ​a​ ​d​r​a​w​.​i​o​ ​f​i​l​e​ ​t​h​a​t​ ​c​a​n​ ​b​e​ ​r​e​a​d​.
+	 */
+	diagramDrawioUnreadable: string
+	/**
+	 * T​h​e​ ​f​i​l​e​,​ ​o​r​ ​a​ ​p​a​g​e​ ​o​f​ ​i​t​,​ ​i​s​ ​t​o​o​ ​l​a​r​g​e​ ​t​o​ ​i​m​p​o​r​t​.
+	 */
+	diagramDrawioTooLarge: string
+	/**
+	 * N​o​ ​s​h​a​p​e​s​ ​w​e​r​e​ ​f​o​u​n​d​.
+	 */
+	diagramDrawioEmpty: string
+	/**
+	 * U​n​a​b​l​e​ ​t​o​ ​i​m​p​o​r​t​ ​t​h​e​ ​d​r​a​w​.​i​o​ ​f​i​l​e
+	 */
+	diagramDrawioError: string
+	/**
+	 * P​a​g​e​ ​{​n​u​m​b​e​r​}
+	 * @param {number} number
+	 */
+	diagramDrawioPageName: RequiredParams<'number'>
+	/**
+	 * S​h​a​p​e​s​:​ ​{​s​h​a​p​e​s​}​,​ ​c​o​n​n​e​c​t​o​r​s​:​ ​{​c​o​n​n​e​c​t​o​r​s​}
+	 * @param {number} connectors
+	 * @param {number} shapes
+	 */
+	diagramDrawioCounts: RequiredParams<'connectors' | 'shapes'>
+	/**
+	 * N​o​t​h​i​n​g​ ​t​o​ ​i​m​p​o​r​t
+	 */
+	diagramDrawioPageEmpty: string
+	/**
+	 * M​o​r​e​ ​t​h​a​n​ ​a​ ​d​i​a​g​r​a​m​ ​c​a​n​ ​h​o​l​d
+	 */
+	diagramDrawioPageTooLarge: string
+	/**
+	 * D​i​a​g​r​a​m​s​ ​i​m​p​o​r​t​e​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioImported: RequiredParams<'count'>
+	/**
+	 * S​h​a​p​e​s​ ​d​r​a​w​n​ ​a​s​ ​r​e​c​t​a​n​g​l​e​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioShape: RequiredParams<'count'>
+	/**
+	 * P​i​c​t​u​r​e​s​ ​l​e​f​t​ ​o​u​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioImage: RequiredParams<'count'>
+	/**
+	 * C​o​n​n​e​c​t​o​r​s​ ​l​e​f​t​ ​o​u​t​ ​w​i​t​h​o​u​t​ ​a​ ​s​h​a​p​e​ ​a​t​ ​b​o​t​h​ ​e​n​d​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioUnjoined: RequiredParams<'count'>
+	/**
+	 * C​o​n​n​e​c​t​o​r​s​ ​f​r​o​m​ ​a​ ​s​h​a​p​e​ ​t​o​ ​i​t​s​e​l​f​ ​l​e​f​t​ ​o​u​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioSelfLink: RequiredParams<'count'>
+	/**
+	 * H​i​d​d​e​n​ ​o​r​ ​c​o​l​l​a​p​s​e​d​ ​i​t​e​m​s​ ​l​e​f​t​ ​o​u​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioHidden: RequiredParams<'count'>
+	/**
+	 * L​i​n​k​s​ ​l​e​f​t​ ​o​u​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioLink: RequiredParams<'count'>
+	/**
+	 * R​o​t​a​t​e​d​ ​s​h​a​p​e​s​ ​d​r​a​w​n​ ​u​p​r​i​g​h​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioRotation: RequiredParams<'count'>
+	/**
+	 * C​o​n​n​e​c​t​o​r​s​ ​w​i​t​h​ ​s​o​m​e​ ​b​e​n​d​s​ ​r​e​m​o​v​e​d​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioBends: RequiredParams<'count'>
+	/**
+	 * A​r​r​o​w​h​e​a​d​s​ ​d​r​a​w​n​ ​a​s​ ​p​l​a​i​n​ ​a​r​r​o​w​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioArrowhead: RequiredParams<'count'>
+	/**
+	 * T​e​x​t​s​ ​c​u​t​ ​s​h​o​r​t​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioTruncated: RequiredParams<'count'>
+	/**
 	 * T​h​a​t​ ​f​i​l​e​ ​i​s​n​’​t​ ​a​ ​d​i​a​g​r​a​m​ ​e​x​p​o​r​t​.
 	 */
 	diagramFileUnreadable: string
@@ -52373,6 +52479,98 @@ export type TranslationFunctions = {
 	 * Import JSON
 	 */
 	diagramJsonImport: () => LocalizedString
+	/**
+	 * Import draw.io
+	 */
+	diagramDrawioImport: () => LocalizedString
+	/**
+	 * Diagram from draw.io
+	 */
+	diagramDrawioTitle: () => LocalizedString
+	/**
+	 * Choose a .drawio file of up to 5 MB. Each page becomes a diagram. The file isn’t stored.
+	 */
+	diagramDrawioHelp: () => LocalizedString
+	/**
+	 * draw.io file
+	 */
+	diagramDrawioFile: () => LocalizedString
+	/**
+	 * This isn’t a draw.io file that can be read.
+	 */
+	diagramDrawioUnreadable: () => LocalizedString
+	/**
+	 * The file, or a page of it, is too large to import.
+	 */
+	diagramDrawioTooLarge: () => LocalizedString
+	/**
+	 * No shapes were found.
+	 */
+	diagramDrawioEmpty: () => LocalizedString
+	/**
+	 * Unable to import the draw.io file
+	 */
+	diagramDrawioError: () => LocalizedString
+	/**
+	 * Page {number}
+	 */
+	diagramDrawioPageName: (arg: { number: number }) => LocalizedString
+	/**
+	 * Shapes: {shapes}, connectors: {connectors}
+	 */
+	diagramDrawioCounts: (arg: { connectors: number, shapes: number }) => LocalizedString
+	/**
+	 * Nothing to import
+	 */
+	diagramDrawioPageEmpty: () => LocalizedString
+	/**
+	 * More than a diagram can hold
+	 */
+	diagramDrawioPageTooLarge: () => LocalizedString
+	/**
+	 * Diagrams imported: {count}
+	 */
+	diagramDrawioImported: (arg: { count: number }) => LocalizedString
+	/**
+	 * Shapes drawn as rectangles: {count}
+	 */
+	diagramDrawioShape: (arg: { count: number }) => LocalizedString
+	/**
+	 * Pictures left out: {count}
+	 */
+	diagramDrawioImage: (arg: { count: number }) => LocalizedString
+	/**
+	 * Connectors left out without a shape at both ends: {count}
+	 */
+	diagramDrawioUnjoined: (arg: { count: number }) => LocalizedString
+	/**
+	 * Connectors from a shape to itself left out: {count}
+	 */
+	diagramDrawioSelfLink: (arg: { count: number }) => LocalizedString
+	/**
+	 * Hidden or collapsed items left out: {count}
+	 */
+	diagramDrawioHidden: (arg: { count: number }) => LocalizedString
+	/**
+	 * Links left out: {count}
+	 */
+	diagramDrawioLink: (arg: { count: number }) => LocalizedString
+	/**
+	 * Rotated shapes drawn upright: {count}
+	 */
+	diagramDrawioRotation: (arg: { count: number }) => LocalizedString
+	/**
+	 * Connectors with some bends removed: {count}
+	 */
+	diagramDrawioBends: (arg: { count: number }) => LocalizedString
+	/**
+	 * Arrowheads drawn as plain arrows: {count}
+	 */
+	diagramDrawioArrowhead: (arg: { count: number }) => LocalizedString
+	/**
+	 * Texts cut short: {count}
+	 */
+	diagramDrawioTruncated: (arg: { count: number }) => LocalizedString
 	/**
 	 * That file isn’t a diagram export.
 	 */

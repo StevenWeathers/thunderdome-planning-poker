@@ -101,6 +101,15 @@ definitions:
         description: Email is the address the test email was sent to
         type: string
     type: object
+  drawio.Skipped:
+    properties:
+      count:
+        type: integer
+      reason:
+        description: Reason is shape, image, unjoined, self_link, hidden, link, rotation,
+          bends, arrowhead or truncated
+        type: string
+    type: object
   http.actionAddAssigneeRequestBody:
     properties:
       user_id:
@@ -877,6 +886,53 @@ definitions:
       labelIds:
         items:
           type: string
+        type: array
+    type: object
+  http.diagramDrawioPage:
+    properties:
+      connectors:
+        type: integer
+      name:
+        type: string
+      shapes:
+        description: Shapes and Connectors are how many there are to draw
+        type: integer
+      skipped:
+        description: Skipped is what of the page is left out or simplified
+        items:
+          $ref: '#/definitions/drawio.Skipped'
+        type: array
+      tooLarge:
+        description: TooLarge is a page of more than a diagram holds, which can't
+          be imported
+        type: boolean
+    type: object
+  http.diagramDrawioRequestBody:
+    properties:
+      drawio:
+        description: Drawio is the text of a .drawio file, of up to 5 MB. It is read
+          and not kept.
+        type: string
+      name:
+        description: Name is the diagram's, not needed to preview
+        type: string
+      page:
+        description: Page is the one to make a diagram of, counting from 0
+        type: integer
+      preview:
+        description: Preview says what each page would draw without making a diagram
+        type: boolean
+    type: object
+  http.diagramDrawioResult:
+    properties:
+      diagram:
+        allOf:
+        - $ref: '#/definitions/thunderdome.Diagram'
+        description: Diagram is left out of a preview
+      pages:
+        description: Pages are those of the file, only sent with a preview
+        items:
+          $ref: '#/definitions/http.diagramDrawioPage'
         type: array
     type: object
   http.diagramFavoriteResponse:
@@ -29766,6 +29822,63 @@ paths:
       summary: Update Department
       tags:
       - organization
+  /organizations/{orgId}/departments/{departmentId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the department ID, for a department's diagrams
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's diagrams
+        in: path
+        name: orgId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /organizations/{orgId}/departments/{departmentId}/diagram-files/images:
     post:
       consumes:
@@ -41097,6 +41210,67 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the team ID, for a team's diagrams
+        in: path
+        name: teamId
+        type: string
+      - description: the department ID, for a department's diagrams
+        in: path
+        name: departmentId
+        type: string
+      - description: the organization ID, for an organization's diagrams
+        in: path
+        name: orgId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /organizations/{orgId}/departments/{departmentId}/teams/{teamId}/diagram-files/images:
     post:
       consumes:
@@ -62321,6 +62495,59 @@ paths:
       summary: Get Department Retro Settings
       tags:
       - retro-settings
+  /organizations/{orgId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the organization ID, for an organization's diagrams
+        in: path
+        name: orgId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /organizations/{orgId}/diagram-files/images:
     post:
       consumes:
@@ -78174,6 +78401,63 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /organizations/{orgId}/teams/{teamId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the team ID, for a team's diagrams
+        in: path
+        name: teamId
+        type: string
+      - description: the organization ID, for an organization's diagrams
+        in: path
+        name: orgId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /organizations/{orgId}/teams/{teamId}/diagram-files/images:
     post:
       consumes:
@@ -101954,6 +102238,59 @@ paths:
       summary: Get Project Dependency Graph
       tags:
       - workItem
+  /projects/{projectId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the project ID, for a project's diagrams
+        in: path
+        name: projectId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /projects/{projectId}/diagram-import:
     post:
       description: creates a diagram from a diagram JSON file. Links to what the owner
@@ -134648,6 +134985,59 @@ paths:
       summary: Update Team Custom Field
       tags:
       - workItem
+  /teams/{teamId}/diagram-drawio:
+    post:
+      consumes:
+      - application/json
+      description: |-
+        makes a diagram of one page of a draw.io (diagrams.net) file, compressed or not. With preview it says what
+        each page would draw and what would be left out. A file that can't be read is refused with
+        DRAWIO_UNREADABLE, one of more than 5 MB or 50 pages, or a page of more than a diagram holds, with
+        DRAWIO_TOO_LARGE, and a page with no shapes with DRAWIO_EMPTY. The file is neither stored nor logged.
+      parameters:
+      - description: the team ID, for a team's diagrams
+        in: path
+        name: teamId
+        type: string
+      - description: the file
+        in: body
+        name: drawio
+        required: true
+        schema:
+          $ref: '#/definitions/http.diagramDrawioRequestBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/http.diagramDrawioResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Create Diagram From draw.io
+      tags:
+      - diagram
   /teams/{teamId}/diagram-files/images:
     post:
       consumes:

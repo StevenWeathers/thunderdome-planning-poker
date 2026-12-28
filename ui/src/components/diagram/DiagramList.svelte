@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { Copy, Database, FileJson, FolderInput, Trash2, Upload, Workflow } from '@lucide/svelte';
+  import { Copy, Database, FileJson, FolderInput, Trash2, Upload, Waypoints, Workflow } from '@lucide/svelte';
   import type { Snippet } from 'svelte';
   import SolidButton from '../global/SolidButton.svelte';
   import DeleteConfirmation from '../global/DeleteConfirmation.svelte';
@@ -12,6 +12,7 @@
   import DiagramJsonImport from './DiagramJsonImport.svelte';
   import DiagramSqlImport from './DiagramSqlImport.svelte';
   import DiagramTemplates from './DiagramTemplates.svelte';
+  import DiagramDrawioImport from './DiagramDrawioImport.svelte';
   import DiagramMermaidImport from './DiagramMermaidImport.svelte';
   import DiagramLabelChip from './DiagramLabelChip.svelte';
   import FavoriteButton from '../global/FavoriteButton.svelte';
@@ -48,6 +49,7 @@
   let importing = $state(false);
   let jsonImport = $state<DiagramJsonImport>();
   let importingMermaid = $state(false);
+  let importingDrawio = $state(false);
   let choosingTemplate = $state(false);
   let deleting = $state<Diagram | null>(null);
   let search = $state('');
@@ -154,6 +156,12 @@
                 icon: Workflow,
                 onclick: () => (importingMermaid = true),
                 testId: 'diagram-mermaid-open',
+              },
+              {
+                label: $LL.diagramDrawioImport(),
+                icon: Waypoints,
+                onclick: () => (importingDrawio = true),
+                testId: 'diagram-drawio-open',
               },
             ]}
           />
@@ -347,6 +355,17 @@
         {apiPrefix}
         onDone={diagramId => router.route(`${route}/${diagramId}`)}
         onClose={() => (importingMermaid = false)}
+      />
+    {/if}
+
+    {#if importingDrawio}
+      <DiagramDrawioImport
+        {xfetch}
+        {notifications}
+        {apiPrefix}
+        onDone={diagramId => router.route(`${route}/${diagramId}`)}
+        onImported={load}
+        onClose={() => (importingDrawio = false)}
       />
     {/if}
 

@@ -69,6 +69,7 @@ func TestIsDiagramImport(t *testing.T) {
 	request := func(method string, path string) *http.Request { return httptest.NewRequest(method, path, nil) }
 
 	assert.True(t, IsDiagramImport(request(http.MethodPost, "/x/api/projects/1/diagram-import"), "/x"))
+	assert.True(t, IsDiagramImport(request(http.MethodPost, "/api/teams/1/diagram-drawio"), ""))
 	assert.False(t, IsDiagramImport(request(http.MethodPost, "/api/projects/1/diagrams"), ""))
 	assert.False(t, IsDiagramImport(request(http.MethodPut, "/api/projects/1/diagram-import"), ""))
 }

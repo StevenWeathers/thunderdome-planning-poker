@@ -37,7 +37,7 @@ func ownerRest(r *http.Request, prefix string) ([]string, bool) {
 func IsDiagramImport(r *http.Request, prefix string) bool {
 	parts, ok := ownerRest(r, prefix)
 
-	return ok && len(parts) == 1 && parts[0] == "diagram-import"
+	return ok && len(parts) == 1 && (parts[0] == "diagram-import" || parts[0] == "diagram-drawio")
 }
 
 // IsDiagramSpec matches the route that makes a diagram from a description, which applies its own limit
