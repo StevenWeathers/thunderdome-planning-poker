@@ -9131,6 +9131,9 @@ const ru: Translation = {
   testBugCreate: 'Создать ошибку',
   testBugLink: 'Связать существующую ошибку',
   testSummary: 'Результаты тестов',
+  projectWebhookEventTestRunCreated: 'Прогон тестов начат',
+  projectWebhookEventTestRunClosed: 'Прогон тестов закрыт',
+  projectWebhookEventTestResultRecorded: 'Результат теста записан',
 };
 
 export default ru;

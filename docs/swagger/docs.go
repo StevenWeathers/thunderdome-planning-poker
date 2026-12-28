@@ -141365,7 +141365,7 @@ const docTemplate = `{
                 ]
             },
             "post": {
-                "description": "adds an address that a project tells of what happens in it, signing what it sends with a secret that is\nin the response only and can't be read again. Events are item.created, item.updated,\nitem.status_changed, item.deleted, item.commented, sprint.started, sprint.completed and\nrelease.released. A project has at most 10. Project admins only, and the project must be subscribed\nwhen subscriptions are on.",
+                "description": "adds an address that a project tells of what happens in it, signing what it sends with a secret that is\nin the response only and can't be read again. Events are item.created, item.updated,\nitem.status_changed, item.deleted, item.commented, sprint.started, sprint.completed,\nrelease.released, release.notes_published, test.run_created, test.run_closed and test.result_recorded,\namong others. A project has at most 10. Project admins only, and the project must be subscribed\nwhen subscriptions are on.",
                 "consumes": [
                     "application/json"
                 ],

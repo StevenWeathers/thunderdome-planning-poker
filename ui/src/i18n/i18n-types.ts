@@ -35884,6 +35884,18 @@ type RootTranslation = {
 	 * T​e​s​t​ ​r​e​s​u​l​t​s
 	 */
 	testSummary: string
+	/**
+	 * T​e​s​t​ ​r​u​n​ ​s​t​a​r​t​e​d
+	 */
+	projectWebhookEventTestRunCreated: string
+	/**
+	 * T​e​s​t​ ​r​u​n​ ​c​l​o​s​e​d
+	 */
+	projectWebhookEventTestRunClosed: string
+	/**
+	 * T​e​s​t​ ​r​e​s​u​l​t​ ​r​e​c​o​r​d​e​d
+	 */
+	projectWebhookEventTestResultRecorded: string
 }
 
 export type TranslationFunctions = {
@@ -70544,6 +70556,18 @@ What it does
 	 * Test results
 	 */
 	testSummary: () => LocalizedString
+	/**
+	 * Test run started
+	 */
+	projectWebhookEventTestRunCreated: () => LocalizedString
+	/**
+	 * Test run closed
+	 */
+	projectWebhookEventTestRunClosed: () => LocalizedString
+	/**
+	 * Test result recorded
+	 */
+	projectWebhookEventTestResultRecorded: () => LocalizedString
 }
 
 export type Formatters = {}
