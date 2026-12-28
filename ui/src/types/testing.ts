@@ -101,3 +101,5 @@ export type TestFolder = {
   name: string;
   caseCount: number;
 };
+
+export type TestSummary = { counts: TestCounts; runs: TestRun[] };

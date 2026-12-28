@@ -156281,6 +156281,76 @@
                 ]
             }
         },
+        "/projects/{projectId}/test-summary": {
+            "get": {
+                "description": "counts where the cases of the test plans of a release or a sprint stand, and lists their runs",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "test"
+                ],
+                "summary": "Get Test Summary",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "the project ID",
+                        "name": "projectId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "the release, when not asking for a sprint",
+                        "name": "releaseId",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "the sprint, when not asking for a release",
+                        "name": "sprintId",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/http.standardJsonResponse"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/thunderdome.TestSummary"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    },
+                    "500": {
+                        "description": "Internal Server Error",
+                        "schema": {
+                            "$ref": "#/definitions/http.standardJsonResponse"
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ]
+            }
+        },
         "/projects/{projectId}/time-categories": {
             "get": {
                 "description": "get the categories time that isn't on a work item is logged against, in order",
@@ -239287,6 +239357,20 @@
                 },
                 "expected": {
                     "type": "string"
+                }
+            }
+        },
+        "thunderdome.TestSummary": {
+            "type": "object",
+            "properties": {
+                "counts": {
+                    "$ref": "#/definitions/thunderdome.TestCounts"
+                },
+                "runs": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/thunderdome.TestRun"
+                    }
                 }
             }
         },

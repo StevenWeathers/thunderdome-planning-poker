@@ -9130,6 +9130,7 @@ const ru: Translation = {
   testBugs: 'Ошибки',
   testBugCreate: 'Создать ошибку',
   testBugLink: 'Связать существующую ошибку',
+  testSummary: 'Результаты тестов',
 };
 
 export default ru;

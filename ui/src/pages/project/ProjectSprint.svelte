@@ -8,6 +8,7 @@
   import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import SprintReport from '../../components/sprint/SprintReport.svelte';
   import SprintCapacity from '../../components/sprint/SprintCapacity.svelte';
+  import TestSummary from '../../components/testing/TestSummary.svelte';
   import SprintRetros from '../../components/sprint/SprintRetros.svelte';
   import SprintBurndown from '../../components/report/SprintBurndown.svelte';
   import UnitSwitch from '../../components/report/UnitSwitch.svelte';
@@ -204,6 +205,12 @@
           </h2>
           <SprintReviewList {xfetch} {notifications} path="{projectPrefix}/sprint-reviews?sprintId={sprint.id}" />
         </section>
+      {/if}
+
+      {#if featureEnabled(meta.disabledFeatures, 'tests')}
+        {#key sprintId}
+          <TestSummary {xfetch} {notifications} {projectId} {sprintId} />
+        {/key}
       {/if}
 
       {#if sprint.state !== 'completed'}

@@ -9165,6 +9165,7 @@ const pt: Translation = {
   testBugs: 'Bugs',
   testBugCreate: 'Criar bug',
   testBugLink: 'Vincular um bug existente',
+  testSummary: 'Resultados dos testes',
 };
 
 export default pt;

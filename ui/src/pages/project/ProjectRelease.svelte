@@ -11,6 +11,8 @@
   import SkillGaps from '../../components/workitem/SkillGaps.svelte';
   import ReleaseState from '../../components/release/ReleaseState.svelte';
   import ReleaseNotes from '../../components/release/ReleaseNotes.svelte';
+  import TestSummary from '../../components/testing/TestSummary.svelte';
+  import { featureEnabled } from '../../components/project/projectFeatures';
   import ShipRelease, { type Unfinished } from '../../components/release/ShipRelease.svelte';
   import AddReleaseItems from '../../components/release/AddReleaseItems.svelte';
   import ChildrenOffer from '../../components/workitem/ChildrenOffer.svelte';
@@ -269,6 +271,12 @@
 
       {#if !release.releasedAt}
         <SkillGaps {xfetch} {notifications} {projectId} path="{projectPrefix}/releases/{releaseId}" revision={items} />
+      {/if}
+
+      {#if featureEnabled(meta.disabledFeatures, 'tests')}
+        {#key releaseId}
+          <TestSummary {xfetch} {notifications} {projectId} {releaseId} />
+        {/key}
       {/if}
 
       {#if release.releasedAt && isAdmin}

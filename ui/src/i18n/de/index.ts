@@ -9257,6 +9257,7 @@ const de: Translation = {
   testBugs: 'Fehler',
   testBugCreate: 'Fehler erstellen',
   testBugLink: 'Vorhandenen Fehler verknüpfen',
+  testSummary: 'Testergebnisse',
 };
 
 export default de;

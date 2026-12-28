@@ -224,3 +224,9 @@ func (i *TestResultInput) Normalize() error {
 
 	return nil
 }
+
+// TestSummary is where the testing of a release or a sprint stands
+type TestSummary struct {
+	Counts TestCounts `json:"counts"`
+	Runs   []*TestRun `json:"runs"`
+}

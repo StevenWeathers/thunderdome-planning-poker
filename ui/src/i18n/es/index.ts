@@ -9196,6 +9196,7 @@ const es: Translation = {
   testBugs: 'Errores',
   testBugCreate: 'Crear error',
   testBugLink: 'Vincular un error existente',
+  testSummary: 'Resultados de las pruebas',
 };
 
 export default es;
