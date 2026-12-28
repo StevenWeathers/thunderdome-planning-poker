@@ -9041,6 +9041,7 @@ const fr: Translation = {
   riskPicker: 'Risques en cause',
   riskPickerNone: 'Aucun risque ouvert',
   storageKindRiskAttachment: 'Pièces jointes de risques',
+  riskAttachmentUsage: '{used:string} sur {limit:string} utilisés',
   riskImportError: 'Le fichier n’a pas pu être importé.',
   riskImportMissingTitle: 'Pas de titre',
   riskImportInvalidValue: 'Valeur non valide',

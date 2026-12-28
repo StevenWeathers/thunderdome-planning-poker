@@ -8849,6 +8849,7 @@ const fa: Translation = {
   riskPicker: 'ریسک‌های پشت آن',
   riskPickerNone: 'ریسک بازی وجود ندارد',
   storageKindRiskAttachment: 'پیوست‌های ریسک',
+  riskAttachmentUsage: '{used:string} از {limit:string} استفاده شده',
   riskImportError: 'پرونده وارد نشد.',
   riskImportMissingTitle: 'بدون عنوان',
   riskImportInvalidValue: 'مقدار نامعتبر',

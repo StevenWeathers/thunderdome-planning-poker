@@ -8992,6 +8992,7 @@ const it: Translation = {
   riskPicker: 'Rischi alla base',
   riskPickerNone: 'Nessun rischio aperto',
   storageKindRiskAttachment: 'Allegati dei rischi',
+  riskAttachmentUsage: '{used:string} di {limit:string} usati',
   riskImportError: 'Impossibile importare il file.',
   riskImportMissingTitle: 'Nessun titolo',
   riskImportInvalidValue: 'Valore non valido',

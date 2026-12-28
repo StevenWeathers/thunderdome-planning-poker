@@ -181,6 +181,8 @@
       available={AppConfig.FeatureRiskAttachments === true}
       version={risk.updatedAt}
       isAdmin={risk.canReopen}
+      compact
+      usage={risk.source.kind === 'project' ? undefined : $LL.riskAttachmentUsage}
       readOnly={risk.rolledUp || !risk.canEdit}
     />
 

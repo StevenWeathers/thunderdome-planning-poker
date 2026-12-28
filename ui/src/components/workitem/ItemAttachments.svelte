@@ -29,6 +29,10 @@
     isAdmin?: boolean;
     /** an archived item's files stay as they are */
     readOnly?: boolean;
+    /** under a smaller heading, as a section of a dialog */
+    compact?: boolean;
+    /** says how much room is used, where it isn't a project's */
+    usage?: (sizes: { used: string; limit: string }) => string;
     /** after a file is attached or removed */
     onChange?: () => void;
   }
@@ -43,6 +47,8 @@
     version = '',
     isAdmin = false,
     readOnly = false,
+    compact = false,
+    usage,
     onChange = () => {},
   }: Props = $props();
 
@@ -60,6 +66,7 @@
   // what is attached stays, but new files need a subscribed project where subscriptions are on
   const canAttach = $derived(!readOnly && !!list?.canUpload);
   const maxFileBytes = $derived(list?.maxFileBytes ?? AppConfig.AttachmentMaxBytes ?? 0);
+  const usageText = $derived(usage ?? $LL.workItemAttachmentUsage);
   const base = $derived(basePath || `${projectPrefix}/items/${itemId}/attachments`);
 
   function load() {
@@ -164,7 +171,7 @@
 {#if enabled && list && (!readOnly || attachments.length)}
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <section
-    class="mt-8 rounded-lg {dragging ? 'ring-2 ring-indigo-500' : ''}"
+    class="{compact ? '' : 'mt-8'} rounded-lg {dragging ? 'ring-2 ring-indigo-500' : ''}"
     aria-labelledby="item-attachments"
     data-testid="item-attachments"
     ondragover={event => {
@@ -177,7 +184,12 @@
     ondrop={drop}
   >
     <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
-      <h2 id="item-attachments" class="text-2xl font-semibold font-rajdhani uppercase dark:text-white">
+      <h2
+        id="item-attachments"
+        class={compact
+          ? 'text-sm font-semibold uppercase text-gray-500 dark:text-gray-400'
+          : 'text-2xl font-semibold font-rajdhani uppercase dark:text-white'}
+      >
         {$LL.workItemAttachments()}
       </h2>
       {#if canAttach}
@@ -254,7 +266,7 @@
       <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
         {$LL.workItemAttachmentTypes({ types: attachmentTypeNames, size: formatFileSize(maxFileBytes, $locale) })}
         <span dir="auto">
-          {$LL.workItemAttachmentUsage({
+          {usageText({
             used: formatFileSize(list.usedBytes, $locale),
             limit: formatFileSize(list.limitBytes, $locale),
           })}

@@ -35031,6 +35031,12 @@ type RootTranslation = {
 	 */
 	storageKindRiskAttachment: string
 	/**
+	 * {​u​s​e​d​}​ ​o​f​ ​{​l​i​m​i​t​}​ ​u​s​e​d
+	 * @param {string} limit
+	 * @param {string} used
+	 */
+	riskAttachmentUsage: RequiredParams<'limit' | 'used'>
+	/**
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	riskImportError: string
@@ -68974,6 +68980,10 @@ What it does
 	 * Risk attachments
 	 */
 	storageKindRiskAttachment: () => LocalizedString
+	/**
+	 * {used} of {limit} used
+	 */
+	riskAttachmentUsage: (arg: { limit: string, used: string }) => LocalizedString
 	/**
 	 * The file could not be imported.
 	 */

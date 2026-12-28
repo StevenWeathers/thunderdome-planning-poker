@@ -8988,6 +8988,7 @@ const es: Translation = {
   riskPicker: 'Riesgos detrás',
   riskPickerNone: 'No hay riesgos abiertos',
   storageKindRiskAttachment: 'Adjuntos de riesgos',
+  riskAttachmentUsage: '{used:string} de {limit:string} usados',
   riskImportError: 'No se pudo importar el archivo.',
   riskImportMissingTitle: 'Sin título',
   riskImportInvalidValue: 'Valor no válido',

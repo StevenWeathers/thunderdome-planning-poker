@@ -8873,6 +8873,7 @@ const en: BaseTranslation = {
   riskPicker: 'Risks behind it',
   riskPickerNone: 'No open risks',
   storageKindRiskAttachment: 'Risk attachments',
+  riskAttachmentUsage: '{used:string} of {limit:string} used',
   riskImportError: 'The file could not be imported.',
   riskImportMissingTitle: 'No title',
   riskImportInvalidValue: 'Invalid value',

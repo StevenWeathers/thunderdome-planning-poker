@@ -9048,6 +9048,7 @@ const de: Translation = {
   riskPicker: 'Risiken dahinter',
   riskPickerNone: 'Keine offenen Risiken',
   storageKindRiskAttachment: 'Risikoanhänge',
+  riskAttachmentUsage: '{used:string} von {limit:string} belegt',
   riskImportError: 'Die Datei konnte nicht importiert werden.',
   riskImportMissingTitle: 'Kein Titel',
   riskImportInvalidValue: 'Ungültiger Wert',
