@@ -164,10 +164,14 @@ export const inkColor = (color: DiagramColor | undefined, theme: DiagramTheme) =
   !color || color === 'default' ? ink[theme] : shades(color, theme).stroke;
 export const lineColor = (color: DiagramColor | undefined, theme: DiagramTheme) => shades(color, theme).stroke;
 
+// shapes that show their color in their border, having no fill or a faint one
+const bordered: DiagramNodeType[] = ['group', 'c4Boundary', 'swimlane', 'lane'];
+
 /** the colors a shape is filled and bordered in */
 function paintOf(node: DiagramNode, theme: DiagramTheme) {
   let { fill, stroke } = shades(node.color, theme);
-  if (isHex(node.color)) stroke = borderOf(node.color);
+  // where there is no solid fill to stand out from, the border is the color itself
+  if (isHex(node.color) && !bordered.includes(node.type)) stroke = borderOf(node.color);
   if (node.type === 'note' && node.color === 'default') fill = sticky[theme].fill;
   if (node.color === 'default' && c4[node.type]) ({ fill, stroke } = c4[node.type]!);
   if (node.strokeColor) stroke = lineColor(node.strokeColor, theme);
@@ -176,7 +180,7 @@ function paintOf(node: DiagramNode, theme: DiagramTheme) {
 }
 
 // shapes whose words are beside their fill, or over one faint enough to show the canvas through
-const unfilled: DiagramNodeType[] = ['text', 'user', 'image', 'group', 'c4Boundary', 'swimlane', 'lane'];
+const unfilled: DiagramNodeType[] = ['text', 'user', 'image', ...bordered];
 
 /** the text color chosen for a shape, the usual one being none */
 const chosenText = (node: DiagramNode) => (node.textColor === 'default' ? undefined : node.textColor);
@@ -595,9 +599,10 @@ function tableWidth(text: string, size: number) {
 }
 
 // a key, a link to elsewhere, and a U with the number of what it is unique together with
-function mark(kind: string, x: number, y: number, theme: DiagramTheme) {
+// on a custom fill, which could hide its own color, a mark is told apart by its drawing alone
+function mark(kind: string, x: number, y: number, theme: DiagramTheme, on?: string) {
   const words = get(LL);
-  const [title, color, drawing] =
+  const [title, usual, drawing] =
     kind === 'PK'
       ? [
           words.diagramTablePrimaryKey(),
@@ -617,6 +622,7 @@ function mark(kind: string, x: number, y: number, theme: DiagramTheme) {
               '<path d="M7 3.5V10.5M4 5.2L10 8.8M10 5.2L4 8.8"/>',
             ]
           : [words.diagramTableUnique(), muted[theme], ''];
+  const color = on ?? usual;
   const inside =
     drawing ||
     `<rect x="0.5" y="1.5" width="13" height="11" rx="3" stroke-width="1"/>` +
@@ -673,7 +679,7 @@ function tableWords(node: DiagramNode, theme: DiagramTheme, size: number, color:
     }
     const kinds = kindsOf(column);
     kinds.forEach((kind, i) => {
-      markup += mark(kind, node.w - TABLE_SIDE + 3 - MARK * (kinds.length - i), y, theme);
+      markup += mark(kind, node.w - TABLE_SIDE + 3 - MARK * (kinds.length - i), y, theme, onFill(node));
     });
   });
 

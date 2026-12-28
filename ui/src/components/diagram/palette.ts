@@ -48,7 +48,7 @@ export function parseHex(text: string): HexColor | undefined {
 
 /** the fill and the stronger shade of a color. A custom one is the same for both, whatever the theme. */
 export function shades(color: DiagramColor | undefined, theme: 'light' | 'dark') {
-  if (isHex(color)) return { fill: color as string, stroke: color as string };
+  if (isHex(color)) return { fill: color, stroke: color };
 
   return palette[theme][color ?? 'default'] ?? palette[theme].default;
 }
@@ -86,14 +86,14 @@ export function borderOf(color: HexColor): string {
 }
 
 // enough to choose from without crowding the panel
-const USED = 10;
+const USED = 20;
 
-/** the custom colors among those of what is drawn, each once, in the order met */
+/** the custom colors among those of what is drawn, each once, the last met where there are too many */
 export function usedColors(colors: Iterable<DiagramColor | undefined>): HexColor[] {
   const used = new Set<HexColor>();
   for (const color of colors) {
     if (isHex(color)) used.add(color.toLowerCase() as HexColor);
   }
 
-  return [...used].slice(0, USED);
+  return [...used].slice(-USED);
 }

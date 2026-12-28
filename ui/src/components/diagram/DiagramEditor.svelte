@@ -1,10 +1,10 @@
 <script lang="ts">
-  import CustomColors from '../global/CustomColors.svelte';
-  import { usedColors } from './palette';
   import { fetchImage, hasImages, imagesUrl } from './diagramImages';
   import { clipText, MAX_EDGES, MAX_NODES, pasteable, readClip, type ClipOrigin } from './diagramClipboard';
   import { diagramFilesPrefix, isDiagramOwnerPath } from './diagramScope';
   import { onMount, tick, untrack, type Snippet } from 'svelte';
+  import CustomColors from '../global/CustomColors.svelte';
+  import { usedColors } from './palette';
   import {
     AArrowDown,
     AArrowUp,

@@ -89,9 +89,9 @@ func (s DiagramSpec) Validate() error {
 		// an image shape shows an uploaded file, which a description has no way to name
 		case !slices.Contains(diagramNodeTypes, n.Type) || n.Type == "image":
 			return invalid(subject, "has the unknown type %q", n.Type)
-		case !diagramColor(n.Color):
+		case !diagramColorOrNone(n.Color):
 			return invalid(subject, "has the unknown color %q", n.Color)
-		case !diagramColor(n.StrokeColor):
+		case !diagramColorOrNone(n.StrokeColor):
 			return invalid(subject, "has the unknown color %q", n.StrokeColor)
 		case utf8.RuneCountInString(n.Text) > DiagramTextMaxLength:
 			return invalid(subject, "has a label of over %d characters", DiagramTextMaxLength)
@@ -130,7 +130,7 @@ func (s DiagramSpec) Validate() error {
 			return invalid(subject, "has the unknown route %q", e.Route)
 		case e.Arrows != "" && !slices.Contains(diagramArrows, e.Arrows):
 			return invalid(subject, "has the unknown arrows %q", e.Arrows)
-		case !diagramColor(e.Color):
+		case !diagramColorOrNone(e.Color):
 			return invalid(subject, "has the unknown color %q", e.Color)
 		case !slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead):
 			return invalid(subject, "has an unknown arrowhead")

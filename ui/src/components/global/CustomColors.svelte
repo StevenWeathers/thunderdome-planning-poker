@@ -19,12 +19,12 @@
   const chosen = $derived(isHex(value) ? value.toLowerCase() : '');
   let typed = $derived(chosen);
   // said once what was typed is left, not while it is being typed
-  let left = $state('');
-  const wrong = $derived(!!typed.trim() && typed === left && !parseHex(typed));
+  let committed = $state('');
+  const wrong = $derived(!!typed.trim() && typed === committed && !parseHex(typed));
 
   function take(text: string) {
     const color = parseHex(text);
-    left = text;
+    committed = text;
     if (color && color !== chosen) onpick(color);
   }
 </script>

@@ -89,12 +89,12 @@ func diagramSchema() *jsonschema.Schema {
 		"name, then a line per column as name, type and PK, FK or UQ", thunderdome.DiagramSpecShapes())
 	choose(node, "text", "the label, a line break between lines", nil)
 	// a named color or one of the maker's own, which no list of values can say
-	paint := func(object *jsonschema.Schema, field string, description string) {
+	colorField := func(object *jsonschema.Schema, field string, description string) {
 		choose(object, field, description, nil)
-		object.Properties[field].Pattern = "^(" + strings.Join(thunderdome.DiagramColors(), "|") + "|#[0-9a-fA-F]{6})$"
+		object.Properties[field].Pattern = "^(" + strings.Join(thunderdome.DiagramColors(), "|") + "|" + thunderdome.DiagramHexPattern + ")$"
 	}
-	paint(node, "color", "a named color, or #rrggbb")
-	paint(node, "strokeColor", "the border's color, a named color or #rrggbb. Follows color when left out")
+	colorField(node, "color", "a named color, or #rrggbb")
+	colorField(node, "strokeColor", "the border's color, a named color or #rrggbb. Follows color when left out")
 	choose(node, "caption", "a card's small line, or the description of a C4 element", nil)
 	choose(node, "tech", "the technology of a C4 element", nil)
 	choose(node, "parent", "the id of the group the shape is inside", nil)
@@ -106,7 +106,7 @@ func diagramSchema() *jsonschema.Schema {
 	choose(edge, "text", "the label", nil)
 	choose(edge, "route", "elbow when left out", thunderdome.DiagramRoutes())
 	choose(edge, "arrows", "end when left out", thunderdome.DiagramArrows())
-	paint(edge, "color", "a named color, or #rrggbb")
+	colorField(edge, "color", "a named color, or #rrggbb")
 	choose(edge, "startHead", "the arrowhead at from, such as a crow's foot of a data model", thunderdome.DiagramHeads())
 	choose(edge, "endHead", "the arrowhead at to", thunderdome.DiagramHeads())
 

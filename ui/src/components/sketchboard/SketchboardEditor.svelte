@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { usedColors } from '../diagram/palette';
   import { onMount, tick, untrack } from 'svelte';
   import {
     Circle,
@@ -31,6 +30,7 @@
   import SketchProperties, { type Layer, type Look } from './SketchProperties.svelte';
   import LaserLayer from '../global/LaserLayer.svelte';
   import type { Snippet } from 'svelte';
+  import { usedColors } from '../diagram/palette';
   import type { CanvasColor } from '../../types/sketchboard';
   import { NOTE_SIZE } from '../diagram/stickyNote';
   import { AppConfig } from '../../config';

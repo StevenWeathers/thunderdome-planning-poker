@@ -64,6 +64,21 @@ describe('custom colors', () => {
     expect(shape({ color: 'blue', strokeColor: 'red' }).getAttribute('stroke')).toBe(swatch('red', 'light').stroke);
   });
 
+  it('borders a shape without a fill in the very color chosen', () => {
+    for (const type of ['group', 'c4Boundary', 'swimlane', 'lane'] as const) {
+      const svg = drawn({ nodes: [node('a', { type, color: '#336699' })], edges: [] });
+      expect(svg.querySelector('g g')!.getAttribute('stroke'), type).toBe('#336699');
+    }
+  });
+
+  it('marks the keys of a table so they show on a custom fill', () => {
+    const svg = drawn({ nodes: [node('a', { type: 'table', color: '#a16207', text: 't\nid int PK' })], edges: [] });
+    const marks = [...svg.querySelectorAll('title')].map(title => title.parentElement!.getAttribute('stroke'));
+
+    expect(marks.length).toBeGreaterThan(0);
+    expect(new Set(marks)).toEqual(new Set([readableOn('#a16207')]));
+  });
+
   it('writes on a custom fill in black or white, unless a text color is set', () => {
     for (const theme of ['light', 'dark'] as const) {
       const svg = drawn(
@@ -117,6 +132,12 @@ describe('custom colors', () => {
     expect(readClip(clipText(data, { owner: 'p', diagramId: 'd' }))?.data).toEqual(data);
     const bad = { ...data, nodes: [node('a', { color: '#abc' as any }), node('b')] };
     expect(readClip(clipText(bad, { owner: 'p', diagramId: 'd' }))).toBeNull();
+  });
+
+  it('keeps the colors of what was added last when there are too many', () => {
+    const many = Array.from({ length: 30 }, (_, i) => `#0000${(i + 16).toString(16)}` as const);
+
+    expect(usedColors(many)).toEqual(many.slice(-20));
   });
 
   it('lists the custom colors already used, each once', () => {

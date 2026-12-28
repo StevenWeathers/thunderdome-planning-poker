@@ -171,10 +171,9 @@ func color(hex string) string {
 	return "red"
 }
 
-// exact is a color written as #rrggbb, empty for none and what can't be read
-func exact(value string) string {
-	digits, found := strings.CutPrefix(value, "#")
-	if _, err := strconv.ParseUint(digits, 16, 32); !found || len(digits) != 6 || err != nil {
+// hexColor is a color written as #rrggbb, lower case, empty for none and what can't be read
+func hexColor(value string) string {
+	if !thunderdome.IsDiagramHexColor(value) {
 		return ""
 	}
 
@@ -183,7 +182,7 @@ func exact(value string) string {
 
 // paint is a shape's fill and border as they were. draw.io's usual white and black are left to follow the theme.
 func paint(s style) (string, string) {
-	fill, stroke := exact(s.values["fillColor"]), exact(s.values["strokeColor"])
+	fill, stroke := hexColor(s.values["fillColor"]), hexColor(s.values["strokeColor"])
 	if fill == "" || fill == "#ffffff" {
 		if stroke == "#000000" {
 			stroke = ""
@@ -203,7 +202,7 @@ func paint(s style) (string, string) {
 
 // ink is a color of text or a line, left out when it is the usual black, which on a fill of its own is kept
 func ink(value string, filled bool) string {
-	if found := exact(value); found != "#000000" || filled {
+	if found := hexColor(value); found != "#000000" || filled {
 		return found
 	}
 

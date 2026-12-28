@@ -524,6 +524,10 @@ func (p *page) connector(c *cell) {
 		ToSide:   sideAt(c.style.values["entryX"], c.style.values["entryY"]),
 		Points:   p.bends(c),
 	}
+	// a label without a color takes the line's, where draw.io's is black
+	if edge.Color != "" && edge.TextColor == "" {
+		edge.TextColor = "default"
+	}
 	if strings.Contains(c.style.values["edgeStyle"], "EdgeStyle") {
 		edge.Route = "elbow"
 	}

@@ -279,14 +279,11 @@ func diagramCoordinate(value float64, from float64) bool {
 	return !math.IsNaN(value) && value >= from && value <= diagramMaxCoordinate
 }
 
-// a custom color is written into SVG, so nothing but six hex digits is let through
-var diagramHexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
-
 // empty and zero stand for the usual color and size
-func diagramColor(value string) bool { return value == "" || diagramNamedOrHex(value) }
+func diagramColorOrNone(value string) bool { return value == "" || diagramColor(value) }
 
-func diagramNamedOrHex(value string) bool {
-	return slices.Contains(diagramColors, value) || diagramHexColor.MatchString(value)
+func diagramColor(value string) bool {
+	return slices.Contains(diagramColors, value) || IsDiagramHexColor(value)
 }
 
 func diagramFontSize(value int) bool {
@@ -302,7 +299,7 @@ func (n *DiagramNode) problem(taken map[string]bool) string {
 		return "needs an ID of its own"
 	case !slices.Contains(diagramNodeTypes, n.Type):
 		return "is of an unknown type"
-	case !diagramNamedOrHex(n.Color) || !diagramColor(n.TextColor) || !diagramColor(n.StrokeColor):
+	case !diagramColor(n.Color) || !diagramColorOrNone(n.TextColor) || !diagramColorOrNone(n.StrokeColor):
 		return "has an unknown color"
 	case !diagramCoordinate(n.X, -diagramMaxCoordinate) || !diagramCoordinate(n.Y, -diagramMaxCoordinate) ||
 		!diagramCoordinate(n.W, 1) || !diagramCoordinate(n.H, 1):
@@ -335,7 +332,7 @@ func (e *DiagramEdge) problem(taken map[string]bool, nodes map[string]bool) stri
 		!slices.Contains(diagramSides, e.FromSide) || !slices.Contains(diagramSides, e.ToSide) ||
 		!slices.Contains(diagramHeads, e.StartHead) || !slices.Contains(diagramHeads, e.EndHead):
 		return "has an unknown route, side or arrow"
-	case !diagramColor(e.Color) || !diagramColor(e.TextColor) || !diagramFontSize(e.FontSize):
+	case !diagramColorOrNone(e.Color) || !diagramColorOrNone(e.TextColor) || !diagramFontSize(e.FontSize):
 		return "has an unknown color or font size"
 	case len(e.Points) > DiagramMaxPoints || slices.ContainsFunc(e.Points, func(p DiagramPoint) bool {
 		return !diagramCoordinate(p.X, -diagramMaxCoordinate) || !diagramCoordinate(p.Y, -diagramMaxCoordinate)

@@ -371,6 +371,13 @@ func TestParseConnectors(t *testing.T) {
 		assert.Equal(t, 20, e.FontSize)
 	})
 
+	t.Run("a black label of a colored line stays the usual color, not the line's", func(t *testing.T) {
+		assert.Equal(t, "default", edge("strokeColor=#b85450;").TextColor)
+		assert.Equal(t, "default", edge("strokeColor=#b85450;fontColor=#000000;").TextColor)
+		assert.Equal(t, "#00ff00", edge("strokeColor=#b85450;fontColor=#00FF00;").TextColor)
+		assert.Empty(t, edge("fontColor=#000000;").TextColor)
+	})
+
 	t.Run("bends and labels of its own", func(t *testing.T) {
 		var bends strings.Builder
 		for i := range 30 {
