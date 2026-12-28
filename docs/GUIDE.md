@@ -6211,17 +6211,17 @@ The Admin page leads with **Needs attention**, each line linking to the page whe
 
 A check that fails is named, and the page only says nothing needs attention when every check worked.
 
-Below are what is active now (the games, retros and storyboards with someone connected, and the people in them) and the
-numbers of registered users, organizations, teams, projects and active subscriptions, for the features that are on. The
-page is read when it opens and when you choose **Refresh**.
+Below are what is active now (the games, retros, Sprint Reviews and storyboards with someone connected, and the people in
+them) and the numbers of registered users, organizations, teams, projects and active subscriptions, for the features that
+are on. The page is read when it opens and when you choose **Refresh**.
 
 ### Statistics
 
 ![Statistics page with the users and access counts open](img/admin-statistics.png)
 
 The **Statistics** page in the admin navigation holds every current count, in a section for each area: users and access,
-organizations and teams, Planning Poker, Retrospectives, Story Mapping, Projects and integrations. Users and access starts
-open, and each other section reads its numbers the first time you open it.
+organizations and teams, Planning Poker, Retrospectives, Sprint Reviews, Story Mapping, Projects and integrations. Users
+and access starts open, and each other section reads its numbers the first time you open it.
 
 - The counts are aggregate only. They hold no work item, wiki or personal content. Work items are counted by built-in
   type (custom types are only counted, never named).
@@ -6235,7 +6235,7 @@ open, and each other section reads its numbers the first time you open it.
 
 The **Trends** page in the admin navigation charts the counts recorded each day over the last 30, 90 or 365 days:
 sign-ups (registered users and guests), registered users active in the past day, 7 days and 30 days, and the new
-organizations, teams, projects, work items, games, retros, storyboards and wiki pages. Turned off features, and guests
+organizations, teams, projects, work items, games, retros, Sprint Reviews, storyboards and wiki pages. Turned off features, and guests
 when they are not allowed, are left out.
 
 - Counts over time are recorded for each UTC day and kept indefinitely, so they don't shrink when records are deleted.

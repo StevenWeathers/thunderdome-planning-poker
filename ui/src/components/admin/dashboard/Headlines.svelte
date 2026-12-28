@@ -10,8 +10,16 @@
 
   let { overview }: Props = $props();
 
-  const { OrganizationsEnabled, SubscriptionsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, AllowGuests } =
-    AppConfig;
+  const {
+    OrganizationsEnabled,
+    SubscriptionsEnabled,
+    FeaturePoker,
+    FeatureRetro,
+    FeatureSprintReview,
+    FeatureStoryboard,
+    FeatureProject,
+    AllowGuests,
+  } = AppConfig;
 
   const format = (count: number) => count.toLocaleString($locale);
 
@@ -22,6 +30,7 @@
     return [
       { name: $LL.battles(), enabled: FeaturePoker, ...data.active.poker },
       { name: $LL.retros(), enabled: FeatureRetro, ...data.active.retro },
+      { name: $LL.sprintReviews(), enabled: FeatureSprintReview, ...data.active.sprintReview },
       { name: $LL.storyboards(), enabled: FeatureStoryboard, ...data.active.storyboard },
     ].filter(feature => feature.enabled);
   });

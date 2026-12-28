@@ -11,7 +11,7 @@ import (
 // dailyStatRecords lists every record that is counted, with when it was made and whether it is in the totals
 const dailyStatRecords = `
 	kinds (kind) AS (VALUES ('users_registered'), ('users_guest'), ('organizations'), ('teams'), ('projects'),
-		('games'), ('retros'), ('storyboards'), ('work_items'), ('wiki_pages'), ('diagrams'),
+		('games'), ('retros'), ('sprint_reviews'), ('storyboards'), ('work_items'), ('wiki_pages'), ('diagrams'),
 		('sketchboards')),
 	records (kind, created, live) AS (
 		SELECT CASE WHEN email IS NULL THEN 'users_guest' ELSE 'users_registered' END, created_date, TRUE
@@ -21,6 +21,7 @@ const dailyStatRecords = `
 		UNION ALL SELECT 'projects', created_at, TRUE FROM thunderdome.project
 		UNION ALL SELECT 'games', created_date, TRUE FROM thunderdome.poker
 		UNION ALL SELECT 'retros', created_date, TRUE FROM thunderdome.retro
+		UNION ALL SELECT 'sprint_reviews', created_date, TRUE FROM thunderdome.sprint_review
 		UNION ALL SELECT 'storyboards', created_date, TRUE FROM thunderdome.storyboard
 		UNION ALL SELECT 'work_items', created_at, TRUE FROM thunderdome.project_item
 		UNION ALL SELECT 'wiki_pages', created_at, deleted_at IS NULL FROM thunderdome.wiki_page

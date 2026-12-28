@@ -2915,7 +2915,7 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
-                        "description": "comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, storyboards, work_items, wiki_pages, diagrams and sketchboards, and active_users_1d, active_users_7d and active_users_30d",
+                        "description": "comma separated metrics, all by default: the _total and _new counts of users_registered, users_guest, organizations, teams, projects, games, retros, sprint_reviews, storyboards, work_items, wiki_pages, diagrams and sketchboards, and active_users_1d, active_users_7d and active_users_30d",
                         "name": "metrics",
                         "in": "query"
                     }
@@ -218140,6 +218140,9 @@ const docTemplate = `{
                 "retro": {
                     "$ref": "#/definitions/thunderdome.ActiveSessions"
                 },
+                "sprintReview": {
+                    "$ref": "#/definitions/thunderdome.ActiveSessions"
+                },
                 "storyboard": {
                     "$ref": "#/definitions/thunderdome.ActiveSessions"
                 }
@@ -218575,6 +218578,12 @@ const docTemplate = `{
                 "activeRetroUserCount": {
                     "type": "integer"
                 },
+                "activeSprintReviewCount": {
+                    "type": "integer"
+                },
+                "activeSprintReviewUserCount": {
+                    "type": "integer"
+                },
                 "activeStoryboardCount": {
                     "type": "integer"
                 },
@@ -218815,6 +218824,15 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "sprintCount": {
+                    "type": "integer"
+                },
+                "sprintReviewCount": {
+                    "type": "integer"
+                },
+                "sprintReviewFeedbackCount": {
+                    "type": "integer"
+                },
+                "sprintReviewItemCount": {
                     "type": "integer"
                 },
                 "storyboardColumnCount": {
