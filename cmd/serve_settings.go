@@ -44,6 +44,7 @@ type fileSettings struct {
 	blobs                        *storage.Store
 	attachmentsEnabled           bool
 	storyboardAttachmentsEnabled bool
+	riskAttachmentsEnabled       bool
 	attachmentMaxBytes           int64
 	projectAttachmentsMaxBytes   int64
 }
@@ -112,12 +113,17 @@ func openStorage(c config.Config, logger *otelzap.Logger) fileSettings {
 	if c.Feature.StoryboardAttachments && !storyboardAttachmentsEnabled {
 		logger.Warn("feature.storyboard_attachments needs storage.backend to be filesystem or s3, storyboard attachments are off")
 	}
+	riskAttachmentsEnabled := c.Feature.Risks && c.Feature.RiskAttachments && blobs.ActiveBackend() != nil
+	if c.Feature.Risks && c.Feature.RiskAttachments && !riskAttachmentsEnabled {
+		logger.Warn("feature.risk_attachments needs storage.backend to be filesystem or s3, risk attachments are off")
+	}
 	attachmentMaxBytes, projectAttachmentsMaxBytes := c.AttachmentLimits()
 
 	return fileSettings{
 		blobs:                        blobs,
 		attachmentsEnabled:           attachmentsEnabled,
 		storyboardAttachmentsEnabled: storyboardAttachmentsEnabled,
+		riskAttachmentsEnabled:       riskAttachmentsEnabled,
 		attachmentMaxBytes:           attachmentMaxBytes,
 		projectAttachmentsMaxBytes:   projectAttachmentsMaxBytes,
 	}

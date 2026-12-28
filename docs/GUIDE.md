@@ -1744,6 +1744,33 @@ part in, that you can open. Linked items someone can't open are only counted for
 mitigates under **Mitigates risks**. Those who can edit the risk can link and unlink. Moving a risk removes the links
 the new place doesn't allow, and you are warned first.
 
+### Link initiatives
+
+Where the instance has Projects, open a risk and select **Link an initiative**, or open an initiative and select
+**Link a risk**. An initiative links the risks of its owner and of what is below it. From the risk, those who can edit it
+link and unlink, choosing from the initiatives they can open; from the initiative, admins of its owner do. Each side
+shows only what you can open, and the risk says how many initiatives are hidden from you. Moving a risk removes the links
+the new place doesn't allow, and you are warned first.
+
+### Risks behind "At risk"
+
+When you check in to an objective, post a roadmap update or save an initiative as **At risk**, pick the open risks behind
+it, or add one. The check-in or update shows them to the people who can view those risks. On an initiative they are kept
+as its linked risks.
+
+### Attach files
+
+Where the instance has risk attachments turned on, those who can edit a risk can attach files and images to it, of the
+same types and sizes as [work item attachments](CONFIGURATION.md#attachments). Anyone who can view the risk can download
+them. Who attached a file, or those who manage the register, can remove it, and deleting the risk deletes its files.
+They count toward storage. On the hosted service this needs a subscription.
+
+### Score history
+
+A risk keeps each change of its likelihood or impact, with who made it and when, and says whether the score has gone up
+or down since the last one. Anyone who can view the risk sees it. History starts from when this was added, with the
+rating each risk had then.
+
 ### Discuss a risk
 
 Open a risk to comment on it, reply to a comment, react to one or mention someone with @. Anyone who can see the risk can

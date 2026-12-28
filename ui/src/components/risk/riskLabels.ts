@@ -51,7 +51,7 @@ export const bandClasses: Record<RiskBand, string> = {
 export const needsOwner = (risk: Risk): boolean => !risk.ownerId || !risk.ownerHasAccess;
 
 /** the page of a risk in the register it belongs to */
-export function riskPath(risk: Risk): string {
+export function riskPath(risk: Pick<Risk, 'id' | 'source'>): string {
   const { kind, id, organizationId, departmentId } = risk.source;
   const organization = organizationId ? `${appRoutes.organization}/${organizationId}` : '';
   const owner = {

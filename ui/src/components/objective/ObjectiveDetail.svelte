@@ -8,6 +8,7 @@
   import ObjectiveForm from './ObjectiveForm.svelte';
   import ObjectiveProgress from './ObjectiveProgress.svelte';
   import ObjectiveCheckIn from './ObjectiveCheckIn.svelte';
+  import RiskRefLink from '../risk/RiskRefLink.svelte';
   import KeyResultForm from './KeyResultForm.svelte';
   import KeyResultWork from './KeyResultWork.svelte';
   import LL, { locale } from '../../i18n/i18n-svelte';
@@ -244,6 +245,13 @@
               </div>
               {#if update.note}
                 <p class="mt-1 whitespace-pre-line break-words">{update.note}</p>
+              {/if}
+              {#if update.risks?.length}
+                <ul class="mt-1 space-y-1">
+                  {#each update.risks as risk (risk.id)}
+                    <li><RiskRefLink {risk} /></li>
+                  {/each}
+                </ul>
               {/if}
               {#if update.keyResults.length}
                 <ul class="mt-1 text-sm text-gray-600 dark:text-gray-400">
