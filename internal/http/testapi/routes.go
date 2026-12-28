@@ -17,6 +17,12 @@ func (s *Service) RegisterRoutes(router *http.ServeMux, prefix string,
 	router.Handle("PUT "+path+"/test-cases/{caseId}/archive", projectUser(s.handleTestCaseArchive(true)))
 	router.Handle("DELETE "+path+"/test-cases/{caseId}/archive", projectUser(s.handleTestCaseRestore()))
 
+	links := path + "/test-cases/{caseId}/items"
+	router.Handle("GET "+links, projectUser(s.handleGetTestCaseItems()))
+	router.Handle("POST "+links, projectUser(s.handleTestCaseItemLink()))
+	router.Handle("DELETE "+links+"/{itemId}", projectUser(s.handleTestCaseItemUnlink()))
+	router.Handle("GET "+path+"/items/{itemId}/test-cases", projectUser(s.handleGetItemTestCases()))
+
 	// files already attached stay readable and removable when files go back into the database
 	attachments := path + "/test-cases/{caseId}/attachments"
 	router.Handle("GET "+attachments, projectUser(s.handleGetAttachments()))

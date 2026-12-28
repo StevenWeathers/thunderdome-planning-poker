@@ -9007,6 +9007,12 @@ const fa: Translation = {
   testStepActionNumber: 'اقدام گام {number:number}',
   testStepExpectedNumber: 'نتیجه مورد انتظار گام {number:number}',
   storageKindTestAttachment: 'پیوست‌های موارد آزمون',
+  testCases: 'موارد آزمون',
+  testLinkedItems: 'موارد کاری پیوندشده',
+  testLinkedItemsNone: 'مورد کاری پیوندشده‌ای نیست',
+  testLinkCase: 'پیوند دادن مورد آزمون',
+  testUnlink: 'لغو پیوند {name:string}',
+  testLinkError: 'تغییر پیوندها ممکن نشد',
 };
 
 export default fa;

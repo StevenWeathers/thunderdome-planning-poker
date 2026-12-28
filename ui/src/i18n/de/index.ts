@@ -9207,6 +9207,12 @@ const de: Translation = {
   testStepActionNumber: 'Aktion von Schritt {number:number}',
   testStepExpectedNumber: 'Erwartetes Ergebnis von Schritt {number:number}',
   storageKindTestAttachment: 'Testfall-Anhänge',
+  testCases: 'Testfälle',
+  testLinkedItems: 'Verknüpfte Arbeitselemente',
+  testLinkedItemsNone: 'Keine verknüpften Arbeitselemente',
+  testLinkCase: 'Testfall verknüpfen',
+  testUnlink: 'Verknüpfung mit {name:string} lösen',
+  testLinkError: 'Die Verknüpfung konnte nicht geändert werden',
 };
 
 export default de;

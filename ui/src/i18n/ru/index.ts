@@ -9080,6 +9080,12 @@ const ru: Translation = {
   testStepActionNumber: 'Действие шага {number:number}',
   testStepExpectedNumber: 'Ожидаемый результат шага {number:number}',
   storageKindTestAttachment: 'Вложения тест-кейсов',
+  testCases: 'Тест-кейсы',
+  testLinkedItems: 'Связанные рабочие элементы',
+  testLinkedItemsNone: 'Нет связанных элементов',
+  testLinkCase: 'Связать тест-кейс',
+  testUnlink: 'Отвязать {name:string}',
+  testLinkError: 'Не удалось изменить связи',
 };
 
 export default ru;

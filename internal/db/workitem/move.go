@@ -285,6 +285,13 @@ func (s *Service) MoveItemToProject(ctx context.Context, projectID string, itemI
 			}
 		}
 
+		// test cases belong to the project left behind
+		if _, err := tx.ExecContext(ctx,
+			`DELETE FROM thunderdome.test_case_item WHERE item_id = ANY($1::text[]::uuid[])`, ids,
+		); err != nil {
+			return fmt.Errorf("unlink test cases error: %w", err)
+		}
+
 		// a feedback portal belongs to the project left behind, whose posts keep the status they had
 		if _, err := tx.ExecContext(ctx,
 			`UPDATE thunderdome.feedback_post SET item_id = NULL, updated_at = NOW()

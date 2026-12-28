@@ -9150,6 +9150,12 @@ const it: Translation = {
   testStepActionNumber: 'Azione del passaggio {number:number}',
   testStepExpectedNumber: 'Risultato atteso del passaggio {number:number}',
   storageKindTestAttachment: 'Allegati dei casi di test',
+  testCases: 'Casi di test',
+  testLinkedItems: 'Elementi di lavoro collegati',
+  testLinkedItemsNone: 'Nessun elemento collegato',
+  testLinkCase: 'Collega un caso di test',
+  testUnlink: 'Scollega {name:string}',
+  testLinkError: 'Impossibile modificare i collegamenti',
 };
 
 export default it;

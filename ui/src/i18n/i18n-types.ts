@@ -35671,6 +35671,31 @@ type RootTranslation = {
 	 * T​e​s​t​ ​c​a​s​e​ ​a​t​t​a​c​h​m​e​n​t​s
 	 */
 	storageKindTestAttachment: string
+	/**
+	 * T​e​s​t​ ​c​a​s​e​s
+	 */
+	testCases: string
+	/**
+	 * L​i​n​k​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	testLinkedItems: string
+	/**
+	 * N​o​ ​l​i​n​k​e​d​ ​w​o​r​k​ ​i​t​e​m​s
+	 */
+	testLinkedItemsNone: string
+	/**
+	 * L​i​n​k​ ​a​ ​t​e​s​t​ ​c​a​s​e
+	 */
+	testLinkCase: string
+	/**
+	 * U​n​l​i​n​k​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	testUnlink: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​l​i​n​k​s
+	 */
+	testLinkError: string
 }
 
 export type TranslationFunctions = {
@@ -70127,6 +70152,30 @@ What it does
 	 * Test case attachments
 	 */
 	storageKindTestAttachment: () => LocalizedString
+	/**
+	 * Test cases
+	 */
+	testCases: () => LocalizedString
+	/**
+	 * Linked work items
+	 */
+	testLinkedItems: () => LocalizedString
+	/**
+	 * No linked work items
+	 */
+	testLinkedItemsNone: () => LocalizedString
+	/**
+	 * Link a test case
+	 */
+	testLinkCase: () => LocalizedString
+	/**
+	 * Unlink {name}
+	 */
+	testUnlink: (arg: { name: string }) => LocalizedString
+	/**
+	 * Couldn't change the links
+	 */
+	testLinkError: () => LocalizedString
 }
 
 export type Formatters = {}

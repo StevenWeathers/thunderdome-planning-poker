@@ -21,6 +21,10 @@ type DataSvc interface {
 	UpdateTestCase(ctx context.Context, projectID string, caseID string, input thunderdome.TestCaseInput) (*thunderdome.TestCase, error)
 	SetTestCaseArchived(ctx context.Context, projectID string, caseID string, archived bool) error
 	DeleteTestCase(ctx context.Context, projectID string, caseID string) error
+	ListTestCaseItems(ctx context.Context, projectID string, caseID string) ([]*thunderdome.TestLinkedItem, error)
+	ListItemTestCases(ctx context.Context, projectID string, itemID string) ([]*thunderdome.TestCaseSummary, error)
+	LinkTestCaseItem(ctx context.Context, projectID string, caseID string, itemID string) error
+	UnlinkTestCaseItem(ctx context.Context, projectID string, caseID string, itemID string) error
 	ListTestFolders(ctx context.Context, projectID string) ([]*thunderdome.TestFolder, error)
 	CreateTestFolder(ctx context.Context, projectID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	UpdateTestFolder(ctx context.Context, projectID string, folderID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)

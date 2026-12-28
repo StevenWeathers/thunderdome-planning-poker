@@ -26,6 +26,12 @@ export type TestCase = TestCaseSummary & {
   createdBy: string;
 };
 
+export type TestLinkedItem = {
+  id: string;
+  itemKey: string;
+  title: string;
+};
+
 export type TestFolder = {
   id: string;
   parentId: string;

@@ -43,6 +43,7 @@
   import ItemObjectives from '../objective/ItemObjectives.svelte';
   import ItemInitiatives from '../initiative/ItemInitiatives.svelte';
   import ItemRisks from '../risk/ItemRisks.svelte';
+  import ItemTestCases from '../testing/ItemTestCases.svelte';
   import ItemFeedback from '../feedback/ItemFeedback.svelte';
   import ItemWikiPages from './ItemWikiPages.svelte';
   import ItemDiagrams from './ItemDiagrams.svelte';
@@ -890,6 +891,17 @@
         <ItemObjectives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
 
         <ItemInitiatives {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
+
+        {#if featureOn('tests')}
+          <ItemTestCases
+            {xfetch}
+            {notifications}
+            {projectPrefix}
+            projectId={item.projectId}
+            itemId={item.id}
+            readOnly={locked}
+          />
+        {/if}
 
         {#if AppConfig.FeatureRisks && featureOn('risks')}
           <ItemRisks {xfetch} {notifications} {projectPrefix} itemId={item.id} version={item.updatedAt} />
