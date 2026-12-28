@@ -644,7 +644,13 @@
 
   if (FeatureSprintReview) {
     router.on(appRoutes.sprintReviews, () => {
-      showPage(() => import('./pages/sprintreview/SprintReviews.svelte'), {}, 'sprint-reviews');
+      showPage(
+        $user.id
+          ? () => import('./pages/sprintreview/SprintReviews.svelte')
+          : () => import('./pages/sprintreview/SprintReviewLanding.svelte'),
+        {},
+        'sprint-reviews',
+      );
     });
     router.on(`${appRoutes.sprintReview}/:reviewId`, params => {
       showPage(() => import('./pages/sprintreview/SprintReview.svelte'), params, 'sprint-review');

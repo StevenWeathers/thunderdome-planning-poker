@@ -8992,6 +8992,97 @@ const en: BaseTranslation = {
   sprintRetroLink: 'Link existing retro',
   sprintRetroOffer: '{name:string} is complete. Start its retro?',
   sprintRetroLater: 'Not now',
+  appSubtitleReviews: 'Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping',
+  paidPlansNote: ' (paid plans)',
+  sprintReviewLandingHeroTitle: 'Sprint Reviews your stakeholders can take part in',
+  sprintReviewLandingHeroSubtitle:
+    'Show what the team finished, hear what people make of it while it can still change what comes next, and leave with the follow-ups written down.',
+  sprintReviewLandingPrimary: 'Create a Sprint Review',
+  sprintReviewLandingSecondary: 'See How It Works',
+  sprintReviewLandingHighlightFree: 'Free to run',
+  sprintReviewLandingHighlightLink: 'Join by link',
+  sprintReviewLandingHighlightOpen: 'Open source',
+  sprintReviewLandingCreateTitle: 'Start With What Was Finished',
+  sprintReviewLandingCreateDescription: 'Put a review together in a minute, from wherever the work is written down.',
+  sprintReviewLandingFromSprint:
+    '<strong>From a sprint:</strong> Pick the sprint and its finished work items are copied in',
+  sprintReviewLandingFromProjects: '<strong>From your projects:</strong> Add work items from any project you can open',
+  sprintReviewLandingTyped:
+    '<strong>Typed or imported:</strong> Type one title a line, or import CSV and Jira XML files once the review is open',
+  sprintReviewLandingFromTools:
+    '<strong>From connected tools:</strong> Import issues from Jira, GitHub, GitLab, Linear or Forgejo, each with a link back',
+  sprintReviewLandingCreateAlt: 'The form for creating a Sprint Review',
+  sprintReviewLandingPresentTitle: 'Present It Live',
+  sprintReviewLandingPresentDescription:
+    'One item at a time, with everyone on the same page, whether they are in the room or not.',
+  sprintReviewLandingJoin: '<strong>Join by link:</strong> Share the link, with a join code if you want one',
+  sprintReviewLandingGuests: '<strong>Guests welcome:</strong> Stakeholders without an account join as guests',
+  sprintReviewLandingPresenting:
+    '<strong>Present each item:</strong> Give it a presenter and a time box, and everyone follows along',
+  sprintReviewLandingFeedback:
+    '<strong>Live feedback:</strong> Comments appear as they are written, with names and @mentions',
+  sprintReviewLandingNotes: '<strong>Notes and attendance:</strong> Take notes as you go and see who was there',
+  sprintReviewLandingPresentAlt: 'A Sprint Review presenting an item, with feedback on it',
+  sprintReviewLandingFollowUpTitle: 'Turn Feedback Into Work',
+  sprintReviewLandingFollowUpDescription: 'What people say only helps if something happens next.',
+  sprintReviewLandingActions:
+    '<strong>Action items:</strong> Make one for the team from a piece of feedback, with assignees and a due date',
+  sprintReviewLandingWorkItems: '<strong>Work items:</strong> Put feedback straight into a project’s backlog',
+  sprintReviewLandingJiraIssues: '<strong>Jira issues:</strong> Create a Jira issue from feedback',
+  sprintReviewLandingLater:
+    '<strong>Still there afterwards:</strong> Follow up on feedback after the review is completed',
+  sprintReviewLandingFollowUpAlt: 'Feedback on a Sprint Review item with follow-ups made from it',
+  sprintReviewLandingSummaryTitle: 'Keep What Was Said',
+  sprintReviewLandingSummaryDescription: 'Complete the review to keep a summary for anyone who missed it.',
+  sprintReviewLandingSummaryReadOnly:
+    '<strong>A read-only summary:</strong> Items, presenters, feedback, notes, action items and attendees',
+  sprintReviewLandingSummaryEmail: '<strong>Emailed to attendees:</strong> Registered attendees are sent the summary',
+  sprintReviewLandingSummaryWiki:
+    '<strong>Publish to the team wiki:</strong> Keep every review where the team writes things down',
+  sprintReviewLandingSummaryElsewhere:
+    '<strong>Publish elsewhere:</strong> Add the summary to Confluence or GitLab Wiki as a new page',
+  sprintReviewLandingSummaryAlt: 'The summary of a completed Sprint Review',
+  sprintReviewLandingCtaTitle: 'Ready for your next review?',
+  sprintReviewLandingCtaDescription: 'Create a free account and show your stakeholders what is new.',
+  sprintReviewLandingCtaSignIn: 'Sign In to Continue',
+  landingHeroSubtitleReviews:
+    'Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make Planning Poker, retrospectives, Sprint Reviews, and story mapping actually work for remote and in-person teams.',
+  landingMcpCeremoniesReviews:
+    '<strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, Sprint Reviews, storyboards, check-ins and health checks can be read, but voting and feedback stay with people',
+  landingSprintReviewSummary: 'Show what was finished and gather live feedback.',
+  landingSprintReviewTitle: 'Sprint Reviews That Change the Backlog',
+  landingSprintReviewDescription:
+    'Show stakeholders what is now real and hear what should come next, while there is still time to act on it.',
+  landingSprintReviewItemsProjects:
+    '<strong>Bring what was finished:</strong> From a sprint or a project, typed in or imported',
+  landingSprintReviewItems: '<strong>Bring what was finished:</strong> Typed in or imported from files',
+  landingSprintReviewPresent:
+    '<strong>Present together:</strong> Everyone joins by link and follows along, item by item',
+  landingSprintReviewFollowUpProjects:
+    '<strong>Follow through:</strong> Feedback becomes action items, or work items in the backlog',
+  landingSprintReviewFollowUp: '<strong>Follow through:</strong> Feedback becomes action items for the team',
+  landingSprintReviewKeepWiki:
+    '<strong>A summary to keep:</strong> Emailed to registered attendees and published to your team wiki',
+  landingSprintReviewKeep: '<strong>A summary to keep:</strong> Emailed to registered attendees',
+  landingSprintReviewLearnMore: 'Learn About Sprint Reviews',
+  landingSprintReviewOpen: 'Open Sprint Reviews',
+  pricingSprintReviewSummary: 'Show stakeholders what was finished and collect their feedback.',
+  pricingSprintReviewFreeLive: 'Live Sprint Reviews with presenting, time boxes, feedback and notes',
+  pricingSprintReviewFreeJoinGuests: 'Joining by link, including as a guest',
+  pricingSprintReviewFreeJoin: 'Joining by link',
+  pricingSprintReviewFreeItemsProjects:
+    'Items typed, taken from a sprint, picked from projects or imported from CSV and Jira XML files',
+  pricingSprintReviewFreeItems: 'Items typed or imported from CSV and Jira XML files',
+  pricingSprintReviewFreeFollowUpsProjects: 'Action item and work item follow-ups',
+  pricingSprintReviewFreeFollowUps: 'Action item follow-ups',
+  pricingSprintReviewFreeEmail: 'Summary emails to registered attendees',
+  pricingSprintReviewFreeWiki: 'Publish the summary to your team wiki',
+  pricingSprintReviewPremiumImport: 'Import items from Jira, GitHub, GitLab, Linear or Forgejo',
+  pricingSprintReviewPremiumJira: 'Create Jira issues from feedback',
+  pricingSprintReviewPremiumPublish: 'Publish the summary to Confluence or GitLab Wiki',
+  pricingSprintReviewPremiumMcp: 'Read Sprint Reviews from your AI agent over MCP',
+  pricingSprintReviewWhy:
+    'Running reviews is free. Subscribe to bring items in from the tools where your team tracks work, and to send what you hear back to them.',
 };
 
 export default en;

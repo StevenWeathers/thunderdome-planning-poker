@@ -50,6 +50,9 @@ func (s *Service) publicPagePaths() []string {
 	if s.Config.FeatureRetro {
 		paths = append(paths, "/retros")
 	}
+	if s.Config.FeatureSprintReview {
+		paths = append(paths, "/sprint-reviews")
+	}
 	if s.Config.FeatureStoryboard {
 		paths = append(paths, "/storyboards")
 	}

@@ -27,6 +27,15 @@ func TestPageMetaFor(t *testing.T) {
 		robots    string
 	}{
 		{"the home page", app, "https://example.com", "", "/", defaultTitle, "https://example.com/", robotsListed},
+		{"the home page where there are Sprint Reviews", thunderdome.AppConfig{FeatureSprintReview: true},
+			"https://example.com", "", "/",
+			"Thunderdome: Open Source Planning Poker, Retrospectives, Sprint Reviews, Story Mapping & Daily Standups",
+			"https://example.com/", robotsListed},
+		{"the Sprint Reviews page", thunderdome.AppConfig{FeatureSprintReview: true}, "https://example.com", "",
+			"/sprint-reviews", "Online Sprint Reviews for Agile Teams | Thunderdome",
+			"https://example.com/sprint-reviews", robotsListed},
+		{"the Sprint Reviews page when they are off", app, "https://example.com", "", "/sprint-reviews",
+			"Thunderdome", "", robotsUnlisted},
 		{"the daily standup page", app, "https://example.com", "", "/daily-standup",
 			"Async Daily Standup Tool | Thunderdome", "https://example.com/daily-standup", robotsListed},
 		{"a trailing slash", app, "https://example.com", "", "/daily-standup/",
@@ -202,4 +211,14 @@ func TestHandleIndexTellsEachPageApart(t *testing.T) {
 		assert.NotContains(t, body, `rel="canonical"`)
 		assert.NotContains(t, body, "abc", "the address is not echoed")
 	})
+}
+
+func TestPageMetaForDescribesSprintReviewsOnlyWhereOn(t *testing.T) {
+	for _, path := range []string{"/", "/private"} {
+		on := pageMetaFor(thunderdome.AppConfig{FeatureSprintReview: true}, "https://example.com", "", path)
+		off := pageMetaFor(thunderdome.AppConfig{}, "https://example.com", "", path)
+
+		assert.Contains(t, on.Description, "Sprint Reviews", path)
+		assert.NotContains(t, off.Description, "Sprint Reviews", path)
+	}
 }

@@ -12,6 +12,10 @@ const (
 
 	defaultTitle       = "Thunderdome: Open Source Planning Poker, Retrospectives, Story Mapping & Daily Standups"
 	defaultDescription = "Free, open source Planning Poker, retrospectives, story mapping and async daily standups for agile teams, in the room or across time zones."
+
+	// what they say where Sprint Reviews are on
+	sprintReviewDefaultTitle       = "Thunderdome: Open Source Planning Poker, Retrospectives, Sprint Reviews, Story Mapping & Daily Standups"
+	sprintReviewDefaultDescription = "Free, open source Planning Poker, retrospectives, Sprint Reviews, story mapping and async daily standups for agile teams, in the room or across time zones."
 )
 
 // pageMeta is what a page says about itself to search engines and link previews
@@ -48,6 +52,11 @@ var publicPages = map[string]publicPage{
 		title:       "Online Retrospectives for Agile Teams | Thunderdome",
 		description: "Run guided retrospectives with templates, anonymous feedback, voting and action items that carry over to the next one. Free and open source.",
 		enabled:     func(a thunderdome.AppConfig) bool { return a.FeatureRetro },
+	},
+	"/sprint-reviews": {
+		title:       "Online Sprint Reviews for Agile Teams | Thunderdome",
+		description: "Show what the sprint finished, collect live feedback from stakeholders and turn it into follow-ups, with a summary at the end. Free and open source.",
+		enabled:     func(a thunderdome.AppConfig) bool { return a.FeatureSprintReview },
 	},
 	"/storyboards": {
 		title:       "Story Mapping Tool for Product Teams | Thunderdome",
@@ -262,6 +271,15 @@ var publicPages = map[string]publicPage{
 	},
 }
 
+// defaultsFor is the title and description of the home page, which name only the ceremonies the instance has
+func defaultsFor(app thunderdome.AppConfig) (string, string) {
+	if app.FeatureSprintReview {
+		return sprintReviewDefaultTitle, sprintReviewDefaultDescription
+	}
+
+	return defaultTitle, defaultDescription
+}
+
 // pageMetaFor says what to tell search engines and link previews about the page at the path, which is the whole path
 // of the request, honoring the path prefix and the base URL the instance is reached at. A page that isn't public gets
 // the default title and is not listed.
@@ -272,7 +290,13 @@ func pageMetaFor(app thunderdome.AppConfig, baseURL string, prefix string, path 
 		route = "/"
 	}
 
+	homeTitle, homeDescription := defaultsFor(app)
+
 	if page, ok := publicPages[route]; ok && page.enabled(app) {
+		if route == "/" {
+			page.title, page.description = homeTitle, homeDescription
+		}
+
 		address := baseURL + route
 		if route == "/" {
 			address = baseURL + "/"
@@ -284,6 +308,6 @@ func pageMetaFor(app thunderdome.AppConfig, baseURL string, prefix string, path 
 	}
 
 	return pageMeta{
-		Title: "Thunderdome", Description: defaultDescription, Robots: robotsUnlisted, OGURL: baseURL + "/",
+		Title: "Thunderdome", Description: homeDescription, Robots: robotsUnlisted, OGURL: baseURL + "/",
 	}
 }

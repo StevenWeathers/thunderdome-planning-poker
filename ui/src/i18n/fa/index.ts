@@ -8968,6 +8968,91 @@ const fa: Translation = {
   sprintRetroLink: 'پیوند دادن بازنگری موجود',
   sprintRetroOffer: '{name:string} کامل شد. بازنگری آن را شروع می‌کنید؟',
   sprintRetroLater: 'فعلاً نه',
+  appSubtitleReviews: 'پوکر برنامه‌ریزی، بازنگری‌ها، مرور اسپرینت و نقشه‌برداری داستان به‌صورت متن‌باز',
+  paidPlansNote: ' (طرح‌های پولی)',
+  sprintReviewLandingHeroTitle: 'مرور اسپرینتی که ذی‌نفعان در آن مشارکت می‌کنند',
+  sprintReviewLandingHeroSubtitle:
+    'آنچه تیم تمام کرده را نشان دهید، نظرها را وقتی هنوز می‌توانند مسیر بعدی را تغییر دهند بشنوید و پیگیری‌ها را ثبت‌شده به پایان ببرید.',
+  sprintReviewLandingPrimary: 'ایجاد مرور اسپرینت',
+  sprintReviewLandingSecondary: 'ببینید چگونه کار می‌کند',
+  sprintReviewLandingHighlightFree: 'برگزاری رایگان',
+  sprintReviewLandingHighlightLink: 'پیوستن با پیوند',
+  sprintReviewLandingHighlightOpen: 'متن‌باز',
+  sprintReviewLandingCreateTitle: 'از کارهای تمام‌شده شروع کنید',
+  sprintReviewLandingCreateDescription: 'از هر جایی که کارها ثبت شده‌اند، در یک دقیقه مرور را آماده کنید.',
+  sprintReviewLandingFromSprint:
+    '<strong>از یک اسپرینت:</strong> اسپرینت را انتخاب کنید تا موارد کاری تمام‌شده‌اش کپی شوند',
+  sprintReviewLandingFromProjects:
+    '<strong>از پروژه‌های شما:</strong> موارد کاری هر پروژه‌ای را که به آن دسترسی دارید اضافه کنید',
+  sprintReviewLandingTyped:
+    '<strong>تایپ یا درون‌ریزی:</strong> در هر خط یک عنوان بنویسید، یا پس از باز شدن مرور فایل‌های CSV و XML جیرا را درون‌ریزی کنید',
+  sprintReviewLandingFromTools:
+    '<strong>از ابزارهای متصل:</strong> موارد را از Jira، GitHub، GitLab، Linear یا Forgejo درون‌ریزی کنید، هر کدام با پیوندی به اصل آن',
+  sprintReviewLandingCreateAlt: 'فرم ایجاد مرور اسپرینت',
+  sprintReviewLandingPresentTitle: 'ارائهٔ زنده',
+  sprintReviewLandingPresentDescription: 'هر بار یک مورد، و همه یک چیز را می‌بینند، چه در اتاق باشند چه نه.',
+  sprintReviewLandingJoin:
+    '<strong>پیوستن با پیوند:</strong> پیوند را به اشتراک بگذارید و در صورت تمایل کد ورود تعیین کنید',
+  sprintReviewLandingGuests: '<strong>مهمان‌ها خوش آمدند:</strong> ذی‌نفعان بدون حساب به‌عنوان مهمان می‌پیوندند',
+  sprintReviewLandingPresenting: '<strong>ارائهٔ هر مورد:</strong> برایش ارائه‌دهنده و زمان تعیین کنید تا همه همراه شوند',
+  sprintReviewLandingFeedback: '<strong>بازخورد زنده:</strong> نظرها همان لحظه با نام و @اشاره دیده می‌شوند',
+  sprintReviewLandingNotes: '<strong>یادداشت و حضور:</strong> هم‌زمان یادداشت بردارید و ببینید چه کسانی حاضر بودند',
+  sprintReviewLandingPresentAlt: 'مرور اسپرینت در حال ارائهٔ یک مورد همراه با بازخورد',
+  sprintReviewLandingFollowUpTitle: 'بازخورد را به کار تبدیل کنید',
+  sprintReviewLandingFollowUpDescription: 'گفته‌ها فقط وقتی مفیدند که بعدش کاری انجام شود.',
+  sprintReviewLandingActions: '<strong>اقدام‌ها:</strong> از یک بازخورد برای تیم اقدامی با مسئول و سررسید بسازید',
+  sprintReviewLandingWorkItems: '<strong>موارد کاری:</strong> بازخورد را مستقیم به بک‌لاگ پروژه ببرید',
+  sprintReviewLandingJiraIssues: '<strong>موارد Jira:</strong> از بازخورد یک مورد Jira بسازید',
+  sprintReviewLandingLater: '<strong>پس از پایان هم:</strong> بعد از تکمیل مرور هم بازخورد را پیگیری کنید',
+  sprintReviewLandingFollowUpAlt: 'بازخوردهای یک مورد همراه با پیگیری‌های ساخته‌شده از آن‌ها',
+  sprintReviewLandingSummaryTitle: 'گفته‌ها را نگه دارید',
+  sprintReviewLandingSummaryDescription: 'مرور را تکمیل کنید تا خلاصه‌ای برای غایبان بماند.',
+  sprintReviewLandingSummaryReadOnly:
+    '<strong>خلاصهٔ فقط‌خواندنی:</strong> موارد، ارائه‌دهندگان، بازخورد، یادداشت‌ها، اقدام‌ها و حاضران',
+  sprintReviewLandingSummaryEmail: '<strong>ارسال با ایمیل:</strong> حاضران ثبت‌نام‌شده خلاصه را دریافت می‌کنند',
+  sprintReviewLandingSummaryWiki: '<strong>انتشار در ویکی تیم:</strong> هر مرور را جایی نگه دارید که تیم می‌نویسد',
+  sprintReviewLandingSummaryElsewhere:
+    '<strong>انتشار در جای دیگر:</strong> خلاصه را به‌صورت صفحهٔ تازه در Confluence یا GitLab Wiki بگذارید',
+  sprintReviewLandingSummaryAlt: 'خلاصهٔ یک مرور اسپرینت تکمیل‌شده',
+  sprintReviewLandingCtaTitle: 'برای مرور بعدی آماده‌اید؟',
+  sprintReviewLandingCtaDescription: 'حساب رایگان بسازید و تازه‌ها را به ذی‌نفعان نشان دهید.',
+  sprintReviewLandingCtaSignIn: 'برای ادامه وارد شوید',
+  landingHeroSubtitleReviews:
+    'آیین‌های چابک را از اتلاف وقت به تیم‌سازی تبدیل کنید. ابزارهایی که پوکر برنامه‌ریزی، بازنگری‌ها، مرور اسپرینت و نقشه‌برداری داستان را برای تیم‌های دورکار و حضوری کارآمد می‌کنند.',
+  landingMcpCeremoniesReviews:
+    '<strong>آیین‌ها دست‌نخورده می‌مانند:</strong> بازی‌های پوکر برنامه‌ریزی، بازنگری‌ها، مرور اسپرینت، استوری‌بوردها، چک‌این‌ها و بررسی‌های سلامت خواندنی‌اند، اما رأی و بازخورد با افراد است',
+  landingSprintReviewSummary: 'کارهای تمام‌شده را نشان دهید و بازخورد زنده بگیرید.',
+  landingSprintReviewTitle: 'مرور اسپرینتی که بک‌لاگ را تغییر می‌دهد',
+  landingSprintReviewDescription:
+    'آنچه اکنون واقعی است را به ذی‌نفعان نشان دهید و گام بعدی را بشنوید، وقتی هنوز فرصت اقدام هست.',
+  landingSprintReviewItemsProjects:
+    '<strong>کارهای تمام‌شده را بیاورید:</strong> از اسپرینت یا پروژه، با تایپ یا درون‌ریزی',
+  landingSprintReviewItems: '<strong>کارهای تمام‌شده را بیاورید:</strong> با تایپ یا درون‌ریزی از فایل',
+  landingSprintReviewPresent: '<strong>ارائهٔ گروهی:</strong> همه با پیوند می‌پیوندند و مورد به مورد همراه می‌شوند',
+  landingSprintReviewFollowUpProjects:
+    '<strong>پیگیری کنید:</strong> بازخورد به اقدام یا مورد کاری در بک‌لاگ تبدیل می‌شود',
+  landingSprintReviewFollowUp: '<strong>پیگیری کنید:</strong> بازخورد به اقدام‌های تیم تبدیل می‌شود',
+  landingSprintReviewKeepWiki: '<strong>خلاصه‌ای ماندگار:</strong> برای حاضران ثبت‌نام‌شده ایمیل و در ویکی تیم منتشر می‌شود',
+  landingSprintReviewKeep: '<strong>خلاصه‌ای ماندگار:</strong> برای حاضران ثبت‌نام‌شده ایمیل می‌شود',
+  landingSprintReviewLearnMore: 'دربارهٔ مرور اسپرینت بیشتر بدانید',
+  landingSprintReviewOpen: 'باز کردن مرورهای اسپرینت',
+  pricingSprintReviewSummary: 'کارهای تمام‌شده را به ذی‌نفعان نشان دهید و بازخوردشان را بگیرید.',
+  pricingSprintReviewFreeLive: 'مرور اسپرینت زنده با ارائه، زمان‌بندی، بازخورد و یادداشت',
+  pricingSprintReviewFreeJoinGuests: 'پیوستن با پیوند، حتی به‌عنوان مهمان',
+  pricingSprintReviewFreeJoin: 'پیوستن با پیوند',
+  pricingSprintReviewFreeItemsProjects:
+    'موارد تایپ‌شده، برگرفته از اسپرینت، انتخاب‌شده از پروژه‌ها یا درون‌ریزی‌شده از فایل‌های CSV و XML جیرا',
+  pricingSprintReviewFreeItems: 'موارد تایپ‌شده یا درون‌ریزی‌شده از فایل‌های CSV و XML جیرا',
+  pricingSprintReviewFreeFollowUpsProjects: 'پیگیری با اقدام‌ها و موارد کاری',
+  pricingSprintReviewFreeFollowUps: 'پیگیری با اقدام‌ها',
+  pricingSprintReviewFreeEmail: 'ایمیل خلاصه به حاضران ثبت‌نام‌شده',
+  pricingSprintReviewFreeWiki: 'انتشار خلاصه در ویکی تیم',
+  pricingSprintReviewPremiumImport: 'درون‌ریزی موارد از Jira، GitHub، GitLab، Linear یا Forgejo',
+  pricingSprintReviewPremiumJira: 'ساخت موارد Jira از بازخورد',
+  pricingSprintReviewPremiumPublish: 'انتشار خلاصه در Confluence یا GitLab Wiki',
+  pricingSprintReviewPremiumMcp: 'خواندن مرورهای اسپرینت با عامل هوش مصنوعی شما از طریق MCP',
+  pricingSprintReviewWhy:
+    'برگزاری مرور رایگان است. با اشتراک، موارد را از ابزارهای تیم بیاورید و شنیده‌ها را به آن‌ها برگردانید.',
 };
 
 export default fa;
