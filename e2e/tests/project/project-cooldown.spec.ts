@@ -22,10 +22,11 @@ test.describe("Project cooldown", { tag: ["@project"] }, () => {
     const projectId = rows[0].id;
     // a project made in the app has cooldown turned off until an admin turns it on
     await seeder.turnOffOptInFeatures(projectId);
-    // one sprint that has run, ending far enough ahead for its cooldown to be in the future
+    // one sprint that has run, ending far enough ahead for its cooldown to be in the future. It ran when it was
+    // planned to, as a burndown from today to then has so many days that drawing it stalls the page
     const sprint = await pool.query(
       `INSERT INTO thunderdome.project_sprint (project_id, name, start_date, end_date, started_at, completed_at)
-       VALUES ($1, 'First', '2099-03-02', '2099-03-13', NOW(), NOW()) RETURNING id`,
+       VALUES ($1, 'First', '2099-03-02', '2099-03-13', '2099-03-02', '2099-03-13') RETURNING id`,
       [projectId],
     );
     await pool.query(
