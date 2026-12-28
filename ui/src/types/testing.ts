@@ -83,9 +83,16 @@ export type TestResult = {
   createdAt: string;
   caseFiles: TestFile[];
   files: TestFile[];
+  bugs: TestLinkedItem[];
 };
 
-export type TestRunCaseDetail = { run: TestRun; case: TestCase; results: TestResult[] };
+export type TestRunCaseDetail = {
+  run: TestRun;
+  case: TestCase;
+  results: TestResult[];
+  releaseId: string;
+  sprintId: string;
+};
 
 export type TestFolder = {
   id: string;

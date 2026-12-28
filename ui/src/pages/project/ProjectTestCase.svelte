@@ -6,6 +6,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import RichText from '../../components/workitem/RichText.svelte';
   import TestCaseItems from '../../components/testing/TestCaseItems.svelte';
+  import TestCaseBugs from '../../components/testing/TestCaseBugs.svelte';
   import ItemAttachments from '../../components/workitem/ItemAttachments.svelte';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import { priorityName } from '../../components/testing/testing';
@@ -220,6 +221,8 @@
     </div>
 
     <TestCaseItems {xfetch} {notifications} {projectPrefix} {projectId} {caseId} readOnly={!canEdit} />
+
+    <TestCaseBugs {xfetch} {notifications} {projectPrefix} {projectId} {caseId} />
 
     <ItemAttachments
       {xfetch}

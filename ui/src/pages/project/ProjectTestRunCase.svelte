@@ -4,6 +4,7 @@
   import RichText from '../../components/workitem/RichText.svelte';
   import CaseText from '../../components/testing/CaseText.svelte';
   import ResultBadge from '../../components/testing/ResultBadge.svelte';
+  import ResultBugs from '../../components/testing/ResultBugs.svelte';
   import ItemAttachments from '../../components/workitem/ItemAttachments.svelte';
   import { projectImageUploader } from '../../components/workitem/uploadImage';
   import { apiErrorCode } from '../../components/workitem/itemLookups';
@@ -165,6 +166,19 @@
               </p>
               <RichText html={result.note} />
               {@render files(result.files)}
+              {#if result.status === 'failed'}
+                <ResultBugs
+                  {xfetch}
+                  {notifications}
+                  {projectId}
+                  basePath="{projectPrefix}/test-runs/{runId}/results/{result.id}/bugs"
+                  {result}
+                  releaseId={detail.releaseId}
+                  sprintId={detail.sprintId}
+                  readOnly={!open}
+                  onChange={load}
+                />
+              {/if}
               <details>
                 <summary class="cursor-pointer text-sm text-blue-600 dark:text-sky-400">
                   {$LL.testResultAsRead()}

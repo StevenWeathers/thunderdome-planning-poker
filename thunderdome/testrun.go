@@ -187,6 +187,13 @@ type TestResult struct {
 	// CaseFiles are the case's files as they were, Files those of the result itself
 	CaseFiles []*TestFile `json:"caseFiles"`
 	Files     []*TestFile `json:"files"`
+	// Bugs are the work items linked to a failure
+	Bugs []*TestLinkedItem `json:"bugs"`
+}
+
+// TestResultBugInput names the bug to link to a failed result
+type TestResultBugInput struct {
+	ItemID string `json:"itemId" validate:"required,uuid"`
 }
 
 // TestRunCaseDetail is a case of a run: as it says now, and what was recorded, newest first
@@ -194,6 +201,9 @@ type TestRunCaseDetail struct {
 	Run     TestRun       `json:"run"`
 	Case    *TestCase     `json:"case"`
 	Results []*TestResult `json:"results"`
+	// ReleaseID and SprintID are the plan's, which a bug raised from a result starts with
+	ReleaseID string `json:"releaseId"`
+	SprintID  string `json:"sprintId"`
 }
 
 // TestResultInput is what a tester records

@@ -9254,6 +9254,9 @@ const de: Translation = {
   testUnassigned: 'Nicht zugewiesen',
   testAssignee: 'Wer {name:string} ausführt',
   notificationTestCaseAssigned: '{actor:string} hat dir den Testfall {name:string} zugewiesen',
+  testBugs: 'Fehler',
+  testBugCreate: 'Fehler erstellen',
+  testBugLink: 'Vorhandenen Fehler verknüpfen',
 };
 
 export default de;

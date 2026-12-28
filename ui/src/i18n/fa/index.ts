@@ -9054,6 +9054,9 @@ const fa: Translation = {
   testUnassigned: 'بدون مسئول',
   testAssignee: 'اجراکننده {name:string}',
   notificationTestCaseAssigned: '{actor:string} آزمودن {name:string} را به شما واگذار کرد',
+  testBugs: 'اشکال‌ها',
+  testBugCreate: 'ایجاد اشکال',
+  testBugLink: 'پیوند به اشکال موجود',
 };
 
 export default fa;
