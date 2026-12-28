@@ -9085,7 +9085,7 @@ const ru: Translation = {
     '<strong>Сводка только для чтения:</strong> пункты, докладчики, отзывы, заметки, задачи и участники',
   sprintReviewLandingSummaryEmail: '<strong>Письмом:</strong> зарегистрированные участники получают сводку',
   sprintReviewLandingSummaryWiki:
-    '<strong>Публикация в вики команды:</strong> все обзоры там, где команда ведёт записи',
+    '<strong>Публикация в вики команды:</strong> обзоры команды там, где она ведёт записи',
   sprintReviewLandingSummaryElsewhere:
     '<strong>Публикация в других местах:</strong> добавьте сводку новой страницей в Confluence или GitLab Wiki',
   sprintReviewLandingSummaryAlt: 'Сводка завершённого обзора спринта',
@@ -9101,14 +9101,14 @@ const ru: Translation = {
   landingSprintReviewDescription:
     'Покажите заинтересованным сторонам, что уже готово, и узнайте, что нужно дальше, пока есть время действовать.',
   landingSprintReviewItemsProjects: '<strong>Добавьте сделанное:</strong> из спринта или проекта, вручную или импортом',
-  landingSprintReviewItems: '<strong>Добавьте сделанное:</strong> вручную или импортом из файлов',
+  landingSprintReviewItems: '<strong>Добавьте сделанное:</strong> вручную или импортом',
   landingSprintReviewPresent:
     '<strong>Показывайте вместе:</strong> все подключаются по ссылке и следят за каждым пунктом',
   landingSprintReviewFollowUpProjects:
     '<strong>Доводите до дела:</strong> отзывы становятся задачами команды или элементами бэклога',
   landingSprintReviewFollowUp: '<strong>Доводите до дела:</strong> отзывы становятся задачами команды',
   landingSprintReviewKeepWiki:
-    '<strong>Сводка на будущее:</strong> приходит зарегистрированным участникам и публикуется в вики команды',
+    '<strong>Сводка на будущее:</strong> приходит зарегистрированным участникам, а обзор команды публикуется в её вики',
   landingSprintReviewKeep: '<strong>Сводка на будущее:</strong> приходит зарегистрированным участникам',
   landingSprintReviewLearnMore: 'Подробнее об обзорах спринта',
   landingSprintReviewOpen: 'Открыть обзоры спринта',
@@ -9121,13 +9121,18 @@ const ru: Translation = {
   pricingSprintReviewFreeFollowUpsProjects: 'Следующие шаги: задачи команды и рабочие элементы',
   pricingSprintReviewFreeFollowUps: 'Следующие шаги: задачи команды',
   pricingSprintReviewFreeEmail: 'Сводка письмом зарегистрированным участникам',
-  pricingSprintReviewFreeWiki: 'Публикация сводки в вики команды',
+  pricingSprintReviewFreeWiki: 'Публикация сводки обзора команды в её вики',
   pricingSprintReviewPremiumImport: 'Импорт пунктов из Jira, GitHub, GitLab, Linear или Forgejo',
   pricingSprintReviewPremiumJira: 'Создание задач Jira из отзывов',
   pricingSprintReviewPremiumPublish: 'Публикация сводки в Confluence или GitLab Wiki',
   pricingSprintReviewPremiumMcp: 'Чтение обзоров спринта вашим ИИ-агентом через MCP',
   pricingSprintReviewWhy:
     'Проводить обзоры бесплатно. Подписка позволяет брать пункты из инструментов команды и отправлять туда услышанное.',
+  sprintReviewLandingTypedOnly: '<strong>Вручную:</strong> по названию в строке',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Пункты вручную, из спринта или из проектов',
+  pricingSprintReviewFreeItemsNoFiles: 'Пункты, введённые вручную',
+  landingProjectsCeremoniesReviews:
+    '<strong>Связанные ритуалы:</strong> оценивайте задачи в Planning Poker и связывайте ретроспективы, обзоры спринта и сторибоарды',
 };
 
 export default ru;

@@ -9038,7 +9038,7 @@ const en: BaseTranslation = {
     '<strong>A read-only summary:</strong> Items, presenters, feedback, notes, action items and attendees',
   sprintReviewLandingSummaryEmail: '<strong>Emailed to attendees:</strong> Registered attendees are sent the summary',
   sprintReviewLandingSummaryWiki:
-    '<strong>Publish to the team wiki:</strong> Keep every review where the team writes things down',
+    '<strong>Publish to the team wiki:</strong> Keep a team’s reviews where the team writes things down',
   sprintReviewLandingSummaryElsewhere:
     '<strong>Publish elsewhere:</strong> Add the summary to Confluence or GitLab Wiki as a new page',
   sprintReviewLandingSummaryAlt: 'The summary of a completed Sprint Review',
@@ -9055,14 +9055,14 @@ const en: BaseTranslation = {
     'Show stakeholders what is now real and hear what should come next, while there is still time to act on it.',
   landingSprintReviewItemsProjects:
     '<strong>Bring what was finished:</strong> From a sprint or a project, typed in or imported',
-  landingSprintReviewItems: '<strong>Bring what was finished:</strong> Typed in or imported from files',
+  landingSprintReviewItems: '<strong>Bring what was finished:</strong> Typed in or imported',
   landingSprintReviewPresent:
     '<strong>Present together:</strong> Everyone joins by link and follows along, item by item',
   landingSprintReviewFollowUpProjects:
     '<strong>Follow through:</strong> Feedback becomes action items, or work items in the backlog',
   landingSprintReviewFollowUp: '<strong>Follow through:</strong> Feedback becomes action items for the team',
   landingSprintReviewKeepWiki:
-    '<strong>A summary to keep:</strong> Emailed to registered attendees and published to your team wiki',
+    '<strong>A summary to keep:</strong> Emailed to registered attendees and, for a team’s review, published to its wiki',
   landingSprintReviewKeep: '<strong>A summary to keep:</strong> Emailed to registered attendees',
   landingSprintReviewLearnMore: 'Learn About Sprint Reviews',
   landingSprintReviewOpen: 'Open Sprint Reviews',
@@ -9076,13 +9076,18 @@ const en: BaseTranslation = {
   pricingSprintReviewFreeFollowUpsProjects: 'Action item and work item follow-ups',
   pricingSprintReviewFreeFollowUps: 'Action item follow-ups',
   pricingSprintReviewFreeEmail: 'Summary emails to registered attendees',
-  pricingSprintReviewFreeWiki: 'Publish the summary to your team wiki',
+  pricingSprintReviewFreeWiki: 'Publish the summary of a team’s review to its wiki',
   pricingSprintReviewPremiumImport: 'Import items from Jira, GitHub, GitLab, Linear or Forgejo',
   pricingSprintReviewPremiumJira: 'Create Jira issues from feedback',
   pricingSprintReviewPremiumPublish: 'Publish the summary to Confluence or GitLab Wiki',
   pricingSprintReviewPremiumMcp: 'Read Sprint Reviews from your AI agent over MCP',
   pricingSprintReviewWhy:
     'Running reviews is free. Subscribe to bring items in from the tools where your team tracks work, and to send what you hear back to them.',
+  sprintReviewLandingTypedOnly: '<strong>Typed:</strong> Type one title a line',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Items typed, taken from a sprint or picked from projects',
+  pricingSprintReviewFreeItemsNoFiles: 'Items typed by hand',
+  landingProjectsCeremoniesReviews:
+    '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives, Sprint Reviews and storyboards',
 };
 
 export default en;

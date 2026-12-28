@@ -69,13 +69,13 @@
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
   const reviewSections = FeatureSprintReview ? 1 : 0;
   const sketchSections = AppConfig.FeatureSketchboard ? 1 : 0;
-  // Sprint Reviews and health checks come before the sections numbered here
-  const before = reviewSections + (FeatureHealthCheck ? 1 : 0);
-  const sketchboardIndex = (FeatureProject ? 5 : 4) + before;
-  const diagramsIndex = 5 + before + sketchSections;
+  // how many of the optional sections before the ones numbered here are shown
+  const earlierSections = reviewSections + (FeatureHealthCheck ? 1 : 0);
+  const sketchboardIndex = (FeatureProject ? 5 : 4) + earlierSections;
+  const diagramsIndex = 5 + earlierSections + sketchSections;
   const planningIndex = diagramsIndex + 1;
   const goalsIndex = planningIndex + 1;
-  const wikiIndex = 4 + before + (FeatureProject ? 4 : 0) + sketchSections;
+  const wikiIndex = 4 + earlierSections + (FeatureProject ? 4 : 0) + sketchSections;
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
   const organizationsIndex = mcpIndex + (FeatureMCP ? 1 : 0);
 
@@ -371,14 +371,16 @@
     {#if FeatureProject}
       <div id="projects" class="scroll-mt-8">
         <FeatureSection
-          index={4 + before}
+          index={4 + earlierSections}
           title="Projects That Keep Work Moving"
           description="Track the work your ceremonies plan, from backlog to done, without leaving the arena."
           features={[
             '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees, on as many boards as your teams need',
             '<strong>Sprints, releases and roadmaps:</strong> Run a sprint for each team at once, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
-            '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and storyboards',
+            FeatureSprintReview
+              ? $LL.landingProjectsCeremoniesReviews()
+              : '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and storyboards',
             ...(FeatureWiki
               ? ['<strong>A wiki beside the work:</strong> Write specs, decisions and how-tos, and link them to work items by key']
               : []),

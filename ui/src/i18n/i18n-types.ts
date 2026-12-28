@@ -35650,7 +35650,7 @@ type RootTranslation = {
 	 */
 	sprintReviewLandingSummaryEmail: string
 	/**
-	 * <​s​t​r​o​n​g​>​P​u​b​l​i​s​h​ ​t​o​ ​t​h​e​ ​t​e​a​m​ ​w​i​k​i​:​<​/​s​t​r​o​n​g​>​ ​K​e​e​p​ ​e​v​e​r​y​ ​r​e​v​i​e​w​ ​w​h​e​r​e​ ​t​h​e​ ​t​e​a​m​ ​w​r​i​t​e​s​ ​t​h​i​n​g​s​ ​d​o​w​n
+	 * <​s​t​r​o​n​g​>​P​u​b​l​i​s​h​ ​t​o​ ​t​h​e​ ​t​e​a​m​ ​w​i​k​i​:​<​/​s​t​r​o​n​g​>​ ​K​e​e​p​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​s​ ​w​h​e​r​e​ ​t​h​e​ ​t​e​a​m​ ​w​r​i​t​e​s​ ​t​h​i​n​g​s​ ​d​o​w​n
 	 */
 	sprintReviewLandingSummaryWiki: string
 	/**
@@ -35698,7 +35698,7 @@ type RootTranslation = {
 	 */
 	landingSprintReviewItemsProjects: string
 	/**
-	 * <​s​t​r​o​n​g​>​B​r​i​n​g​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​d​ ​i​n​ ​o​r​ ​i​m​p​o​r​t​e​d​ ​f​r​o​m​ ​f​i​l​e​s
+	 * <​s​t​r​o​n​g​>​B​r​i​n​g​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​d​ ​i​n​ ​o​r​ ​i​m​p​o​r​t​e​d
 	 */
 	landingSprintReviewItems: string
 	/**
@@ -35714,7 +35714,7 @@ type RootTranslation = {
 	 */
 	landingSprintReviewFollowUp: string
 	/**
-	 * <​s​t​r​o​n​g​>​A​ ​s​u​m​m​a​r​y​ ​t​o​ ​k​e​e​p​:​<​/​s​t​r​o​n​g​>​ ​E​m​a​i​l​e​d​ ​t​o​ ​r​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s​ ​a​n​d​ ​p​u​b​l​i​s​h​e​d​ ​t​o​ ​y​o​u​r​ ​t​e​a​m​ ​w​i​k​i
+	 * <​s​t​r​o​n​g​>​A​ ​s​u​m​m​a​r​y​ ​t​o​ ​k​e​e​p​:​<​/​s​t​r​o​n​g​>​ ​E​m​a​i​l​e​d​ ​t​o​ ​r​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s​ ​a​n​d​,​ ​f​o​r​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​,​ ​p​u​b​l​i​s​h​e​d​ ​t​o​ ​i​t​s​ ​w​i​k​i
 	 */
 	landingSprintReviewKeepWiki: string
 	/**
@@ -35766,7 +35766,7 @@ type RootTranslation = {
 	 */
 	pricingSprintReviewFreeEmail: string
 	/**
-	 * P​u​b​l​i​s​h​ ​t​h​e​ ​s​u​m​m​a​r​y​ ​t​o​ ​y​o​u​r​ ​t​e​a​m​ ​w​i​k​i
+	 * P​u​b​l​i​s​h​ ​t​h​e​ ​s​u​m​m​a​r​y​ ​o​f​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​ ​t​o​ ​i​t​s​ ​w​i​k​i
 	 */
 	pricingSprintReviewFreeWiki: string
 	/**
@@ -35789,6 +35789,22 @@ type RootTranslation = {
 	 * R​u​n​n​i​n​g​ ​r​e​v​i​e​w​s​ ​i​s​ ​f​r​e​e​.​ ​S​u​b​s​c​r​i​b​e​ ​t​o​ ​b​r​i​n​g​ ​i​t​e​m​s​ ​i​n​ ​f​r​o​m​ ​t​h​e​ ​t​o​o​l​s​ ​w​h​e​r​e​ ​y​o​u​r​ ​t​e​a​m​ ​t​r​a​c​k​s​ ​w​o​r​k​,​ ​a​n​d​ ​t​o​ ​s​e​n​d​ ​w​h​a​t​ ​y​o​u​ ​h​e​a​r​ ​b​a​c​k​ ​t​o​ ​t​h​e​m​.
 	 */
 	pricingSprintReviewWhy: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​y​p​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​ ​o​n​e​ ​t​i​t​l​e​ ​a​ ​l​i​n​e
+	 */
+	sprintReviewLandingTypedOnly: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​,​ ​t​a​k​e​n​ ​f​r​o​m​ ​a​ ​s​p​r​i​n​t​ ​o​r​ ​p​i​c​k​e​d​ ​f​r​o​m​ ​p​r​o​j​e​c​t​s
+	 */
+	pricingSprintReviewFreeItemsProjectsNoFiles: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​ ​b​y​ ​h​a​n​d
+	 */
+	pricingSprintReviewFreeItemsNoFiles: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​o​n​n​e​c​t​e​d​ ​c​e​r​e​m​o​n​i​e​s​:​<​/​s​t​r​o​n​g​>​ ​P​o​i​n​t​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​a​n​d​ ​l​i​n​k​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s
+	 */
+	landingProjectsCeremoniesReviews: string
 }
 
 export type TranslationFunctions = {
@@ -70230,7 +70246,7 @@ What it does
 	 */
 	sprintReviewLandingSummaryEmail: () => LocalizedString
 	/**
-	 * <strong>Publish to the team wiki:</strong> Keep every review where the team writes things down
+	 * <strong>Publish to the team wiki:</strong> Keep a team’s reviews where the team writes things down
 	 */
 	sprintReviewLandingSummaryWiki: () => LocalizedString
 	/**
@@ -70278,7 +70294,7 @@ What it does
 	 */
 	landingSprintReviewItemsProjects: () => LocalizedString
 	/**
-	 * <strong>Bring what was finished:</strong> Typed in or imported from files
+	 * <strong>Bring what was finished:</strong> Typed in or imported
 	 */
 	landingSprintReviewItems: () => LocalizedString
 	/**
@@ -70294,7 +70310,7 @@ What it does
 	 */
 	landingSprintReviewFollowUp: () => LocalizedString
 	/**
-	 * <strong>A summary to keep:</strong> Emailed to registered attendees and published to your team wiki
+	 * <strong>A summary to keep:</strong> Emailed to registered attendees and, for a team’s review, published to its wiki
 	 */
 	landingSprintReviewKeepWiki: () => LocalizedString
 	/**
@@ -70346,7 +70362,7 @@ What it does
 	 */
 	pricingSprintReviewFreeEmail: () => LocalizedString
 	/**
-	 * Publish the summary to your team wiki
+	 * Publish the summary of a team’s review to its wiki
 	 */
 	pricingSprintReviewFreeWiki: () => LocalizedString
 	/**
@@ -70369,6 +70385,22 @@ What it does
 	 * Running reviews is free. Subscribe to bring items in from the tools where your team tracks work, and to send what you hear back to them.
 	 */
 	pricingSprintReviewWhy: () => LocalizedString
+	/**
+	 * <strong>Typed:</strong> Type one title a line
+	 */
+	sprintReviewLandingTypedOnly: () => LocalizedString
+	/**
+	 * Items typed, taken from a sprint or picked from projects
+	 */
+	pricingSprintReviewFreeItemsProjectsNoFiles: () => LocalizedString
+	/**
+	 * Items typed by hand
+	 */
+	pricingSprintReviewFreeItemsNoFiles: () => LocalizedString
+	/**
+	 * <strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives, Sprint Reviews and storyboards
+	 */
+	landingProjectsCeremoniesReviews: () => LocalizedString
 }
 
 export type Formatters = {}

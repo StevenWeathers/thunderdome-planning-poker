@@ -8,7 +8,7 @@ const flags = vi.hoisted(() => ({}) as Record<string, boolean>);
 
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
-  const appConfig = { ...config.AppConfig, FeatureSprintReview: true, FeatureMCP: true };
+  const appConfig = { ...config.AppConfig, FeatureSprintReview: true, FeatureMCP: true, FeatureProject: true };
 
   return {
     ...config,
@@ -49,6 +49,7 @@ describe('Landing page Sprint Reviews', () => {
 
     await expect.element(page.getByText(/retrospectives, Sprint Reviews, and story mapping/)).toBeInTheDocument();
     await expect.element(page.getByText(/retrospectives, Sprint Reviews, storyboards/)).toBeInTheDocument();
+    await expect.element(page.getByText(/link retrospectives, Sprint Reviews and storyboards/)).toBeInTheDocument();
     await expect.poll(() => document.title).toContain('Sprint Reviews');
   });
 

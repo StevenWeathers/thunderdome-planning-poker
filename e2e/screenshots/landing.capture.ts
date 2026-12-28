@@ -699,7 +699,6 @@ test("sprint review", async () => {
   await fp.waitForTimeout(1000);
   await capture(fp, "sprint_review_present", { height: 1100 });
 
-  const inDays = (days: number) => day(days);
   for (const [key, content, assignee] of [
     ["riley", "Let customers remove a saved card", "jordan"],
     ["taylor", "Show what an expired card looks like at checkout", "sam"],
@@ -708,7 +707,7 @@ test("sprint review", async () => {
       facilitator,
       "POST",
       `/api/sprint-reviews/${review.id}/feedback/${from(key)}/actions`,
-      { content, dueDate: inDays(10), assigneeIds: [p(assignee).id] },
+      { content, dueDate: day(10), assigneeIds: [p(assignee).id] },
     );
   }
   await fp.waitForTimeout(1500);

@@ -9155,7 +9155,8 @@ const it: Translation = {
   sprintReviewLandingSummaryReadOnly:
     '<strong>Riepilogo di sola lettura:</strong> elementi, relatori, feedback, note, azioni e partecipanti',
   sprintReviewLandingSummaryEmail: '<strong>Via e-mail:</strong> i partecipanti registrati ricevono il riepilogo',
-  sprintReviewLandingSummaryWiki: '<strong>Pubblica nel wiki del team:</strong> ogni review dove il team scrive',
+  sprintReviewLandingSummaryWiki:
+    '<strong>Pubblica nel wiki del team:</strong> le review di un team dove il team scrive',
   sprintReviewLandingSummaryElsewhere:
     '<strong>Pubblica altrove:</strong> aggiungi il riepilogo a Confluence o GitLab Wiki come nuova pagina',
   sprintReviewLandingSummaryAlt: 'Il riepilogo di una Sprint Review completata',
@@ -9172,14 +9173,14 @@ const it: Translation = {
     'Mostra agli stakeholder ciò che ora è reale e ascolta cosa dovrebbe venire dopo, finché c’è tempo per agire.',
   landingSprintReviewItemsProjects:
     '<strong>Porta il lavoro finito:</strong> da uno sprint o progetto, digitato o importato',
-  landingSprintReviewItems: '<strong>Porta il lavoro finito:</strong> digitato o importato da file',
+  landingSprintReviewItems: '<strong>Porta il lavoro finito:</strong> digitato o importato',
   landingSprintReviewPresent:
     '<strong>Presentate insieme:</strong> tutti entrano con un link e seguono elemento per elemento',
   landingSprintReviewFollowUpProjects:
     '<strong>Dai seguito:</strong> i feedback diventano azioni o elementi del backlog',
   landingSprintReviewFollowUp: '<strong>Dai seguito:</strong> i feedback diventano azioni per il team',
   landingSprintReviewKeepWiki:
-    '<strong>Un riepilogo da conservare:</strong> inviato ai partecipanti registrati e pubblicato nel wiki del team',
+    '<strong>Un riepilogo da conservare:</strong> inviato ai partecipanti registrati e, per la review di un team, pubblicato nel suo wiki',
   landingSprintReviewKeep: '<strong>Un riepilogo da conservare:</strong> inviato ai partecipanti registrati',
   landingSprintReviewLearnMore: 'Scopri le Sprint Review',
   landingSprintReviewOpen: 'Apri le Sprint Review',
@@ -9190,16 +9191,21 @@ const it: Translation = {
   pricingSprintReviewFreeItemsProjects:
     'Elementi digitati, presi da uno sprint, scelti dai progetti o importati da file CSV e XML di Jira',
   pricingSprintReviewFreeItems: 'Elementi digitati o importati da file CSV e XML di Jira',
-  pricingSprintReviewFreeFollowUpsProjects: 'Seguiti come azioni ed elementi di lavoro',
-  pricingSprintReviewFreeFollowUps: 'Seguiti come azioni',
+  pricingSprintReviewFreeFollowUpsProjects: 'Follow-up con azioni ed elementi di lavoro',
+  pricingSprintReviewFreeFollowUps: 'Follow-up con azioni',
   pricingSprintReviewFreeEmail: 'Riepilogo via e-mail ai partecipanti registrati',
-  pricingSprintReviewFreeWiki: 'Pubblica il riepilogo nel wiki del team',
+  pricingSprintReviewFreeWiki: 'Pubblica nel wiki del team il riepilogo di una sua review',
   pricingSprintReviewPremiumImport: 'Importa elementi da Jira, GitHub, GitLab, Linear o Forgejo',
   pricingSprintReviewPremiumJira: 'Crea issue Jira dai feedback',
   pricingSprintReviewPremiumPublish: 'Pubblica il riepilogo su Confluence o GitLab Wiki',
   pricingSprintReviewPremiumMcp: 'Leggi le Sprint Review dal tuo agente IA tramite MCP',
   pricingSprintReviewWhy:
     'Le review sono gratuite. Abbonati per importare elementi dagli strumenti del team e rimandarvi ciò che ascolti.',
+  sprintReviewLandingTypedOnly: '<strong>Digitati:</strong> un titolo per riga',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Elementi digitati, presi da uno sprint o scelti dai progetti',
+  pricingSprintReviewFreeItemsNoFiles: 'Elementi digitati a mano',
+  landingProjectsCeremoniesReviews:
+    '<strong>Cerimonie collegate:</strong> stima gli elementi con il Planning Poker e collega retrospettive, Sprint Review e storyboard',
 };
 
 export default it;

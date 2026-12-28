@@ -9156,7 +9156,7 @@ const es: Translation = {
     '<strong>Resumen de solo lectura:</strong> Elementos, presentadores, comentarios, notas, acciones y asistentes',
   sprintReviewLandingSummaryEmail: '<strong>Por correo:</strong> Los asistentes registrados reciben el resumen',
   sprintReviewLandingSummaryWiki:
-    '<strong>Publica en la wiki del equipo:</strong> Cada revisión donde el equipo documenta',
+    '<strong>Publica en la wiki del equipo:</strong> Las revisiones de un equipo donde el equipo documenta',
   sprintReviewLandingSummaryElsewhere:
     '<strong>Publica en otro sitio:</strong> Añade el resumen a Confluence o GitLab Wiki como página nueva',
   sprintReviewLandingSummaryAlt: 'El resumen de una Sprint Review completada',
@@ -9173,15 +9173,15 @@ const es: Translation = {
     'Muestra a las partes interesadas lo que ya es real y escucha qué debería venir después, cuando aún hay tiempo de actuar.',
   landingSprintReviewItemsProjects:
     '<strong>Trae lo terminado:</strong> Desde un sprint o proyecto, escrito o importado',
-  landingSprintReviewItems: '<strong>Trae lo terminado:</strong> Escrito o importado desde archivos',
+  landingSprintReviewItems: '<strong>Trae lo terminado:</strong> Escrito o importado',
   landingSprintReviewPresent:
-    '<strong>Presentad juntos:</strong> Todos entran con un enlace y siguen elemento a elemento',
+    '<strong>Presenta en equipo:</strong> Todos entran con un enlace y siguen elemento a elemento',
   landingSprintReviewFollowUpProjects:
     '<strong>Haz seguimiento:</strong> Los comentarios se convierten en acciones o elementos del backlog',
   landingSprintReviewFollowUp:
     '<strong>Haz seguimiento:</strong> Los comentarios se convierten en acciones para el equipo',
   landingSprintReviewKeepWiki:
-    '<strong>Un resumen que perdura:</strong> Enviado por correo a los asistentes registrados y publicado en la wiki del equipo',
+    '<strong>Un resumen que perdura:</strong> Enviado por correo a los asistentes registrados y, si la revisión es de un equipo, publicado en su wiki',
   landingSprintReviewKeep: '<strong>Un resumen que perdura:</strong> Enviado por correo a los asistentes registrados',
   landingSprintReviewLearnMore: 'Conoce las Sprint Reviews',
   landingSprintReviewOpen: 'Abrir Sprint Reviews',
@@ -9195,13 +9195,18 @@ const es: Translation = {
   pricingSprintReviewFreeFollowUpsProjects: 'Seguimiento con acciones y elementos de trabajo',
   pricingSprintReviewFreeFollowUps: 'Seguimiento con acciones',
   pricingSprintReviewFreeEmail: 'Resumen por correo a los asistentes registrados',
-  pricingSprintReviewFreeWiki: 'Publicar el resumen en la wiki del equipo',
+  pricingSprintReviewFreeWiki: 'Publicar en la wiki del equipo el resumen de una revisión de equipo',
   pricingSprintReviewPremiumImport: 'Importar elementos de Jira, GitHub, GitLab, Linear o Forgejo',
   pricingSprintReviewPremiumJira: 'Crear incidencias de Jira desde los comentarios',
   pricingSprintReviewPremiumPublish: 'Publicar el resumen en Confluence o GitLab Wiki',
   pricingSprintReviewPremiumMcp: 'Leer Sprint Reviews desde tu agente de IA mediante MCP',
   pricingSprintReviewWhy:
     'Hacer revisiones es gratis. Suscríbete para traer elementos de las herramientas del equipo y devolverles lo que escuches.',
+  sprintReviewLandingTypedOnly: '<strong>Escritos:</strong> Escribe un título por línea',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Elementos escritos, tomados de un sprint o elegidos de proyectos',
+  pricingSprintReviewFreeItemsNoFiles: 'Elementos escritos a mano',
+  landingProjectsCeremoniesReviews:
+    '<strong>Ceremonias conectadas:</strong> Estima elementos de trabajo en Planning Poker y vincula retrospectivas, Sprint Reviews y storyboards',
 };
 
 export default es;

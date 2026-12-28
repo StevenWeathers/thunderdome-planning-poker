@@ -10,7 +10,9 @@
 
   onMount(() => window.scrollTo(0, 0));
 
-  const { FeatureProject, FeatureWiki, AllowGuests, SubscriptionsEnabled } = AppConfig;
+  const { FeatureProject, FeatureWiki, AllowGuests, AllowCsvImport, AllowJiraImport, SubscriptionsEnabled } = AppConfig;
+  // files are only spoken of where both kinds can be imported
+  const fileImport = AllowCsvImport && AllowJiraImport;
 
   interface Section {
     id: string;
@@ -30,7 +32,7 @@
       description: $LL.sprintReviewLandingCreateDescription(),
       features: [
         ...(FeatureProject ? [$LL.sprintReviewLandingFromSprint(), $LL.sprintReviewLandingFromProjects()] : []),
-        $LL.sprintReviewLandingTyped(),
+        fileImport ? $LL.sprintReviewLandingTyped() : $LL.sprintReviewLandingTypedOnly(),
         $LL.sprintReviewLandingFromTools() + paidNote,
       ],
       shot: { name: 'sprint_review_create', alt: $LL.sprintReviewLandingCreateAlt() },

@@ -52,6 +52,8 @@
     FeatureHealthCheck,
     FeatureSprintReview,
     AllowGuests,
+    AllowCsvImport,
+    AllowJiraImport,
     FeatureProject,
     FeatureProjectWebhooks,
     FeatureWiki,
@@ -63,6 +65,17 @@
   } = AppConfig;
 
   type Tier = 'individual' | 'team' | 'organization';
+
+  // where Sprint Review items come from: files are only spoken of where both kinds can be imported
+  function sprintReviewItems() {
+    if (AllowCsvImport && AllowJiraImport) {
+      return FeatureProject ? $LL.pricingSprintReviewFreeItemsProjects() : $LL.pricingSprintReviewFreeItems();
+    }
+
+    return FeatureProject
+      ? $LL.pricingSprintReviewFreeItemsProjectsNoFiles()
+      : $LL.pricingSprintReviewFreeItemsNoFiles();
+  }
 
   interface FreeItem {
     text: string;
@@ -169,11 +182,7 @@
             free: [
               { text: $LL.pricingSprintReviewFreeLive() },
               { text: AllowGuests ? $LL.pricingSprintReviewFreeJoinGuests() : $LL.pricingSprintReviewFreeJoin() },
-              {
-                text: FeatureProject
-                  ? $LL.pricingSprintReviewFreeItemsProjects()
-                  : $LL.pricingSprintReviewFreeItems(),
-              },
+              { text: sprintReviewItems() },
               {
                 text: FeatureProject
                   ? $LL.pricingSprintReviewFreeFollowUpsProjects()

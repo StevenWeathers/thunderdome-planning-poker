@@ -14,6 +14,8 @@ vi.mock('../../config', async importOriginal => {
     FeatureProject: true,
     FeatureWiki: true,
     AllowGuests: true,
+    AllowCsvImport: true,
+    AllowJiraImport: true,
   };
 
   return {
@@ -97,6 +99,14 @@ describe('Sprint Review Landing page', () => {
     ]) {
       expect(page.getByText(text).query(), text).toBeNull();
     }
+  });
+
+  it('promises no file import where it is turned off', async () => {
+    flags.AllowJiraImport = false;
+    render(SprintReviewLanding);
+
+    await expect.element(page.getByText('Typed:')).toBeInTheDocument();
+    expect(document.body.textContent).not.toContain('Jira XML');
   });
 
   it('links to the Sprint Review guide', async () => {

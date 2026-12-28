@@ -215,10 +215,12 @@ func TestHandleIndexTellsEachPageApart(t *testing.T) {
 
 func TestPageMetaForDescribesSprintReviewsOnlyWhereOn(t *testing.T) {
 	for _, path := range []string{"/", "/private"} {
-		on := pageMetaFor(thunderdome.AppConfig{FeatureSprintReview: true}, "https://example.com", "", path)
-		off := pageMetaFor(thunderdome.AppConfig{}, "https://example.com", "", path)
+		t.Run(path, func(t *testing.T) {
+			on := pageMetaFor(thunderdome.AppConfig{FeatureSprintReview: true}, "https://example.com", "", path)
+			off := pageMetaFor(thunderdome.AppConfig{}, "https://example.com", "", path)
 
-		assert.Contains(t, on.Description, "Sprint Reviews", path)
-		assert.NotContains(t, off.Description, "Sprint Reviews", path)
+			assert.Contains(t, on.Description, "Sprint Reviews")
+			assert.NotContains(t, off.Description, "Sprint Reviews")
+		})
 	}
 }
