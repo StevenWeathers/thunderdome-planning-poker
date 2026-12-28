@@ -15,6 +15,8 @@
     xfetch: ApiClient;
     notifications: NotificationService;
     value?: string;
+    /** true while the list is asked for, when the value may be out of date */
+    loading?: boolean;
     /** only the sprints of this team */
     teamId?: string;
     /** only the sprints of this project */
@@ -30,6 +32,7 @@
     xfetch,
     notifications,
     value = $bindable(''),
+    loading = $bindable(false),
     teamId = '',
     projectId = '',
     current,
@@ -52,16 +55,19 @@
   function load(url: string) {
     const request = ++latestRequest;
     loaded = false;
+    loading = true;
     xfetch(url)
       .then(res => res.json())
       .then(result => {
         if (request === latestRequest) {
           choices = result.data;
           loaded = true;
+          loading = false;
         }
       })
       .catch(() => {
         if (request === latestRequest) {
+          loading = false;
           notifications.danger($PL.retroSprintLoadError());
         }
       });

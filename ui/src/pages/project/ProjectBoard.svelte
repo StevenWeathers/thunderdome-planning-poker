@@ -179,7 +179,7 @@
   let view = $state('');
   let completing = $state(false);
   // the sprint just completed, whose retro is offered
-  let completed = $state<Sprint | null>(null);
+  let retroOffer = $state<Sprint | null>(null);
 
   const openSprints = $derived(sprints.filter(sprint => sprint.state !== 'completed'));
   const shown = $derived(openSprints.find(sprint => sprint.id === view));
@@ -471,7 +471,7 @@
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
         if (AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')) {
-          completed = sprint;
+          retroOffer = sprint;
         }
         if (kept.length) {
           const items = kept.map(item => item.itemKey).join(', ');
@@ -785,8 +785,8 @@
       />
     {/if}
 
-    {#if completed}
-      <SprintRetroOffer sprint={completed} toggleClose={() => (completed = null)} {xfetch} {notifications} {router} />
+    {#if retroOffer}
+      <SprintRetroOffer sprint={retroOffer} toggleClose={() => (retroOffer = null)} {xfetch} {notifications} {router} />
     {/if}
 
     <p class="mt-8 text-center">

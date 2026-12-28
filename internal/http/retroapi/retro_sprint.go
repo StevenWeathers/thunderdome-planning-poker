@@ -3,7 +3,6 @@ package retroapi
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"io"
 	"net/http"
 
@@ -11,6 +10,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/access"
+	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/failure"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/retro"
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/http/web"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -34,13 +34,7 @@ func sprintChanged(logger *otelzap.Logger, retroSvc *retro.Service) func(ctx con
 
 // sprintFailure writes the response for a failure to read or set a sprint
 func (s *Service) sprintFailure(w http.ResponseWriter, r *http.Request, action string, err error) {
-	if errors.Is(err, thunderdome.ErrSprintInvalid) {
-		web.Failure(w, http.StatusBadRequest, web.Errorf(web.EINVALID, err.Error()))
-		return
-	}
-
-	s.Logger.Ctx(r.Context()).Error(action+" error", zap.Error(err), zap.String("retro_id", r.PathValue("retroId")))
-	web.Failure(w, http.StatusInternalServerError, err)
+	failure.Reporter{Logger: s.Logger}.WorkItem(w, r, action, err)
 }
 
 // confirmSprint gets the sprint the session user may link a retro to, which takes changing its project. It writes the

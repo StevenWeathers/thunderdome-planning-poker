@@ -52,7 +52,9 @@ export function nextSprint(sprints: SprintChoice[], current: SprintChoice | unde
       sprint.id !== current.id &&
       sprint.projectId === current.projectId &&
       sprint.teamId === current.teamId &&
-      sprint.state !== 'completed',
+      sprint.state !== 'completed' &&
+      // one that started before the current one doesn't follow it
+      !(sprint.startDate && current.startDate && sprint.startDate < current.startDate),
   );
 
   return (open.find(sprint => sprint.state === 'active') ?? open[0])?.id ?? '';

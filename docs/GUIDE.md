@@ -988,6 +988,7 @@ Guests have no profile to change.
 
 - Name
 - Team (optional)
+- Sprint (optional), when you have [projects](#projects) with sprints. See [Retrospectives of a sprint](#retrospectives-of-a-sprint)
 - Join Code (optional)
 - Fac. Code (optional)
 - Max Group Votes per User, default: 3
@@ -4048,6 +4049,24 @@ page, **Cycles** in a project with cycles, takes its place in the project's menu
   a status to drop into can the work be taken out of the sprint and left in none.
 - There is no ranking by score, which orders the backlog. Turning the Backlog back on brings everything back.
 - Through the API, `"unfinished": "backlog"` on completing a sprint still works and leaves the items in no sprint.
+
+#### Retrospectives of a sprint
+
+A retro can be of one sprint, and a sprint can have several retros. Picking a sprint links the retro to the sprint's
+project, so **everyone with access to the project can then see the retro**. The sprint's name and link are only shown
+to those with access to the project: joining a retro gives no access to it.
+
+- When creating a retro, the sprint picker lists the sprints of the projects you can change. It starts with the sprint
+  of the page you are on, or else the team's sprint that was just completed or is about to end. Clear it to leave the
+  retro without a sprint.
+- The sprint page lists its retros under **Retrospectives**, with **Start retro** and **Link existing retro**. Linking
+  offers the retros you facilitate that have no sprint.
+- Completing a sprint offers to start its retro.
+- A facilitator who can change the project can set, change or clear the sprint with **Edit Retro**, and **Start next
+  retro** suggests the sprint that follows.
+
+Deleting the sprint, or removing the retro from the project, clears the sprint and keeps the retro. The sprint is not
+shown while Sprints or Retrospectives is turned off for the project.
 
 #### Sprint Capacity
 

@@ -110,7 +110,9 @@
   /** @type {TextInput} */
   let retroNameTextInput = $state();
 
-  let sprintId = $state('');
+  // that of the sprint page is sent even before the list has loaded
+  let sprintId = $state(untrack(() => openedSprintId));
+  let loadingSprints = $state(false);
   // the name given for the last sprint picked, which the next one may replace
   let suggestedName = '';
 
@@ -419,6 +421,7 @@
 
   <SprintPicker
     bind:value={sprintId}
+    bind:loading={loadingSprints}
     teamId={sprintTeamId}
     {projectId}
     suggest={suggestSprint}
@@ -552,6 +555,6 @@
   </div>
 
   <div class="text-right">
-    <SolidButton type="submit">{$LL.createRetro()}</SolidButton>
+    <SolidButton type="submit" disabled={loadingSprints}>{$LL.createRetro()}</SolidButton>
   </div>
 </form>

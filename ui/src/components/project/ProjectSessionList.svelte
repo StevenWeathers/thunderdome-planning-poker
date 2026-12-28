@@ -134,7 +134,7 @@
   onMount(() => getSessions());
 </script>
 
-{#snippet sprintLink(session: Session)}
+{#snippet sprintLink(session: { sprintId?: string; sprintName?: string })}
   {#if session.sprintId}
     <div class="text-sm font-semibold">
       <a

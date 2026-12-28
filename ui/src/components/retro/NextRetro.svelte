@@ -7,6 +7,7 @@
   import { nextRetroName } from './nextRetroName';
   import SprintPicker from './SprintPicker.svelte';
   import { nextSprint } from './sprintSuggestion';
+  import { getRetroSprint } from './retroSprint';
 
   import type { ApiClient } from '../../types/apiclient';
   import type { NotificationService } from '../../types/notifications';
@@ -26,6 +27,9 @@
   let open = $state(false);
   let name = $state('');
   let starting = $state(false);
+  let loadingSprints = $state(false);
+  // the form waits for the sprint to be selected, or it would be left out
+  const waiting = $derived((AppConfig.FeatureProject && !previous) || loadingSprints);
   let sprintId = $state('');
   // the sprint of this retro, whose next one the new retro is likely of; unset until it has been asked for
   let previous = $state<{ sprint?: SprintChoice }>();
@@ -36,9 +40,8 @@
     if (!AppConfig.FeatureProject) {
       return;
     }
-    xfetch(`/api/retros/${retroId}/sprint`)
-      .then(res => res.json())
-      .then(({ data }) => (previous = { sprint: data?.id ? data : undefined }))
+    getRetroSprint(xfetch, retroId)
+      .then(sprint => (previous = { sprint }))
       .catch(() => (previous = {}));
   }
 
@@ -50,7 +53,7 @@
 
   function start(e: Event) {
     e.preventDefault();
-    if (starting || name.trim() === '') {
+    if (starting || waiting || name.trim() === '') {
       return;
     }
     starting = true;
@@ -88,6 +91,7 @@
       {#if previous}
         <SprintPicker
           bind:value={sprintId}
+          bind:loading={loadingSprints}
           {teamId}
           suggest={choices => nextSprint(choices, previous?.sprint)}
           {xfetch}
@@ -95,7 +99,7 @@
         />
       {/if}
       <div class="text-end">
-        <SolidButton type="submit" disabled={starting} testid="retro-next-create">{$LL.retroNextCreate()}</SolidButton>
+        <SolidButton type="submit" disabled={starting || waiting} testid="retro-next-create">{$LL.retroNextCreate()}</SolidButton>
       </div>
     </form>
   </Modal>

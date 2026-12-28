@@ -89,7 +89,7 @@
   let starting = $state<Sprint | null>(null);
   let completing = $state<Sprint | null>(null);
   // the sprint just completed, whose retro is offered
-  let completed = $state<Sprint | null>(null);
+  let retroOffer = $state<Sprint | null>(null);
   let deleting = $state<Sprint | null>(null);
   // the sprint or backlog a Planning Poker game is being made from
   let estimating = $state<{ items: WorkItem[]; name: string } | null>(null);
@@ -363,7 +363,7 @@
       .then(kept => {
         notifications.success($PL.sprintCompletedMessage());
         if (AppConfig.FeatureRetro && featureEnabled(meta.disabledFeatures, 'retros')) {
-          completed = sprint;
+          retroOffer = sprint;
         }
         if (kept.length) {
           const items = kept.map(item => item.itemKey).join(', ');
@@ -755,8 +755,8 @@
         onComplete={complete}
       />
     {/if}
-    {#if completed}
-      <SprintRetroOffer sprint={completed} toggleClose={() => (completed = null)} {xfetch} {notifications} {router} />
+    {#if retroOffer}
+      <SprintRetroOffer sprint={retroOffer} toggleClose={() => (retroOffer = null)} {xfetch} {notifications} {router} />
     {/if}
     {#if offer}
       <ChildrenOffer

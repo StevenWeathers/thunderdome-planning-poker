@@ -12,7 +12,7 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    router: any;
+    router: { route: (path: string) => void };
     projectId: string;
     /** the sprint the retro starts out being of */
     sprintId: string;

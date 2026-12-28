@@ -33,7 +33,7 @@
     showCompletedStories?: boolean;
     toggleRemove?: Function;
     /** shown under an item's name */
-    detail?: Snippet<[any]>;
+    detail?: Snippet<[Item]>;
   }
 
   let {

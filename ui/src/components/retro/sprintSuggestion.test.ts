@@ -50,6 +50,12 @@ describe('nextSprint', () => {
     expect(nextSprint([current, choice('next'), choice('after')], current)).toBe('next');
   });
 
+  it('passes over sprints that started before the current one', () => {
+    const from = { ...current, startDate: '2030-06-10' };
+    const earlier = choice('earlier', { startDate: '2030-06-01' });
+    expect(nextSprint([earlier, choice('next', { startDate: '2030-06-24' })], from)).toBe('next');
+  });
+
   it('picks nothing without a sprint to follow or one after it', () => {
     expect(nextSprint([choice('next')], undefined)).toBe('');
     expect(nextSprint([current, choice('elsewhere', { projectId: 'q' })], current)).toBe('');

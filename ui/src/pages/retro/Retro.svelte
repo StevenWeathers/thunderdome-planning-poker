@@ -68,6 +68,7 @@
   import SessionLinks from '../../components/session/SessionLinks.svelte';
   import { claimKey } from '../../components/retro/claims';
   import { ClaimStore } from '../../claims.svelte';
+  import { getRetroSprint } from '../../components/retro/retroSprint';
   import type { SprintChoice } from '../../types/sprint';
 
   interface Props {
@@ -138,9 +139,8 @@
     if (!sprintsEnabled) {
       return;
     }
-    xfetch(`/api/retros/${retroId}/sprint`)
-      .then(res => res.json())
-      .then(({ data }) => (retroSprint = data?.id ? data : undefined))
+    getRetroSprint(xfetch, retroId)
+      .then(sprint => (retroSprint = sprint))
       .catch(() => (retroSprint = undefined));
   }
   let sessionLinks = $state<ReturnType<typeof SessionLinks>>();

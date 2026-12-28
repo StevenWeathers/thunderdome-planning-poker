@@ -12,7 +12,7 @@ import (
 )
 
 // sprintChoicesLimit is the most sprints offered at once
-const sprintChoicesLimit = 200
+const sprintChoicesLimit = 1000
 
 // sprintsShown is the condition that the project named by an SQL expression has both sprints and retros on
 func sprintsShown(projectID string) string {
@@ -118,6 +118,11 @@ func (s *Service) SetRetroSprint(ctx context.Context, retroID string, projectID 
 		return fmt.Errorf("set retro sprint begin error: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
+
+	// two changes of one retro's sprint take turns
+	if _, err := tx.ExecContext(ctx, `SELECT 1 FROM thunderdome.retro WHERE id = $1 FOR NO KEY UPDATE`, retroID); err != nil {
+		return fmt.Errorf("lock retro error: %w", err)
+	}
 
 	if _, err := tx.ExecContext(ctx,
 		`UPDATE thunderdome.project_retro SET sprint_id = NULL WHERE retro_id = $1 AND sprint_id IS NOT NULL`, retroID,

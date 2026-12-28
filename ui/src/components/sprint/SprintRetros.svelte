@@ -14,7 +14,7 @@
   interface Props {
     xfetch: ApiClient;
     notifications: NotificationService;
-    router: any;
+    router: { route: (path: string) => void };
     projectId: string;
     sprintId: string;
     /** whether the user may only look */

@@ -279,6 +279,14 @@ func (s *Service) handleLinkProjectRetro() http.HandlerFunc {
 			if !s.confirmProjectSprint(w, r, ids[0], link.SprintID) {
 				return
 			}
+			// nothing of the retro's sprint is told to someone who doesn't facilitate it
+			userID := r.Context().Value(web.ContextKeyUserID).(string)
+			if r.Context().Value(web.ContextKeyUserType).(string) != thunderdome.AdminUserType {
+				if err := s.RetroDataSvc.RetroConfirmFacilitator(ids[1], userID); err != nil {
+					web.Failure(w, http.StatusForbidden, web.Errorf(web.EUNAUTHORIZED, "REQUIRES_FACILITATOR"))
+					return
+				}
+			}
 			// moving the retro off a sprint of another project changes that project too
 			current, _, err := s.ProjectDataSvc.GetRetroSprint(r.Context(), ids[1])
 			if err != nil {
