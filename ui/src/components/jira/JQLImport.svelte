@@ -23,11 +23,13 @@
     handleImport: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
     /** the tool whose issues are searched, with the connections to it */
     provider?: 'jira' | 'github' | 'gitlab' | 'forgejo' | 'linear';
+    /** whether the images of descriptions can be copied */
+    images?: boolean;
     notifications: NotificationService;
     xfetch: ApiClient;
   }
 
-  let { handleImport, provider = 'jira', notifications, xfetch }: Props = $props();
+  let { handleImport, provider = 'jira', images = true, notifications, xfetch }: Props = $props();
 
   const github = $derived(provider === 'github');
   const gitlab = $derived(provider === 'gitlab');
@@ -187,7 +189,7 @@
   </div>
 
   {#if selected !== ''}
-    {#if AppConfig.FeatureStoryImageImport}
+    {#if images && AppConfig.FeatureStoryImageImport}
       <label class="flex items-start gap-2 mb-4 cursor-pointer text-gray-700 dark:text-gray-300">
         <input type="checkbox" class="mt-1 w-5 h-5 rounded border-indigo-400" bind:checked={includeImages} />
         <span>

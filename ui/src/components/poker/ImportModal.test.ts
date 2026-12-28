@@ -61,6 +61,20 @@ describe('ImportModal', () => {
     user.delete();
   });
 
+  it('offers only other tools and files to what is not a game', async () => {
+    user.create({ id: 'user-1', name: 'Sam', rank: 'REGISTERED', subscribed: true } as any);
+    render(ImportModal, {
+      xfetch: vi.fn(() => json([])),
+      notifications: { danger: vi.fn() },
+      externalOnly: true,
+      heading: 'Import items',
+    } as any);
+
+    await expect.element(page.getByRole('heading', { name: 'Import items' })).toBeVisible();
+    await expect.element(page.getByTestId('import-from-csv')).toBeVisible();
+    await expect.element(page.getByTestId('import-from-game')).not.toBeInTheDocument();
+  });
+
   it('lists where stories can come from without opening an importer', async () => {
     setup();
 

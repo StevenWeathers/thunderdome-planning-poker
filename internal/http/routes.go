@@ -230,6 +230,7 @@ func (s *Service) registerSessionRoutes(router *http.ServeMux, prefix string, li
 			projectUser = s.projectAPI().ProjectUser
 		}
 		s.sprintReviewAPI(live.sprintReview).RegisterRoutes(router, prefix, projectUser)
+		s.workItems().RegisterSprintReviewImportRoute(router, prefix, live.sprintReview)
 		router.Handle(prefix+"/api/sprint-review/{reviewId}", live.sprintReview.ServeWs())
 	}
 	// storyboard(s)

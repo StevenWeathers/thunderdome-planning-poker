@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"slices"
 
 	"github.com/StevenWeathers/thunderdome-planning-poker/internal/db/project"
 	"github.com/StevenWeathers/thunderdome-planning-poker/thunderdome"
@@ -127,10 +128,10 @@ func (s *Service) insertItem(ctx context.Context, q querier, reviewID string, in
 	}
 	if _, err := q.ExecContext(ctx,
 		`INSERT INTO thunderdome.sprint_review_item
-			(sprint_review_id, item_key, title, item_type, description, position)
-		SELECT $1, $2, $3, $4, $5, COALESCE(MAX(position), 0) + 1
+			(sprint_review_id, item_key, title, item_type, description, link, position)
+		SELECT $1, $2, $3, $4, $5, $6, COALESCE(MAX(position), 0) + 1
 		FROM thunderdome.sprint_review_item WHERE sprint_review_id = $1`,
-		reviewID, in.ItemKey, in.Title, in.Type, s.sanitize(in.Description),
+		reviewID, in.ItemKey, in.Title, in.Type, s.sanitize(in.Description), in.Link,
 	); err != nil {
 		return fmt.Errorf("add sprint review item error: %w", err)
 	}
@@ -173,6 +174,9 @@ func (s *Service) AddItems(ctx context.Context, reviewID string, userID string, 
 		if err := copyWorkItems(ctx, tx, reviewID, userID, in.WorkItemIDs); err != nil {
 			return err
 		}
+		if err := confirmImporter(ctx, tx, userID, in.Items); err != nil {
+			return err
+		}
 		for _, item := range in.Items {
 			if err := s.insertItem(ctx, tx, reviewID, item); err != nil {
 				return err
@@ -181,6 +185,23 @@ func (s *Service) AddItems(ctx context.Context, reviewID string, userID string, 
 
 		return checkItemCount(ctx, tx, reviewID)
 	})
+}
+
+// confirmImporter refuses guests items that say where they came from, as only registered users import
+func confirmImporter(ctx context.Context, q querier, userID string, items []thunderdome.SprintReviewItemInput) error {
+	if !slices.ContainsFunc(items, func(item thunderdome.SprintReviewItemInput) bool { return item.Link != "" }) {
+		return nil
+	}
+	var guest bool
+	if err := q.QueryRowContext(ctx,
+		`SELECT type = 'GUEST' FROM thunderdome.users WHERE id = $1`, userID).Scan(&guest); err != nil {
+		return fmt.Errorf("find sprint review importer error: %w", err)
+	}
+	if guest {
+		return thunderdome.ErrSprintReviewNotAllowed
+	}
+
+	return nil
 }
 
 // RemoveItem takes an item, and the feedback on it, out of a review
@@ -302,7 +323,7 @@ func (s *Service) SetCurrentItem(ctx context.Context, reviewID string, itemID st
 
 func (s *Service) items(ctx context.Context, reviewID string) ([]*thunderdome.SprintReviewItem, error) {
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT i.id, i.item_key, i.title, i.item_type, i.description, COALESCE(i.presenter_id::text, ''),
+		`SELECT i.id, i.item_key, i.title, i.item_type, i.description, i.link, COALESCE(i.presenter_id::text, ''),
 			i.presenter_name, i.timebox_minutes, i.status
 		FROM thunderdome.sprint_review_item i WHERE i.sprint_review_id = $1 ORDER BY i.position, i.id`, reviewID)
 	if err != nil {
@@ -313,7 +334,8 @@ func (s *Service) items(ctx context.Context, reviewID string) ([]*thunderdome.Sp
 	items := make([]*thunderdome.SprintReviewItem, 0)
 	for rows.Next() {
 		item := &thunderdome.SprintReviewItem{}
-		if err := rows.Scan(&item.ID, &item.ItemKey, &item.Title, &item.Type, &item.Description, &item.PresenterID,
+		if err := rows.Scan(&item.ID, &item.ItemKey, &item.Title, &item.Type, &item.Description, &item.Link,
+			&item.PresenterID,
 			&item.PresenterName, &item.TimeboxMinutes, &item.Status); err != nil {
 			return nil, fmt.Errorf("scan sprint review item error: %w", err)
 		}

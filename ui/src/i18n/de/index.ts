@@ -3521,6 +3521,10 @@ const de: Translation = {
   itemEmailGroupSprintReviews: 'Sprint Reviews',
   itemEmailSprintReviews:
     'Wenn ein Sprint Review, an dem ich teilgenommen habe, abgeschlossen wird, mit seiner Zusammenfassung',
+  sprintReviewImport: 'Einträge importieren',
+  sprintReviewImportIntro: 'Wähle, woher die Einträge kommen.',
+  sprintReviewImportError: 'Die Einträge konnten nicht importiert werden.',
+  sprintReviewOpenSource: 'Original öffnen',
   itemEmailRetros: 'Wenn eine Retro, an der ich teilgenommen habe, abgeschlossen wird, mit Beiträgen und Aktionen',
   itemEmailGroupWork: 'Arbeitselemente und Roadmaps',
   itemEmailGroupRetros: 'Retrospektiven',

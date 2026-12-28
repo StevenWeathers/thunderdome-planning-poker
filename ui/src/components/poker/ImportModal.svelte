@@ -32,6 +32,10 @@
     handleWorkItems?: (itemIds: string[]) => void;
     /** takes issues of another tool where there is no game yet to import them into */
     handleIssues?: (connectionId: string, issues: ExternalIssue[], includeImages: boolean) => Promise<void>;
+    /** only other tools and files, for what is not a Planning Poker game, such as a Sprint Review */
+    externalOnly?: boolean;
+    heading?: string;
+    intro?: string;
   }
 
   let {
@@ -42,6 +46,9 @@
     gameId = '',
     handleWorkItems,
     handleIssues,
+    externalOnly = false,
+    heading,
+    intro,
   }: Props = $props();
 
   type Tool = 'jira' | 'github' | 'gitlab' | 'linear' | 'forgejo';
@@ -74,7 +81,7 @@
   const canUseTools = $derived(!isGuest && (!AppConfig.SubscriptionsEnabled || Boolean($user.subscribed)));
 
   const appChoices: Choice[] = $derived(
-    [
+    externalOnly ? [] : [
       handleWorkItems && AppConfig.FeatureProject && validateUserIsRegistered($user)
         ? { id: 'workItems', label: $LL.importSourceWorkItems(), hint: $LL.importSourceWorkItemsHint(), icon: ListTodo }
         : null,
@@ -260,15 +267,17 @@
 <Modal
   closeModal={toggleImport}
   widthClasses="md:w-full md:mx-4 lg:w-4/5 xl:w-3/5"
-  ariaLabel={$LL.modalImportPokerStories()}
+  ariaLabel={heading ?? $LL.modalImportPokerStories()}
 >
   {#if source === null}
     <div class="mb-6">
-      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{$LL.importPlans()}</h2>
-      <p class="mt-1 text-gray-600 dark:text-gray-400">{$LL.importStoriesIntro()}</p>
+      <h2 class="text-2xl font-bold text-gray-900 dark:text-white">{heading ?? $LL.importPlans()}</h2>
+      <p class="mt-1 text-gray-600 dark:text-gray-400">{intro ?? $LL.importStoriesIntro()}</p>
     </div>
 
-    {@render group('app', $LL.importGroupThunderdome(), appBody)}
+    {#if appChoices.length > 0}
+      {@render group('app', $LL.importGroupThunderdome(), appBody)}
+    {/if}
     {#if !canUseTools || toolsLoaded}
       {@render group('tools', $LL.importGroupTools(), toolBody)}
     {/if}
@@ -311,7 +320,7 @@
         <JiraImport handlePlanAdd={handleFileStory} {notifications} />
       </div>
     {:else if isTool(source)}
-      <JQLImport provider={source} {notifications} {xfetch} handleImport={takeIssues} />
+      <JQLImport provider={source} {notifications} {xfetch} handleImport={takeIssues} images={!externalOnly} />
     {/if}
   {/if}
 </Modal>
