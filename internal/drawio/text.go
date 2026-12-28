@@ -37,6 +37,8 @@ func markup(value string) string {
 				out.WriteByte('\n')
 			case blocks[string(name)]:
 				line()
+			case (string(name) == "td" || string(name) == "th") && out.Len() > 0 && !strings.HasSuffix(out.String(), "\n") && !strings.HasSuffix(out.String(), " "):
+				out.WriteByte(' ')
 			}
 		}
 	}

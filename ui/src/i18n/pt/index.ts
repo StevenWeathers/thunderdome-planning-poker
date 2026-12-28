@@ -4217,6 +4217,7 @@ const pt: Translation = {
   diagramDrawioLink: 'Links deixados de fora: {count:number}',
   diagramDrawioRotation: 'Formas giradas desenhadas sem rotação: {count:number}',
   diagramDrawioBends: 'Conectores com algumas dobras removidas: {count:number}',
+  diagramDrawioArrowhead: 'Pontas desenhadas como setas simples: {count:number}',
   diagramDrawioTruncated: 'Textos cortados: {count:number}',
   diagramFileUnreadable: 'Esse arquivo não é uma exportação de diagrama.',
   diagramFileNewer: 'Esse arquivo é de uma versão mais nova do Thunderdome.',

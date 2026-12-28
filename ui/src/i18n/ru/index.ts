@@ -4201,6 +4201,7 @@ const ru: Translation = {
   diagramDrawioLink: 'Пропущенные ссылки: {count:number}',
   diagramDrawioRotation: 'Повёрнутые фигуры, нарисованные прямо: {count:number}',
   diagramDrawioBends: 'Соединители, у которых убрана часть изгибов: {count:number}',
+  diagramDrawioArrowhead: 'Наконечники, нарисованные обычными стрелками: {count:number}',
   diagramDrawioTruncated: 'Укороченные тексты: {count:number}',
   diagramFileUnreadable: 'Этот файл не является экспортом диаграммы.',
   diagramFileNewer: 'Этот файл из более новой версии Thunderdome.',

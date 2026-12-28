@@ -6176,7 +6176,8 @@ add them. **Watch** a diagram to be notified of its comments and published versi
   text, nearest color and connectors with their bends and arrowheads. Containers become boundaries or swimlanes,
   tables and classes become tables, C4 shapes stay C4 shapes, and icons such as AWS and Azure ones become the nearest
   shape. Before importing, each page lists what is left out or simplified: pictures, links, hidden layers, rotation,
-  connectors without a shape at both ends, and other shapes, which become rectangles. Custom data of shapes is not
+  connectors without a shape at both ends, other shapes, which become rectangles, and other arrowheads, which
+  become plain arrows. Custom data of shapes is not
   kept. It can't add to an existing diagram, read `.drawio.svg` or `.drawio.png`, or export to draw.io. The file isn't
   stored.
 - Export a drawing as **PNG**, **SVG** or **PDF**, with or without its background, or as **JSON** to **Import JSON** into

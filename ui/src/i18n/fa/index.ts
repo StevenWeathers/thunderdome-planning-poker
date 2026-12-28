@@ -4175,6 +4175,7 @@ const fa: Translation = {
   diagramDrawioLink: 'پیوندهای کنارگذاشته‌شده: {count:number}',
   diagramDrawioRotation: 'شکل‌های چرخیده که بدون چرخش رسم شدند: {count:number}',
   diagramDrawioBends: 'اتصال‌هایی که برخی خم‌هایشان حذف شد: {count:number}',
+  diagramDrawioArrowhead: 'سرپیکان‌هایی که پیکان ساده رسم شدند: {count:number}',
   diagramDrawioTruncated: 'متن‌های کوتاه‌شده: {count:number}',
   diagramFileUnreadable: 'این فایل خروجی نمودار نیست.',
   diagramFileNewer: 'این فایل از نسخه جدیدتر Thunderdome است.',

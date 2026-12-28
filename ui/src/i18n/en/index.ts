@@ -4190,6 +4190,7 @@ const en: BaseTranslation = {
   diagramDrawioLink: 'Links left out: {count:number}',
   diagramDrawioRotation: 'Rotated shapes drawn upright: {count:number}',
   diagramDrawioBends: 'Connectors with some bends removed: {count:number}',
+  diagramDrawioArrowhead: 'Arrowheads drawn as plain arrows: {count:number}',
   diagramDrawioTruncated: 'Texts cut short: {count:number}',
   diagramFileUnreadable: 'That file isn’t a diagram export.',
   diagramFileNewer: 'That file is from a newer version of Thunderdome.',

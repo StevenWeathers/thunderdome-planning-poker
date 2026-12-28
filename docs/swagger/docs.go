@@ -213553,7 +213553,7 @@ const docTemplate = `{
                     "type": "integer"
                 },
                 "reason": {
-                    "description": "Reason is shape, image, unjoined, self_link, hidden, link, rotation, bends or truncated",
+                    "description": "Reason is shape, image, unjoined, self_link, hidden, link, rotation, bends, arrowhead or truncated",
                     "type": "string"
                 }
             }

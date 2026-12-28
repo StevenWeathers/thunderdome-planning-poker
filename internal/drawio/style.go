@@ -70,8 +70,8 @@ func (s style) icon() string {
 		names = append(names, shape)
 	}
 	names = append(names, s.values["resIcon"], s.values["prIcon"])
-	// a picture of the file's own says nothing by its name
-	if image := s.values["image"]; !strings.HasPrefix(image, "data:") {
+	// only the pictures draw.io ships are named for what they are of
+	if image := s.values["image"]; strings.HasPrefix(image, "img/lib/") {
 		names = append(names, strings.TrimSuffix(image, path.Ext(image)))
 	}
 	words := strings.FieldsFunc(strings.ToLower(strings.Join(names, " ")), func(r rune) bool {

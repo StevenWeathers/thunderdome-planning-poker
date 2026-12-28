@@ -64,13 +64,13 @@ type xmlRoot struct {
 }
 
 type xmlElement struct {
-	XMLName xml.Name
-	Attrs   []xml.Attr  `xml:",any,attr"`
-	Cell    *xmlElement `xml:"mxCell"`
-	Shape   *xmlShape   `xml:"mxGeometry"`
+	XMLName  xml.Name
+	Attrs    []xml.Attr   `xml:",any,attr"`
+	Cell     *xmlElement  `xml:"mxCell"`
+	Geometry *xmlGeometry `xml:"mxGeometry"`
 }
 
-type xmlShape struct {
+type xmlGeometry struct {
 	X        float64    `xml:"x,attr"`
 	Y        float64    `xml:"y,attr"`
 	Width    float64    `xml:"width,attr"`

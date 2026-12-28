@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -380,5 +381,47 @@ func TestParseConnectors(t *testing.T) {
 
 		assert.Empty(t, page.Data.Edges)
 		assert.Equal(t, []Skipped{{Unjoined, 1}, {SelfLink, 1}}, page.Skipped)
+	})
+}
+
+func TestParseHostileAndOdd(t *testing.T) {
+	t.Run("cells sharing an ID, or without one, are read once or not at all", func(t *testing.T) {
+		var cells strings.Builder
+		cells.WriteString(at("t", "1", "T", "shape=table;", 0, 0, 100, 100))
+		for range 7000 {
+			cells.WriteString(at("r", "t", "row", "", 0, 0, 10, 10))
+			cells.WriteString(at("x", "r", "x", "", 0, 0, 10, 10))
+			cells.WriteString(at("", "r", "x", "", 0, 0, 10, 10))
+		}
+		started := time.Now()
+		page := drawn(t, cells.String())
+
+		require.Len(t, page.Data.Nodes, 1)
+		assert.Equal(t, "T\nrow x", page.Data.Nodes[0].Text)
+		assert.Less(t, time.Since(started), 5*time.Second)
+	})
+
+	t.Run("a picture from elsewhere is a picture, whatever its address says", func(t *testing.T) {
+		page := drawn(t, vertex("a", "Me", "shape=image;image=https://example.com/user/photo.png;"))
+
+		assert.Equal(t, "rectangle", page.Data.Nodes[0].Type)
+		assert.Equal(t, []Skipped{{Image, 1}}, page.Skipped)
+	})
+
+	t.Run("cells of a table in a label are kept apart", func(t *testing.T) {
+		page := drawn(t, vertex("a", "&lt;table&gt;&lt;tr&gt;&lt;td&gt;id&lt;/td&gt;&lt;td&gt;int&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;", "html=1;"))
+
+		assert.Equal(t, "id int", page.Data.Nodes[0].Text)
+	})
+
+	t.Run("an arrowhead there is no like of is an arrow, and a connector into what is hidden says so", func(t *testing.T) {
+		page := drawn(t, at("a", "1", "A", "", 0, 0, 80, 40)+at("c", "1", "Closed", "swimlane;", 200, 0, 120, 30, `collapsed="1"`)+
+			at("d", "c", "Inside", "", 0, 0, 80, 40)+
+			`<mxCell id="e" style="endArrow=oval;startArrow=cross;" edge="1" parent="1" source="a" target="c"/>`+
+			`<mxCell id="f" edge="1" parent="1" source="a" target="d"/>`)
+
+		require.Len(t, page.Data.Edges, 1)
+		assert.Equal(t, "both", page.Data.Edges[0].Arrows)
+		assert.Equal(t, []Skipped{{Hidden, 2}, {Arrowhead, 2}}, page.Skipped)
 	})
 }

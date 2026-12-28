@@ -28,13 +28,15 @@ const (
 	Rotation = "rotation"
 	// Bends is a connector with more bends than are kept
 	Bends = "bends"
+	// Arrowhead is an end of a connector there is no like of, drawn as an arrow
+	Arrowhead = "arrowhead"
 	// Truncated is text longer than a shape or connector holds
 	Truncated = "truncated"
 )
 
 // Skipped is how much of a page was left out or simplified for a reason
 type Skipped struct {
-	// Reason is shape, image, unjoined, self_link, hidden, link, rotation, bends or truncated
+	// Reason is shape, image, unjoined, self_link, hidden, link, rotation, bends, arrowhead or truncated
 	Reason string `json:"reason"`
 	Count  int    `json:"count"`
 }
@@ -54,8 +56,8 @@ type cell struct {
 	vertex, edge               bool
 	invisible, collapsed, link bool
 	// data are the attributes of the element around the cell
-	data  map[string]string
-	shape xmlShape
+	data     map[string]string
+	geometry xmlGeometry
 	// index tells the cell from the others, shorter than its ID may be
 	index int
 }
@@ -72,7 +74,7 @@ func attributes(e xmlElement) map[string]string {
 func readCell(e xmlElement) (cell, bool) {
 	outer := attributes(e)
 	c := cell{id: outer["id"]}
-	inner, shape := outer, e.Shape
+	inner, shape := outer, e.Geometry
 	switch e.XMLName.Local {
 	case "mxCell":
 		c.value = outer["value"]
@@ -80,7 +82,7 @@ func readCell(e xmlElement) (cell, bool) {
 		if e.Cell == nil {
 			return c, false
 		}
-		inner, shape = attributes(*e.Cell), e.Cell.Shape
+		inner, shape = attributes(*e.Cell), e.Cell.Geometry
 		c.value, c.data, c.link = outer["label"], outer, outer["link"] != ""
 	default:
 		return c, false
@@ -90,7 +92,7 @@ func readCell(e xmlElement) (cell, bool) {
 	c.vertex, c.edge = inner["vertex"] == "1", inner["edge"] == "1"
 	c.invisible, c.collapsed = inner["visible"] == "0", inner["collapsed"] == "1"
 	if shape != nil {
-		c.shape = *shape
+		c.geometry = *shape
 	}
 
 	return c, true
@@ -148,7 +150,7 @@ func (p *page) hidden(c *cell) bool {
 func (p *page) origin(c *cell) (x float64, y float64) {
 	for _, at := range p.around(c) {
 		if at.vertex {
-			x, y = x+at.shape.X, y+at.shape.Y
+			x, y = x+at.geometry.X, y+at.geometry.Y
 		}
 	}
 
@@ -189,7 +191,7 @@ func (p *page) shapesIn(c *cell) []*cell {
 // rows are the shapes in a cell from the top
 func (p *page) rows(c *cell) []*cell {
 	rows := p.shapesIn(c)
-	slices.SortStableFunc(rows, func(a, b *cell) int { return cmp.Compare(a.shape.Y, b.shape.Y) })
+	slices.SortStableFunc(rows, func(a, b *cell) int { return cmp.Compare(a.geometry.Y, b.geometry.Y) })
 
 	return rows
 }
@@ -238,7 +240,7 @@ func (p *page) tableText(c *cell) string {
 		}
 		add(row)
 		cells := p.shapesIn(row)
-		slices.SortStableFunc(cells, func(a, b *cell) int { return cmp.Compare(a.shape.X, b.shape.X) })
+		slices.SortStableFunc(cells, func(a, b *cell) int { return cmp.Compare(a.geometry.X, b.geometry.X) })
 		for _, each := range cells {
 			add(each)
 		}
@@ -282,8 +284,8 @@ func c4(c *cell) string {
 	return ""
 }
 
-// holder is the type of a shape that has shapes inside it, or is drawn like one
-func holder(c *cell) string {
+// swimlaneKind is the type of a swimlane, empty for other cells
+func swimlaneKind(c *cell) string {
 	switch {
 	case c.style.is("swimlane") && c.style.values["horizontal"] == "0":
 		return "lane"
@@ -296,16 +298,16 @@ func holder(c *cell) string {
 
 func (p *page) vertex(c *cell) {
 	x, y := p.origin(c)
-	w, h := c.shape.Width, c.shape.Height
-	if parent := p.byID[c.parent]; c.shape.Relative && parent != nil {
-		x, y = x+c.shape.X*parent.shape.Width, y+c.shape.Y*parent.shape.Height
-		for _, offset := range c.shape.Points {
+	w, h := c.geometry.Width, c.geometry.Height
+	if parent := p.byID[c.parent]; c.geometry.Relative && parent != nil {
+		x, y = x+c.geometry.X*parent.geometry.Width, y+c.geometry.Y*parent.geometry.Height
+		for _, offset := range c.geometry.Points {
 			if offset.As == "offset" {
 				x, y = x+offset.X, y+offset.Y
 			}
 		}
 	} else {
-		x, y = x+c.shape.X, y+c.shape.Y
+		x, y = x+c.geometry.X, y+c.geometry.Y
 	}
 	if w <= 0 {
 		w = 120
@@ -327,8 +329,8 @@ func (p *page) vertex(c *cell) {
 	default:
 		text = plain(c, c.value)
 		switch {
-		case holder(c) != "":
-			node.Type = holder(c)
+		case swimlaneKind(c) != "":
+			node.Type = swimlaneKind(c)
 		case len(p.shapesIn(c)) > 0 || c.style.is("group"):
 			node.Type = "group"
 		default:
@@ -394,6 +396,18 @@ func (p *page) end(id string) (int, bool) {
 	return 0, false
 }
 
+// intoHidden is whether a connector ends on something that is hidden
+func (p *page) intoHidden(id string) bool {
+	c := p.byID[id]
+
+	return c != nil && p.hidden(c)
+}
+
+// drawable is whether there is a head like the one an end names
+func drawable(name string) bool {
+	return head(name, "") != "arrow" || slices.Contains([]string{"classic", "classicThin", "block", "blockThin"}, name)
+}
+
 // head is what a connector's end is drawn with
 func head(name string, fill string) string {
 	switch name {
@@ -449,7 +463,7 @@ func sideAt(x string, y string) string {
 func (p *page) bends(c *cell) []thunderdome.DiagramPoint {
 	x, y := p.origin(c)
 	var points []thunderdome.DiagramPoint
-	for _, array := range c.shape.Arrays {
+	for _, array := range c.geometry.Arrays {
 		if array.As != "points" {
 			continue
 		}
@@ -473,6 +487,9 @@ func (p *page) connector(c *cell) {
 	from, fromOK := p.end(c.source)
 	to, toOK := p.end(c.target)
 	switch {
+	case p.intoHidden(c.source) || p.intoHidden(c.target):
+		p.skip(Hidden)
+		return
 	case !fromOK || !toOK:
 		p.skip(Unjoined)
 		return
@@ -495,10 +512,8 @@ func (p *page) connector(c *cell) {
 	} else {
 		add(plain(c, c.value))
 	}
-	for _, child := range p.children[c.id] {
-		if child.vertex && !child.invisible {
-			add(plain(child, child.value))
-		}
+	for _, child := range p.shapesIn(c) {
+		add(plain(child, child.value))
 	}
 
 	edge := thunderdome.DiagramEdge{
@@ -517,6 +532,11 @@ func (p *page) connector(c *cell) {
 	}
 
 	// draw.io puts an arrow on the end unless told otherwise
+	for _, name := range []string{c.style.values["startArrow"], c.style.values["endArrow"]} {
+		if name != "" && !drawable(name) {
+			p.skip(Arrowhead)
+		}
+	}
 	start := head(cmp.Or(c.style.values["startArrow"], "none"), c.style.values["startFill"])
 	end := head(cmp.Or(c.style.values["endArrow"], "classic"), c.style.values["endFill"])
 	switch {
@@ -545,8 +565,10 @@ func draw(name string, root xmlRoot) Page {
 		drawn: map[string]int{}, part: map[string]bool{}, skipped: map[string]int{},
 		data: thunderdome.DiagramData{Nodes: []thunderdome.DiagramNode{}, Edges: []thunderdome.DiagramEdge{}},
 	}
+	seen := map[string]bool{}
 	for _, element := range root.Cells {
-		if c, ok := readCell(element); ok {
+		if c, ok := readCell(element); ok && c.id != "" && !seen[c.id] {
+			seen[c.id] = true
 			p.cells = append(p.cells, c)
 		}
 	}

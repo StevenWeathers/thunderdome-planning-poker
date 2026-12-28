@@ -107,7 +107,7 @@ definitions:
         type: integer
       reason:
         description: Reason is shape, image, unjoined, self_link, hidden, link, rotation,
-          bends or truncated
+          bends, arrowhead or truncated
         type: string
     type: object
   http.actionAddAssigneeRequestBody:

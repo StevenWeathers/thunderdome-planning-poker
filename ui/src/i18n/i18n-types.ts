@@ -16771,6 +16771,11 @@ type RootTranslation = {
 	 */
 	diagramDrawioBends: RequiredParams<'count'>
 	/**
+	 * A​r​r​o​w​h​e​a​d​s​ ​d​r​a​w​n​ ​a​s​ ​p​l​a​i​n​ ​a​r​r​o​w​s​:​ ​{​c​o​u​n​t​}
+	 * @param {number} count
+	 */
+	diagramDrawioArrowhead: RequiredParams<'count'>
+	/**
 	 * T​e​x​t​s​ ​c​u​t​ ​s​h​o​r​t​:​ ​{​c​o​u​n​t​}
 	 * @param {number} count
 	 */
@@ -52250,6 +52255,10 @@ export type TranslationFunctions = {
 	 * Connectors with some bends removed: {count}
 	 */
 	diagramDrawioBends: (arg: { count: number }) => LocalizedString
+	/**
+	 * Arrowheads drawn as plain arrows: {count}
+	 */
+	diagramDrawioArrowhead: (arg: { count: number }) => LocalizedString
 	/**
 	 * Texts cut short: {count}
 	 */

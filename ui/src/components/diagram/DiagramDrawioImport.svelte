@@ -23,7 +23,7 @@
   let { xfetch, notifications, apiPrefix, onDone, onImported, onClose }: Props = $props();
 
   type Reason =
-    'shape' | 'image' | 'unjoined' | 'self_link' | 'hidden' | 'link' | 'rotation' | 'bends' | 'truncated';
+    'shape' | 'image' | 'unjoined' | 'self_link' | 'hidden' | 'link' | 'rotation' | 'bends' | 'arrowhead' | 'truncated';
   type Page = {
     name: string;
     shapes: number;
@@ -55,6 +55,7 @@
       link: $LL.diagramDrawioLink,
       rotation: $LL.diagramDrawioRotation,
       bends: $LL.diagramDrawioBends,
+      arrowhead: $LL.diagramDrawioArrowhead,
       truncated: $LL.diagramDrawioTruncated,
     }[reason]({ count });
   }
