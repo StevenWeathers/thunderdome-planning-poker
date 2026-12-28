@@ -141,11 +141,10 @@ func TestTestCases(t *testing.T) {
 		assert.ErrorIs(t, err, thunderdome.ErrTestFolderNotFound)
 	})
 
-	t.Run("a new project starts with tests off", func(t *testing.T) {
-		off := thunderdome.NewProjectDisabledFeatures(nil, nil)
+	t.Run("a new project starts with tests on", func(t *testing.T) {
+		assert.NotContains(t, thunderdome.NewProjectDisabledFeatures(nil, nil), thunderdome.ProjectFeatureTests)
+		off := thunderdome.NewProjectDisabledFeatures([]string{thunderdome.ProjectFeatureTests}, nil)
 		assert.Contains(t, off, thunderdome.ProjectFeatureTests)
-		on := thunderdome.NewProjectDisabledFeatures(nil, []string{thunderdome.ProjectFeatureTests})
-		assert.NotContains(t, on, thunderdome.ProjectFeatureTests)
 	})
 }
 

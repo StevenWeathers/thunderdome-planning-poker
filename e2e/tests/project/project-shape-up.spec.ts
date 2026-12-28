@@ -54,6 +54,6 @@ test.describe("Shape Up projects", { tag: ["@project"] }, () => {
       "SELECT feature FROM thunderdome.project_disabled_feature WHERE project_id = $1",
       [projectId],
     );
-    expect(rows.map((row) => row.feature).sort()).toEqual(["backlog", "roadmaps", "tests"]);
+    expect(rows.map((row) => row.feature).sort()).toEqual(["backlog", "roadmaps"]);
   });
 });

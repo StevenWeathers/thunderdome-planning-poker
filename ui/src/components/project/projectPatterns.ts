@@ -13,12 +13,12 @@ export const projectPatterns: ProjectPattern[] = [
   {
     id: 'scrum',
     name: LL => LL.projectPatternScrum(),
-    disabled: ['cycles', 'cooldown', 'pitches', 'hillCharts', 'tests'],
+    disabled: ['cycles', 'cooldown', 'pitches', 'hillCharts'],
   },
   {
     id: 'kanban',
     name: LL => LL.projectPatternKanban(),
-    disabled: ['sprints', 'cycles', 'cooldown', 'pitches', 'hillCharts', 'tests'],
+    disabled: ['sprints', 'cycles', 'cooldown', 'pitches', 'hillCharts'],
   },
-  { id: 'shapeUp', name: LL => LL.projectPatternShapeUp(), disabled: ['backlog', 'roadmaps', 'tests'] },
+  { id: 'shapeUp', name: LL => LL.projectPatternShapeUp(), disabled: ['backlog', 'roadmaps'] },
 ];
