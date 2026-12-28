@@ -215,9 +215,14 @@ func (s *Service) SetTestCaseArchived(ctx context.Context, projectID string, cas
 	})
 }
 
-// DeleteTestCase removes a test case for good
+// DeleteTestCase removes a test case nothing was recorded for
 func (s *Service) DeleteTestCase(ctx context.Context, projectID string, caseID string) error {
 	return s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
+		// a case with results is archived instead
+		if err := ensureNoResults(ctx, tx, `case_id = $1 AND project_id = $2`, caseID, projectID); err != nil {
+			return err
+		}
+
 		return requireRow(tx.ExecContext(ctx,
 			`DELETE FROM thunderdome.test_case WHERE project_id = $1 AND id = $2`, projectID, caseID,
 		))(thunderdome.ErrTestCaseNotFound, "delete test case")

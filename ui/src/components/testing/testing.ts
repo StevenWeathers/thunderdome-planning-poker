@@ -1,5 +1,5 @@
 import type { TranslationFunctions } from '../../i18n/i18n-types';
-import type { TestFolder, TestPriority } from '../../types/testing';
+import type { TestFolder, TestResultStatus, TestPriority } from '../../types/testing';
 
 /** as deep as the API lets folders go */
 export const folderMaxDepth = 5;
@@ -39,4 +39,16 @@ export function withSubfolders(folders: TestFolder[], folderId: string): Set<str
   }
 
   return ids;
+}
+
+export const resultStatuses: TestResultStatus[] = ['passed', 'failed', 'blocked', 'skipped'];
+
+export function resultName(LL: TranslationFunctions, status: TestResultStatus | 'notRun' | ''): string {
+  return {
+    passed: LL.testPassed,
+    failed: LL.testFailed,
+    blocked: LL.testBlocked,
+    skipped: LL.testSkipped,
+    notRun: LL.testNotRun,
+  }[status || 'notRun']();
 }

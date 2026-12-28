@@ -246,3 +246,97 @@ func TestTestCaseItems(t *testing.T) {
 	require.NoError(t, err)
 	assert.Empty(t, linked)
 }
+
+func TestTestRuns(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	files, err := storage.NewFilesystem(storage.FilesystemConfig{Path: t.TempDir()})
+	require.NoError(t, err)
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy(),
+		Storage: storage.NewWithBackends(storage.Filesystem, files)}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+
+	newCase := func(title string) *thunderdome.TestCase {
+		c, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: title})
+		require.NoError(t, err)
+		return c
+	}
+	first, second, later := newCase("Alpha"), newCase("Beta"), newCase("Gamma")
+	file, err := thunderdome.NewItemAttachmentFile("notes.txt", []byte("hello"), 1<<20)
+	require.NoError(t, err)
+	attachment, err := items.CreateTestCaseAttachment(ctx, project, first.ID, user, file, 1<<20)
+	require.NoError(t, err)
+
+	_, err = items.CreateTestPlan(ctx, f.orgProject, thunderdome.TestPlanInput{Name: "Other", CaseIDs: []string{first.ID}})
+	assert.ErrorIs(t, err, thunderdome.ErrTestCaseNotFound, "no cases of another project")
+
+	plan, err := items.CreateTestPlan(ctx, project, thunderdome.TestPlanInput{Name: "Smoke", CaseIDs: []string{first.ID, second.ID}})
+	require.NoError(t, err)
+	run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{Build: "1.2", Environment: "staging"})
+	require.NoError(t, err)
+	assert.Equal(t, 2, run.Counts.NotRun)
+
+	_, err = items.UpdateTestPlan(ctx, project, plan.ID, thunderdome.TestPlanInput{Name: "Smoke", CaseIDs: []string{later.ID}})
+	require.NoError(t, err)
+	run, err = items.GetTestRun(ctx, project, run.ID)
+	require.NoError(t, err)
+	assert.Len(t, run.Cases, 2, "a run keeps the cases it started with")
+
+	record := func(caseID, status string, revision int) (*thunderdome.TestResult, error) {
+		return items.RecordTestResult(ctx, project, run.ID, caseID, user,
+			thunderdome.TestResultInput{Status: status, Note: "<p>seen</p>", Revision: revision})
+	}
+	_, err = record(first.ID, "failed", first.Revision)
+	assert.ErrorIs(t, err, thunderdome.ErrTestCaseChanged, "the attached file revised the case")
+	read, err := items.GetTestCase(ctx, project, first.ID)
+	require.NoError(t, err)
+	failed, err := record(first.ID, "failed", read.Revision)
+	require.NoError(t, err)
+	require.Len(t, failed.CaseFiles, 1)
+	_, err = record(first.ID, "passed", read.Revision)
+	require.NoError(t, err)
+
+	_, err = items.UpdateTestCase(ctx, project, first.ID, thunderdome.TestCaseInput{Title: "Alpha renamed"})
+	require.NoError(t, err)
+	detail, err := items.GetTestRunCase(ctx, project, run.ID, first.ID)
+	require.NoError(t, err)
+	require.Len(t, detail.Results, 2, "earlier results are kept")
+	assert.Equal(t, "passed", detail.Results[0].Status)
+	assert.Equal(t, "Alpha", detail.Results[0].Title)
+	assert.Equal(t, "Alpha renamed", detail.Case.Title)
+	run, err = items.GetTestRun(ctx, project, run.ID)
+	require.NoError(t, err)
+	assert.Equal(t, thunderdome.TestCounts{Passed: 1, NotRun: 1}, run.Counts)
+
+	require.NoError(t, items.DeleteTestCaseAttachment(ctx, project, first.ID, attachment.ID, user, false))
+	list, used, err := items.ListTestCaseAttachments(ctx, project, first.ID)
+	require.NoError(t, err)
+	assert.Empty(t, list)
+	assert.Equal(t, int64(5), used, "kept for the result, so still counted")
+	_, data, err := items.GetTestCaseAttachment(ctx, project, first.ID, attachment.ID)
+	require.NoError(t, err)
+	assert.Equal(t, "hello", string(data))
+
+	own, err := items.CreateTestResultAttachment(ctx, project, run.ID, failed.ID, user, file, 1<<20)
+	require.NoError(t, err)
+
+	assert.ErrorIs(t, items.DeleteTestCase(ctx, project, first.ID), thunderdome.ErrTestHasResults)
+	assert.ErrorIs(t, items.DeleteTestPlan(ctx, project, plan.ID), thunderdome.ErrTestHasResults)
+	assert.ErrorIs(t, items.DeleteTestRun(ctx, project, run.ID), thunderdome.ErrTestHasResults)
+	assert.ErrorIs(t, items.RemoveTestRunCase(ctx, project, run.ID, first.ID), thunderdome.ErrTestHasResults)
+	require.NoError(t, items.RemoveTestRunCase(ctx, project, run.ID, second.ID))
+	require.NoError(t, items.AddTestRunCases(ctx, project, run.ID, []string{later.ID}))
+
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, true))
+	_, err = record(later.ID, "passed", later.Revision)
+	assert.ErrorIs(t, err, thunderdome.ErrTestRunClosed)
+	assert.ErrorIs(t, items.DeleteTestCaseAttachment(ctx, project, first.ID, own.ID, user, true), thunderdome.ErrTestRunClosed)
+	require.NoError(t, items.SetTestRunClosed(ctx, project, run.ID, false))
+	_, err = record(later.ID, "skipped", later.Revision)
+	assert.NoError(t, err)
+
+	_, err = d.DB.ExecContext(ctx, `DELETE FROM thunderdome.project WHERE id = $1`, project)
+	assert.NoError(t, err, "a project with results can still be removed")
+}

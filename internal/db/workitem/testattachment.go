@@ -51,7 +51,7 @@ func (s *Service) ListTestCaseAttachments(ctx context.Context, projectID string,
 	}
 
 	rows, err := s.DB.QueryContext(ctx,
-		`SELECT `+testAttachmentColumns+` `+testAttachmentTables+` WHERE a.case_id = $1 ORDER BY a.created_at, a.id`,
+		`SELECT `+testAttachmentColumns+` `+testAttachmentTables+` WHERE a.case_id = $1 AND a.result_id IS NULL AND a.removed_at IS NULL ORDER BY a.created_at, a.id`,
 		caseID)
 	if err != nil {
 		return nil, 0, fmt.Errorf("list test case attachments error: %w", err)
@@ -83,15 +83,61 @@ func (s *Service) ListTestCaseAttachments(ctx context.Context, projectID string,
 func (s *Service) CreateTestCaseAttachment(ctx context.Context, projectID string, caseID string, userID string,
 	file thunderdome.ItemAttachmentFile, maxTotalBytes int64,
 ) (*thunderdome.ItemAttachment, error) {
-	backend := s.Storage.ActiveBackend()
-	if backend == nil {
-		return nil, thunderdome.ErrAttachmentsUnavailable
-	}
 	// a case that isn't there is found out before the file is kept
 	if err := ensureTestCase(ctx, s.DB, projectID, caseID); err != nil {
 		return nil, err
 	}
 
+	return s.keepTestAttachment(ctx, projectID, userID, file, maxTotalBytes,
+		func(tx *sql.Tx) (string, string, error) {
+			return caseID, "", ensureTestCase(ctx, tx, projectID, caseID)
+		})
+}
+
+// resultCase is the case a result of an open run is for
+func resultCase(ctx context.Context, q querier, projectID string, runID string, resultID string) (string, error) {
+	if err := ensureOpenRun(ctx, q, projectID, runID); err != nil {
+		return "", err
+	}
+	var caseID string
+	err := q.QueryRowContext(ctx,
+		`SELECT case_id FROM thunderdome.test_result WHERE project_id = $1 AND run_id = $2 AND id = $3`,
+		projectID, runID, resultID,
+	).Scan(&caseID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", thunderdome.ErrTestResultNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("find test result error: %w", err)
+	}
+
+	return caseID, nil
+}
+
+// CreateTestResultAttachment attaches a file to a result of an open run
+func (s *Service) CreateTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string,
+	userID string, file thunderdome.ItemAttachmentFile, maxTotalBytes int64,
+) (*thunderdome.ItemAttachment, error) {
+	if _, err := resultCase(ctx, s.DB, projectID, runID, resultID); err != nil {
+		return nil, err
+	}
+
+	return s.keepTestAttachment(ctx, projectID, userID, file, maxTotalBytes,
+		func(tx *sql.Tx) (string, string, error) {
+			caseID, err := resultCase(ctx, tx, projectID, runID, resultID)
+
+			return caseID, resultID, err
+		})
+}
+
+// keepTestAttachment keeps a file for the case, and result if any, that owner finds under the project's lock
+func (s *Service) keepTestAttachment(ctx context.Context, projectID string, userID string,
+	file thunderdome.ItemAttachmentFile, maxTotalBytes int64, owner func(tx *sql.Tx) (string, string, error),
+) (*thunderdome.ItemAttachment, error) {
+	backend := s.Storage.ActiveBackend()
+	if backend == nil {
+		return nil, thunderdome.ErrAttachmentsUnavailable
+	}
 	key, err := storage.NewKey(storage.KindTestAttachment)
 	if err != nil {
 		return nil, err
@@ -102,7 +148,8 @@ func (s *Service) CreateTestCaseAttachment(ctx context.Context, projectID string
 
 	var id string
 	err = s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
-		if err := ensureTestCase(ctx, tx, projectID, caseID); err != nil {
+		caseID, resultID, err := owner(tx)
+		if err != nil {
 			return err
 		}
 		// the project lock keeps simultaneous uploads from passing the total together
@@ -118,11 +165,15 @@ func (s *Service) CreateTestCaseAttachment(ctx context.Context, projectID string
 		}
 		if err := tx.QueryRowContext(ctx,
 			`INSERT INTO thunderdome.test_case_attachment
-				(project_id, case_id, created_by, name, content_type, size, storage, storage_key)
-			VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, $6, $7, $8) RETURNING id`,
-			projectID, caseID, userID, file.Name, file.ContentType, len(file.Data), backend.Name(), key,
+				(project_id, case_id, created_by, name, content_type, size, storage, storage_key, result_id)
+			VALUES ($1, $2, NULLIF($3, '')::uuid, $4, $5, $6, $7, $8, NULLIF($9, '')::uuid) RETURNING id`,
+			projectID, caseID, userID, file.Name, file.ContentType, len(file.Data), backend.Name(), key, resultID,
 		).Scan(&id); err != nil {
 			return fmt.Errorf("create test case attachment error: %w", err)
+		}
+
+		if resultID != "" {
+			return nil
 		}
 
 		return reviseTestCase(ctx, tx, caseID)
@@ -187,11 +238,16 @@ func (s *Service) DeleteTestCaseAttachment(ctx context.Context, projectID string
 	var place, key string
 	err := s.changeItems(ctx, projectID, func(tx *sql.Tx) error {
 		var createdBy sql.NullString
+		var ofResult, shown, closed bool
 		err := tx.QueryRowContext(ctx,
-			`SELECT created_by, storage, storage_key FROM thunderdome.test_case_attachment
-			WHERE id = $1 AND case_id = $2 AND project_id = $3 FOR UPDATE`,
+			`SELECT a.created_by, a.storage, a.storage_key, a.result_id IS NOT NULL,
+				EXISTS (SELECT 1 FROM thunderdome.test_result_file f WHERE f.attachment_id = a.id),
+				EXISTS (SELECT 1 FROM thunderdome.test_result tr JOIN thunderdome.test_run r ON r.id = tr.run_id
+					WHERE tr.id = a.result_id AND r.closed_at IS NOT NULL)
+			FROM thunderdome.test_case_attachment a
+			WHERE a.id = $1 AND a.case_id = $2 AND a.project_id = $3 AND a.removed_at IS NULL`,
 			attachmentID, caseID, projectID,
-		).Scan(&createdBy, &place, &key)
+		).Scan(&createdBy, &place, &key, &ofResult, &shown, &closed)
 		if errors.Is(err, sql.ErrNoRows) {
 			return thunderdome.ErrAttachmentNotFound
 		}
@@ -201,15 +257,25 @@ func (s *Service) DeleteTestCaseAttachment(ctx context.Context, projectID string
 		if !isAdmin && createdBy.String != userID {
 			return thunderdome.ErrAttachmentForbidden
 		}
-		if _, err := tx.ExecContext(ctx,
-			`DELETE FROM thunderdome.test_case_attachment WHERE id = $1`, attachmentID,
-		); err != nil {
+		if closed {
+			return thunderdome.ErrTestRunClosed
+		}
+		change := `DELETE FROM thunderdome.test_case_attachment WHERE id = $1`
+		if shown {
+			// its bytes stay, for the results that show it
+			change = `UPDATE thunderdome.test_case_attachment SET removed_at = NOW() WHERE id = $1`
+			key = ""
+		}
+		if _, err := tx.ExecContext(ctx, change, attachmentID); err != nil {
 			return fmt.Errorf("delete test case attachment error: %w", err)
+		}
+		if ofResult {
+			return nil
 		}
 
 		return reviseTestCase(ctx, tx, caseID)
 	})
-	if err != nil {
+	if err != nil || key == "" {
 		return err
 	}
 
@@ -219,4 +285,96 @@ func (s *Service) DeleteTestCaseAttachment(ctx context.Context, projectID string
 	}
 
 	return nil
+}
+
+// resultAttachmentCase is the case of a result, after checking that the attachment named, if any, is the result's own
+func (s *Service) resultAttachmentCase(ctx context.Context, projectID string, runID string, resultID string,
+	attachmentID string,
+) (string, error) {
+	var caseID string
+	err := s.DB.QueryRowContext(ctx,
+		`SELECT case_id FROM thunderdome.test_result WHERE project_id = $1 AND run_id = $2 AND id = $3`,
+		projectID, runID, resultID,
+	).Scan(&caseID)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", thunderdome.ErrTestResultNotFound
+	}
+	if err != nil {
+		return "", fmt.Errorf("find test result error: %w", err)
+	}
+	if attachmentID == "" {
+		return caseID, nil
+	}
+	var found bool
+	if err := s.DB.QueryRowContext(ctx,
+		`SELECT EXISTS (SELECT 1 FROM thunderdome.test_case_attachment WHERE id = $1 AND result_id = $2)`,
+		attachmentID, resultID,
+	).Scan(&found); err != nil {
+		return "", fmt.Errorf("find test result attachment error: %w", err)
+	}
+	if !found {
+		return "", thunderdome.ErrAttachmentNotFound
+	}
+
+	return caseID, nil
+}
+
+// ListTestResultAttachments gets a result's own files, oldest first, and how many bytes the project's attachments
+// take up
+func (s *Service) ListTestResultAttachments(ctx context.Context, projectID string, runID string, resultID string,
+) ([]*thunderdome.ItemAttachment, int64, error) {
+	if _, err := s.resultAttachmentCase(ctx, projectID, runID, resultID, ""); err != nil {
+		return nil, 0, err
+	}
+
+	rows, err := s.DB.QueryContext(ctx,
+		`SELECT `+testAttachmentColumns+` `+testAttachmentTables+` WHERE a.result_id = $1 ORDER BY a.created_at, a.id`,
+		resultID)
+	if err != nil {
+		return nil, 0, fmt.Errorf("list test result attachments error: %w", err)
+	}
+	defer rows.Close()
+
+	attachments := make([]*thunderdome.ItemAttachment, 0)
+	for rows.Next() {
+		a, err := scanAttachment(rows)
+		if err != nil {
+			return nil, 0, fmt.Errorf("scan test result attachment error: %w", err)
+		}
+		attachments = append(attachments, a)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, 0, fmt.Errorf("list test result attachments error: %w", err)
+	}
+
+	used, err := wiki.ProjectAttachmentsSize(ctx, s.DB, projectID)
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return attachments, used, nil
+}
+
+// GetTestResultAttachment gets one of a result's own files with its bytes
+func (s *Service) GetTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string,
+	attachmentID string,
+) (*thunderdome.ItemAttachment, []byte, error) {
+	caseID, err := s.resultAttachmentCase(ctx, projectID, runID, resultID, attachmentID)
+	if err != nil {
+		return nil, nil, err
+	}
+
+	return s.GetTestCaseAttachment(ctx, projectID, caseID, attachmentID)
+}
+
+// DeleteTestResultAttachment removes a file from a result of an open run, on the same terms as from a case
+func (s *Service) DeleteTestResultAttachment(ctx context.Context, projectID string, runID string, resultID string,
+	attachmentID string, userID string, isAdmin bool,
+) error {
+	caseID, err := s.resultAttachmentCase(ctx, projectID, runID, resultID, attachmentID)
+	if err != nil {
+		return err
+	}
+
+	return s.DeleteTestCaseAttachment(ctx, projectID, caseID, attachmentID, userID, isAdmin)
 }

@@ -6,6 +6,7 @@
   import DeleteConfirmation from '../../components/global/DeleteConfirmation.svelte';
   import SelectInput from '../../components/forms/SelectInput.svelte';
   import TextInput from '../../components/forms/TextInput.svelte';
+  import TestsTabs from '../../components/testing/TestsTabs.svelte';
   import FolderForm from '../../components/testing/FolderForm.svelte';
   import { folderTree, priorities, priorityName, withSubfolders } from '../../components/testing/testing';
   import { user } from '../../stores';
@@ -149,6 +150,8 @@
       </div>
     {/if}
   </div>
+
+  <TestsTabs {projectId} active="cases" />
 
   <div class="flex flex-col gap-4 lg:flex-row">
     <nav aria-label={$LL.testFolders()} class="shrink-0 rounded-lg bg-white p-2 shadow dark:bg-gray-800 lg:w-64">

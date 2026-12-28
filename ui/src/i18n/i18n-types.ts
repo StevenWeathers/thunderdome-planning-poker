@@ -35696,6 +35696,159 @@ type RootTranslation = {
 	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​l​i​n​k​s
 	 */
 	testLinkError: string
+	/**
+	 * P​a​s​s​e​d
+	 */
+	testPassed: string
+	/**
+	 * F​a​i​l​e​d
+	 */
+	testFailed: string
+	/**
+	 * B​l​o​c​k​e​d
+	 */
+	testBlocked: string
+	/**
+	 * S​k​i​p​p​e​d
+	 */
+	testSkipped: string
+	/**
+	 * N​o​t​ ​r​u​n
+	 */
+	testNotRun: string
+	/**
+	 * T​e​s​t​ ​p​l​a​n​s
+	 */
+	testPlans: string
+	/**
+	 * T​e​s​t​ ​p​l​a​n
+	 */
+	testPlan: string
+	/**
+	 * N​o​ ​t​e​s​t​ ​p​l​a​n​s​ ​y​e​t
+	 */
+	testPlansNone: string
+	/**
+	 * N​e​w​ ​p​l​a​n
+	 */
+	testPlanCreate: string
+	/**
+	 * N​a​m​e
+	 */
+	testPlanName: string
+	/**
+	 * R​e​l​e​a​s​e​ ​o​r​ ​s​p​r​i​n​t
+	 */
+	testPlanScope: string
+	/**
+	 * N​e​i​t​h​e​r
+	 */
+	testPlanScopeNone: string
+	/**
+	 * R​e​l​e​a​s​e​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	testPlanRelease: RequiredParams<'name'>
+	/**
+	 * S​p​r​i​n​t​:​ ​{​n​a​m​e​}
+	 * @param {string} name
+	 */
+	testPlanSprint: RequiredParams<'name'>
+	/**
+	 * C​a​s​e​s​:​ ​{​c​a​s​e​s​}​,​ ​r​u​n​s​:​ ​{​r​u​n​s​}
+	 * @param {number} cases
+	 * @param {number} runs
+	 */
+	testPlanSummary: RequiredParams<'cases' | 'runs'>
+	/**
+	 * P​l​a​n​ ​s​a​v​e​d
+	 */
+	testPlanSaved: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​s​a​v​e​ ​t​h​e​ ​p​l​a​n
+	 */
+	testPlanSaveError: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​p​l​a​n​ ​a​n​d​ ​i​t​s​ ​r​u​n​s​?
+	 */
+	testPlanDeleteConfirm: string
+	/**
+	 * R​u​n​s
+	 */
+	testRuns: string
+	/**
+	 * T​e​s​t​ ​r​u​n
+	 */
+	testRun: string
+	/**
+	 * N​o​ ​r​u​n​s​ ​y​e​t
+	 */
+	testRunsNone: string
+	/**
+	 * S​t​a​r​t​ ​r​u​n
+	 */
+	testRunStart: string
+	/**
+	 * B​u​i​l​d
+	 */
+	testRunBuild: string
+	/**
+	 * E​n​v​i​r​o​n​m​e​n​t
+	 */
+	testRunEnvironment: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	testRunClosed: string
+	/**
+	 * C​l​o​s​e​ ​r​u​n
+	 */
+	testRunClose: string
+	/**
+	 * R​e​o​p​e​n
+	 */
+	testRunReopen: string
+	/**
+	 * D​e​l​e​t​e​ ​t​h​i​s​ ​r​u​n​?
+	 */
+	testRunDeleteConfirm: string
+	/**
+	 * A​d​d​ ​a​ ​t​e​s​t​ ​c​a​s​e
+	 */
+	testRunCaseAdd: string
+	/**
+	 * R​e​m​o​v​e​ ​{​n​a​m​e​}​ ​f​r​o​m​ ​t​h​e​ ​r​u​n
+	 * @param {string} name
+	 */
+	testRunCaseRemove: RequiredParams<'name'>
+	/**
+	 * C​o​u​l​d​n​'​t​ ​c​h​a​n​g​e​ ​t​h​e​ ​r​u​n
+	 */
+	testRunSaveError: string
+	/**
+	 * R​e​s​u​l​t​s​ ​w​e​r​e​ ​r​e​c​o​r​d​e​d​ ​f​o​r​ ​t​h​i​s​,​ ​s​o​ ​i​t​ ​i​s​ ​k​e​p​t
+	 */
+	testHasResults: string
+	/**
+	 * R​e​s​u​l​t​s
+	 */
+	testResults: string
+	/**
+	 * N​o​t​e
+	 */
+	testResultNote: string
+	/**
+	 * T​h​e​ ​c​a​s​e​ ​a​s​ ​r​e​c​o​r​d​e​d
+	 */
+	testResultAsRead: string
+	/**
+	 * T​h​e​ ​c​a​s​e​ ​h​a​s​ ​c​h​a​n​g​e​d​.​ ​R​e​a​d​ ​i​t​ ​a​g​a​i​n​,​ ​t​h​e​n​ ​r​e​c​o​r​d​ ​t​h​e​ ​r​e​s​u​l​t​.
+	 */
+	testCaseChanged: string
+	/**
+	 * C​h​a​n​g​e​d​ ​s​i​n​c​e​ ​r​u​n
+	 */
+	testCaseChangedSinceRun: string
 }
 
 export type TranslationFunctions = {
@@ -70176,6 +70329,154 @@ What it does
 	 * Couldn't change the links
 	 */
 	testLinkError: () => LocalizedString
+	/**
+	 * Passed
+	 */
+	testPassed: () => LocalizedString
+	/**
+	 * Failed
+	 */
+	testFailed: () => LocalizedString
+	/**
+	 * Blocked
+	 */
+	testBlocked: () => LocalizedString
+	/**
+	 * Skipped
+	 */
+	testSkipped: () => LocalizedString
+	/**
+	 * Not run
+	 */
+	testNotRun: () => LocalizedString
+	/**
+	 * Test plans
+	 */
+	testPlans: () => LocalizedString
+	/**
+	 * Test plan
+	 */
+	testPlan: () => LocalizedString
+	/**
+	 * No test plans yet
+	 */
+	testPlansNone: () => LocalizedString
+	/**
+	 * New plan
+	 */
+	testPlanCreate: () => LocalizedString
+	/**
+	 * Name
+	 */
+	testPlanName: () => LocalizedString
+	/**
+	 * Release or sprint
+	 */
+	testPlanScope: () => LocalizedString
+	/**
+	 * Neither
+	 */
+	testPlanScopeNone: () => LocalizedString
+	/**
+	 * Release: {name}
+	 */
+	testPlanRelease: (arg: { name: string }) => LocalizedString
+	/**
+	 * Sprint: {name}
+	 */
+	testPlanSprint: (arg: { name: string }) => LocalizedString
+	/**
+	 * Cases: {cases}, runs: {runs}
+	 */
+	testPlanSummary: (arg: { cases: number, runs: number }) => LocalizedString
+	/**
+	 * Plan saved
+	 */
+	testPlanSaved: () => LocalizedString
+	/**
+	 * Couldn't save the plan
+	 */
+	testPlanSaveError: () => LocalizedString
+	/**
+	 * Delete this plan and its runs?
+	 */
+	testPlanDeleteConfirm: () => LocalizedString
+	/**
+	 * Runs
+	 */
+	testRuns: () => LocalizedString
+	/**
+	 * Test run
+	 */
+	testRun: () => LocalizedString
+	/**
+	 * No runs yet
+	 */
+	testRunsNone: () => LocalizedString
+	/**
+	 * Start run
+	 */
+	testRunStart: () => LocalizedString
+	/**
+	 * Build
+	 */
+	testRunBuild: () => LocalizedString
+	/**
+	 * Environment
+	 */
+	testRunEnvironment: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	testRunClosed: () => LocalizedString
+	/**
+	 * Close run
+	 */
+	testRunClose: () => LocalizedString
+	/**
+	 * Reopen
+	 */
+	testRunReopen: () => LocalizedString
+	/**
+	 * Delete this run?
+	 */
+	testRunDeleteConfirm: () => LocalizedString
+	/**
+	 * Add a test case
+	 */
+	testRunCaseAdd: () => LocalizedString
+	/**
+	 * Remove {name} from the run
+	 */
+	testRunCaseRemove: (arg: { name: string }) => LocalizedString
+	/**
+	 * Couldn't change the run
+	 */
+	testRunSaveError: () => LocalizedString
+	/**
+	 * Results were recorded for this, so it is kept
+	 */
+	testHasResults: () => LocalizedString
+	/**
+	 * Results
+	 */
+	testResults: () => LocalizedString
+	/**
+	 * Note
+	 */
+	testResultNote: () => LocalizedString
+	/**
+	 * The case as recorded
+	 */
+	testResultAsRead: () => LocalizedString
+	/**
+	 * The case has changed. Read it again, then record the result.
+	 */
+	testCaseChanged: () => LocalizedString
+	/**
+	 * Changed since run
+	 */
+	testCaseChangedSinceRun: () => LocalizedString
 }
 
 export type Formatters = {}
