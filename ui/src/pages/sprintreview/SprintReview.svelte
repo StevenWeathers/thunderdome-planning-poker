@@ -400,6 +400,7 @@
         onAddFacilitator={userId => send('add_facilitator', { userId })}
         onRemoveFacilitator={userId => send('remove_facilitator', { userId })}
       />
+    </header>
 
     {#if completed}
       <p class="mb-1 {muted}" role="status">{$LL.sprintReviewCompleted()}</p>
