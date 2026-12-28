@@ -24,7 +24,12 @@ const connections = [
   { id: 'c2', provider: 'jira_cloud', name: 'Reads', access: 'read', status: 'ok' },
 ];
 
-function show(links: object[], answer: () => Promise<unknown> = () => json({ key: 'ABC-2' }), rank = 'REGISTERED') {
+function show(
+  links: object[],
+  answer: () => Promise<unknown> = () => json({ key: 'ABC-2' }),
+  rank = 'REGISTERED',
+  late = false,
+) {
   user.create({ id: 'user-1', rank, subscribed: true } as SessionUser);
   const xfetch = vi.fn((url: string, config?: any) => {
     if (url === '/api/retros/r1/issue-links') return json(links);
@@ -36,9 +41,12 @@ function show(links: object[], answer: () => Promise<unknown> = () => json({ key
   });
   const notifications = { success: vi.fn(), danger: vi.fn() };
 
-  render(Harness, { xfetch, notifications });
+  const view = render(Harness, { xfetch, notifications: late ? (undefined as never) : notifications });
 
-  return { xfetch, notifications };
+  /** as on a page that starts before the app's notifications are there */
+  const arrive = () => view.rerender({ notifications });
+
+  return { xfetch, notifications, arrive };
 }
 
 const called = (xfetch: ReturnType<typeof vi.fn>, url: string) =>
@@ -67,6 +75,17 @@ describe('IssueLinks component', () => {
       description: 'Edited',
       allowAnother: false,
     });
+  });
+
+  it('reports to notifications that arrive after the page does, and closes the form', async () => {
+    const { notifications, arrive } = show([], undefined, undefined, true);
+    await arrive();
+
+    await fillForm();
+    await userEvent.click(page.getByTestId('issue-create'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('ABC-2 created'));
+    await expect.element(page.getByTestId('issue-create')).not.toBeInTheDocument();
   });
 
   it('asks before making another', async () => {

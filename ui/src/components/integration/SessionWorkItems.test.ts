@@ -122,6 +122,22 @@ describe('work items made from a retro action item', () => {
     expect(localStorage.getItem('thunderdome.sessionWorkItemProject')).toBe('p2');
   });
 
+  it('report to notifications that arrive after the page does', async () => {
+    user.create({ id: 'user-1', rank: 'REGISTERED' } as SessionUser);
+    const xfetch = vi.fn((url: string, config?: any) => {
+      if (url.startsWith('/api/users/user-1/projects')) return json([{ id: 'p1', name: 'App' }]);
+      return json(config ? linked() : []);
+    });
+    const notifications = { success: vi.fn(), danger: vi.fn() };
+    const view = render(Harness, { xfetch, notifications: undefined as never });
+    await view.rerender({ notifications });
+
+    await userEvent.click(page.getByTestId('session-work-item-new'));
+    await userEvent.click(page.getByTestId('session-work-item-create'));
+
+    await vi.waitFor(() => expect(notifications.success).toHaveBeenCalledWith('Work item APP-7 created.'));
+  });
+
   it('can be flagged as tech debt when made from an action item', async () => {
     const { xfetch } = show([]);
 

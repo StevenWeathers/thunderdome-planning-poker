@@ -30,11 +30,7 @@
   let { xfetch, notifications, projectPrefix, releaseId, isAdmin, released, onLoaded = () => {} }: Props = $props();
 
   const path = $derived(`${projectPrefix}/releases/${releaseId}/notes`);
-  const uploadImage = projectImageUploader(
-    untrack(() => xfetch),
-    untrack(() => notifications),
-    untrack(() => projectPrefix),
-  );
+  const uploadImage = $derived(projectImageUploader(xfetch, notifications, projectPrefix));
 
   let notes = $state<ReleaseNotes | null>(null);
   let editing = $state(false);

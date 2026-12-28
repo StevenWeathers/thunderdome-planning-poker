@@ -8,7 +8,7 @@
   provideIssueLinks(
     () => '/api/retros/r1',
     xfetch,
-    notifications,
+    () => notifications,
   );
 </script>
 
