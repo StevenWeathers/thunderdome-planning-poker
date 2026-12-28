@@ -9134,6 +9134,7 @@ const ru: Translation = {
   projectWebhookEventTestRunCreated: 'Прогон тестов начат',
   projectWebhookEventTestRunClosed: 'Прогон тестов закрыт',
   projectWebhookEventTestResultRecorded: 'Результат теста записан',
+  testCaseInClosedRun: 'Этот тест-кейс входит в закрытый прогон и сохраняется. Вместо удаления архивируйте его',
 };
 
 export default ru;

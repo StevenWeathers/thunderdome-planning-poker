@@ -9253,6 +9253,7 @@ const fr: Translation = {
   projectWebhookEventTestRunCreated: 'Exécution de tests démarrée',
   projectWebhookEventTestRunClosed: 'Exécution de tests clôturée',
   projectWebhookEventTestResultRecorded: 'Résultat de test enregistré',
+  testCaseInClosedRun: 'Une exécution clôturée contient ce cas, il est donc conservé. Archivez-le plutôt',
 };
 
 export default fr;

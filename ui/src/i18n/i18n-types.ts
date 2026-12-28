@@ -35896,6 +35896,10 @@ type RootTranslation = {
 	 * T​e​s​t​ ​r​e​s​u​l​t​ ​r​e​c​o​r​d​e​d
 	 */
 	projectWebhookEventTestResultRecorded: string
+	/**
+	 * A​ ​c​l​o​s​e​d​ ​r​u​n​ ​l​i​s​t​s​ ​t​h​i​s​ ​c​a​s​e​,​ ​s​o​ ​i​t​ ​i​s​ ​k​e​p​t​.​ ​A​r​c​h​i​v​e​ ​i​t​ ​i​n​s​t​e​a​d
+	 */
+	testCaseInClosedRun: string
 }
 
 export type TranslationFunctions = {
@@ -70568,6 +70572,10 @@ What it does
 	 * Test result recorded
 	 */
 	projectWebhookEventTestResultRecorded: () => LocalizedString
+	/**
+	 * A closed run lists this case, so it is kept. Archive it instead
+	 */
+	testCaseInClosedRun: () => LocalizedString
 }
 
 export type Formatters = {}

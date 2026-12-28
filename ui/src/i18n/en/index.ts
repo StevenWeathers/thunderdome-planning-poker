@@ -9085,6 +9085,7 @@ const en: BaseTranslation = {
   projectWebhookEventTestRunCreated: 'Test run started',
   projectWebhookEventTestRunClosed: 'Test run closed',
   projectWebhookEventTestResultRecorded: 'Test result recorded',
+  testCaseInClosedRun: 'A closed run lists this case, so it is kept. Archive it instead',
 };
 
 export default en;

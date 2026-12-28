@@ -98,11 +98,16 @@
     deleting = false;
     xfetch(`${projectPrefix}/test-cases/${caseId}`, { method: 'DELETE' })
       .then(() => router.route(testsPath))
-      .catch(async error =>
+      .catch(async error => {
+        const code = await apiErrorCode(error);
         notifications.danger(
-          (await apiErrorCode(error)) === 'TEST_HAS_RESULTS' ? $LL.testHasResults() : $LL.testCaseSaveError(),
-        ),
-      );
+          code === 'TEST_HAS_RESULTS'
+            ? $LL.testHasResults()
+            : code === 'TEST_CASE_IN_CLOSED_RUN'
+              ? $LL.testCaseInClosedRun()
+              : $LL.testCaseSaveError(),
+        );
+      });
   }
 
   onMount(() => {

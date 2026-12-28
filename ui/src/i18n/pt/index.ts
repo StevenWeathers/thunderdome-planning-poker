@@ -9169,6 +9169,7 @@ const pt: Translation = {
   projectWebhookEventTestRunCreated: 'Execução de testes iniciada',
   projectWebhookEventTestRunClosed: 'Execução de testes encerrada',
   projectWebhookEventTestResultRecorded: 'Resultado de teste registrado',
+  testCaseInClosedRun: 'Uma execução encerrada inclui este caso, por isso ele é mantido. Arquive-o',
 };
 
 export default pt;

@@ -9261,6 +9261,8 @@ const de: Translation = {
   projectWebhookEventTestRunCreated: 'Testlauf gestartet',
   projectWebhookEventTestRunClosed: 'Testlauf geschlossen',
   projectWebhookEventTestResultRecorded: 'Testergebnis erfasst',
+  testCaseInClosedRun:
+    'Dieser Testfall gehört zu einem geschlossenen Lauf und bleibt erhalten. Archivieren Sie ihn stattdessen.',
 };
 
 export default de;

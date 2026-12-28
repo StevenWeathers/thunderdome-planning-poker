@@ -280,6 +280,7 @@ var workItemErrors = []struct {
 	{thunderdome.ErrTestRunLimitReached, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrTestRunCaseNotFound, http.StatusNotFound, web.ENOTFOUND},
 	{thunderdome.ErrTestHasResults, http.StatusConflict, web.ECONFLICT},
+	{thunderdome.ErrTestCaseInClosedRun, http.StatusConflict, web.ECONFLICT},
 	{thunderdome.ErrTestResultNotFound, http.StatusNotFound, web.ENOTFOUND},
 	{thunderdome.ErrTestResultInvalid, http.StatusBadRequest, web.EINVALID},
 	{thunderdome.ErrTestResultLimitReached, http.StatusConflict, web.ECONFLICT},
