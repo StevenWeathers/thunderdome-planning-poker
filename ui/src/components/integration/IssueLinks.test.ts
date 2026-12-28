@@ -42,12 +42,11 @@ function show(
   const notifications = { success: vi.fn(), danger: vi.fn() };
 
   const view = render(Harness, { xfetch, notifications: late ? (undefined as never) : notifications });
-  // as on a page that starts before the app's notifications are there
-  if (late) {
-    view.rerender({ notifications });
-  }
 
-  return { xfetch, notifications };
+  /** as on a page that starts before the app's notifications are there */
+  const arrive = () => view.rerender({ notifications });
+
+  return { xfetch, notifications, arrive };
 }
 
 const called = (xfetch: ReturnType<typeof vi.fn>, url: string) =>
@@ -79,7 +78,8 @@ describe('IssueLinks component', () => {
   });
 
   it('reports to notifications that arrive after the page does, and closes the form', async () => {
-    const { notifications } = show([], undefined, undefined, true);
+    const { notifications, arrive } = show([], undefined, undefined, true);
+    await arrive();
 
     await fillForm();
     await userEvent.click(page.getByTestId('issue-create'));
