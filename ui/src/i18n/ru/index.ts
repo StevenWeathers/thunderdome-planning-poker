@@ -9140,6 +9140,102 @@ const ru: Translation = {
   projectWebhookEventTestRunCreated: 'Прогон тестов начат',
   projectWebhookEventTestRunClosed: 'Прогон тестов закрыт',
   projectWebhookEventTestResultRecorded: 'Результат теста записан',
+  appSubtitleReviews: 'Planning Poker, ретроспективы, обзоры спринта и Story Mapping с открытым кодом',
+  paidPlansNote: ' (на платных тарифах)',
+  sprintReviewLandingHeroTitle: 'Обзоры спринта, в которых участвуют заинтересованные стороны',
+  sprintReviewLandingHeroSubtitle:
+    'Покажите, что сделала команда, выслушайте мнения, пока они ещё могут повлиять на дальнейшее, и зафиксируйте следующие шаги.',
+  sprintReviewLandingPrimary: 'Создать обзор спринта',
+  sprintReviewLandingSecondary: 'Как это работает',
+  sprintReviewLandingHighlightFree: 'Проводить бесплатно',
+  sprintReviewLandingHighlightLink: 'Вход по ссылке',
+  sprintReviewLandingHighlightOpen: 'Открытый код',
+  sprintReviewLandingCreateTitle: 'Начните с того, что сделано',
+  sprintReviewLandingCreateDescription: 'Соберите обзор за минуту, где бы ни была описана работа.',
+  sprintReviewLandingFromSprint:
+    '<strong>Из спринта:</strong> выберите спринт, и его завершённые задачи будут скопированы',
+  sprintReviewLandingFromProjects:
+    '<strong>Из ваших проектов:</strong> добавляйте задачи из любого доступного вам проекта',
+  sprintReviewLandingTyped:
+    '<strong>Вручную или импортом:</strong> по названию в строке или импорт файлов CSV и Jira XML после открытия обзора',
+  sprintReviewLandingFromTools:
+    '<strong>Из подключённых инструментов:</strong> импортируйте задачи из Jira, GitHub, GitLab, Linear или Forgejo со ссылкой на оригинал',
+  sprintReviewLandingCreateAlt: 'Форма создания обзора спринта',
+  sprintReviewLandingPresentTitle: 'Показывайте вживую',
+  sprintReviewLandingPresentDescription: 'По одному пункту, и все видят одно и то же, где бы они ни были.',
+  sprintReviewLandingJoin: '<strong>Вход по ссылке:</strong> поделитесь ссылкой, при желании с кодом доступа',
+  sprintReviewLandingGuests: '<strong>Гости приветствуются:</strong> участники без учётной записи входят как гости',
+  sprintReviewLandingPresenting:
+    '<strong>Показ каждого пункта:</strong> назначьте докладчика и время, и все следят за показом',
+  sprintReviewLandingFeedback:
+    '<strong>Отзывы вживую:</strong> комментарии появляются сразу, с именами и @упоминаниями',
+  sprintReviewLandingNotes: '<strong>Заметки и участники:</strong> делайте записи по ходу и видите, кто присутствовал',
+  sprintReviewLandingPresentAlt: 'Обзор спринта: показ пункта и отзывы о нём',
+  sprintReviewLandingFollowUpTitle: 'Превращайте отзывы в работу',
+  sprintReviewLandingFollowUpDescription: 'Отзывы полезны, только если за ними следуют действия.',
+  sprintReviewLandingActions: '<strong>Задачи команды:</strong> создайте задачу из отзыва с исполнителями и сроком',
+  sprintReviewLandingWorkItems: '<strong>Рабочие элементы:</strong> отправляйте отзыв прямо в бэклог проекта',
+  sprintReviewLandingJiraIssues: '<strong>Задачи Jira:</strong> создайте задачу Jira из отзыва',
+  sprintReviewLandingLater: '<strong>И после обзора:</strong> работайте с отзывами после завершения обзора',
+  sprintReviewLandingFollowUpAlt: 'Отзывы о пункте и созданные по ним задачи',
+  sprintReviewLandingSummaryTitle: 'Сохраните сказанное',
+  sprintReviewLandingSummaryDescription: 'Завершите обзор, чтобы сохранить сводку для тех, кто пропустил.',
+  sprintReviewLandingSummaryReadOnly:
+    '<strong>Сводка только для чтения:</strong> пункты, докладчики, отзывы, заметки, задачи и участники',
+  sprintReviewLandingSummaryEmail: '<strong>Письмом:</strong> зарегистрированные участники получают сводку',
+  sprintReviewLandingSummaryWiki:
+    '<strong>Публикация в вики команды:</strong> обзоры команды там, где она ведёт записи',
+  sprintReviewLandingSummaryElsewhere:
+    '<strong>Публикация в других местах:</strong> добавьте сводку новой страницей в Confluence или GitLab Wiki',
+  sprintReviewLandingSummaryAlt: 'Сводка завершённого обзора спринта',
+  sprintReviewLandingCtaTitle: 'Готовы к следующему обзору?',
+  sprintReviewLandingCtaDescription: 'Создайте бесплатную учётную запись и покажите, что нового.',
+  sprintReviewLandingCtaSignIn: 'Войти, чтобы продолжить',
+  landingHeroSubtitleReviews:
+    'Превратите agile-ритуалы из траты времени в то, что сплачивает команду. Инструменты, с которыми Planning Poker, ретроспективы, обзоры спринта и Story Mapping работают и удалённо, и в офисе.',
+  landingMcpCeremoniesReviews:
+    '<strong>Ритуалы остаются за командой:</strong> игры Planning Poker, ретроспективы, обзоры спринта, сторибоарды, чек-ины и проверки здоровья можно читать, но голосуют и пишут отзывы только люди',
+  landingSprintReviewSummary: 'Покажите сделанное и соберите отзывы вживую.',
+  landingSprintReviewTitle: 'Обзоры спринта, которые меняют бэклог',
+  landingSprintReviewDescription:
+    'Покажите заинтересованным сторонам, что уже готово, и узнайте, что нужно дальше, пока есть время действовать.',
+  landingSprintReviewItemsProjects: '<strong>Добавьте сделанное:</strong> из спринта или проекта, вручную или импортом',
+  landingSprintReviewItems: '<strong>Добавьте сделанное:</strong> вручную или импортом',
+  landingSprintReviewPresent:
+    '<strong>Показывайте вместе:</strong> все подключаются по ссылке и идут дальше, когда задача отмечена как показанная',
+  landingSprintReviewFollowUpProjects:
+    '<strong>Доводите до дела:</strong> отзывы становятся задачами команды или элементами бэклога',
+  landingSprintReviewFollowUp: '<strong>Доводите до дела:</strong> отзывы становятся задачами команды',
+  landingSprintReviewKeepWiki:
+    '<strong>Сводка на будущее:</strong> приходит зарегистрированным участникам, а обзор команды публикуется в её вики',
+  landingSprintReviewKeep: '<strong>Сводка на будущее:</strong> приходит зарегистрированным участникам',
+  landingSprintReviewLearnMore: 'Подробнее об обзорах спринта',
+  landingSprintReviewOpen: 'Открыть обзоры спринта',
+  pricingSprintReviewSummary: 'Покажите сделанное заинтересованным сторонам и соберите отзывы.',
+  pricingSprintReviewFreeLive: 'Обзоры спринта вживую: показ, тайм-боксы, отзывы и заметки',
+  pricingSprintReviewFreeJoinGuests: 'Вход по ссылке, в том числе гостем',
+  pricingSprintReviewFreeJoin: 'Вход по ссылке',
+  pricingSprintReviewFreeItemsProjects: 'Пункты вручную, из спринта, из проектов или из файлов CSV и Jira XML',
+  pricingSprintReviewFreeItems: 'Пункты вручную или из файлов CSV и Jira XML',
+  pricingSprintReviewFreeFollowUpsProjects: 'Следующие шаги: задачи команды и рабочие элементы',
+  pricingSprintReviewFreeFollowUps: 'Следующие шаги: задачи команды',
+  pricingSprintReviewFreeEmail: 'Сводка письмом зарегистрированным участникам',
+  pricingSprintReviewFreeWiki: 'Публикация сводки обзора команды в её вики',
+  pricingSprintReviewPremiumImport: 'Импорт пунктов из Jira, GitHub, GitLab, Linear или Forgejo',
+  pricingSprintReviewPremiumJira: 'Создание задач Jira из отзывов',
+  pricingSprintReviewPremiumPublish: 'Публикация сводки в Confluence или GitLab Wiki',
+  pricingSprintReviewPremiumMcp: 'Чтение обзоров спринта вашим ИИ-агентом через MCP',
+  pricingSprintReviewWhy:
+    'Проводить обзоры бесплатно. Подписка позволяет брать пункты из инструментов команды и отправлять туда услышанное.',
+  sprintReviewLandingTypedOnly: '<strong>Вручную:</strong> по названию в строке',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Пункты вручную, из спринта или из проектов',
+  pricingSprintReviewFreeItemsNoFiles: 'Пункты, введённые вручную',
+  landingProjectsCeremoniesReviews:
+    '<strong>Связанные ритуалы:</strong> оценивайте задачи в Planning Poker и связывайте ретроспективы, обзоры спринта и сторибоарды',
+  sprintReviewLandingMoveOn:
+    '<strong>Дальше в один клик:</strong> «Отметить как показанную» переводит всех следящих к следующей непоказанной задаче',
+  sprintReviewLandingKeepWriting:
+    '<strong>Никого не прерывают:</strong> тот, кто пишет комментарий, остаётся на месте, пока не будет готов',
 };
 
 export default ru;

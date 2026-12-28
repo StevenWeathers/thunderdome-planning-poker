@@ -40,7 +40,8 @@ func TestHandleSitemap(t *testing.T) {
 			name: "every page when everything is enabled, behind the path prefix",
 			config: Config{
 				AppDomain: "example.com", SecureProtocol: true, PathPrefix: "/td", SearchIndexing: true,
-				FeaturePoker: true, FeatureRetro: true, FeatureStoryboard: true, FeatureProject: true,
+				FeaturePoker: true, FeatureRetro: true, FeatureSprintReview: true, FeatureStoryboard: true,
+				FeatureProject:       true,
 				OrganizationsEnabled: true, SubscriptionsEnabled: true,
 			},
 			want: []string{
@@ -50,7 +51,8 @@ func TestHandleSitemap(t *testing.T) {
 				"https://example.com/td/guides/kanban", "https://example.com/td/guides/shape-up", "https://example.com/td/guides/choosing-a-way-of-working",
 				"https://example.com/td/guides/project-management", "https://example.com/td/guides/release-planning", "https://example.com/td/guides/prioritization", "https://example.com/td/guides/test-management", "https://example.com/td/guides/objectives-and-key-results", "https://example.com/td/guides/team-agreements", "https://example.com/td/guides/tech-debt", "https://example.com/td/guides/blameless-postmortems", "https://example.com/td/guides/customer-feedback-loops", "https://example.com/td/guides/decision-records", "https://example.com/td/guides/capacity-planning", "https://example.com/td/guides/service-ownership", "https://example.com/td/guides/feedback-and-growth", "https://example.com/td/guides/soia-feedback", "https://example.com/td/guides/receiving-feedback", "https://example.com/td/guides/peer-feedback", "https://example.com/td/guides/one-on-ones", "https://example.com/td/guides/reviews-and-growth", "https://example.com/td/guides/team-health-checks", "https://example.com/td/guides/skills-matrix", "https://example.com/td/guides/feedback-loops",
 				"https://example.com/td/games",
-				"https://example.com/td/retros", "https://example.com/td/storyboards", "https://example.com/td/projects",
+				"https://example.com/td/retros", "https://example.com/td/sprint-reviews",
+				"https://example.com/td/storyboards", "https://example.com/td/projects",
 				"https://example.com/td/for-organizations", "https://example.com/td/subscriptions/pricing",
 				"https://example.com/td/self-hosting",
 			},

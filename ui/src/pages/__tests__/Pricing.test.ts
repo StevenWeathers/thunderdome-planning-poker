@@ -21,6 +21,8 @@ vi.mock('../../config', async importOriginal => {
     FeatureMCP: true,
     FeatureProject: true,
     FeatureWiki: true,
+    AllowCsvImport: true,
+    AllowJiraImport: true,
     Subscription: subscription,
   };
 
@@ -36,6 +38,9 @@ describe('Pricing page', () => {
   afterEach(() => {
     delete flags.SubscriptionsEnabled;
     delete flags.FeatureDiagramPublicLinks;
+    delete flags.FeatureSprintReview;
+    delete flags.FeatureProject;
+    delete flags.AllowCsvImport;
     subscription.Individual.Enabled = true;
     subscription.Team.Enabled = true;
     subscription.Organization.Enabled = true;
@@ -49,6 +54,55 @@ describe('Pricing page', () => {
       .toBeInTheDocument();
     await expect.element(premiumItem('Attach files to wiki pages')).toBeInTheDocument();
     await expect.element(premiumItem('Import from Confluence')).toBeInTheDocument();
+  });
+
+  it('lists Sprint Reviews, with what is free and what is paid', async () => {
+    flags.FeatureSprintReview = true;
+    render(Pricing);
+
+    const reviews = page.getByRole('article', { name: 'Sprint Reviews' });
+    await expect
+      .element(reviews.getByText(/typed, taken from a sprint, picked from projects or imported from CSV/))
+      .toBeInTheDocument();
+    for (const text of [
+      'Import items from Jira',
+      'Create Jira issues from feedback',
+      'Publish the summary to Confluence or GitLab Wiki',
+      'over MCP',
+    ]) {
+      await expect.element(reviews.getByRole('listitem').filter({ hasText: text })).toHaveTextContent('Individual');
+    }
+    await expect.element(reviews.getByText('Publish the summary of a team’s review to its wiki')).toBeInTheDocument();
+  });
+
+  it('does not offer a sprint or projects as sources of items where Projects are off', async () => {
+    flags.FeatureSprintReview = true;
+    flags.FeatureProject = false;
+    render(Pricing);
+
+    const reviews = page.getByRole('article', { name: 'Sprint Reviews' });
+    await expect.element(reviews.getByText('Items typed or imported from CSV and Jira XML files')).toBeInTheDocument();
+    await expect.element(reviews.getByText('Action item follow-ups')).toBeInTheDocument();
+  });
+
+  it('promises no file import for Sprint Reviews where it is turned off', async () => {
+    flags.FeatureSprintReview = true;
+    flags.AllowCsvImport = false;
+    render(Pricing);
+
+    const reviews = page.getByRole('article', { name: 'Sprint Reviews' });
+    await expect
+      .element(reviews.getByText('Items typed, taken from a sprint or picked from projects'))
+      .toBeInTheDocument();
+    expect(reviews.element().textContent).not.toContain('CSV');
+  });
+
+  it('leaves Sprint Reviews out where they are off', async () => {
+    flags.FeatureSprintReview = false;
+    render(Pricing);
+
+    await expect.element(page.getByRole('article', { name: 'Story Mapping' })).toBeInTheDocument();
+    expect(page.getByText('Sprint Reviews', { exact: true }).query()).toBeNull();
   });
 
   it('lists diagrams, with public links and own templates as paid', async () => {

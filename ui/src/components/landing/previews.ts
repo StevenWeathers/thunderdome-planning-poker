@@ -55,6 +55,10 @@ export const previewStamps: Record<string, string> = {
   project_diagram: '20261224',
   sketchboard: '20261226',
   poker_affinity: '20261227',
+  sprint_review_create: '20261228',
+  sprint_review_present: '20261228',
+  sprint_review_follow_up: '20261228',
+  sprint_review_summary: '20261228',
   test_management_guide: '20261227',
   test_management_guide_tile: '20261227',
 };
