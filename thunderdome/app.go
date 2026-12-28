@@ -64,6 +64,7 @@ type AppConfig struct {
 	FeatureStoryImageImport       bool
 	FeatureProjectAttachments     bool
 	FeatureStoryboardAttachments  bool
+	FeatureRiskAttachments        bool
 	FeatureProjectWebhooks        bool
 	FeatureWiki                   bool
 	FeatureDiagram                bool

@@ -61,6 +61,7 @@
     wiki_file: $LL.storageKindWikiFile(),
     item_attachment: $LL.storageKindItemAttachment(),
     story_attachment: $LL.storageKindStoryAttachment(),
+    risk_attachment: $LL.storageKindRiskAttachment(),
     poker_image: $LL.storageKindPokerImage(),
     entity_logo: $LL.storageKindEntityLogo(),
     user_avatar: $LL.storageKindUserAvatar(),

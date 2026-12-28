@@ -194,7 +194,7 @@ func TestRoadmap(t *testing.T) {
 		r := create(projectScope, "Shared")
 		_, err := roadmaps.AddRoadmapItem(ctx, projectScope, r.ID, author, admin, thunderdome.RoadmapItemInput{ItemID: teamItem})
 		require.NoError(t, err)
-		_, err = roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, author,
+		_, err = roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, thunderdome.ItemViewer{UserID: author},
 			thunderdome.RoadmapUpdateInput{Health: thunderdome.RoadmapHealthAtRisk, Body: "late"})
 		require.NoError(t, err)
 
@@ -248,7 +248,7 @@ func TestRoadmap(t *testing.T) {
 			{Health: thunderdome.RoadmapHealthOnTrack, Body: "all well"},
 			{Health: thunderdome.RoadmapHealthAtRisk, Body: "slipping"},
 		} {
-			posted, err := roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, author, input)
+			posted, err := roadmaps.CreateRoadmapUpdate(ctx, projectScope, r.ID, thunderdome.ItemViewer{UserID: author}, input)
 			require.NoError(t, err)
 			assert.Equal(t, input.Body, posted.Body)
 		}
@@ -257,13 +257,13 @@ func TestRoadmap(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, thunderdome.RoadmapHealthAtRisk, got.Health)
 
-		updates, err := roadmaps.ListRoadmapUpdates(ctx, projectScope, r.ID)
+		updates, err := roadmaps.ListRoadmapUpdates(ctx, projectScope, r.ID, thunderdome.ItemViewer{UserID: author})
 		require.NoError(t, err)
 		require.Len(t, updates, 2)
 		assert.Equal(t, "slipping", updates[0].Body)
 		assert.NotEmpty(t, updates[0].AuthorName)
 
-		_, err = roadmaps.CreateRoadmapUpdate(ctx, teamScope, r.ID, author,
+		_, err = roadmaps.CreateRoadmapUpdate(ctx, teamScope, r.ID, thunderdome.ItemViewer{UserID: author},
 			thunderdome.RoadmapUpdateInput{Health: thunderdome.RoadmapHealthOnTrack})
 		assert.ErrorIs(t, err, thunderdome.ErrRoadmapNotFound)
 	})

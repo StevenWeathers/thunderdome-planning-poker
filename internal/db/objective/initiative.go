@@ -147,7 +147,7 @@ func (s *Service) ListInitiatives(ctx context.Context, scope thunderdome.Initiat
 	}
 
 	args := []any{viewerParam(viewer), ownerID}
-	where := inScope(column, "$2::uuid") + ` AND ` + readable("o", "$1")
+	where := inScope(column, "$2::uuid") + ` AND ` + Readable("o", "$1")
 	add := func(condition string, value any) {
 		args = append(args, value)
 		where += ` AND ` + fmt.Sprintf(condition, len(args))
@@ -183,7 +183,7 @@ func (s *Service) ListItemInitiatives(ctx context.Context, projectID string, ite
 	viewer thunderdome.ItemViewer,
 ) ([]*thunderdome.Initiative, error) {
 	initiatives, err := queryInitiatives(ctx, s.DB, "list item initiatives", selectInitiatives(
-		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
+		Readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.project_item it
 				WHERE it.id = $2 AND it.project_id = $3)
 			AND EXISTS (SELECT 1 FROM thunderdome.initiative_item l WHERE l.initiative_id = o.id
 				AND l.item_id IN (SELECT id FROM thunderdome.project_item WHERE id = $2
@@ -209,7 +209,7 @@ func getInitiative(ctx context.Context, q queryer, scope thunderdome.InitiativeS
 	}
 
 	i, err := scanInitiative(q.QueryRowContext(ctx,
-		selectInitiatives(`o.`+column+` = $2 AND o.id = $3 AND `+readable("o", "$1"), ``),
+		selectInitiatives(`o.`+column+` = $2 AND o.id = $3 AND `+Readable("o", "$1"), ``),
 		viewerParam(viewer), ownerID, initiativeID))
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, thunderdome.ErrInitiativeNotFound
@@ -236,7 +236,7 @@ func (s *Service) GetInitiative(ctx context.Context, scope thunderdome.Initiativ
 	detail := &thunderdome.InitiativeDetail{Initiative: *i, Items: make([]thunderdome.InitiativeItem, 0)}
 
 	objectives, err := queryObjectives(ctx, s.DB, "list initiative objectives", selectObjectives(
-		readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.objective_key_result k
+		Readable("o", "$1")+` AND EXISTS (SELECT 1 FROM thunderdome.objective_key_result k
 			JOIN thunderdome.objective_key_result_initiative l ON l.key_result_id = k.id
 			WHERE k.objective_id = o.id AND l.initiative_id = $2)`,
 		`ORDER BY o.period_start DESC, LOWER(o.title), o.id`), viewerParam(viewer), initiativeID)

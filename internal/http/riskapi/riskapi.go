@@ -46,6 +46,23 @@ type RiskDataSvc interface {
 	CreateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
 	UpdateRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string, input thunderdome.RiskLabelInput) (*thunderdome.RiskLabel, error)
 	DeleteRiskLabel(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, labelID string) error
+	ListRiskInitiatives(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+		riskID string) (*thunderdome.RiskInitiatives, error)
+	ListRiskInitiativeCandidates(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+		riskID string, search string) ([]*thunderdome.RiskInitiative, error)
+	LinkRiskInitiative(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+		initiativeID string) error
+	UnlinkRiskInitiative(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+		initiativeID string) error
+	ListRiskAttachments(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor,
+		riskID string) (*thunderdome.ItemAttachmentList, error)
+	CreateRiskAttachment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+		file thunderdome.ItemAttachmentFile, maxTotalBytes int64) (*thunderdome.ItemAttachment, error)
+	GetRiskAttachment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+		attachmentID string) (*thunderdome.ItemAttachment, []byte, error)
+	DeleteRiskAttachment(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string,
+		attachmentID string) error
+	ListRiskRatings(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, riskID string) ([]*thunderdome.RiskRating, error)
 	ImportRisks(ctx context.Context, scope thunderdome.RiskScope, actor thunderdome.RiskActor, rows []thunderdome.RiskImportRow) (*thunderdome.RiskImportResult, error)
 }
 
@@ -55,6 +72,11 @@ type Service struct {
 	Guard       *access.Guard
 	Logger      *otelzap.Logger
 	RiskDataSvc RiskDataSvc
+	// AttachmentsEnabled is whether files can be attached to risks
+	AttachmentsEnabled bool
+	// AttachmentMaxBytes is the largest one file may be, ProjectAttachmentsMaxBytes the most an owner's may be together
+	AttachmentMaxBytes         int64
+	ProjectAttachmentsMaxBytes int64
 	// projects is whether the instance has Projects, set as routes are registered
 	projects bool
 }
@@ -71,6 +93,13 @@ func (s *Service) failure(w http.ResponseWriter, r *http.Request, action string,
 		{thunderdome.ErrRiskForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
 		{thunderdome.ErrRiskMoveInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskItemInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrRiskLinkInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrAttachmentNotFound, http.StatusNotFound, web.ENOTFOUND},
+		{thunderdome.ErrAttachmentInvalid, http.StatusBadRequest, web.EINVALID},
+		{thunderdome.ErrAttachmentTooLarge, http.StatusRequestEntityTooLarge, web.EINVALID},
+		{thunderdome.ErrAttachmentQuotaReached, http.StatusConflict, web.ECONFLICT},
+		{thunderdome.ErrAttachmentForbidden, http.StatusForbidden, web.EUNAUTHORIZED},
+		{thunderdome.ErrAttachmentsUnavailable, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrRiskLimitReached, http.StatusConflict, web.ECONFLICT},
 		{thunderdome.ErrRiskOriginInvalid, http.StatusBadRequest, web.EINVALID},
 		{thunderdome.ErrRiskLabelNotFound, http.StatusNotFound, web.ENOTFOUND},

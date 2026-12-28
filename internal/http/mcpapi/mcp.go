@@ -338,6 +338,9 @@ func (c *mcpCaller) mcpServer() *mcp.Server {
 	if c.config.FeatureWiki {
 		c.addWikiTools(server)
 	}
+	if c.config.FeatureRisks {
+		c.addRiskTools(server)
+	}
 	if linksOn(c.config) {
 		c.addLinkTools(server)
 	}

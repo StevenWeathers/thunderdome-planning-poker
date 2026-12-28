@@ -670,6 +670,21 @@ It doesn't need `feature.project`.
   removes its files in the background, about an hour later.
 - **`migrate-images` moves them too,** between a directory and a bucket.
 
+#### Risk attachments
+
+Files can also be attached to risks, with the same types, checks and limits, **only while `feature.risk_attachments`
+is `true` (it is `false` by default), `feature.risks` is on and `storage.backend` is `filesystem` or `s3`**. It doesn't
+need `feature.project`.
+
+- **`config.attachment_max_mb` is the largest file, and `config.project_attachments_max_mb` the most** the files of the
+  risks of one organization, department or team may take up together. A Project's risk files share its room with those
+  of its work items and wiki.
+- **With `config.subscriptions_enabled`, attaching needs a subscription** of the organization, team or Project that the
+  risk is registered with. Without one, files already attached can still be downloaded and removed.
+- **Those who can view a risk can open its files.** Deleting a risk removes its files in the background, about an hour
+  later.
+- **`migrate-images` moves them too,** between a directory and a bucket.
+
 ## Running more than one instance
 
 Games, retrospectives, storyboards, check-ins and the live views of projects and wikis keep their open rooms in the memory of
@@ -805,6 +820,7 @@ needs.
 | `feature.diagram`                       | FEATURE_DIAGRAM                       | Give organizations, departments, teams and projects diagrams. A project's also needs `feature.project`        | true    |
 | `feature.sketchboard`                   | FEATURE_SKETCHBOARD                   | Give organizations, departments, teams and projects sketchboards. A project's also needs `feature.project`      | true    |
 | `feature.risks`                         | FEATURE_RISKS                         | Give organizations, departments, teams and projects risk registers. A project's also needs `feature.project` | true    |
+| `feature.risk_attachments`              | FEATURE_RISK_ATTACHMENTS              | Allow files to be attached to risks. Needs `feature.risks`, a `filesystem` or `s3` [file storage](#file-storage), and a subscription of the risk's owner when subscriptions are on, see [Risk attachments](#risk-attachments) | false |
 | `feature.wiki`                          | FEATURE_WIKI                          | Give organizations, departments, teams and projects a wiki. A project's also needs `feature.project` | true |
 | `feature.storyboard_public_links`       | FEATURE_STORYBOARD_PUBLIC_LINKS       | Let facilitators give a storyboard a view only link that anyone who has it reads without signing in. Needs `feature.storyboard`. Turning it off stops every link | true |
 | `feature.sketchboard_public_links`      | FEATURE_SKETCHBOARD_PUBLIC_LINKS      | Let admins give a sketchboard a view only link that anyone who has it reads without signing in. Needs `feature.sketchboard`. Turning it off stops every link | true |
@@ -898,6 +914,7 @@ Which tools there are follows the features that are on:
 | `get_project_report` (velocity, cycle time, card ages, work summary, epic timeline, sprint report, sprint burndown, forecast, tech debt, incidents, traceability, dependencies) | `feature.project` |
 | `get_objectives` (with key results), `get_initiatives`, `get_services` (the service catalog), `get_incident` (with its timeline and actions) | `feature.project` |
 | `list_sketchboards` (with a search), `get_sketchboard` (what is on the board now, without pen points, or styling other than color and dashes, a large board in parts), both read only | `feature.sketchboard` |
+| `list_risks`, `get_risk`, `add_risk`, `update_risk`, `close_risk`, `reopen_risk` (the risk register, with the same permissions as the app)                     | `feature.risks`       |
 | `list_poker_games`, `get_poker_game`                                                                           | `feature.poker`       |
 | `list_retros`, `get_retro`                                                                                     | `feature.retro`       |
 | `list_sprint_reviews`, `get_sprint_review`                                                                     | `feature.sprint_review` |

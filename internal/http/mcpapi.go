@@ -9,6 +9,7 @@ func (s *Service) mcpConfig() *mcpapi.Config {
 		FeatureDiagram:       s.Config.FeatureDiagram,
 		FeatureSketchboard:   s.Config.FeatureSketchboard,
 		FeatureWiki:          s.Config.FeatureWiki,
+		FeatureRisks:         s.Config.FeatureRisks,
 		FeaturePoker:         s.Config.FeaturePoker,
 		FeatureRetro:         s.Config.FeatureRetro,
 		FeatureSprintReview:  s.Config.FeatureSprintReview,

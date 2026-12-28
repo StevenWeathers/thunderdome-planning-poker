@@ -17,6 +17,7 @@ type Config struct {
 	FeatureDiagram       bool
 	FeatureSketchboard   bool
 	FeatureWiki          bool
+	FeatureRisks         bool
 	FeaturePoker         bool
 	FeatureRetro         bool
 	FeatureSprintReview  bool
