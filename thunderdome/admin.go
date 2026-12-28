@@ -24,6 +24,11 @@ type ApplicationStats struct {
 	ActiveRetroUserCount                 int `json:"activeRetroUserCount"`
 	RetroItemCount                       int `json:"retroItemCount"`
 	RetroActionCount                     int `json:"retroActionCount"`
+	SprintReviewCount                    int `json:"sprintReviewCount"`
+	ActiveSprintReviewCount              int `json:"activeSprintReviewCount"`
+	ActiveSprintReviewUserCount          int `json:"activeSprintReviewUserCount"`
+	SprintReviewItemCount                int `json:"sprintReviewItemCount"`
+	SprintReviewFeedbackCount            int `json:"sprintReviewFeedbackCount"`
 	StoryboardCount                      int `json:"storyboardCount"`
 	ActiveStoryboardCount                int `json:"activeStoryboardCount"`
 	ActiveStoryboardUserCount            int `json:"activeStoryboardUserCount"`
@@ -139,6 +144,7 @@ var DailyStatMetrics = []string{
 	"projects_total", "projects_new",
 	"games_total", "games_new",
 	"retros_total", "retros_new",
+	"sprint_reviews_total", "sprint_reviews_new",
 	"storyboards_total", "storyboards_new",
 	"work_items_total", "work_items_new",
 	"wiki_pages_total", "wiki_pages_new",

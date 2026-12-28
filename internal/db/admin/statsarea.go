@@ -110,6 +110,11 @@ var areaCounts = map[string][]statCount{
 		{"organizationRetroTemplateCount", `SELECT COUNT(*) FROM thunderdome.retro_template WHERE organization_id IS NOT NULL`},
 		{"teamRetroTemplateCount", `SELECT COUNT(*) FROM thunderdome.retro_template WHERE team_id IS NOT NULL`},
 	},
+	thunderdome.AdminStatsAreaSprintReviews: {
+		{"sprintReviewCount", `SELECT COUNT(*) FROM thunderdome.sprint_review`},
+		{"sprintReviewItemCount", `SELECT COUNT(*) FROM thunderdome.sprint_review_item`},
+		{"sprintReviewFeedbackCount", `SELECT COUNT(*) FROM thunderdome.sprint_review_feedback`},
+	},
 	thunderdome.AdminStatsAreaStoryboards: {
 		{"storyboardCount", `SELECT COUNT(*) FROM thunderdome.storyboard`},
 		{"storyboardGoalCount", `SELECT COUNT(*) FROM thunderdome.storyboard_goal`},
@@ -194,6 +199,9 @@ type activeFeature struct {
 var activeFeatures = map[string]activeFeature{
 	thunderdome.AdminStatsAreaPoker:  {"poker_user", "poker_id", "activeBattleCount", "activeBattleUserCount"},
 	thunderdome.AdminStatsAreaRetros: {"retro_user", "retro_id", "activeRetroCount", "activeRetroUserCount"},
+	thunderdome.AdminStatsAreaSprintReviews: {
+		"sprint_review_user", "sprint_review_id", "activeSprintReviewCount", "activeSprintReviewUserCount",
+	},
 	thunderdome.AdminStatsAreaStoryboards: {
 		"storyboard_user", "storyboard_id", "activeStoryboardCount", "activeStoryboardUserCount",
 	},
@@ -305,9 +313,10 @@ func (d *Service) StatsOverview(ctx context.Context) (*thunderdome.AdminStatsOve
 	}
 
 	for area, active := range map[string]*thunderdome.ActiveSessions{
-		thunderdome.AdminStatsAreaPoker:       &overview.Active.Poker,
-		thunderdome.AdminStatsAreaRetros:      &overview.Active.Retro,
-		thunderdome.AdminStatsAreaStoryboards: &overview.Active.Storyboard,
+		thunderdome.AdminStatsAreaPoker:         &overview.Active.Poker,
+		thunderdome.AdminStatsAreaRetros:        &overview.Active.Retro,
+		thunderdome.AdminStatsAreaSprintReviews: &overview.Active.SprintReview,
+		thunderdome.AdminStatsAreaStoryboards:   &overview.Active.Storyboard,
 	} {
 		if *active, err = d.activeSessions(ctx, activeFeatures[area]); err != nil {
 			return nil, err

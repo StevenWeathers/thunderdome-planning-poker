@@ -21,8 +21,16 @@
 
   let { xfetch, router, notifications }: Props = $props();
 
-  const { AllowGuests, OrganizationsEnabled, FeaturePoker, FeatureRetro, FeatureStoryboard, FeatureProject, FeatureWiki } =
-    AppConfig;
+  const {
+    AllowGuests,
+    OrganizationsEnabled,
+    FeaturePoker,
+    FeatureRetro,
+    FeatureSprintReview,
+    FeatureStoryboard,
+    FeatureProject,
+    FeatureWiki,
+  } = AppConfig;
   const ranges = [30, 90, 365];
   // fewer days than this with anything known of them make no trend
   const fewestDays = 2;
@@ -61,6 +69,7 @@
         { metric: 'work_items_new', title: $LL.adminTrendsNewWorkItems(), enabled: FeatureProject },
         { metric: 'games_new', title: $LL.adminTrendsNewGames(), enabled: FeaturePoker },
         { metric: 'retros_new', title: $LL.adminTrendsNewRetros(), enabled: FeatureRetro },
+        { metric: 'sprint_reviews_new', title: $LL.adminTrendsNewSprintReviews(), enabled: FeatureSprintReview },
         { metric: 'diagrams_new', title: $LL.adminTrendsNewDiagrams(), enabled: FeatureProject },
         { metric: 'diagrams_total', title: $LL.adminTrendsTotalDiagrams(), enabled: FeatureProject },
         { metric: 'sketchboards_new', title: $LL.adminTrendsNewSketchboards(), enabled: AppConfig.FeatureSketchboard },

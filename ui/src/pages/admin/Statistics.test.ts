@@ -4,6 +4,7 @@ import { page } from 'vitest/browser';
 
 import Statistics from './Statistics.svelte';
 import { user } from '../../stores';
+import { AppConfig } from '../../config';
 
 vi.mock('../../config', async importOriginal => {
   const config = await importOriginal<typeof import('../../config')>();
@@ -14,6 +15,7 @@ vi.mock('../../config', async importOriginal => {
       OrganizationsEnabled: true,
       FeaturePoker: true,
       FeatureRetro: true,
+      FeatureSprintReview: true,
       FeatureStoryboard: false,
       FeatureProject: true,
       FeatureHealthCheck: true,
@@ -33,6 +35,16 @@ const areas: Record<string, unknown> = {
     breakdowns: { integrationConnectionsByProvider: { jira_cloud: 2 } },
   },
   retros: { counts: { retroCount: 42 }, breakdowns: {} },
+  'sprint-reviews': {
+    counts: {
+      sprintReviewCount: 11,
+      activeSprintReviewCount: 2,
+      activeSprintReviewUserCount: 4,
+      sprintReviewItemCount: 31,
+      sprintReviewFeedbackCount: 57,
+    },
+    breakdowns: {},
+  },
   poker: { counts: { liveBattleCount: 12, asyncBattleCount: 3 }, breakdowns: {} },
 };
 
@@ -76,6 +88,26 @@ describe('Admin statistics page', () => {
     await expect.element(stat('retroCount')).toBeVisible();
 
     expect(xfetch.mock.calls.filter(([url]) => url === '/api/admin/stats/retros')).toHaveLength(1);
+  });
+
+  it('shows the Sprint Review counts', async () => {
+    setup();
+
+    await section('Sprint Reviews').click();
+    await expect.element(stat('sprintReviewCount')).toHaveTextContent(/Sprint Reviews\s*11/);
+    await expect.element(stat('activeSprintReviewCount')).toHaveTextContent(/Active Sprint Reviews\s*2/);
+    await expect.element(stat('activeSprintReviewUserCount')).toHaveTextContent(/Active Sprint Review Users\s*4/);
+    await expect.element(stat('sprintReviewItemCount')).toHaveTextContent(/Sprint Review Items\s*31/);
+    await expect.element(stat('sprintReviewFeedbackCount')).toHaveTextContent(/Sprint Review Feedback\s*57/);
+  });
+
+  it('has no Sprint Reviews section when they are off', async () => {
+    AppConfig.FeatureSprintReview = false;
+    setup();
+
+    await expect.element(section('Retrospectives')).toBeVisible();
+    expect(section('Sprint Reviews').query()).toBeNull();
+    AppConfig.FeatureSprintReview = true;
   });
 
   it('shows breakdowns and sizes', async () => {

@@ -52,6 +52,7 @@ func seedDailyStatRecords(t *testing.T, d *db.Service) {
 	insertID(t, d, `INSERT INTO thunderdome.poker (name) VALUES ('game') RETURNING id`)
 	insertID(t, d, `INSERT INTO thunderdome.retro (name, owner_id) VALUES ('retro', $1) RETURNING id`, userID)
 	insertID(t, d, `INSERT INTO thunderdome.storyboard (name, owner_id) VALUES ('board', $1) RETURNING id`, userID)
+	insertID(t, d, `INSERT INTO thunderdome.sprint_review (name, owner_id) VALUES ('review', $1) RETURNING id`, userID)
 	insertID(t, d, `INSERT INTO thunderdome.project_item (project_id, item_key, rank, status_id, title, type_id, created_by)
 		VALUES ($1, 'DAY-1', '1', (SELECT id FROM thunderdome.item_status LIMIT 1), 'item',
 		(SELECT id FROM thunderdome.item_type WHERE type_key = 'bug' AND organization_id IS NULL), $2) RETURNING id`,
@@ -64,10 +65,10 @@ func seedDailyStatRecords(t *testing.T, d *db.Service) {
 }
 
 var dailyStatKinds = []string{"users_registered", "users_guest", "organizations", "teams", "projects", "games",
-	"retros", "storyboards", "work_items", "wiki_pages", "diagrams"}
+	"retros", "storyboards", "work_items", "wiki_pages", "diagrams", "sprint_reviews"}
 
-// diagrams came after the days before recording were filled in, so none of those count them
-var backfilledStatKinds = dailyStatKinds[:len(dailyStatKinds)-1]
+// diagrams and Sprint Reviews came after the days before recording were filled in, so none of those count them
+var backfilledStatKinds = dailyStatKinds[:len(dailyStatKinds)-2]
 
 func TestRecordDailyStats(t *testing.T) {
 	d := testDB(t)
