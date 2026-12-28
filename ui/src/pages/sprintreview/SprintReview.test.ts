@@ -90,15 +90,27 @@ describe('SprintReview', () => {
     await expect.element(page.getByText('half a thought')).toBeVisible();
   };
 
-  it('keeps what is being typed when the facilitator moves everyone on', async () => {
+  it.each([
+    ['another item', 'b', /^b /],
+    ['the whole review', '', /^Feedback on the whole review/],
+  ])('keeps someone writing on their item when %s is presented', async (_, next, entry) => {
     const present = setup('a', { a: 'pending', b: 'pending' });
     await startTyping();
 
-    present('b');
-    await expect.element(page.getByText('half a thought')).not.toBeVisible();
-    await page.getByRole('button', { name: /^a / }).click();
+    present(next);
 
     await expect.element(page.getByText('half a thought')).toBeVisible();
+    await expect.element(page.getByRole('button', { name: entry })).toHaveTextContent('Presenting now');
+    await page.getByRole('button', { name: entry }).click();
+    await expect.element(page.getByText('half a thought')).not.toBeVisible();
+  });
+
+  it('moves someone who is not writing', async () => {
+    const present = setup('a', { a: 'pending', b: 'pending' });
+
+    present('b');
+
+    await expect.element(page.getByRole('heading', { level: 2, name: 'b' })).toBeVisible();
   });
 
   it('keeps what is being typed on the whole review while items are looked at', async () => {

@@ -185,8 +185,9 @@
       </li>
       <li>
         <strong>Collect feedback</strong> on an item, or on the review as a whole, which comes after the items. It shows
-        right away with the person's name, takes replies and reactions, and can @mention others. What you are typing stays
-        with its item if you, or the facilitator, move to another, as long as the page stays open.
+        right away with the person's name, takes replies and reactions, and can @mention others. Anyone writing
+        a comment isn't moved when the facilitator moves on: they choose the item marked Presenting now when they are
+        ready. What is typed stays with its item as long as the page stays open.
       </li>
       <li><strong>Take notes</strong> that everyone can read and facilitators write.</li>
     </ul>
