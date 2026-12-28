@@ -20,6 +20,8 @@ const pt: Translation = {
   active: 'Ativo(a)',
   activeRetros: 'Retros ativas',
   activeRetroUsers: 'Usuários ativos da Retro',
+  activeSprintReviews: 'Sprint Reviews ativas',
+  activeSprintReviewUsers: 'Usuários ativos de Sprint Review',
   activeStoryboards: 'Storyboards ativos',
   activeStoryboardUsers: 'Usuários ativos do Storyboard',
   addComment: 'Adicionar comentário',
@@ -53,6 +55,7 @@ const pt: Translation = {
   adminTrendsNewWorkItems: 'Novos itens de trabalho',
   adminTrendsNewGames: 'Novos jogos',
   adminTrendsNewRetros: 'Novas retrospectivas',
+  adminTrendsNewSprintReviews: 'Novas Sprint Reviews',
   adminTrendsNewStoryboards: 'Novos storyboards',
   adminTrendsNewWikiPages: 'Novas páginas wiki',
   adminTrendsNewDiagrams: 'Novos diagramas',
@@ -3449,6 +3452,7 @@ const pt: Translation = {
   sprintReviewNoItems: 'Ainda não há itens.',
   sprintReviewPresenting: 'Em apresentação',
   sprintReviewPresent: 'Apresentar este item',
+  sprintReviewMarkPresented: 'Marcar como apresentado',
   sprintReviewBackToCurrent: 'Ir para o item em apresentação',
   sprintReviewShown: 'Mostrado',
   sprintReviewSkipped: 'Ignorado',
@@ -6207,6 +6211,8 @@ const pt: Translation = {
   adminStatWorkingAgreements: 'Acordos de trabalho',
   adminStatAvailabilityEntries: 'Entradas de disponibilidade',
   adminStatFeedbackPosts: 'Publicações de feedback',
+  adminStatSprintReviewItems: 'Itens de Sprint Review',
+  adminStatSprintReviewFeedback: 'Feedback de Sprint Review',
   adminStatIncidents: 'Incidentes',
   adminStatProjectWebhooks: 'Webhooks de projeto',
   adminStatCodeWebhooks: 'Webhooks de código',
@@ -9170,6 +9176,103 @@ const pt: Translation = {
   projectWebhookEventTestRunClosed: 'Execução de testes encerrada',
   projectWebhookEventTestResultRecorded: 'Resultado de teste registrado',
   testCaseInClosedRun: 'Uma execução encerrada inclui este caso, por isso ele é mantido. Arquive-o',
+  appSubtitleReviews: 'Planning Poker, retrospectivas, Sprint Reviews e Story Mapping de código aberto',
+  paidPlansNote: ' (planos pagos)',
+  sprintReviewLandingHeroTitle: 'Sprint Reviews em que os stakeholders participam',
+  sprintReviewLandingHeroSubtitle:
+    'Mostre o que a equipe concluiu, ouça opiniões enquanto ainda podem mudar o que vem a seguir e saia com os encaminhamentos anotados.',
+  sprintReviewLandingPrimary: 'Criar uma Sprint Review',
+  sprintReviewLandingSecondary: 'Veja como funciona',
+  sprintReviewLandingHighlightFree: 'Grátis para realizar',
+  sprintReviewLandingHighlightLink: 'Entrada por link',
+  sprintReviewLandingHighlightOpen: 'Código aberto',
+  sprintReviewLandingCreateTitle: 'Comece pelo que foi concluído',
+  sprintReviewLandingCreateDescription: 'Monte a revisão em um minuto, onde quer que o trabalho esteja registrado.',
+  sprintReviewLandingFromSprint: '<strong>De um sprint:</strong> escolha o sprint e os itens concluídos são copiados',
+  sprintReviewLandingFromProjects:
+    '<strong>Dos seus projetos:</strong> adicione itens de qualquer projeto que você possa abrir',
+  sprintReviewLandingTyped:
+    '<strong>Digitados ou importados:</strong> um título por linha, ou importe arquivos CSV e XML do Jira com a revisão aberta',
+  sprintReviewLandingFromTools:
+    '<strong>De ferramentas conectadas:</strong> importe issues do Jira, GitHub, GitLab, Linear ou Forgejo, cada uma com link para o original',
+  sprintReviewLandingCreateAlt: 'O formulário para criar uma Sprint Review',
+  sprintReviewLandingPresentTitle: 'Apresente ao vivo',
+  sprintReviewLandingPresentDescription: 'Um item de cada vez, com todos na mesma página, na sala ou não.',
+  sprintReviewLandingJoin: '<strong>Entrada por link:</strong> compartilhe o link, com código de acesso se quiser',
+  sprintReviewLandingGuests: '<strong>Convidados bem-vindos:</strong> stakeholders sem conta entram como convidados',
+  sprintReviewLandingPresenting:
+    '<strong>Apresente cada item:</strong> com apresentador e tempo limite, e todos acompanham',
+  sprintReviewLandingFeedback:
+    '<strong>Feedback ao vivo:</strong> os comentários aparecem na hora, com nomes e @menções',
+  sprintReviewLandingNotes: '<strong>Anotações e presença:</strong> anote durante a reunião e veja quem participou',
+  sprintReviewLandingPresentAlt: 'Uma Sprint Review apresentando um item, com feedback',
+  sprintReviewLandingFollowUpTitle: 'Transforme feedback em trabalho',
+  sprintReviewLandingFollowUpDescription: 'O que as pessoas dizem só ajuda se algo acontecer depois.',
+  sprintReviewLandingActions:
+    '<strong>Ações:</strong> crie uma para a equipe a partir de um feedback, com responsáveis e prazo',
+  sprintReviewLandingWorkItems: '<strong>Itens de trabalho:</strong> leve o feedback direto ao backlog de um projeto',
+  sprintReviewLandingJiraIssues: '<strong>Issues do Jira:</strong> crie uma issue do Jira a partir de um feedback',
+  sprintReviewLandingLater: '<strong>Também depois:</strong> encaminhe o feedback após a revisão concluída',
+  sprintReviewLandingFollowUpAlt: 'Feedback de um item com os encaminhamentos criados a partir dele',
+  sprintReviewLandingSummaryTitle: 'Guarde o que foi dito',
+  sprintReviewLandingSummaryDescription: 'Conclua a revisão e guarde um resumo para quem não participou.',
+  sprintReviewLandingSummaryReadOnly:
+    '<strong>Resumo somente leitura:</strong> itens, apresentadores, feedback, anotações, ações e participantes',
+  sprintReviewLandingSummaryEmail: '<strong>Por e-mail:</strong> participantes cadastrados recebem o resumo',
+  sprintReviewLandingSummaryWiki:
+    '<strong>Publique na wiki da equipe:</strong> as revisões de uma equipe onde ela registra',
+  sprintReviewLandingSummaryElsewhere:
+    '<strong>Publique em outro lugar:</strong> adicione o resumo ao Confluence ou GitLab Wiki como nova página',
+  sprintReviewLandingSummaryAlt: 'O resumo de uma Sprint Review concluída',
+  sprintReviewLandingCtaTitle: 'Prontos para a próxima revisão?',
+  sprintReviewLandingCtaDescription: 'Crie uma conta grátis e mostre as novidades aos stakeholders.',
+  sprintReviewLandingCtaSignIn: 'Entre para continuar',
+  landingHeroSubtitleReviews:
+    'Transforme cerimônias ágeis que desperdiçam tempo em momentos que unem a equipe. Ferramentas para Planning Poker, retrospectivas, Sprint Reviews e Story Mapping funcionarem remota ou presencialmente.',
+  landingMcpCeremoniesReviews:
+    '<strong>As cerimônias ficam com o time:</strong> partidas de Planning Poker, retrospectivas, Sprint Reviews, storyboards, check-ins e health checks podem ser lidos, mas votos e feedback são das pessoas',
+  landingSprintReviewSummary: 'Mostre o que foi concluído e colha feedback ao vivo.',
+  landingSprintReviewTitle: 'Sprint Reviews que mudam o backlog',
+  landingSprintReviewDescription:
+    'Mostre aos stakeholders o que já é real e ouça o que deve vir depois, enquanto há tempo de agir.',
+  landingSprintReviewItemsProjects:
+    '<strong>Traga o que foi concluído:</strong> de um sprint ou projeto, digitado ou importado',
+  landingSprintReviewItems: '<strong>Traga o que foi concluído:</strong> digitado ou importado',
+  landingSprintReviewPresent:
+    '<strong>Apresentem juntos:</strong> todos entram pelo link e avançam quando cada item é marcado como apresentado',
+  landingSprintReviewFollowUpProjects: '<strong>Dê seguimento:</strong> o feedback vira ações ou itens no backlog',
+  landingSprintReviewFollowUp: '<strong>Dê seguimento:</strong> o feedback vira ações para a equipe',
+  landingSprintReviewKeepWiki:
+    '<strong>Um resumo para guardar:</strong> enviado por e-mail aos participantes cadastrados e, na revisão de uma equipe, publicado na wiki dela',
+  landingSprintReviewKeep: '<strong>Um resumo para guardar:</strong> enviado por e-mail aos participantes cadastrados',
+  landingSprintReviewLearnMore: 'Saiba mais sobre Sprint Reviews',
+  landingSprintReviewOpen: 'Abrir Sprint Reviews',
+  pricingSprintReviewSummary: 'Mostre o que foi concluído aos stakeholders e colha o feedback.',
+  pricingSprintReviewFreeLive: 'Sprint Reviews ao vivo com apresentação, tempos, feedback e anotações',
+  pricingSprintReviewFreeJoinGuests: 'Entrada por link, inclusive como convidado',
+  pricingSprintReviewFreeJoin: 'Entrada por link',
+  pricingSprintReviewFreeItemsProjects:
+    'Itens digitados, trazidos de um sprint, escolhidos de projetos ou importados de arquivos CSV e XML do Jira',
+  pricingSprintReviewFreeItems: 'Itens digitados ou importados de arquivos CSV e XML do Jira',
+  pricingSprintReviewFreeFollowUpsProjects: 'Encaminhamentos em ações e itens de trabalho',
+  pricingSprintReviewFreeFollowUps: 'Encaminhamentos em ações',
+  pricingSprintReviewFreeEmail: 'Resumo por e-mail aos participantes cadastrados',
+  pricingSprintReviewFreeWiki: 'Publicar na wiki da equipe o resumo de uma revisão dela',
+  pricingSprintReviewPremiumImport: 'Importar itens do Jira, GitHub, GitLab, Linear ou Forgejo',
+  pricingSprintReviewPremiumJira: 'Criar issues do Jira a partir do feedback',
+  pricingSprintReviewPremiumPublish: 'Publicar o resumo no Confluence ou GitLab Wiki',
+  pricingSprintReviewPremiumMcp: 'Ler Sprint Reviews pelo seu agente de IA via MCP',
+  pricingSprintReviewWhy:
+    'Fazer revisões é grátis. Assine para trazer itens das ferramentas da equipe e devolver a elas o que ouvir.',
+  sprintReviewLandingTypedOnly: '<strong>Digitados:</strong> um título por linha',
+  pricingSprintReviewFreeItemsProjectsNoFiles: 'Itens digitados, trazidos de um sprint ou escolhidos de projetos',
+  pricingSprintReviewFreeItemsNoFiles: 'Itens digitados à mão',
+  landingProjectsCeremoniesReviews:
+    '<strong>Cerimônias conectadas:</strong> estime itens no Planning Poker e vincule retrospectivas, Sprint Reviews e storyboards',
+  sprintReviewLandingMoveOn:
+    '<strong>Avance com um clique:</strong> “Marcar como apresentado” leva quem acompanha ao próximo item ainda não mostrado',
+  sprintReviewLandingKeepWriting:
+    '<strong>Ninguém é interrompido:</strong> quem está escrevendo um comentário fica onde está até querer seguir',
 };
 
 export default pt;

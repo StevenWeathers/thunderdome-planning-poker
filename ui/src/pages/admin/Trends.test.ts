@@ -17,6 +17,7 @@ vi.mock('../../config', async importOriginal => {
       OrganizationsEnabled: true,
       FeaturePoker: true,
       FeatureRetro: false,
+      FeatureSprintReview: true,
       FeatureStoryboard: true,
       FeatureProject: false,
       FeatureWiki: false,
@@ -72,6 +73,7 @@ describe('Admin trends page', () => {
       'organizations_new',
       'teams_new',
       'games_new',
+      'sprint_reviews_new',
       'storyboards_new',
     ]);
 
@@ -134,6 +136,21 @@ describe('Admin trends page', () => {
     const chart = page.getByTestId('trend-signups').element();
     expect(chart.querySelectorAll('polyline[stroke-dasharray]').length).toBeGreaterThan(0);
     expect(chart.querySelectorAll('[data-estimated="true"]').length).toBeGreaterThan(0);
+  });
+
+  it('charts new Sprint Reviews when they are on', async () => {
+    setup();
+    await expect.element(page.getByRole('img', { name: 'New Sprint Reviews' })).toBeInTheDocument();
+  });
+
+  it('asks nothing of Sprint Reviews when they are off', async () => {
+    AppConfig.FeatureSprintReview = false;
+    const { xfetch } = setup();
+    await expect.element(page.getByTestId('trend-signups')).toBeInTheDocument();
+
+    expect(lastQuery(xfetch).get('metrics')).not.toContain('sprint_reviews_new');
+    expect(page.getByRole('img', { name: 'New Sprint Reviews' }).query()).toBeNull();
+    AppConfig.FeatureSprintReview = true;
   });
 
   it('leaves guests out when they are not allowed', async () => {

@@ -14,7 +14,12 @@ export interface StatsOverview {
   projectCount: number;
   activeSubscriptionCount: number;
   openSupportTicketCount: number;
-  active: { poker: ActiveSessions; retro: ActiveSessions; storyboard: ActiveSessions };
+  active: {
+    poker: ActiveSessions;
+    retro: ActiveSessions;
+    sprintReview: ActiveSessions;
+    storyboard: ActiveSessions;
+  };
 }
 
 /** one of what the dashboard reads: null until it answers */

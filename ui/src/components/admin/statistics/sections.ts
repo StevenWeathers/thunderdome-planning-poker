@@ -175,6 +175,22 @@ export function statisticSections(LL: TranslationFunctions, config: typeof AppCo
       ],
     },
     {
+      area: 'sprint-reviews',
+      title: LL.sprintReviews(),
+      enabled: config.FeatureSprintReview,
+      groups: [
+        {
+          stats: [
+            { key: 'sprintReviewCount', label: LL.sprintReviews() },
+            { key: 'sprintReviewItemCount', label: LL.adminStatSprintReviewItems() },
+            { key: 'sprintReviewFeedbackCount', label: LL.adminStatSprintReviewFeedback() },
+            { key: 'activeSprintReviewCount', label: LL.activeSprintReviews() },
+            { key: 'activeSprintReviewUserCount', label: LL.activeSprintReviewUsers() },
+          ],
+        },
+      ],
+    },
+    {
       area: 'storyboards',
       title: LL.storyboards(),
       enabled: config.FeatureStoryboard,

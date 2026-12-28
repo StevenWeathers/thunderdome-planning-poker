@@ -20,6 +20,7 @@
     Settings,
     Shapes,
     PenTool,
+    Presentation,
     ShieldCheck,
     Sparkles,
     Sprout,
@@ -49,6 +50,10 @@
     RepoURL,
     SubscriptionsEnabled,
     FeatureHealthCheck,
+    FeatureSprintReview,
+    AllowGuests,
+    AllowCsvImport,
+    AllowJiraImport,
     FeatureProject,
     FeatureProjectWebhooks,
     FeatureWiki,
@@ -60,6 +65,17 @@
   } = AppConfig;
 
   type Tier = 'individual' | 'team' | 'organization';
+
+  // where Sprint Review items come from: files are only spoken of where both kinds can be imported
+  function sprintReviewItems() {
+    if (AllowCsvImport && AllowJiraImport) {
+      return FeatureProject ? $LL.pricingSprintReviewFreeItemsProjects() : $LL.pricingSprintReviewFreeItems();
+    }
+
+    return FeatureProject
+      ? $LL.pricingSprintReviewFreeItemsProjectsNoFiles()
+      : $LL.pricingSprintReviewFreeItemsNoFiles();
+  }
 
   interface FreeItem {
     text: string;
@@ -156,6 +172,35 @@
       ],
       why: "Run retros in your team's own format, and get the action items into the tools where they actually get done.",
     },
+    ...(FeatureSprintReview
+      ? [
+          {
+            id: 'sprint-review',
+            icon: Presentation,
+            name: $LL.sprintReviews(),
+            summary: $LL.pricingSprintReviewSummary(),
+            free: [
+              { text: $LL.pricingSprintReviewFreeLive() },
+              { text: AllowGuests ? $LL.pricingSprintReviewFreeJoinGuests() : $LL.pricingSprintReviewFreeJoin() },
+              { text: sprintReviewItems() },
+              {
+                text: FeatureProject
+                  ? $LL.pricingSprintReviewFreeFollowUpsProjects()
+                  : $LL.pricingSprintReviewFreeFollowUps(),
+              },
+              { text: $LL.pricingSprintReviewFreeEmail() },
+              ...(FeatureWiki ? [{ text: $LL.pricingSprintReviewFreeWiki() }] : []),
+            ],
+            premium: [
+              { text: $LL.pricingSprintReviewPremiumImport(), tier: 'individual' as Tier },
+              { text: $LL.pricingSprintReviewPremiumJira(), tier: 'individual' as Tier },
+              { text: $LL.pricingSprintReviewPremiumPublish(), tier: 'individual' as Tier },
+              ...(FeatureMCP ? [{ text: $LL.pricingSprintReviewPremiumMcp(), tier: 'individual' as Tier }] : []),
+            ],
+            why: $LL.pricingSprintReviewWhy(),
+          },
+        ]
+      : []),
     {
       id: 'storyboard',
       icon: MapIcon,
@@ -482,6 +527,9 @@
         <ul class="space-y-4">
           {@render planItem(Target, 'Planning Poker', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {@render planItem(RefreshCw, 'Sprint Retrospectives', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {#if FeatureSprintReview}
+            {@render planItem(Presentation, $LL.sprintReviews(), 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
+          {/if}
           {@render planItem(MapIcon, 'Story Mapping', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {@render planItem(CalendarCheck, 'Async Daily Stand-ups', 'bg-purple-100 text-purple-600 dark:bg-purple-800 dark:text-purple-300')}
           {#if FeatureProject}

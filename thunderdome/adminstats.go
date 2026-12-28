@@ -11,6 +11,7 @@ const (
 	AdminStatsAreaOrganizations = "organizations"
 	AdminStatsAreaPoker         = "poker"
 	AdminStatsAreaRetros        = "retros"
+	AdminStatsAreaSprintReviews = "sprint-reviews"
 	AdminStatsAreaStoryboards   = "storyboards"
 	AdminStatsAreaProjects      = "projects"
 	AdminStatsAreaIntegrations  = "integrations"
@@ -19,7 +20,7 @@ const (
 // AdminStatsAreas are every area of application statistics
 var AdminStatsAreas = []string{
 	AdminStatsAreaUsers, AdminStatsAreaOrganizations, AdminStatsAreaPoker, AdminStatsAreaRetros,
-	AdminStatsAreaStoryboards, AdminStatsAreaProjects, AdminStatsAreaIntegrations,
+	AdminStatsAreaSprintReviews, AdminStatsAreaStoryboards, AdminStatsAreaProjects, AdminStatsAreaIntegrations,
 }
 
 // AdminStatsArea is the statistics of one area of the application, counts only
@@ -39,9 +40,10 @@ type ActiveSessions struct {
 
 // ActiveNow is what is being used at this moment
 type ActiveNow struct {
-	Poker      ActiveSessions `json:"poker"`
-	Retro      ActiveSessions `json:"retro"`
-	Storyboard ActiveSessions `json:"storyboard"`
+	Poker        ActiveSessions `json:"poker"`
+	Retro        ActiveSessions `json:"retro"`
+	SprintReview ActiveSessions `json:"sprintReview"`
+	Storyboard   ActiveSessions `json:"storyboard"`
 }
 
 // AdminStatsOverview is the headline statistics of the application

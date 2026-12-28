@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, onMount, untrack } from 'svelte';
+  import { SvelteSet } from 'svelte/reactivity';
   import { ArrowDown, ArrowUp, ClipboardCopy, Crown, LogOut, NotebookPen, Pencil, Trash } from '@lucide/svelte';
 
   import Sockette from '../../lib/sockette';
@@ -71,6 +72,11 @@
   // the item being looked at, which follows the presented one until another is chosen
   let selectedId = $state('');
   let following = $state(true);
+  // whether everyone was brought to the feedback on the whole review
+  let overallPresented = $state(false);
+  // what this person last chose to present, which moves them even while they are writing
+  let asked: string | undefined;
+  let feedbackColumn = $state<HTMLElement>();
   let showDelete = $state(false);
   let showBecomeFacilitator = $state(false);
   let showAddItems = $state(false);
@@ -86,6 +92,18 @@
   const items = $derived(review?.items ?? []);
   const overall = $derived(selectedId === OVERALL || items.length === 0);
   const selected = $derived(overall ? undefined : (items.find(item => item.id === selectedId) ?? items[0]));
+  // feedback that has been looked at stays in the page, hidden, so that what is being typed is still there on return,
+  // as when the facilitator moves everyone on
+  const shownFeedback = $derived(selected?.id ?? OVERALL);
+  const visited = new SvelteSet<string>();
+  $effect(() => {
+    if (review) {
+      visited.add(shownFeedback);
+    }
+  });
+  const feedbackPanels = $derived(
+    [...items.map(item => item.id), OVERALL].filter(id => id === shownFeedback || visited.has(id)),
+  );
   // guests can't look for anything to link to
   const findLinks = $derived($user.rank === 'GUEST' ? undefined : linkFinder(xfetch));
   const completed = $derived(!!review?.completedAt);
@@ -153,10 +171,20 @@
     following = !review?.currentItemId;
   }
 
-  // clears the item being presented, which brings everyone following to the feedback on the whole review
-  function presentOverall() {
+  function present(itemId: string) {
     following = true;
-    send('current_item', { itemId: '' });
+    asked = itemId;
+    send('current_item', { itemId });
+  }
+
+  // done with the presented item: moves on to the next still to be shown, going back to any passed over, then to the
+  // whole review's feedback, which also ends its time box
+  function finish(item: SprintReviewItem, status: 'shown' | 'skipped') {
+    const at = items.indexOf(item);
+    const next = [...items.slice(at + 1), ...items.slice(0, at)].find(other => other.status === 'pending');
+    if (send('item_status', { itemId: item.id, status })) {
+      present(next?.id ?? '');
+    }
   }
 
   function followCurrent() {
@@ -164,23 +192,49 @@
     selectedId = review?.currentItemId ?? '';
   }
 
+  // whether a comment is being written in the feedback on screen: a box with the cursor in it, or with something in it
+  function writing(): boolean {
+    const editors = feedbackColumn?.querySelectorAll('[data-feedback]:not([hidden]) [data-testid="comment-editor"]');
+
+    return [...(editors ?? [])].some(editor => {
+      const box = editor.querySelector('[contenteditable]');
+      return editor.contains(document.activeElement) || !!box?.textContent?.trim() || !!box?.querySelector('img');
+    });
+  }
+
   function show(next: SprintReview) {
     // the facilitator code is only sent on joining, so what came then is kept
     next.facilitatorCode = next.facilitatorCode ?? review?.facilitatorCode;
     const presented = review?.currentItemId;
+    // no longer presenting, rather than the presented item having been removed
+    const toOverall =
+      !next.currentItemId &&
+      (next.items.some(item => item.id === presented) ||
+        (next.items.length > 0 && next.items.every(item => item.status !== 'pending')));
+    if (next.currentItemId) {
+      overallPresented = false;
+    } else if (toOverall) {
+      overallPresented = true;
+    }
+    const target = next.currentItemId || (toOverall ? OVERALL : '');
+    const onScreen = shownFeedback;
+    const moved = !!review && (next.currentItemId !== presented || target === OVERALL) && target !== onScreen;
+    const chosen = asked === next.currentItemId;
+    if (next.currentItemId !== presented) {
+      asked = undefined;
+    }
     review = next;
-    if (!following) {
+    if (!following || !target) {
       return;
     }
-    if (next.currentItemId) {
-      selectedId = next.currentItemId;
-    } else if (
-      // no longer presenting, rather than the presented item having been removed
-      next.items.some(item => item.id === presented) ||
-      (next.items.length > 0 && next.items.every(item => item.status !== 'pending'))
-    ) {
-      selectedId = OVERALL;
+    // someone writing stays where they are, and goes to what is presented when they are ready
+    const stillThere = onScreen === OVERALL || next.items.some(item => item.id === onScreen);
+    if (moved && !chosen && !next.completedAt && stillThere && writing()) {
+      following = false;
+      selectedId = onScreen;
+      return;
     }
+    selectedId = target;
   }
 
   function onMessage(evt: MessageEvent) {
@@ -405,6 +459,9 @@
     return actions;
   });
 
+  const presentingOverall = $derived(overallPresented && !completed && !review?.currentItemId);
+
+  const presentingClass = 'ring-2 ring-inset ring-green-600 dark:ring-green-500';
   const panelClass = 'rounded-lg bg-white p-4 shadow dark:bg-gray-800';
   const labelClass = 'mb-1 block text-sm font-bold text-gray-700 dark:text-gray-400';
   const muted = 'text-sm text-gray-600 dark:text-gray-400';
@@ -471,7 +528,7 @@
                 type="button"
                 class="min-w-0 flex-1 rounded p-2 text-start text-gray-800 dark:text-gray-200 {item.id === selected?.id
                   ? 'bg-blue-100 dark:bg-gray-700'
-                  : ''}"
+                  : ''} {item.id === review.currentItemId ? presentingClass : ''}"
                 aria-current={item.id === selected?.id}
                 onclick={() => select(item)}
               >
@@ -479,9 +536,11 @@
                   {#if item.itemKey}<span class="me-1 font-mono text-sm" dir="ltr">{item.itemKey}</span>{/if}
                   {item.title}
                 </span>
-                <span class="block {muted}">
-                  {item.id === review.currentItemId ? $LL.sprintReviewPresenting() : statusLabel(item.status)}
-                </span>
+                {#if item.id === review.currentItemId}
+                  {@render presentingBadge()}
+                {:else}
+                  <span class="block {muted}">{statusLabel(item.status)}</span>
+                {/if}
               </button>
               {#if running}
                 <span class="flex flex-col text-gray-600 dark:text-gray-400">
@@ -510,11 +569,14 @@
               type="button"
               class="w-full rounded p-2 text-start text-gray-800 dark:text-gray-200 {overall
                 ? 'bg-blue-100 dark:bg-gray-700'
-                : ''}"
+                : ''} {presentingOverall ? presentingClass : ''}"
               aria-current={overall}
               onclick={selectOverall}
             >
-              {$LL.sprintReviewGeneralFeedback()}
+              <span class="block">{$LL.sprintReviewGeneralFeedback()}</span>
+              {#if presentingOverall}
+                {@render presentingBadge()}
+              {/if}
             </button>
           </li>
         </ol>
@@ -533,7 +595,7 @@
         {/if}
       </nav>
 
-      <div class="space-y-4 {review.actions.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}">
+      <div bind:this={feedbackColumn} class="space-y-4 {review.actions.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}">
         {#if selected}
           <div class="{panelClass} space-y-3">
             <div class="flex flex-wrap items-start gap-3">
@@ -580,15 +642,18 @@
             {#if running}
               <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3 dark:border-gray-700">
                 {#if selected.id !== review.currentItemId}
-                  <SolidButton
-                    onClick={() => {
-                      following = true;
-                      send('current_item', { itemId: selected.id });
-                    }}>{$LL.sprintReviewPresent()}</SolidButton
-                  >
+                  <SolidButton onClick={() => present(selected.id)}>{$LL.sprintReviewPresent()}</SolidButton>
+                {:else}
+                  <SolidButton onClick={() => finish(selected, 'shown')}>{$LL.sprintReviewMarkPresented()}</SolidButton>
                 {/if}
                 {#each ['shown', 'skipped', 'pending'] as const as status (status)}
-                  {#if selected.status !== status}
+                  {@const presented = selected.id === review.currentItemId}
+                  <!-- the presented item is marked shown with the button above, and can be skipped even if it was before -->
+                  {#if presented && status === 'skipped'}
+                    <HollowButton color="blue" onClick={() => finish(selected, 'skipped')}>
+                      {statusLabel(status)}
+                    </HollowButton>
+                  {:else if selected.status !== status && !(presented && status === 'shown')}
                     <HollowButton color="blue" onClick={() => send('item_status', { itemId: selected.id, status })}>
                       {statusLabel(status)}
                     </HollowButton>
@@ -628,35 +693,21 @@
             {/if}
           </div>
 
-          <div class={panelClass}>
-            {#key selected.id}
-              <Feedback
-                title={$LL.sprintReviewFeedback()}
-                itemId={selected.id}
-                feedback={review.feedback}
-                users={review.users}
-                {people}
-                {findLinks}
-                {facilitator}
-                readOnly={completed}
-                {send}
-                {followUp}
-              />
-            {/key}
-          </div>
-        {:else}
-          <div class="{panelClass} space-y-3">
-            {#if review.currentItemId}
+        {/if}
+
+        {#each feedbackPanels as id (id)}
+          <div class="{panelClass} space-y-3" hidden={id !== shownFeedback} data-feedback>
+            {#if id === OVERALL && review.currentItemId}
               <div class="flex flex-wrap gap-2">
                 <HollowButton color="blue" onClick={followCurrent}>{$LL.sprintReviewBackToCurrent()}</HollowButton>
                 {#if running}
-                  <SolidButton onClick={presentOverall}>{$LL.sprintReviewPresentOverall()}</SolidButton>
+                  <SolidButton onClick={() => present('')}>{$LL.sprintReviewPresentOverall()}</SolidButton>
                 {/if}
               </div>
             {/if}
             <Feedback
-              title={$LL.sprintReviewGeneralFeedback()}
-              itemId=""
+              title={id === OVERALL ? $LL.sprintReviewGeneralFeedback() : $LL.sprintReviewFeedback()}
+              itemId={id === OVERALL ? '' : id}
               feedback={review.feedback}
               users={review.users}
               {people}
@@ -667,7 +718,7 @@
               {followUp}
             />
           </div>
-        {/if}
+        {/each}
       </div>
 
       {#if review.actions.length > 0}
@@ -680,6 +731,15 @@
     </div>
   </PageLayout>
 {/if}
+
+{#snippet presentingBadge()}
+  <span
+    class="mt-1 inline-flex items-center gap-1.5 rounded-full bg-green-700 px-2 py-0.5 text-xs font-bold text-white"
+  >
+    <span class="h-2 w-2 rounded-full bg-white motion-safe:animate-pulse" aria-hidden="true"></span>
+    {$LL.sprintReviewPresenting()}
+  </span>
+{/snippet}
 
 {#snippet followUp(entry: SprintReviewFeedback)}
   {#if review}

@@ -427,28 +427,111 @@ test("sprint review guide", async () => {
     startDate: sprint.startDate,
     endDate: sprint.endDate,
   });
-  finished.push(await make("Show the card's brand and last four digits", "3", "riley"));
+  finished.push(await make("Show the card's brand and last four digits", "3", "jordan"));
   for (const item of finished) {
     await api(facilitator, "PATCH", `${base}/items/${item.id}`, { statusId: statusId("done") });
   }
-  await api(facilitator, "POST", `${base}/sprints/${sprint.id}/complete`, {
-    unfinished: "backlog",
-  });
 
-  const page = facilitator.page;
-  await page.goto(`/projects/${project.id}/sprints/${sprint.id}`);
-  await expect(page.getByTestId("report-committed")).toBeVisible();
-  await page.waitForTimeout(1000);
-  await tidy(page);
-  const report = (await page.getByTestId("report-committed").boundingBox())!;
-  const top = report.y - 16;
-  await capture(page, "sprint_review_guide_tile", {
-    clip: { x: report.x - 16, y: top, width: 720, height: 405 },
+  // the running sprint's finished items are copied into the review
+  const review = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/sprint-reviews`,
+    { name: "Sprint 24 review", sprintId: sprint.id, projectIds: [project.id] },
+  );
+  const path = `/api/sprint-reviews/${review.id}`;
+  const socket = `/api/sprint-review/${review.id}`;
+  const send = (person: Person, type: string, value: unknown) =>
+    sendEvents(person, socket, [{ type, value }]);
+  const current = () => api(facilitator, "GET", path);
+  // riley is from customer support, who came to see it
+  for (const key of ["avery", "jordan", "sam", "morgan", "riley"] as const) {
+    await crew[key].page.goto(`/sprint-review/${review.id}`);
+    await expect(crew[key].page.getByRole("heading", { name: "Sprint 24 review" })).toBeVisible();
+  }
+
+  const items: { id: string; title: string }[] = (await current()).items;
+  const item = (title: string) => items.find((i) => i.title === title)!.id;
+  for (const [title, key] of [
+    ["Save a card at checkout", "jordan"],
+    ["Pay with a saved card", "sam"],
+    ["Record payment errors", "morgan"],
+    ["Show the card's brand and last four digits", "jordan"],
+  ] as const) {
+    await send(facilitator, "item_details", {
+      itemId: item(title),
+      presenterId: crew[key].id,
+      presenterName: "",
+      timeboxMinutes: 5,
+    });
+  }
+  await send(facilitator, "current_item", { itemId: item("Save a card at checkout") });
+  await send(facilitator, "item_status", {
+    itemId: item("Save a card at checkout"),
+    status: "shown",
   });
-  const bottom = await page.evaluate(() => document.documentElement.scrollHeight);
-  await capture(page, "sprint_review_guide", {
-    clip: { x: 0, y: top, width: 1280, height: Math.min(bottom - top, 720) },
+  const paying = item("Pay with a saved card");
+  await send(facilitator, "current_item", { itemId: paying });
+  const say = (person: Person, itemId: string, content: string) =>
+    send(person, "feedback_add", { itemId, content: `<p>${content}</p>`, parentId: "" });
+  const question = "What does a customer see when their saved card has expired?";
+  await say(crew.riley, paying, question);
+  await say(crew.morgan, paying, "Paying took two taps on my phone. Much quicker than before.");
+
+  const viewer = crew.jordan.page;
+  await expect(viewer.getByText("Much quicker than before")).toBeVisible();
+  await viewer.waitForTimeout(1000);
+  await tidy(viewer);
+  const heading = async () =>
+    (await viewer.getByRole("heading", { name: "Sprint 24 review" }).boundingBox())!;
+  const bottomOf = async (testId: string) => {
+    const box = (await viewer.getByTestId(testId).filter({ visible: true }).boundingBox())!;
+    return box.y + box.height;
+  };
+  const shot = async (name: string) => {
+    const top = (await heading()).y - 16;
+    const bottom = (await bottomOf("sprint-review-feedback")) + 32;
+    await capture(viewer, name, { clip: { x: 0, y: top, width: 1280, height: bottom - top } });
+  };
+  const panel = (await viewer
+    .getByRole("heading", { name: "Pay with a saved card" })
+    .boundingBox())!;
+  await capture(viewer, "sprint_review_guide_tile", {
+    clip: { x: panel.x - 16, y: panel.y - 16, width: 720, height: 405 },
   });
+  await shot("sprint_review_guide");
+
+  const asked = (await current()).feedback.find((f) => f.content.includes(question)).id;
+  await api(facilitator, "POST", `${path}/feedback/${asked}/actions`, {
+    content: "Agree with support what a customer with an expired card sees",
+    dueDate: sprint.endDate,
+    assigneeIds: [crew.sam.id],
+  });
+  await api(facilitator, "POST", `${path}/feedback/${asked}/work-item`, { projectId: project.id });
+  // asked for over the API, so the page hears of it when the review is next sent
+  await send(facilitator, "item_status", { itemId: paying, status: "shown" });
+  await send(facilitator, "current_item", { itemId: item("Record payment errors") });
+  await viewer.reload();
+  await viewer.getByRole("button", { name: /Pay with a saved card/ }).click();
+  await expect(viewer.getByTestId("sprint-review-action")).toBeVisible();
+  await viewer.waitForTimeout(1000);
+  await tidy(viewer);
+  await shot("sprint_review_guide_follow_ups");
+
+  for (const title of ["Record payment errors", "Show the card's brand and last four digits"]) {
+    await send(facilitator, "current_item", { itemId: item(title) });
+    await send(facilitator, "item_status", { itemId: item(title), status: "shown" });
+  }
+  await send(facilitator, "current_item", { itemId: "" });
+  await say(crew.riley, "", "Removing a saved card is what support expects to be asked for next.");
+  await say(facilitator, "", "Agreed, it goes into the next sprint.");
+  await send(facilitator, "complete_review", "");
+  await viewer.reload();
+  await expect(viewer.getByTestId("sprint-review-attendees")).toBeVisible();
+  await expect(viewer.getByText("it goes into the next sprint")).toBeVisible();
+  await viewer.waitForTimeout(1000);
+  await tidy(viewer);
+  await shot("sprint_review_guide_summary");
 });
 
 test("backlog refinement guide", async () => {

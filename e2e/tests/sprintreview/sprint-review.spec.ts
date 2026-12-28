@@ -35,9 +35,9 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
     await itemFeedback.getByTestId("comment-add").click();
     await itemFeedback.getByRole("textbox").fill("Easy on the eyes");
     await itemFeedback.getByTestId("comment-submit").click();
-    await expect(facilitator.getByTestId("sprint-review-feedback")).toContainText(
-      "Easy on the eyes",
-    );
+    await expect(
+      facilitator.getByTestId("sprint-review-feedback").filter({ visible: true }),
+    ).toContainText("Easy on the eyes");
 
     // the facilitator makes an action item of the feedback, which everyone sees
     await facilitator.getByTestId("sprint-review-follow-up").click();
@@ -70,9 +70,9 @@ test.describe("Sprint Review", { tag: ["@sprint-review"] }, () => {
       .getByRole("button", { name: /Dark mode/ })
       .first()
       .click();
-    await expect(stakeholder.getByTestId("sprint-review-feedback")).toContainText(
-      "Easy on the eyes",
-    );
+    await expect(
+      stakeholder.getByTestId("sprint-review-feedback").filter({ visible: true }),
+    ).toContainText("Easy on the eyes");
     await expect(stakeholder.getByTestId("comment-add")).toHaveCount(0);
     await expect(stakeholder.getByTestId("sprint-review-attendees")).toContainText("E2E");
   });

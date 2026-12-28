@@ -15,6 +15,7 @@
     Route,
     Shapes,
     PenTool,
+    Presentation,
     Target,
     Users,
     Zap,
@@ -42,6 +43,7 @@
     ShowActiveCountries,
     RepoURL,
     FeatureHealthCheck,
+    FeatureSprintReview,
     FeatureProject,
     FeatureWiki,
     FeatureMCP,
@@ -65,12 +67,15 @@
   const teamPlans = SubscriptionsEnabled ? 'Team and Organization plans' : undefined;
   const paidPlans = SubscriptionsEnabled ? 'Included in every paid plan' : undefined;
   // the sections after the ones every instance has are numbered in the order they appear, to alternate sides
+  const reviewSections = FeatureSprintReview ? 1 : 0;
   const sketchSections = AppConfig.FeatureSketchboard ? 1 : 0;
-  const sketchboardIndex = (FeatureProject ? 5 : 4) + (FeatureHealthCheck ? 1 : 0);
-  const diagramsIndex = 5 + (FeatureHealthCheck ? 1 : 0) + sketchSections;
+  // how many of the optional sections before the ones numbered here are shown
+  const earlierSections = reviewSections + (FeatureHealthCheck ? 1 : 0);
+  const sketchboardIndex = (FeatureProject ? 5 : 4) + earlierSections;
+  const diagramsIndex = 5 + earlierSections + sketchSections;
   const planningIndex = diagramsIndex + 1;
   const goalsIndex = planningIndex + 1;
-  const wikiIndex = 4 + (FeatureHealthCheck ? 1 : 0) + (FeatureProject ? 4 : 0) + sketchSections;
+  const wikiIndex = 4 + earlierSections + (FeatureProject ? 4 : 0) + sketchSections;
   const mcpIndex = wikiIndex + (FeatureWiki ? 1 : 0);
   const organizationsIndex = mcpIndex + (FeatureMCP ? 1 : 0);
 
@@ -91,6 +96,16 @@
       name: 'Retrospectives',
       summary: 'Turn honest feedback into action items that get done.',
     },
+    ...(FeatureSprintReview
+      ? [
+          {
+            id: 'sprint-review',
+            icon: Presentation,
+            name: $LL.sprintReviews(),
+            summary: $LL.landingSprintReviewSummary(),
+          },
+        ]
+      : []),
     { id: 'storyboard', icon: MapIcon, name: 'Story Mapping', summary: 'Plan releases around the user journey.' },
     {
       id: 'checkins',
@@ -194,13 +209,15 @@
 </script>
 
 <svelte:head>
-  <title>{$LL.appName()}: {$LL.appSubtitle()}</title>
+  <title>{$LL.appName()}: {FeatureSprintReview ? $LL.appSubtitleReviews() : $LL.appSubtitle()}</title>
 </svelte:head>
 
 <main class="bg-gray-100 dark:bg-gray-900">
   <HeroSection
     title={`<span class="block bg-clip-text text-transparent bg-gradient-to-r from-yellow-thunder to-orange-500">Thunderdome</span>${randomSlogan}`}
-    subtitle="Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make Planning Poker, retrospectives, and story mapping actually work for remote and in-person teams."
+    subtitle={FeatureSprintReview
+      ? $LL.landingHeroSubtitleReviews()
+      : 'Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make Planning Poker, retrospectives, and story mapping actually work for remote and in-person teams.'}
     primaryCta={$user.id ? 'Start Planning' : 'Get Started Free'}
     primaryHref={$user.id ? appRoutes.games : appRoutes.register}
     secondaryCta="Explore Features"
@@ -278,9 +295,30 @@
       />
     </div>
 
+    {#if FeatureSprintReview}
+      <div id="sprint-review" class="scroll-mt-8" data-testid="landing-sprint-review">
+        <FeatureSection
+          index={2}
+          title={$LL.landingSprintReviewTitle()}
+          description={$LL.landingSprintReviewDescription()}
+          features={[
+            FeatureProject ? $LL.landingSprintReviewItemsProjects() : $LL.landingSprintReviewItems(),
+            $LL.landingSprintReviewPresent(),
+            FeatureProject ? $LL.landingSprintReviewFollowUpProjects() : $LL.landingSprintReviewFollowUp(),
+            FeatureWiki ? $LL.landingSprintReviewKeepWiki() : $LL.landingSprintReviewKeep(),
+          ]}
+          shot={{ name: 'sprint_review_present', alt: $LL.sprintReviewLandingPresentAlt() }}
+          cta={{
+            label: $user.id ? $LL.landingSprintReviewOpen() : $LL.landingSprintReviewLearnMore(),
+            href: appRoutes.sprintReviews,
+          }}
+        />
+      </div>
+    {/if}
+
     <div id="storyboard" class="scroll-mt-8">
       <FeatureSection
-        index={2}
+        index={2 + reviewSections}
         title="Storyboards That Tell the Real Story"
         description="Stop building features in isolation. Visualize the complete user journey and prioritize what actually matters to your users."
         features={[
@@ -297,7 +335,7 @@
 
     <div id="checkins" class="scroll-mt-8">
       <FeatureSection
-        index={3}
+        index={3 + reviewSections}
         title="Async Daily Standup"
         description="Skip the status updates everyone already knows. Focus your daily standup on blockers, dependencies, and what actually needs team discussion."
         features={[
@@ -314,7 +352,7 @@
     {#if FeatureHealthCheck}
       <div id="health" class="scroll-mt-8" data-testid="landing-health-checks">
         <FeatureSection
-          index={4}
+          index={4 + reviewSections}
           title="Squad Health Checks"
           description="See what is working and what isn't, then decide together what to improve. A health check is there to support your team, not to grade it."
           features={[
@@ -333,14 +371,16 @@
     {#if FeatureProject}
       <div id="projects" class="scroll-mt-8">
         <FeatureSection
-          index={FeatureHealthCheck ? 5 : 4}
+          index={4 + earlierSections}
           title="Projects That Keep Work Moving"
           description="Track the work your ceremonies plan, from backlog to done, without leaving the arena."
           features={[
             '<strong>Boards and backlogs:</strong> Work items with types, statuses, priorities, points and assignees, on as many boards as your teams need',
             '<strong>Sprints, releases and roadmaps:</strong> Run a sprint for each team at once, then follow progress on the timeline',
             '<strong>Reports that matter:</strong> Velocity, cycle time and timesheets for the whole project',
-            '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and storyboards',
+            FeatureSprintReview
+              ? $LL.landingProjectsCeremoniesReviews()
+              : '<strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives and storyboards',
             ...(FeatureWiki
               ? ['<strong>A wiki beside the work:</strong> Write specs, decisions and how-tos, and link them to work items by key']
               : []),
@@ -442,7 +482,9 @@
           features={[
             '<strong>Ask about your work:</strong> Find work items by key, search every project, and check sprints, releases and reports without leaving your editor or chat',
             `<strong>Keep work items current:</strong> Create and update work items${FeatureWiki ? ' and wiki pages' : ''} as you, with your assistant asking before it changes anything`,
-            '<strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, storyboards, check-ins and health checks can be read, but voting and feedback stay with people',
+            FeatureSprintReview
+              ? $LL.landingMcpCeremoniesReviews()
+              : '<strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, storyboards, check-ins and health checks can be read, but voting and feedback stay with people',
             '<strong>Your key, your limits:</strong> Agents sign in with one of your API keys and can only do what you can',
           ]}
           badge={paidPlans}

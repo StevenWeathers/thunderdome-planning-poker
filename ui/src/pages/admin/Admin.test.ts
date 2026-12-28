@@ -19,6 +19,7 @@ vi.mock('../../config', async importOriginal => {
         AllowGuests: on(true),
         FeaturePoker: on(true),
         FeatureRetro: on(true),
+        FeatureSprintReview: on(true),
         FeatureProject: on(true),
         FeatureWiki: on(true),
       },
@@ -37,6 +38,7 @@ const overview = {
   active: {
     poker: { sessions: 2, users: 5 },
     retro: { sessions: 1, users: 1 },
+    sprintReview: { sessions: 4, users: 3 },
     storyboard: { sessions: 9, users: 9 },
   },
 };
@@ -150,10 +152,11 @@ describe('Admin dashboard', () => {
     setup();
 
     const active = headline('active');
-    await expect.element(active).toHaveTextContent(/3\s*sessions/);
-    await expect.element(active).toHaveTextContent(/6 people connected/);
+    await expect.element(active).toHaveTextContent(/7\s*sessions/);
+    await expect.element(active).toHaveTextContent(/9 people connected/);
     await expect.element(active).toHaveTextContent(/Planning Poker: 2 sessions, 5 people/);
     await expect.element(active).toHaveTextContent(/Retrospectives: 1 session, 1 person/);
+    await expect.element(active).toHaveTextContent(/Sprint Reviews: 4 sessions, 3 people/);
     await expect.element(active).not.toHaveTextContent(/Story Mapping/);
     await expect.element(headline('registeredUserCount')).toHaveTextContent(/1,234/);
     await expect.element(headline('registeredUserCount')).toHaveTextContent(/56 guests/);

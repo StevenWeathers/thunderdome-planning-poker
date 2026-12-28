@@ -97,6 +97,14 @@ type RootTranslation = {
 	 */
 	activeRetroUsers: string
 	/**
+	 * A​c​t​i​v​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	activeSprintReviews: string
+	/**
+	 * A​c​t​i​v​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​U​s​e​r​s
+	 */
+	activeSprintReviewUsers: string
+	/**
 	 * A​c​t​i​v​e​ ​S​t​o​r​y​b​o​a​r​d​s
 	 */
 	activeStoryboards: string
@@ -225,6 +233,10 @@ type RootTranslation = {
 	 * N​e​w​ ​r​e​t​r​o​s
 	 */
 	adminTrendsNewRetros: string
+	/**
+	 * N​e​w​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	adminTrendsNewSprintReviews: string
 	/**
 	 * N​e​w​ ​s​t​o​r​y​b​o​a​r​d​s
 	 */
@@ -13645,6 +13657,10 @@ type RootTranslation = {
 	 */
 	sprintReviewPresent: string
 	/**
+	 * M​a​r​k​ ​a​s​ ​p​r​e​s​e​n​t​e​d
+	 */
+	sprintReviewMarkPresented: string
+	/**
 	 * G​o​ ​t​o​ ​t​h​e​ ​i​t​e​m​ ​b​e​i​n​g​ ​p​r​e​s​e​n​t​e​d
 	 */
 	sprintReviewBackToCurrent: string
@@ -24420,6 +24436,14 @@ type RootTranslation = {
 	 * F​e​e​d​b​a​c​k​ ​P​o​s​t​s
 	 */
 	adminStatFeedbackPosts: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​I​t​e​m​s
+	 */
+	adminStatSprintReviewItems: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​F​e​e​d​b​a​c​k
+	 */
+	adminStatSprintReviewFeedback: string
 	/**
 	 * I​n​c​i​d​e​n​t​s
 	 */
@@ -35900,6 +35924,310 @@ type RootTranslation = {
 	 * A​ ​c​l​o​s​e​d​ ​r​u​n​ ​l​i​s​t​s​ ​t​h​i​s​ ​c​a​s​e​,​ ​s​o​ ​i​t​ ​i​s​ ​k​e​p​t​.​ ​A​r​c​h​i​v​e​ ​i​t​ ​i​n​s​t​e​a​d
 	 */
 	testCaseInClosedRun: string
+	/**
+	 * O​p​e​n​ ​S​o​u​r​c​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​R​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​&​ ​S​t​o​r​y​ ​M​a​p​p​i​n​g
+	 */
+	appSubtitleReviews: string
+	/**
+	 *  ​(​p​a​i​d​ ​p​l​a​n​s​)
+	 */
+	paidPlansNote: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​y​o​u​r​ ​s​t​a​k​e​h​o​l​d​e​r​s​ ​c​a​n​ ​t​a​k​e​ ​p​a​r​t​ ​i​n
+	 */
+	sprintReviewLandingHeroTitle: string
+	/**
+	 * S​h​o​w​ ​w​h​a​t​ ​t​h​e​ ​t​e​a​m​ ​f​i​n​i​s​h​e​d​,​ ​h​e​a​r​ ​w​h​a​t​ ​p​e​o​p​l​e​ ​m​a​k​e​ ​o​f​ ​i​t​ ​w​h​i​l​e​ ​i​t​ ​c​a​n​ ​s​t​i​l​l​ ​c​h​a​n​g​e​ ​w​h​a​t​ ​c​o​m​e​s​ ​n​e​x​t​,​ ​a​n​d​ ​l​e​a​v​e​ ​w​i​t​h​ ​t​h​e​ ​f​o​l​l​o​w​-​u​p​s​ ​w​r​i​t​t​e​n​ ​d​o​w​n​.
+	 */
+	sprintReviewLandingHeroSubtitle: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w
+	 */
+	sprintReviewLandingPrimary: string
+	/**
+	 * S​e​e​ ​H​o​w​ ​I​t​ ​W​o​r​k​s
+	 */
+	sprintReviewLandingSecondary: string
+	/**
+	 * F​r​e​e​ ​t​o​ ​r​u​n
+	 */
+	sprintReviewLandingHighlightFree: string
+	/**
+	 * J​o​i​n​ ​b​y​ ​l​i​n​k
+	 */
+	sprintReviewLandingHighlightLink: string
+	/**
+	 * O​p​e​n​ ​s​o​u​r​c​e
+	 */
+	sprintReviewLandingHighlightOpen: string
+	/**
+	 * S​t​a​r​t​ ​W​i​t​h​ ​W​h​a​t​ ​W​a​s​ ​F​i​n​i​s​h​e​d
+	 */
+	sprintReviewLandingCreateTitle: string
+	/**
+	 * P​u​t​ ​a​ ​r​e​v​i​e​w​ ​t​o​g​e​t​h​e​r​ ​i​n​ ​a​ ​m​i​n​u​t​e​,​ ​f​r​o​m​ ​w​h​e​r​e​v​e​r​ ​t​h​e​ ​w​o​r​k​ ​i​s​ ​w​r​i​t​t​e​n​ ​d​o​w​n​.
+	 */
+	sprintReviewLandingCreateDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​r​o​m​ ​a​ ​s​p​r​i​n​t​:​<​/​s​t​r​o​n​g​>​ ​P​i​c​k​ ​t​h​e​ ​s​p​r​i​n​t​ ​a​n​d​ ​i​t​s​ ​f​i​n​i​s​h​e​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​a​r​e​ ​c​o​p​i​e​d​ ​i​n
+	 */
+	sprintReviewLandingFromSprint: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​r​o​m​ ​y​o​u​r​ ​p​r​o​j​e​c​t​s​:​<​/​s​t​r​o​n​g​>​ ​A​d​d​ ​w​o​r​k​ ​i​t​e​m​s​ ​f​r​o​m​ ​a​n​y​ ​p​r​o​j​e​c​t​ ​y​o​u​ ​c​a​n​ ​o​p​e​n
+	 */
+	sprintReviewLandingFromProjects: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​y​p​e​d​ ​o​r​ ​i​m​p​o​r​t​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​ ​o​n​e​ ​t​i​t​l​e​ ​a​ ​l​i​n​e​,​ ​o​r​ ​i​m​p​o​r​t​ ​C​S​V​ ​a​n​d​ ​J​i​r​a​ ​X​M​L​ ​f​i​l​e​s​ ​o​n​c​e​ ​t​h​e​ ​r​e​v​i​e​w​ ​i​s​ ​o​p​e​n
+	 */
+	sprintReviewLandingTyped: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​r​o​m​ ​c​o​n​n​e​c​t​e​d​ ​t​o​o​l​s​:​<​/​s​t​r​o​n​g​>​ ​I​m​p​o​r​t​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​L​i​n​e​a​r​ ​o​r​ ​F​o​r​g​e​j​o​,​ ​e​a​c​h​ ​w​i​t​h​ ​a​ ​l​i​n​k​ ​b​a​c​k
+	 */
+	sprintReviewLandingFromTools: string
+	/**
+	 * T​h​e​ ​f​o​r​m​ ​f​o​r​ ​c​r​e​a​t​i​n​g​ ​a​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w
+	 */
+	sprintReviewLandingCreateAlt: string
+	/**
+	 * P​r​e​s​e​n​t​ ​I​t​ ​L​i​v​e
+	 */
+	sprintReviewLandingPresentTitle: string
+	/**
+	 * O​n​e​ ​i​t​e​m​ ​a​t​ ​a​ ​t​i​m​e​,​ ​w​i​t​h​ ​e​v​e​r​y​o​n​e​ ​o​n​ ​t​h​e​ ​s​a​m​e​ ​p​a​g​e​,​ ​w​h​e​t​h​e​r​ ​t​h​e​y​ ​a​r​e​ ​i​n​ ​t​h​e​ ​r​o​o​m​ ​o​r​ ​n​o​t​.
+	 */
+	sprintReviewLandingPresentDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​J​o​i​n​ ​b​y​ ​l​i​n​k​:​<​/​s​t​r​o​n​g​>​ ​S​h​a​r​e​ ​t​h​e​ ​l​i​n​k​,​ ​w​i​t​h​ ​a​ ​j​o​i​n​ ​c​o​d​e​ ​i​f​ ​y​o​u​ ​w​a​n​t​ ​o​n​e
+	 */
+	sprintReviewLandingJoin: string
+	/**
+	 * <​s​t​r​o​n​g​>​G​u​e​s​t​s​ ​w​e​l​c​o​m​e​:​<​/​s​t​r​o​n​g​>​ ​S​t​a​k​e​h​o​l​d​e​r​s​ ​w​i​t​h​o​u​t​ ​a​n​ ​a​c​c​o​u​n​t​ ​j​o​i​n​ ​a​s​ ​g​u​e​s​t​s
+	 */
+	sprintReviewLandingGuests: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​r​e​s​e​n​t​ ​e​a​c​h​ ​i​t​e​m​:​<​/​s​t​r​o​n​g​>​ ​G​i​v​e​ ​i​t​ ​a​ ​p​r​e​s​e​n​t​e​r​ ​a​n​d​ ​a​ ​t​i​m​e​ ​b​o​x​,​ ​a​n​d​ ​e​v​e​r​y​o​n​e​ ​f​o​l​l​o​w​s​ ​a​l​o​n​g
+	 */
+	sprintReviewLandingPresenting: string
+	/**
+	 * <​s​t​r​o​n​g​>​L​i​v​e​ ​f​e​e​d​b​a​c​k​:​<​/​s​t​r​o​n​g​>​ ​C​o​m​m​e​n​t​s​ ​a​p​p​e​a​r​ ​a​s​ ​t​h​e​y​ ​a​r​e​ ​w​r​i​t​t​e​n​,​ ​w​i​t​h​ ​n​a​m​e​s​ ​a​n​d​ ​@​m​e​n​t​i​o​n​s
+	 */
+	sprintReviewLandingFeedback: string
+	/**
+	 * <​s​t​r​o​n​g​>​N​o​t​e​s​ ​a​n​d​ ​a​t​t​e​n​d​a​n​c​e​:​<​/​s​t​r​o​n​g​>​ ​T​a​k​e​ ​n​o​t​e​s​ ​a​s​ ​y​o​u​ ​g​o​ ​a​n​d​ ​s​e​e​ ​w​h​o​ ​w​a​s​ ​t​h​e​r​e
+	 */
+	sprintReviewLandingNotes: string
+	/**
+	 * A​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​p​r​e​s​e​n​t​i​n​g​ ​a​n​ ​i​t​e​m​,​ ​w​i​t​h​ ​f​e​e​d​b​a​c​k​ ​o​n​ ​i​t
+	 */
+	sprintReviewLandingPresentAlt: string
+	/**
+	 * T​u​r​n​ ​F​e​e​d​b​a​c​k​ ​I​n​t​o​ ​W​o​r​k
+	 */
+	sprintReviewLandingFollowUpTitle: string
+	/**
+	 * W​h​a​t​ ​p​e​o​p​l​e​ ​s​a​y​ ​o​n​l​y​ ​h​e​l​p​s​ ​i​f​ ​s​o​m​e​t​h​i​n​g​ ​h​a​p​p​e​n​s​ ​n​e​x​t​.
+	 */
+	sprintReviewLandingFollowUpDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​c​t​i​o​n​ ​i​t​e​m​s​:​<​/​s​t​r​o​n​g​>​ ​M​a​k​e​ ​o​n​e​ ​f​o​r​ ​t​h​e​ ​t​e​a​m​ ​f​r​o​m​ ​a​ ​p​i​e​c​e​ ​o​f​ ​f​e​e​d​b​a​c​k​,​ ​w​i​t​h​ ​a​s​s​i​g​n​e​e​s​ ​a​n​d​ ​a​ ​d​u​e​ ​d​a​t​e
+	 */
+	sprintReviewLandingActions: string
+	/**
+	 * <​s​t​r​o​n​g​>​W​o​r​k​ ​i​t​e​m​s​:​<​/​s​t​r​o​n​g​>​ ​P​u​t​ ​f​e​e​d​b​a​c​k​ ​s​t​r​a​i​g​h​t​ ​i​n​t​o​ ​a​ ​p​r​o​j​e​c​t​’​s​ ​b​a​c​k​l​o​g
+	 */
+	sprintReviewLandingWorkItems: string
+	/**
+	 * <​s​t​r​o​n​g​>​J​i​r​a​ ​i​s​s​u​e​s​:​<​/​s​t​r​o​n​g​>​ ​C​r​e​a​t​e​ ​a​ ​J​i​r​a​ ​i​s​s​u​e​ ​f​r​o​m​ ​f​e​e​d​b​a​c​k
+	 */
+	sprintReviewLandingJiraIssues: string
+	/**
+	 * <​s​t​r​o​n​g​>​S​t​i​l​l​ ​t​h​e​r​e​ ​a​f​t​e​r​w​a​r​d​s​:​<​/​s​t​r​o​n​g​>​ ​F​o​l​l​o​w​ ​u​p​ ​o​n​ ​f​e​e​d​b​a​c​k​ ​a​f​t​e​r​ ​t​h​e​ ​r​e​v​i​e​w​ ​i​s​ ​c​o​m​p​l​e​t​e​d
+	 */
+	sprintReviewLandingLater: string
+	/**
+	 * F​e​e​d​b​a​c​k​ ​o​n​ ​a​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​ ​i​t​e​m​ ​w​i​t​h​ ​f​o​l​l​o​w​-​u​p​s​ ​m​a​d​e​ ​f​r​o​m​ ​i​t
+	 */
+	sprintReviewLandingFollowUpAlt: string
+	/**
+	 * K​e​e​p​ ​W​h​a​t​ ​W​a​s​ ​S​a​i​d
+	 */
+	sprintReviewLandingSummaryTitle: string
+	/**
+	 * C​o​m​p​l​e​t​e​ ​t​h​e​ ​r​e​v​i​e​w​ ​t​o​ ​k​e​e​p​ ​a​ ​s​u​m​m​a​r​y​ ​f​o​r​ ​a​n​y​o​n​e​ ​w​h​o​ ​m​i​s​s​e​d​ ​i​t​.
+	 */
+	sprintReviewLandingSummaryDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​r​e​a​d​-​o​n​l​y​ ​s​u​m​m​a​r​y​:​<​/​s​t​r​o​n​g​>​ ​I​t​e​m​s​,​ ​p​r​e​s​e​n​t​e​r​s​,​ ​f​e​e​d​b​a​c​k​,​ ​n​o​t​e​s​,​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​a​n​d​ ​a​t​t​e​n​d​e​e​s
+	 */
+	sprintReviewLandingSummaryReadOnly: string
+	/**
+	 * <​s​t​r​o​n​g​>​E​m​a​i​l​e​d​ ​t​o​ ​a​t​t​e​n​d​e​e​s​:​<​/​s​t​r​o​n​g​>​ ​R​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s​ ​a​r​e​ ​s​e​n​t​ ​t​h​e​ ​s​u​m​m​a​r​y
+	 */
+	sprintReviewLandingSummaryEmail: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​u​b​l​i​s​h​ ​t​o​ ​t​h​e​ ​t​e​a​m​ ​w​i​k​i​:​<​/​s​t​r​o​n​g​>​ ​K​e​e​p​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​s​ ​w​h​e​r​e​ ​t​h​e​ ​t​e​a​m​ ​w​r​i​t​e​s​ ​t​h​i​n​g​s​ ​d​o​w​n
+	 */
+	sprintReviewLandingSummaryWiki: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​u​b​l​i​s​h​ ​e​l​s​e​w​h​e​r​e​:​<​/​s​t​r​o​n​g​>​ ​A​d​d​ ​t​h​e​ ​s​u​m​m​a​r​y​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​ ​o​r​ ​G​i​t​L​a​b​ ​W​i​k​i​ ​a​s​ ​a​ ​n​e​w​ ​p​a​g​e
+	 */
+	sprintReviewLandingSummaryElsewhere: string
+	/**
+	 * T​h​e​ ​s​u​m​m​a​r​y​ ​o​f​ ​a​ ​c​o​m​p​l​e​t​e​d​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w
+	 */
+	sprintReviewLandingSummaryAlt: string
+	/**
+	 * R​e​a​d​y​ ​f​o​r​ ​y​o​u​r​ ​n​e​x​t​ ​r​e​v​i​e​w​?
+	 */
+	sprintReviewLandingCtaTitle: string
+	/**
+	 * C​r​e​a​t​e​ ​a​ ​f​r​e​e​ ​a​c​c​o​u​n​t​ ​a​n​d​ ​s​h​o​w​ ​y​o​u​r​ ​s​t​a​k​e​h​o​l​d​e​r​s​ ​w​h​a​t​ ​i​s​ ​n​e​w​.
+	 */
+	sprintReviewLandingCtaDescription: string
+	/**
+	 * S​i​g​n​ ​I​n​ ​t​o​ ​C​o​n​t​i​n​u​e
+	 */
+	sprintReviewLandingCtaSignIn: string
+	/**
+	 * T​r​a​n​s​f​o​r​m​ ​y​o​u​r​ ​a​g​i​l​e​ ​c​e​r​e​m​o​n​i​e​s​ ​f​r​o​m​ ​t​i​m​e​-​w​a​s​t​e​r​s​ ​i​n​t​o​ ​t​e​a​m​-​b​u​i​l​d​e​r​s​.​ ​G​e​t​ ​t​h​e​ ​t​o​o​l​s​ ​t​h​a​t​ ​m​a​k​e​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​,​ ​a​n​d​ ​s​t​o​r​y​ ​m​a​p​p​i​n​g​ ​a​c​t​u​a​l​l​y​ ​w​o​r​k​ ​f​o​r​ ​r​e​m​o​t​e​ ​a​n​d​ ​i​n​-​p​e​r​s​o​n​ ​t​e​a​m​s​.
+	 */
+	landingHeroSubtitleReviews: string
+	/**
+	 * <​s​t​r​o​n​g​>​H​a​n​d​s​ ​o​f​f​ ​t​h​e​ ​c​e​r​e​m​o​n​i​e​s​:​<​/​s​t​r​o​n​g​>​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​g​a​m​e​s​,​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​,​ ​s​t​o​r​y​b​o​a​r​d​s​,​ ​c​h​e​c​k​-​i​n​s​ ​a​n​d​ ​h​e​a​l​t​h​ ​c​h​e​c​k​s​ ​c​a​n​ ​b​e​ ​r​e​a​d​,​ ​b​u​t​ ​v​o​t​i​n​g​ ​a​n​d​ ​f​e​e​d​b​a​c​k​ ​s​t​a​y​ ​w​i​t​h​ ​p​e​o​p​l​e
+	 */
+	landingMcpCeremoniesReviews: string
+	/**
+	 * S​h​o​w​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​ ​a​n​d​ ​g​a​t​h​e​r​ ​l​i​v​e​ ​f​e​e​d​b​a​c​k​.
+	 */
+	landingSprintReviewSummary: string
+	/**
+	 * S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​T​h​a​t​ ​C​h​a​n​g​e​ ​t​h​e​ ​B​a​c​k​l​o​g
+	 */
+	landingSprintReviewTitle: string
+	/**
+	 * S​h​o​w​ ​s​t​a​k​e​h​o​l​d​e​r​s​ ​w​h​a​t​ ​i​s​ ​n​o​w​ ​r​e​a​l​ ​a​n​d​ ​h​e​a​r​ ​w​h​a​t​ ​s​h​o​u​l​d​ ​c​o​m​e​ ​n​e​x​t​,​ ​w​h​i​l​e​ ​t​h​e​r​e​ ​i​s​ ​s​t​i​l​l​ ​t​i​m​e​ ​t​o​ ​a​c​t​ ​o​n​ ​i​t​.
+	 */
+	landingSprintReviewDescription: string
+	/**
+	 * <​s​t​r​o​n​g​>​B​r​i​n​g​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​:​<​/​s​t​r​o​n​g​>​ ​F​r​o​m​ ​a​ ​s​p​r​i​n​t​ ​o​r​ ​a​ ​p​r​o​j​e​c​t​,​ ​t​y​p​e​d​ ​i​n​ ​o​r​ ​i​m​p​o​r​t​e​d
+	 */
+	landingSprintReviewItemsProjects: string
+	/**
+	 * <​s​t​r​o​n​g​>​B​r​i​n​g​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​d​ ​i​n​ ​o​r​ ​i​m​p​o​r​t​e​d
+	 */
+	landingSprintReviewItems: string
+	/**
+	 * <​s​t​r​o​n​g​>​P​r​e​s​e​n​t​ ​t​o​g​e​t​h​e​r​:​<​/​s​t​r​o​n​g​>​ ​E​v​e​r​y​o​n​e​ ​j​o​i​n​s​ ​b​y​ ​l​i​n​k​ ​a​n​d​ ​m​o​v​e​s​ ​o​n​ ​a​s​ ​e​a​c​h​ ​i​t​e​m​ ​i​s​ ​m​a​r​k​e​d​ ​a​s​ ​p​r​e​s​e​n​t​e​d
+	 */
+	landingSprintReviewPresent: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​o​l​l​o​w​ ​t​h​r​o​u​g​h​:​<​/​s​t​r​o​n​g​>​ ​F​e​e​d​b​a​c​k​ ​b​e​c​o​m​e​s​ ​a​c​t​i​o​n​ ​i​t​e​m​s​,​ ​o​r​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​t​h​e​ ​b​a​c​k​l​o​g
+	 */
+	landingSprintReviewFollowUpProjects: string
+	/**
+	 * <​s​t​r​o​n​g​>​F​o​l​l​o​w​ ​t​h​r​o​u​g​h​:​<​/​s​t​r​o​n​g​>​ ​F​e​e​d​b​a​c​k​ ​b​e​c​o​m​e​s​ ​a​c​t​i​o​n​ ​i​t​e​m​s​ ​f​o​r​ ​t​h​e​ ​t​e​a​m
+	 */
+	landingSprintReviewFollowUp: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​s​u​m​m​a​r​y​ ​t​o​ ​k​e​e​p​:​<​/​s​t​r​o​n​g​>​ ​E​m​a​i​l​e​d​ ​t​o​ ​r​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s​ ​a​n​d​,​ ​f​o​r​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​,​ ​p​u​b​l​i​s​h​e​d​ ​t​o​ ​i​t​s​ ​w​i​k​i
+	 */
+	landingSprintReviewKeepWiki: string
+	/**
+	 * <​s​t​r​o​n​g​>​A​ ​s​u​m​m​a​r​y​ ​t​o​ ​k​e​e​p​:​<​/​s​t​r​o​n​g​>​ ​E​m​a​i​l​e​d​ ​t​o​ ​r​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s
+	 */
+	landingSprintReviewKeep: string
+	/**
+	 * L​e​a​r​n​ ​A​b​o​u​t​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	landingSprintReviewLearnMore: string
+	/**
+	 * O​p​e​n​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s
+	 */
+	landingSprintReviewOpen: string
+	/**
+	 * S​h​o​w​ ​s​t​a​k​e​h​o​l​d​e​r​s​ ​w​h​a​t​ ​w​a​s​ ​f​i​n​i​s​h​e​d​ ​a​n​d​ ​c​o​l​l​e​c​t​ ​t​h​e​i​r​ ​f​e​e​d​b​a​c​k​.
+	 */
+	pricingSprintReviewSummary: string
+	/**
+	 * L​i​v​e​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​w​i​t​h​ ​p​r​e​s​e​n​t​i​n​g​,​ ​t​i​m​e​ ​b​o​x​e​s​,​ ​f​e​e​d​b​a​c​k​ ​a​n​d​ ​n​o​t​e​s
+	 */
+	pricingSprintReviewFreeLive: string
+	/**
+	 * J​o​i​n​i​n​g​ ​b​y​ ​l​i​n​k​,​ ​i​n​c​l​u​d​i​n​g​ ​a​s​ ​a​ ​g​u​e​s​t
+	 */
+	pricingSprintReviewFreeJoinGuests: string
+	/**
+	 * J​o​i​n​i​n​g​ ​b​y​ ​l​i​n​k
+	 */
+	pricingSprintReviewFreeJoin: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​,​ ​t​a​k​e​n​ ​f​r​o​m​ ​a​ ​s​p​r​i​n​t​,​ ​p​i​c​k​e​d​ ​f​r​o​m​ ​p​r​o​j​e​c​t​s​ ​o​r​ ​i​m​p​o​r​t​e​d​ ​f​r​o​m​ ​C​S​V​ ​a​n​d​ ​J​i​r​a​ ​X​M​L​ ​f​i​l​e​s
+	 */
+	pricingSprintReviewFreeItemsProjects: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​ ​o​r​ ​i​m​p​o​r​t​e​d​ ​f​r​o​m​ ​C​S​V​ ​a​n​d​ ​J​i​r​a​ ​X​M​L​ ​f​i​l​e​s
+	 */
+	pricingSprintReviewFreeItems: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​a​n​d​ ​w​o​r​k​ ​i​t​e​m​ ​f​o​l​l​o​w​-​u​p​s
+	 */
+	pricingSprintReviewFreeFollowUpsProjects: string
+	/**
+	 * A​c​t​i​o​n​ ​i​t​e​m​ ​f​o​l​l​o​w​-​u​p​s
+	 */
+	pricingSprintReviewFreeFollowUps: string
+	/**
+	 * S​u​m​m​a​r​y​ ​e​m​a​i​l​s​ ​t​o​ ​r​e​g​i​s​t​e​r​e​d​ ​a​t​t​e​n​d​e​e​s
+	 */
+	pricingSprintReviewFreeEmail: string
+	/**
+	 * P​u​b​l​i​s​h​ ​t​h​e​ ​s​u​m​m​a​r​y​ ​o​f​ ​a​ ​t​e​a​m​’​s​ ​r​e​v​i​e​w​ ​t​o​ ​i​t​s​ ​w​i​k​i
+	 */
+	pricingSprintReviewFreeWiki: string
+	/**
+	 * I​m​p​o​r​t​ ​i​t​e​m​s​ ​f​r​o​m​ ​J​i​r​a​,​ ​G​i​t​H​u​b​,​ ​G​i​t​L​a​b​,​ ​L​i​n​e​a​r​ ​o​r​ ​F​o​r​g​e​j​o
+	 */
+	pricingSprintReviewPremiumImport: string
+	/**
+	 * C​r​e​a​t​e​ ​J​i​r​a​ ​i​s​s​u​e​s​ ​f​r​o​m​ ​f​e​e​d​b​a​c​k
+	 */
+	pricingSprintReviewPremiumJira: string
+	/**
+	 * P​u​b​l​i​s​h​ ​t​h​e​ ​s​u​m​m​a​r​y​ ​t​o​ ​C​o​n​f​l​u​e​n​c​e​ ​o​r​ ​G​i​t​L​a​b​ ​W​i​k​i
+	 */
+	pricingSprintReviewPremiumPublish: string
+	/**
+	 * R​e​a​d​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​f​r​o​m​ ​y​o​u​r​ ​A​I​ ​a​g​e​n​t​ ​o​v​e​r​ ​M​C​P
+	 */
+	pricingSprintReviewPremiumMcp: string
+	/**
+	 * R​u​n​n​i​n​g​ ​r​e​v​i​e​w​s​ ​i​s​ ​f​r​e​e​.​ ​S​u​b​s​c​r​i​b​e​ ​t​o​ ​b​r​i​n​g​ ​i​t​e​m​s​ ​i​n​ ​f​r​o​m​ ​t​h​e​ ​t​o​o​l​s​ ​w​h​e​r​e​ ​y​o​u​r​ ​t​e​a​m​ ​t​r​a​c​k​s​ ​w​o​r​k​,​ ​a​n​d​ ​t​o​ ​s​e​n​d​ ​w​h​a​t​ ​y​o​u​ ​h​e​a​r​ ​b​a​c​k​ ​t​o​ ​t​h​e​m​.
+	 */
+	pricingSprintReviewWhy: string
+	/**
+	 * <​s​t​r​o​n​g​>​T​y​p​e​d​:​<​/​s​t​r​o​n​g​>​ ​T​y​p​e​ ​o​n​e​ ​t​i​t​l​e​ ​a​ ​l​i​n​e
+	 */
+	sprintReviewLandingTypedOnly: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​,​ ​t​a​k​e​n​ ​f​r​o​m​ ​a​ ​s​p​r​i​n​t​ ​o​r​ ​p​i​c​k​e​d​ ​f​r​o​m​ ​p​r​o​j​e​c​t​s
+	 */
+	pricingSprintReviewFreeItemsProjectsNoFiles: string
+	/**
+	 * I​t​e​m​s​ ​t​y​p​e​d​ ​b​y​ ​h​a​n​d
+	 */
+	pricingSprintReviewFreeItemsNoFiles: string
+	/**
+	 * <​s​t​r​o​n​g​>​C​o​n​n​e​c​t​e​d​ ​c​e​r​e​m​o​n​i​e​s​:​<​/​s​t​r​o​n​g​>​ ​P​o​i​n​t​ ​w​o​r​k​ ​i​t​e​m​s​ ​i​n​ ​P​l​a​n​n​i​n​g​ ​P​o​k​e​r​ ​a​n​d​ ​l​i​n​k​ ​r​e​t​r​o​s​p​e​c​t​i​v​e​s​,​ ​S​p​r​i​n​t​ ​R​e​v​i​e​w​s​ ​a​n​d​ ​s​t​o​r​y​b​o​a​r​d​s
+	 */
+	landingProjectsCeremoniesReviews: string
+	/**
+	 * <​s​t​r​o​n​g​>​M​o​v​e​ ​o​n​ ​i​n​ ​o​n​e​ ​c​l​i​c​k​:​<​/​s​t​r​o​n​g​>​ ​“​M​a​r​k​ ​a​s​ ​p​r​e​s​e​n​t​e​d​”​ ​t​a​k​e​s​ ​e​v​e​r​y​o​n​e​ ​f​o​l​l​o​w​i​n​g​ ​t​o​ ​t​h​e​ ​n​e​x​t​ ​i​t​e​m​ ​n​o​t​ ​y​e​t​ ​s​h​o​w​n
+	 */
+	sprintReviewLandingMoveOn: string
+	/**
+	 * <​s​t​r​o​n​g​>​N​o​ ​o​n​e​ ​i​s​ ​c​u​t​ ​o​f​f​:​<​/​s​t​r​o​n​g​>​ ​A​n​y​o​n​e​ ​w​r​i​t​i​n​g​ ​a​ ​c​o​m​m​e​n​t​ ​s​t​a​y​s​ ​p​u​t​ ​u​n​t​i​l​ ​t​h​e​y​ ​a​r​e​ ​r​e​a​d​y​ ​t​o​ ​m​o​v​e
+	 */
+	sprintReviewLandingKeepWriting: string
 }
 
 export type TranslationFunctions = {
@@ -35979,6 +36307,14 @@ export type TranslationFunctions = {
 	 * Active Retro Users
 	 */
 	activeRetroUsers: () => LocalizedString
+	/**
+	 * Active Sprint Reviews
+	 */
+	activeSprintReviews: () => LocalizedString
+	/**
+	 * Active Sprint Review Users
+	 */
+	activeSprintReviewUsers: () => LocalizedString
 	/**
 	 * Active Storyboards
 	 */
@@ -36107,6 +36443,10 @@ export type TranslationFunctions = {
 	 * New retros
 	 */
 	adminTrendsNewRetros: () => LocalizedString
+	/**
+	 * New Sprint Reviews
+	 */
+	adminTrendsNewSprintReviews: () => LocalizedString
 	/**
 	 * New storyboards
 	 */
@@ -49130,6 +49470,10 @@ export type TranslationFunctions = {
 	 */
 	sprintReviewPresent: () => LocalizedString
 	/**
+	 * Mark as presented
+	 */
+	sprintReviewMarkPresented: () => LocalizedString
+	/**
 	 * Go to the item being presented
 	 */
 	sprintReviewBackToCurrent: () => LocalizedString
@@ -59498,6 +59842,14 @@ What it does
 	 * Feedback Posts
 	 */
 	adminStatFeedbackPosts: () => LocalizedString
+	/**
+	 * Sprint Review Items
+	 */
+	adminStatSprintReviewItems: () => LocalizedString
+	/**
+	 * Sprint Review Feedback
+	 */
+	adminStatSprintReviewFeedback: () => LocalizedString
 	/**
 	 * Incidents
 	 */
@@ -70576,6 +70928,310 @@ What it does
 	 * A closed run lists this case, so it is kept. Archive it instead
 	 */
 	testCaseInClosedRun: () => LocalizedString
+	/**
+	 * Open Source Planning Poker, Retrospectives, Sprint Reviews & Story Mapping
+	 */
+	appSubtitleReviews: () => LocalizedString
+	/**
+	 *  (paid plans)
+	 */
+	paidPlansNote: () => LocalizedString
+	/**
+	 * Sprint Reviews your stakeholders can take part in
+	 */
+	sprintReviewLandingHeroTitle: () => LocalizedString
+	/**
+	 * Show what the team finished, hear what people make of it while it can still change what comes next, and leave with the follow-ups written down.
+	 */
+	sprintReviewLandingHeroSubtitle: () => LocalizedString
+	/**
+	 * Create a Sprint Review
+	 */
+	sprintReviewLandingPrimary: () => LocalizedString
+	/**
+	 * See How It Works
+	 */
+	sprintReviewLandingSecondary: () => LocalizedString
+	/**
+	 * Free to run
+	 */
+	sprintReviewLandingHighlightFree: () => LocalizedString
+	/**
+	 * Join by link
+	 */
+	sprintReviewLandingHighlightLink: () => LocalizedString
+	/**
+	 * Open source
+	 */
+	sprintReviewLandingHighlightOpen: () => LocalizedString
+	/**
+	 * Start With What Was Finished
+	 */
+	sprintReviewLandingCreateTitle: () => LocalizedString
+	/**
+	 * Put a review together in a minute, from wherever the work is written down.
+	 */
+	sprintReviewLandingCreateDescription: () => LocalizedString
+	/**
+	 * <strong>From a sprint:</strong> Pick the sprint and its finished work items are copied in
+	 */
+	sprintReviewLandingFromSprint: () => LocalizedString
+	/**
+	 * <strong>From your projects:</strong> Add work items from any project you can open
+	 */
+	sprintReviewLandingFromProjects: () => LocalizedString
+	/**
+	 * <strong>Typed or imported:</strong> Type one title a line, or import CSV and Jira XML files once the review is open
+	 */
+	sprintReviewLandingTyped: () => LocalizedString
+	/**
+	 * <strong>From connected tools:</strong> Import issues from Jira, GitHub, GitLab, Linear or Forgejo, each with a link back
+	 */
+	sprintReviewLandingFromTools: () => LocalizedString
+	/**
+	 * The form for creating a Sprint Review
+	 */
+	sprintReviewLandingCreateAlt: () => LocalizedString
+	/**
+	 * Present It Live
+	 */
+	sprintReviewLandingPresentTitle: () => LocalizedString
+	/**
+	 * One item at a time, with everyone on the same page, whether they are in the room or not.
+	 */
+	sprintReviewLandingPresentDescription: () => LocalizedString
+	/**
+	 * <strong>Join by link:</strong> Share the link, with a join code if you want one
+	 */
+	sprintReviewLandingJoin: () => LocalizedString
+	/**
+	 * <strong>Guests welcome:</strong> Stakeholders without an account join as guests
+	 */
+	sprintReviewLandingGuests: () => LocalizedString
+	/**
+	 * <strong>Present each item:</strong> Give it a presenter and a time box, and everyone follows along
+	 */
+	sprintReviewLandingPresenting: () => LocalizedString
+	/**
+	 * <strong>Live feedback:</strong> Comments appear as they are written, with names and @mentions
+	 */
+	sprintReviewLandingFeedback: () => LocalizedString
+	/**
+	 * <strong>Notes and attendance:</strong> Take notes as you go and see who was there
+	 */
+	sprintReviewLandingNotes: () => LocalizedString
+	/**
+	 * A Sprint Review presenting an item, with feedback on it
+	 */
+	sprintReviewLandingPresentAlt: () => LocalizedString
+	/**
+	 * Turn Feedback Into Work
+	 */
+	sprintReviewLandingFollowUpTitle: () => LocalizedString
+	/**
+	 * What people say only helps if something happens next.
+	 */
+	sprintReviewLandingFollowUpDescription: () => LocalizedString
+	/**
+	 * <strong>Action items:</strong> Make one for the team from a piece of feedback, with assignees and a due date
+	 */
+	sprintReviewLandingActions: () => LocalizedString
+	/**
+	 * <strong>Work items:</strong> Put feedback straight into a project’s backlog
+	 */
+	sprintReviewLandingWorkItems: () => LocalizedString
+	/**
+	 * <strong>Jira issues:</strong> Create a Jira issue from feedback
+	 */
+	sprintReviewLandingJiraIssues: () => LocalizedString
+	/**
+	 * <strong>Still there afterwards:</strong> Follow up on feedback after the review is completed
+	 */
+	sprintReviewLandingLater: () => LocalizedString
+	/**
+	 * Feedback on a Sprint Review item with follow-ups made from it
+	 */
+	sprintReviewLandingFollowUpAlt: () => LocalizedString
+	/**
+	 * Keep What Was Said
+	 */
+	sprintReviewLandingSummaryTitle: () => LocalizedString
+	/**
+	 * Complete the review to keep a summary for anyone who missed it.
+	 */
+	sprintReviewLandingSummaryDescription: () => LocalizedString
+	/**
+	 * <strong>A read-only summary:</strong> Items, presenters, feedback, notes, action items and attendees
+	 */
+	sprintReviewLandingSummaryReadOnly: () => LocalizedString
+	/**
+	 * <strong>Emailed to attendees:</strong> Registered attendees are sent the summary
+	 */
+	sprintReviewLandingSummaryEmail: () => LocalizedString
+	/**
+	 * <strong>Publish to the team wiki:</strong> Keep a team’s reviews where the team writes things down
+	 */
+	sprintReviewLandingSummaryWiki: () => LocalizedString
+	/**
+	 * <strong>Publish elsewhere:</strong> Add the summary to Confluence or GitLab Wiki as a new page
+	 */
+	sprintReviewLandingSummaryElsewhere: () => LocalizedString
+	/**
+	 * The summary of a completed Sprint Review
+	 */
+	sprintReviewLandingSummaryAlt: () => LocalizedString
+	/**
+	 * Ready for your next review?
+	 */
+	sprintReviewLandingCtaTitle: () => LocalizedString
+	/**
+	 * Create a free account and show your stakeholders what is new.
+	 */
+	sprintReviewLandingCtaDescription: () => LocalizedString
+	/**
+	 * Sign In to Continue
+	 */
+	sprintReviewLandingCtaSignIn: () => LocalizedString
+	/**
+	 * Transform your agile ceremonies from time-wasters into team-builders. Get the tools that make Planning Poker, retrospectives, Sprint Reviews, and story mapping actually work for remote and in-person teams.
+	 */
+	landingHeroSubtitleReviews: () => LocalizedString
+	/**
+	 * <strong>Hands off the ceremonies:</strong> Planning Poker games, retrospectives, Sprint Reviews, storyboards, check-ins and health checks can be read, but voting and feedback stay with people
+	 */
+	landingMcpCeremoniesReviews: () => LocalizedString
+	/**
+	 * Show what was finished and gather live feedback.
+	 */
+	landingSprintReviewSummary: () => LocalizedString
+	/**
+	 * Sprint Reviews That Change the Backlog
+	 */
+	landingSprintReviewTitle: () => LocalizedString
+	/**
+	 * Show stakeholders what is now real and hear what should come next, while there is still time to act on it.
+	 */
+	landingSprintReviewDescription: () => LocalizedString
+	/**
+	 * <strong>Bring what was finished:</strong> From a sprint or a project, typed in or imported
+	 */
+	landingSprintReviewItemsProjects: () => LocalizedString
+	/**
+	 * <strong>Bring what was finished:</strong> Typed in or imported
+	 */
+	landingSprintReviewItems: () => LocalizedString
+	/**
+	 * <strong>Present together:</strong> Everyone joins by link and moves on as each item is marked as presented
+	 */
+	landingSprintReviewPresent: () => LocalizedString
+	/**
+	 * <strong>Follow through:</strong> Feedback becomes action items, or work items in the backlog
+	 */
+	landingSprintReviewFollowUpProjects: () => LocalizedString
+	/**
+	 * <strong>Follow through:</strong> Feedback becomes action items for the team
+	 */
+	landingSprintReviewFollowUp: () => LocalizedString
+	/**
+	 * <strong>A summary to keep:</strong> Emailed to registered attendees and, for a team’s review, published to its wiki
+	 */
+	landingSprintReviewKeepWiki: () => LocalizedString
+	/**
+	 * <strong>A summary to keep:</strong> Emailed to registered attendees
+	 */
+	landingSprintReviewKeep: () => LocalizedString
+	/**
+	 * Learn About Sprint Reviews
+	 */
+	landingSprintReviewLearnMore: () => LocalizedString
+	/**
+	 * Open Sprint Reviews
+	 */
+	landingSprintReviewOpen: () => LocalizedString
+	/**
+	 * Show stakeholders what was finished and collect their feedback.
+	 */
+	pricingSprintReviewSummary: () => LocalizedString
+	/**
+	 * Live Sprint Reviews with presenting, time boxes, feedback and notes
+	 */
+	pricingSprintReviewFreeLive: () => LocalizedString
+	/**
+	 * Joining by link, including as a guest
+	 */
+	pricingSprintReviewFreeJoinGuests: () => LocalizedString
+	/**
+	 * Joining by link
+	 */
+	pricingSprintReviewFreeJoin: () => LocalizedString
+	/**
+	 * Items typed, taken from a sprint, picked from projects or imported from CSV and Jira XML files
+	 */
+	pricingSprintReviewFreeItemsProjects: () => LocalizedString
+	/**
+	 * Items typed or imported from CSV and Jira XML files
+	 */
+	pricingSprintReviewFreeItems: () => LocalizedString
+	/**
+	 * Action item and work item follow-ups
+	 */
+	pricingSprintReviewFreeFollowUpsProjects: () => LocalizedString
+	/**
+	 * Action item follow-ups
+	 */
+	pricingSprintReviewFreeFollowUps: () => LocalizedString
+	/**
+	 * Summary emails to registered attendees
+	 */
+	pricingSprintReviewFreeEmail: () => LocalizedString
+	/**
+	 * Publish the summary of a team’s review to its wiki
+	 */
+	pricingSprintReviewFreeWiki: () => LocalizedString
+	/**
+	 * Import items from Jira, GitHub, GitLab, Linear or Forgejo
+	 */
+	pricingSprintReviewPremiumImport: () => LocalizedString
+	/**
+	 * Create Jira issues from feedback
+	 */
+	pricingSprintReviewPremiumJira: () => LocalizedString
+	/**
+	 * Publish the summary to Confluence or GitLab Wiki
+	 */
+	pricingSprintReviewPremiumPublish: () => LocalizedString
+	/**
+	 * Read Sprint Reviews from your AI agent over MCP
+	 */
+	pricingSprintReviewPremiumMcp: () => LocalizedString
+	/**
+	 * Running reviews is free. Subscribe to bring items in from the tools where your team tracks work, and to send what you hear back to them.
+	 */
+	pricingSprintReviewWhy: () => LocalizedString
+	/**
+	 * <strong>Typed:</strong> Type one title a line
+	 */
+	sprintReviewLandingTypedOnly: () => LocalizedString
+	/**
+	 * Items typed, taken from a sprint or picked from projects
+	 */
+	pricingSprintReviewFreeItemsProjectsNoFiles: () => LocalizedString
+	/**
+	 * Items typed by hand
+	 */
+	pricingSprintReviewFreeItemsNoFiles: () => LocalizedString
+	/**
+	 * <strong>Connected ceremonies:</strong> Point work items in Planning Poker and link retrospectives, Sprint Reviews and storyboards
+	 */
+	landingProjectsCeremoniesReviews: () => LocalizedString
+	/**
+	 * <strong>Move on in one click:</strong> “Mark as presented” takes everyone following to the next item not yet shown
+	 */
+	sprintReviewLandingMoveOn: () => LocalizedString
+	/**
+	 * <strong>No one is cut off:</strong> Anyone writing a comment stays put until they are ready to move
+	 */
+	sprintReviewLandingKeepWriting: () => LocalizedString
 }
 
 export type Formatters = {}

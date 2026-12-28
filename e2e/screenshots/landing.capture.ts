@@ -601,6 +601,146 @@ const storyDetails: Record<string, { assignee?: PersonKey; labels?: string[]; du
   "Wishlist with price drop alerts": { assignee: "jordan", labels: ["Growth"], due: "2027-05-07" },
 };
 
+// a review of a sprint the team finished most of, with what stakeholders said and what came of it
+test("sprint review", async () => {
+  const facilitator = p("avery");
+  const project = await api(facilitator, "POST", `/api/teams/${teamId}/projects`, {
+    projectKey: "PAY",
+    name: "Payments",
+    description: "Checkout and saved cards.",
+  });
+  const base = `/api/projects/${project.id}`;
+  const options = await api(facilitator, "GET", `${base}/item-options`);
+  const statusId = options.statuses.find((s) => s.category === "done").id;
+  const typeId = (key: string) => (options.types.find((t) => t.key === key) ?? options.types[0]).id;
+  const day = (offset: number) => new Date(Date.now() + offset * 864e5).toISOString().slice(0, 10);
+  const dates = { startDate: day(-13), endDate: day(0) };
+  const sprint = await api(facilitator, "POST", `${base}/sprints`, {
+    name: "Sprint 24",
+    goal: "A returning customer can pay with a saved card",
+    ...dates,
+  });
+  for (const [title, type, points] of [
+    ["Save a card at checkout", "story", "5"],
+    ["Pay with a saved card", "story", "5"],
+    ["Show delivery estimate on the product page", "story", "3"],
+    ["Payment fails silently when the session expires", "bug", "3"],
+    ["Order history export to CSV", "story", "2"],
+  ]) {
+    await api(facilitator, "POST", `${base}/items`, {
+      title,
+      typeId: typeId(type),
+      statusId,
+      storyPoints: points,
+      sprintId: sprint.id,
+      assigneeIds: [],
+      labels: [],
+    });
+  }
+  await api(facilitator, "POST", `${base}/sprints/${sprint.id}/start`, dates);
+
+  const fp = facilitator.page;
+  await fp.goto("/sprint-reviews");
+  const form = fp.locator('div.p-6:has(form[name="createSprintReview"])');
+  await form.locator("#sprintReviewName").fill("Sprint 24 Review");
+  await form.locator("#sprintReviewTeam").selectOption({ label: "Phoenix Squad" });
+  await form.locator("#sprintReviewProject").selectOption({ label: "Payments" });
+  await form.locator("#sprintReviewSprint").selectOption({ label: "Sprint 24" });
+  await form.locator("#sprintReviewTypedItems").fill("Wallet payments spike");
+  await fp.waitForTimeout(500);
+  await capture(fp, "sprint_review_create", { target: form });
+
+  const review = await api(
+    facilitator,
+    "POST",
+    `/api/teams/${teamId}/users/${facilitator.id}/sprint-reviews`,
+    { name: "Sprint 24 Review", sprintId: sprint.id, projectIds: [project.id], items: [] },
+  );
+  const socket = `/api/sprint-review/${review.id}`;
+  const current = () => api(facilitator, "GET", `/api/sprint-reviews/${review.id}`);
+  for (const person of Object.values(crew)) {
+    await person.page.goto(`/sprint-review/${review.id}`);
+    await expect(person.page.locator("h1")).toHaveText("Sprint 24 Review");
+  }
+
+  const { items } = await current();
+  const item = items.find((i) => i.title === "Pay with a saved card");
+  await sendEvents(facilitator, socket, [
+    {
+      type: "item_details",
+      value: { itemId: item.id, presenterId: p("jordan").id, timeboxMinutes: 10 },
+    },
+    { type: "current_item", value: { itemId: items[0].id } },
+  ]);
+  // marking the first item as presented moves everyone on to the next
+  await fp.getByRole("button", { name: "Mark as presented" }).click();
+  await expect.poll(async () => (await current()).currentItemId).toBe(item.id);
+
+  const said: [PersonKey, string][] = [
+    ["riley", "Customers have been asking for this for months. Can they remove a card too?"],
+    ["taylor", "What happens when the saved card has expired?"],
+    ["morgan", "Checkout took me two taps on my phone. Lovely."],
+  ];
+  for (const [key, content] of said) {
+    await sendEvents(p(key), socket, [
+      { type: "feedback_add", value: { itemId: item.id, content: `<p>${content}</p>` } },
+    ]);
+  }
+  await expect.poll(async () => (await current()).feedback.length).toBe(said.length);
+  const feedback = (await current()).feedback;
+  const from = (key: PersonKey) => feedback.find((f) => f.userId === p(key).id).id;
+  for (const [key, on, reaction] of [
+    ["avery", "morgan", "🎉"],
+    ["jordan", "morgan", "🎉"],
+    ["sam", "taylor", "👍"],
+  ] as const) {
+    await sendEvents(p(key), socket, [
+      { type: "reaction_add", value: { feedbackId: from(on), reaction } },
+    ]);
+  }
+  await fp.waitForTimeout(1000);
+  await capture(fp, "sprint_review_present", { height: 1100 });
+
+  for (const [key, content, assignee] of [
+    ["riley", "Let customers remove a saved card", "jordan"],
+    ["taylor", "Show what an expired card looks like at checkout", "sam"],
+  ] as const) {
+    await api(
+      facilitator,
+      "POST",
+      `/api/sprint-reviews/${review.id}/feedback/${from(key)}/actions`,
+      { content, dueDate: day(10), assigneeIds: [p(assignee).id] },
+    );
+  }
+  await fp.waitForTimeout(1500);
+  await capture(fp, "sprint_review_follow_up", { height: 1100 });
+
+  // what was said of the sprint as a whole, which the summary opens on
+  for (const [key, content] of [
+    ["riley", "Great sprint. Saved cards are the thing our customers will notice most."],
+    ["avery", "Sprint goal met. Removing a saved card goes into the next sprint."],
+  ] as const) {
+    await sendEvents(p(key), socket, [
+      { type: "feedback_add", value: { itemId: "", content: `<p>${content}</p>` } },
+    ]);
+  }
+  await expect.poll(async () => (await current()).feedback.length).toBe(said.length + 2);
+  await sendEvents(facilitator, socket, [
+    {
+      type: "notes_update",
+      value: {
+        notes:
+          "<p>Sprint goal met. Removing a saved card goes into the next sprint, as support expects to be asked for it.</p>",
+      },
+    },
+    { type: "item_status", value: { itemId: item.id, status: "shown" } },
+    { type: "complete_review", value: "" },
+  ]);
+  await fp.reload();
+  await fp.waitForTimeout(1500);
+  await capture(fp, "sprint_review_summary", { height: 860 });
+});
+
 test("story mapping", async () => {
   const facilitator = p("avery");
   const board = await api(
