@@ -35198,6 +35198,97 @@ type RootTranslation = {
 	 */
 	riskImportSkipped: RequiredParams<'count'>
 	/**
+	 * S​c​o​r​e​ ​h​i​s​t​o​r​y
+	 */
+	riskHistory: string
+	/**
+	 * U​p​ ​f​r​o​m​ ​{​s​c​o​r​e​}
+	 * @param {number} score
+	 */
+	riskTrendUp: RequiredParams<'score'>
+	/**
+	 * D​o​w​n​ ​f​r​o​m​ ​{​s​c​o​r​e​}
+	 * @param {number} score
+	 */
+	riskTrendDown: RequiredParams<'score'>
+	/**
+	 * S​c​o​r​e​ ​u​n​c​h​a​n​g​e​d
+	 */
+	riskTrendSame: string
+	/**
+	 * L​i​n​k​e​d​ ​r​i​s​k​s
+	 */
+	linkedRisks: string
+	/**
+	 * N​o​ ​r​i​s​k​s​ ​l​i​n​k​e​d
+	 */
+	linkedRisksNone: string
+	/**
+	 * L​i​n​k​ ​a​ ​r​i​s​k
+	 */
+	linkedRiskAdd: string
+	/**
+	 * U​n​l​i​n​k​ ​{​t​i​t​l​e​}
+	 * @param {string} title
+	 */
+	linkedRiskRemove: RequiredParams<'title'>
+	/**
+	 * N​o​ ​o​p​e​n​ ​r​i​s​k​s​ ​t​o​ ​l​i​n​k
+	 */
+	linkedRiskCandidatesNone: string
+	/**
+	 * C​o​u​l​d​n​'​t​ ​u​p​d​a​t​e​ ​t​h​e​ ​l​i​n​k​e​d​ ​r​i​s​k​s
+	 */
+	linkedRiskError: string
+	/**
+	 * C​l​o​s​e​d
+	 */
+	linkedRiskClosed: string
+	/**
+	 * I​n​i​t​i​a​t​i​v​e​s
+	 */
+	riskInitiatives: string
+	/**
+	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​l​i​n​k​e​d
+	 */
+	riskInitiativesNone: string
+	/**
+	 * L​i​n​k​ ​a​n​ ​i​n​i​t​i​a​t​i​v​e
+	 */
+	riskInitiativeAdd: string
+	/**
+	 * N​o​ ​i​n​i​t​i​a​t​i​v​e​s​ ​t​o​ ​l​i​n​k
+	 */
+	riskInitiativeCandidatesNone: string
+	/**
+	 * {​c​o​u​n​t​}​ ​h​i​d​d​e​n​ ​{​{​i​n​i​t​i​a​t​i​v​e​|​i​n​i​t​i​a​t​i​v​e​s​}​}
+	 * @param {number} count
+	 */
+	riskInitiativesHidden: RequiredParams<'count'>
+	/**
+	 * {​c​o​u​n​t​}​ ​i​n​i​t​i​a​t​i​v​e​ ​{​{​l​i​n​k​|​l​i​n​k​s​}​}​ ​w​i​l​l​ ​b​e​ ​r​e​m​o​v​e​d​.
+	 * @param {number} count
+	 */
+	riskMoveRemovesInitiatives: RequiredParams<'count'>
+	/**
+	 * R​i​s​k​s​ ​b​e​h​i​n​d​ ​i​t
+	 */
+	riskPicker: string
+	/**
+	 * N​o​ ​o​p​e​n​ ​r​i​s​k​s
+	 */
+	riskPickerNone: string
+	/**
+	 * R​i​s​k​ ​a​t​t​a​c​h​m​e​n​t​s
+	 */
+	storageKindRiskAttachment: string
+	/**
+	 * {​u​s​e​d​}​ ​o​f​ ​{​l​i​m​i​t​}​ ​u​s​e​d
+	 * @param {string} limit
+	 * @param {string} used
+	 */
+	riskAttachmentUsage: RequiredParams<'limit' | 'used'>
+	/**
 	 * T​h​e​ ​f​i​l​e​ ​c​o​u​l​d​ ​n​o​t​ ​b​e​ ​i​m​p​o​r​t​e​d​.
 	 */
 	riskImportError: string
@@ -69313,6 +69404,90 @@ What it does
 	 * Rows not imported: {count}
 	 */
 	riskImportSkipped: (arg: { count: number }) => LocalizedString
+	/**
+	 * Score history
+	 */
+	riskHistory: () => LocalizedString
+	/**
+	 * Up from {score}
+	 */
+	riskTrendUp: (arg: { score: number }) => LocalizedString
+	/**
+	 * Down from {score}
+	 */
+	riskTrendDown: (arg: { score: number }) => LocalizedString
+	/**
+	 * Score unchanged
+	 */
+	riskTrendSame: () => LocalizedString
+	/**
+	 * Linked risks
+	 */
+	linkedRisks: () => LocalizedString
+	/**
+	 * No risks linked
+	 */
+	linkedRisksNone: () => LocalizedString
+	/**
+	 * Link a risk
+	 */
+	linkedRiskAdd: () => LocalizedString
+	/**
+	 * Unlink {title}
+	 */
+	linkedRiskRemove: (arg: { title: string }) => LocalizedString
+	/**
+	 * No open risks to link
+	 */
+	linkedRiskCandidatesNone: () => LocalizedString
+	/**
+	 * Couldn't update the linked risks
+	 */
+	linkedRiskError: () => LocalizedString
+	/**
+	 * Closed
+	 */
+	linkedRiskClosed: () => LocalizedString
+	/**
+	 * Initiatives
+	 */
+	riskInitiatives: () => LocalizedString
+	/**
+	 * No initiatives linked
+	 */
+	riskInitiativesNone: () => LocalizedString
+	/**
+	 * Link an initiative
+	 */
+	riskInitiativeAdd: () => LocalizedString
+	/**
+	 * No initiatives to link
+	 */
+	riskInitiativeCandidatesNone: () => LocalizedString
+	/**
+	 * {count} hidden {{initiative|initiatives}}
+	 */
+	riskInitiativesHidden: (arg: { count: number }) => LocalizedString
+	/**
+	 * {count} initiative {{link|links}} will be removed.
+	 */
+	riskMoveRemovesInitiatives: (arg: { count: number }) => LocalizedString
+	/**
+	 * Risks behind it
+	 */
+	riskPicker: () => LocalizedString
+	/**
+	 * No open risks
+	 */
+	riskPickerNone: () => LocalizedString
+	/**
+	 * Risk attachments
+	 */
+	storageKindRiskAttachment: () => LocalizedString
+	/**
+	 * {used} of {limit} used
+	 */
+	riskAttachmentUsage: (arg: { limit: string, used: string }) => LocalizedString
 	/**
 	 * The file could not be imported.
 	 */

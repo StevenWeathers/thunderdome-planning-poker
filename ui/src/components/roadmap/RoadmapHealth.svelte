@@ -4,6 +4,9 @@
   import SolidButton from '../global/SolidButton.svelte';
   import SelectInput from '../forms/SelectInput.svelte';
   import RoadmapHealthBadge from './RoadmapHealthBadge.svelte';
+  import RiskPicker from '../risk/RiskPicker.svelte';
+  import RiskRefLink from '../risk/RiskRefLink.svelte';
+  import { AppConfig } from '../../config';
   import LL from '../../i18n/i18n-svelte';
 
   import { roadmapHealths } from '../../types/roadmap';
@@ -29,6 +32,8 @@
   let saving = $state(false);
   let posting = $state(false);
   let showAll = $state(false);
+  let riskIds: string[] = [];
+  const riskOwner = $derived(roadmapPrefix.replace(/\/roadmaps\/[^/]+$/, ''));
 
   const names = $derived<Record<RoadmapHealth, string>>({
     on_track: $LL.roadmapHealthOnTrack(),
@@ -57,11 +62,12 @@
     event.preventDefault();
     saving = true;
 
-    xfetch(`${roadmapPrefix}/updates`, { method: 'POST', body: { health, body } })
+    xfetch(`${roadmapPrefix}/updates`, { method: 'POST', body: { health, body, ...(health === 'at_risk' && riskIds.length > 0 && { riskIds }) } })
       .then(res => res.json())
       .then(result => {
         updates = [result.data, ...updates];
         body = '';
+        riskIds = [];
         posting = false;
         notifications.success($LL.roadmapUpdatePosted());
       })
@@ -111,6 +117,13 @@
         {#if update.body}
           <p class="whitespace-pre-line break-words">{update.body}</p>
         {/if}
+        {#if update.risks?.length}
+          <ul class="mt-1 space-y-1">
+            {#each update.risks as risk (risk.id)}
+              <li><RiskRefLink {risk} /></li>
+            {/each}
+          </ul>
+        {/if}
       </li>
     {/each}
   </ul>
@@ -144,6 +157,9 @@
         rows="4"
         maxlength="2000"
         data-testid="roadmap-update-note"></textarea>
+      {#if AppConfig.FeatureRisks && health === 'at_risk'}
+        <RiskPicker {xfetch} {notifications} apiPrefix={riskOwner} onChange={ids => (riskIds = ids)} />
+      {/if}
       <div class="text-right">
         <SolidButton type="submit" disabled={saving} testid="roadmap-update-post">{$LL.roadmapUpdatePost()}</SolidButton>
       </div>

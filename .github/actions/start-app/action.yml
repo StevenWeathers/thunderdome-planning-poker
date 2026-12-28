@@ -28,6 +28,7 @@ runs:
         FEATURE_STORY_IMAGE_IMPORT: "true"
         FEATURE_PROJECT_IMAGE_UPLOADS: "true"
         FEATURE_PROJECT_ATTACHMENTS: "true"
+        FEATURE_RISK_ATTACHMENTS: "true"
         FEATURE_USER_AVATAR_UPLOADS: "true"
         FEATURE_LOGO_UPLOADS: "true"
         AUTH_ORG_SSO_ENABLED: "true"

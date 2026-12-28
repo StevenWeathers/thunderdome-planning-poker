@@ -97,6 +97,40 @@ func (s *Service) handleOrigin(pathName string) http.HandlerFunc {
 	}
 }
 
+// handleHistory gets the ratings a risk has had
+//
+//	@Summary		Get Risk Rating History
+//	@Description	get the likelihood and impact a risk has had, who set each and when, the latest first
+//	@Tags			risk
+//	@Produce		json
+//	@Param			riskId	path		string	true	"the risk ID"
+//	@Success		200		{object}	http.standardJsonResponse{data=[]thunderdome.RiskRating}
+//	@Failure		403		{object}	http.standardJsonResponse{}
+//	@Failure		404		{object}	http.standardJsonResponse{}
+//	@Failure		500		{object}	http.standardJsonResponse{}
+//	@Security		ApiKeyAuth
+//	@Router			/organizations/{orgId}/risks/{riskId}/history [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/risks/{riskId}/history [get]
+//	@Router			/teams/{teamId}/risks/{riskId}/history [get]
+//	@Router			/organizations/{orgId}/teams/{teamId}/risks/{riskId}/history [get]
+//	@Router			/organizations/{orgId}/departments/{departmentId}/teams/{teamId}/risks/{riskId}/history [get]
+//	@Router			/projects/{projectId}/risks/{riskId}/history [get]
+func (s *Service) handleHistory(pathName string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		owner, id, ok := riskPath(w, r, pathName)
+		if !ok {
+			return
+		}
+		ratings, err := s.RiskDataSvc.ListRiskRatings(r.Context(), owner, actor(r, pathName), id)
+		if err != nil {
+			s.failure(w, r, "list risk ratings", err)
+			return
+		}
+
+		web.Success(w, http.StatusOK, ratings, nil)
+	}
+}
+
 // handleRegisters lists where the caller may add risks
 //
 //	@Summary		List Risk Registers

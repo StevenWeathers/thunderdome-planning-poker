@@ -1,3 +1,4 @@
+import type { RiskRef } from './risk';
 export type ObjectiveStatus = 'on_track' | 'at_risk' | 'off_track';
 export type ObjectivePeriodKind = 'quarter' | 'custom';
 export type KeyResultSource = 'manual' | 'items' | 'epics' | 'releases' | 'initiatives';
@@ -76,6 +77,8 @@ export type ObjectiveUpdateValue = {
 };
 
 export type ObjectiveUpdate = {
+  /** those behind an At risk check-in that the viewer can view */
+  risks?: RiskRef[];
   id: string;
   userId?: string;
   userName?: string;
