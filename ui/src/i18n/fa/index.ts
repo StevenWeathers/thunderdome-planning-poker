@@ -9062,6 +9062,7 @@ const fa: Translation = {
   testBugs: 'اشکال‌ها',
   testBugCreate: 'ایجاد اشکال',
   testBugLink: 'پیوند به اشکال موجود',
+  testSummary: 'نتایج آزمون',
 };
 
 export default fa;

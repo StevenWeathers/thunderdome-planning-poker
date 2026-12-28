@@ -2,6 +2,7 @@ package db_test
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"testing"
 
@@ -511,4 +512,41 @@ func TestTestTraceability(t *testing.T) {
 	off := trace("")
 	assert.Empty(t, off.Verdict)
 	assert.Empty(t, off.Tests)
+}
+
+func TestTestSummary(t *testing.T) {
+	d := testDB(t)
+	ctx := context.Background()
+	items := &workitem.Service{DB: d.DB, Logger: d.Logger, HTMLSanitizerPolicy: sanitize.RichTextPolicy()}
+	f := newProjectFixture(func(query string, args ...any) string { return insertID(t, d, query, args...) })
+	user := insertUser(t, d)
+	project := f.teamProject
+	release := insertID(t, d, `INSERT INTO thunderdome.project_release (project_id, name) VALUES ($1, '1.0') RETURNING id`, project)
+	var caseIDs []string
+	for _, title := range []string{"Pay", "Refund"} {
+		c, err := items.CreateTestCase(ctx, project, user, thunderdome.TestCaseInput{Title: title})
+		require.NoError(t, err)
+		caseIDs = append(caseIDs, c.ID)
+	}
+	plan, err := items.CreateTestPlan(ctx, project,
+		thunderdome.TestPlanInput{Name: "Smoke", ReleaseID: release, CaseIDs: slices.Clone(caseIDs)})
+	require.NoError(t, err)
+
+	summary, err := items.GetTestSummary(ctx, project, release, "")
+	require.NoError(t, err)
+	assert.Equal(t, thunderdome.TestCounts{NotRun: 2}, summary.Counts, "planned but never run")
+	assert.Empty(t, summary.Runs)
+
+	// a later run's result stands over an earlier one's
+	for _, status := range []string{"failed", "passed"} {
+		run, err := items.CreateTestRun(ctx, project, plan.ID, user, thunderdome.TestRunInput{})
+		require.NoError(t, err)
+		_, err = items.RecordTestResult(ctx, project, run.ID, caseIDs[0], user,
+			thunderdome.TestResultInput{Status: status, Revision: 1})
+		require.NoError(t, err)
+	}
+	summary, err = items.GetTestSummary(ctx, project, release, "")
+	require.NoError(t, err)
+	assert.Equal(t, thunderdome.TestCounts{Passed: 1, NotRun: 1}, summary.Counts)
+	assert.Len(t, summary.Runs, 2)
 }

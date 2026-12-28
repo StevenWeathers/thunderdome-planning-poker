@@ -35900,6 +35900,10 @@ type RootTranslation = {
 	 * L​i​n​k​ ​e​x​i​s​t​i​n​g​ ​b​u​g
 	 */
 	testBugLink: string
+	/**
+	 * T​e​s​t​ ​r​e​s​u​l​t​s
+	 */
+	testSummary: string
 }
 
 export type TranslationFunctions = {
@@ -70576,6 +70580,10 @@ What it does
 	 * Link existing bug
 	 */
 	testBugLink: () => LocalizedString
+	/**
+	 * Test results
+	 */
+	testSummary: () => LocalizedString
 }
 
 export type Formatters = {}

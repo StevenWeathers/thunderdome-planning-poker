@@ -9254,6 +9254,7 @@ const fr: Translation = {
   testBugs: 'Bogues',
   testBugCreate: 'Créer un bogue',
   testBugLink: 'Lier un bogue existant',
+  testSummary: 'Résultats des tests',
 };
 
 export default fr;

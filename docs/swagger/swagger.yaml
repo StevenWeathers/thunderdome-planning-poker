@@ -18921,6 +18921,15 @@ definitions:
       expected:
         type: string
     type: object
+  thunderdome.TestSummary:
+    properties:
+      counts:
+        $ref: '#/definitions/thunderdome.TestCounts'
+      runs:
+        items:
+          $ref: '#/definitions/thunderdome.TestRun'
+        type: array
+    type: object
   thunderdome.TimeCategory:
     properties:
       archived:
@@ -120980,6 +120989,49 @@ paths:
       security:
       - ApiKeyAuth: []
       summary: Unlink Bug From Test Result
+      tags:
+      - test
+  /projects/{projectId}/test-summary:
+    get:
+      description: counts where the cases of the test plans of a release or a sprint
+        stand, and lists their runs
+      parameters:
+      - description: the project ID
+        in: path
+        name: projectId
+        required: true
+        type: string
+      - description: the release, when not asking for a sprint
+        in: query
+        name: releaseId
+        type: string
+      - description: the sprint, when not asking for a release
+        in: query
+        name: sprintId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/http.standardJsonResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/thunderdome.TestSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/http.standardJsonResponse'
+      security:
+      - ApiKeyAuth: []
+      summary: Get Test Summary
       tags:
       - test
   /projects/{projectId}/time-categories:

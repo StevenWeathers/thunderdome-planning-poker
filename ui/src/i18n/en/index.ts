@@ -9086,6 +9086,7 @@ const en: BaseTranslation = {
   testBugs: 'Bugs',
   testBugCreate: 'Create bug',
   testBugLink: 'Link existing bug',
+  testSummary: 'Test results',
 };
 
 export default en;

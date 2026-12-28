@@ -47,6 +47,7 @@ type DataSvc interface {
 	LinkTestResultBug(ctx context.Context, projectID string, runID string, resultID string, itemID string, userID string) error
 	UnlinkTestResultBug(ctx context.Context, projectID string, runID string, resultID string, itemID string) error
 	ListTestCaseBugs(ctx context.Context, projectID string, caseID string) ([]*thunderdome.TestLinkedItem, error)
+	GetTestSummary(ctx context.Context, projectID string, releaseID string, sprintID string) (*thunderdome.TestSummary, error)
 	ListTestFolders(ctx context.Context, projectID string) ([]*thunderdome.TestFolder, error)
 	CreateTestFolder(ctx context.Context, projectID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)
 	UpdateTestFolder(ctx context.Context, projectID string, folderID string, input thunderdome.TestFolderInput) (*thunderdome.TestFolder, error)

@@ -9205,6 +9205,7 @@ const it: Translation = {
   testBugs: 'Bug',
   testBugCreate: 'Crea bug',
   testBugLink: 'Collega un bug esistente',
+  testSummary: 'Risultati dei test',
 };
 
 export default it;
